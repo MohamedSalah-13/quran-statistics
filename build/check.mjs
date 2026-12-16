@@ -173,10 +173,68 @@ async function inside(T, WORDS) {
   }
   out['shading of the letters'] = loose || (shades > 1000 ? 'each letter lies in its own shade' : `only ${shades} letters`);
 
+  // The verses around a verse, compared with the lines of the source text
+  let astray = '', opened = 0;
+  const source = kind => {
+    const all = {};
+    for (const line of $('text-' + kind).textContent.split('\n')) {
+      const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line); if (!m) continue;
+      const list = all[m[1]] ||= [], words = m[3].split(' '), bas = m[2] === '1' && m[1] !== '1' && m[1] !== '9' ? words.splice(0, 4) : null;
+      if (bas) list.push('البسملة: ' + bas.join(' ')); list.push(`آية ${m[2]}: ${words.join(' ')}`);
+    }
+    return all;
+  };
+  const read = row => row.querySelector('b').textContent + ': ' + row.querySelector('p').firstChild.data;
+  // The rows joined to this one, from one end strip to the other
+  const group = row => { const g = [row]; for (let e = row; !e.matches('.edge');) g.unshift(e = e.previousElementSibling); for (let e = row; !e.matches('.edge');) g.push(e = e.nextElementSibling); return g; };
+  const toggle = row => row.querySelector('button').click();
+  for (const scope of ['word=رحمة&text=uthmani', 'letter=ض&surah=2', 'letter=ق&juz=30&basmala=1&text=uthmani', 'surah=108-114']) {
+    await go('x=4'); await go(scope);
+    const text = source(/uthmani/.test(scope) ? 'uthmani' : 'simple'), rows = [...document.querySelectorAll('.aya')], count = $('line1').textContent;
+    let name = '';
+    rows.forEach((row, k) => {
+      for (let e = row; e && !name; e = e.previousElementSibling) if (e.matches('.surah')) name = e.firstChild.data;
+      for (let e = row.previousElementSibling; e && !e.matches('.aya'); e = e.previousElementSibling) if (e.matches('.surah')) name = e.firstChild.data;
+      const list = text[T.surahs().find(s => 'سورة ' + s.name === name).n], i = list.indexOf(read(row));
+      const fits = (before, after) => {
+        const g = group(row), from = Math.max(0, i - before), to = Math.min(list.length - 1, i + after), ends = [g.shift(), g.pop()];
+        if (i < 0 || g.map(read).join('\n') !== list.slice(from, to + 1).join('\n')) astray ||= `${name} ${row.querySelector('b').textContent} in ${scope} shows ${g.map(read).join(' / ')}`;
+        if (g.some(e => e !== row && e.querySelector('.wash, button'))) astray ||= `a verse around ${read(row)} looks like a result`;
+        if (!!ends[0].querySelector('button') !== from > 0 || !!ends[1].querySelector('button') !== to < list.length - 1) astray ||= `the ends around ${read(row)}: ${ends.map(e => e.textContent)}`;
+        return ends;
+      };
+      toggle(row); opened++;
+      const [, next] = fits(2, 2); let after = 2, before = 2;
+      if (next.querySelector('button')) { next.querySelector('button').click(); after = 7; }
+      const [first] = fits(before, after);
+      if (first.querySelector('button')) { first.querySelector('button').click(); before = 7; }
+      fits(before, after);
+      if (k % 5 === 0) for (const e of group(row).filter(e => e.matches('.near'))) {
+        const word = press(e.querySelector('p'), 0), s = T.surahs().find(s => 'سورة ' + s.name === name), window = [...document.querySelectorAll('.peek .way b')].map(b => b.textContent).join();
+        const right = T.meaning({ s, i: list.indexOf(read(e)) }, 0).flatMap(({ root, form }) => [...root ? [`الجذر «${T.roots().names[root]}»`] : [], `كلمة «${T.spellings().names[form]}»`]).join();
+        if (title() !== word || window !== right) astray ||= `${word} near ${read(row)} shows ${title()} ${window}`;
+      }
+      scrollTo(0, row.getBoundingClientRect().top + scrollY - 300); const y = row.getBoundingClientRect().top;
+      toggle(row);
+      if (document.querySelector('.near, .edge, .amid') || Math.abs(row.getBoundingClientRect().top - y) > 1 && scrollY) astray ||= `${read(row)} does not close in its place`;
+    });
+    if ($('line1').textContent !== count) astray ||= `the count changed to ${$('line1').textContent}`;
+    // Follow a word from a verse around a result, and go back to it
+    if (!$('more').hidden) $('more').click();
+    const all = [...document.querySelectorAll('.aya')], last = all[all.length - 2], address = location.hash; toggle(all[1]); toggle(last);
+    const near = group(last).find(e => e.matches('.near')), was = [...document.querySelectorAll('.aya')].map(read).join('\n');
+    scrollTo(0, near.getBoundingClientRect().top + scrollY - 300); const y = scrollY;
+    press(near.querySelector('p'), 0); document.querySelector('.peek .btn').click();
+    await new Promise(done => { addEventListener('hashchange', () => setTimeout(done, 150), { once: true }); history.back(); });
+    if (location.hash !== address || [...document.querySelectorAll('.aya')].map(read).join('\n') !== was || Math.abs(scrollY - y) > 2) astray ||= `back to the verses around ${read(last)} in ${scope}: ${scrollY} instead of ${y}`;
+  }
+  out['verses around a verse'] = astray || (opened > 150 ? 'the ones before and after it in the source' : `only ${opened} verses`);
+
   out['pressing words in the verses'] = missed || (pressed > 3000 ? 'each shows itself, opens its number and comes back' : `only ${pressed} words`);
   return out;
 }
 expected.set('buttons of the most frequent list', 'all open the number they show');
+expected.set('verses around a verse', 'the ones before and after it in the source');
 expected.set('shading of the letters', 'each letter lies in its own shade');
 expected.set('pressing words in the verses', 'each shows itself, opens its number and comes back');
 
