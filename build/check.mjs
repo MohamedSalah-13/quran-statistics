@@ -8,7 +8,7 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, flags } from './browser.mjs';
+import { browser, flags, watch } from './browser.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
@@ -259,35 +259,22 @@ if (page.split(end).length !== 2) throw new Error('the end of the page code was 
 const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{r=await (${inside})(T,${JSON.stringify(WORDS)},step)}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
-// The steps the page reported, in order, with the time each one started
-const steps = [], started = Date.now();
-const seconds = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
-const whereItStopped = () => {
-  if (!steps.length) return 'It never started its checks: the page did not load, or its code failed before the first step.';
-  const [last] = steps.slice(-1), before = steps.slice(-6, -1);
-  return [`It stopped at: ${last.what}, ${seconds(Date.now() - last.at)} after that step began.`,
-    ...before.length ? ['The steps before it, with the time each took:', ...before.map((s, i) => `  ${s.what}: ${seconds((before[i + 1] || last).at - s.at)}`)] : []].join('\n');
-};
-const MINUTES = 8;
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
 const shown = await new Promise((done, fail) => {
   const server = http.createServer((q, r) => {
     if (q.method !== 'POST') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(served); }
     let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => {
       r.end();
-      if (q.url !== '/step') { stop(); return done(JSON.parse(body)); }
-      // The reports may arrive out of order, so they are kept in the order the page sent them
-      const [n, what] = JSON.parse(body); steps.push({ n, what, at: Date.now() }); steps.sort((a, b) => a.n - b.n);
+      if (q.url === '/step') return watcher.step(body);
+      watcher.done(); stop(); done(JSON.parse(body));
     });
   }).listen(0, '127.0.0.1', () => {
     child = spawn(browser, [...flags, '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
-    child.on('error', e => { stop(); fail(e); });
-    // A browser that closes by itself will never answer, so there is no need to wait for the limit
-    child.on('exit', (code, signal) => { if (!over) { stop(); fail(new Error(`the browser closed by itself (${signal || 'code ' + code}) after ${seconds(Date.now() - started)}.\n${whereItStopped()}`)); } });
+    watcher.browser(child);
   });
-  let child, over = false;
-  const limit = setTimeout(() => { stop(); fail(new Error(`the page gave no answer in ${MINUTES} minutes.\n${whereItStopped()}`)); }, MINUTES * 60000);
-  const stop = () => { over = true; clearTimeout(limit); child?.kill(); server.close(); server.closeAllConnections(); };
+  let child;
+  const stop = () => { child?.kill(); server.close(); server.closeAllConnections(); };
+  const watcher = watch('the page', 8, stop, fail);
 });
 // The browser may still hold its folder for a moment
 try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }

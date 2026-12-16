@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { browser, flags } from './browser.mjs';
+import { browser, flags, watch } from './browser.mjs';
 
 // What is wrong with the files that phones and messaging apps read, or '' if nothing is
 export function wrongFiles(root) {
@@ -35,6 +35,9 @@ export function wrongFiles(root) {
 // Runs in a page beside the real one, which it opens in a frame: the site is up, down, up with a new version, silent, then failing
 async function driver() {
   const wait = ms => new Promise(done => setTimeout(done, ms)), tell = state => fetch('/state', { method: 'POST', body: state });
+  // Tells the check what the driver is doing, so a driver that stops answering says where it stopped
+  let n = 0;
+  const step = what => fetch('/step', { method: 'POST', body: JSON.stringify([++n, what]), keepalive: true }).catch(() => {});
   const frame = document.body.appendChild(document.createElement('iframe'));
   const open = async (address = '/') => {
     const t = performance.now();
@@ -42,34 +45,47 @@ async function driver() {
     let d; try { d = frame.contentDocument; } catch { /* the browser's own error page */ }
     return { title: d?.title ?? 'no page', verses: d?.querySelectorAll('.aya').length ?? 0, seconds: (performance.now() - t) / 1000 };
   };
+  step('open the page with a connection');
   const out = {}, first = await open(), name = first.title;
   if (!first.verses) return { error: 'the page did not open' };
+  step('wait for the worker to be ready');
   await navigator.serviceWorker.ready;
+  step('wait for the worker to take the page');
   for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await wait(100);
   if (!navigator.serviceWorker.controller) return { error: 'the worker did not start' };
   const line = r => `${r.title === name ? 'the page' : r.title}${r.verses ? '' : ' without verses'}`;
 
+  step('no connection');
   await tell('down');
   out['no connection'] = line(await open()) + ', ' + line(await open('/index.html'));
+  step('a new version');
   await tell('new');
   out['a new version'] = line(await open());
+  step('no connection after it');
   await tell('down');
   out['no connection after it'] = line(await open());
   // A page cut half way never finishes loading
+  step('half a page');
   await tell('half');
   await Promise.race([open(), wait(2000)]);
+  step('no connection after half a page');
   await tell('down');
   out['no connection after half a page'] = line(await open());
+  step('no answer');
   await tell('silent');
   const slow = await open();
   out['no answer'] = line(slow) + (slow.seconds < 8 ? '' : ` after ${Math.round(slow.seconds)} seconds`);
+  step('a failing server');
   await tell('failing');
   out['a failing server'] = line(await open());
+  step('another file');
   await tell('new');
   const other = await fetch('/other');
   out['another file'] = `${other.status} ${await other.text()}`;
+  step('another page');
   await open('/other');
   out['another page'] = frame.contentDocument.body.textContent;
+  step('another page with no connection');
   await tell('down');
   out['another page with no connection'] = line(await open('/other'));
   return out;
@@ -83,12 +99,17 @@ export async function offline(root) {
   const page = readFileSync(join(root, 'index.html'), 'utf8'), types = { png: 'image/png', js: 'text/javascript', webmanifest: 'application/manifest+json' };
   const changed = page.replace(/<title>.*?<\/title>/, '<title>new version</title>');
   const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
-  let state = 'up', child, limit;
+  let state = 'up', child;
   const shown = await new Promise((done, fail) => {
     const server = http.createServer((q, r) => {
       const path = new URL(q.url, 'http://x').pathname, html = text => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); r.end(text); };
       if (q.method === 'POST') {
-        let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => { r.end(); if (path === '/state') state = body; else { stop(); done(JSON.parse(body)); } });
+        let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => {
+          r.end();
+          if (path === '/state') state = body;
+          else if (path === '/step') watcher.step(body);
+          else { watcher.done(); stop(); done(JSON.parse(body)); }
+        });
         return;
       }
       if (path === '/driver') return html(`<!DOCTYPE html><body><script>(${driver})().catch(e=>({error:e.stack})).then(o=>fetch('/done',{method:'POST',body:JSON.stringify(o)}))</script>`);
@@ -105,10 +126,10 @@ export async function offline(root) {
       r.writeHead(404, { 'content-type': 'text/plain' }); r.end('nothing here');
     }).listen(0, '127.0.0.1', () => {
       child = spawn(browser, [...flags, '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/driver`], { stdio: 'ignore' });
-      child.on('error', e => { stop(); fail(e); });
+      watcher.browser(child);
     });
-    limit = setTimeout(() => { stop(); fail(new Error('the installed page gave no answer in 2 minutes')); }, 120000);
-    const stop = () => { clearTimeout(limit); child?.kill(); server.close(); server.closeAllConnections(); };
+    const stop = () => { child?.kill(); server.close(); server.closeAllConnections(); };
+    const watcher = watch('the installed page', 2, stop, fail);
   });
   // The browser may still hold its folder for a moment
   try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }
