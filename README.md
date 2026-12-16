@@ -6,7 +6,7 @@
 
 An interactive Arabic web page for letter and word statistics of the Holy Quran. Pick a letter, or search for a word or its root, to see every verse that contains it, with the match shaded.
 
-**Open the page: <https://mohamedsalah-13.github.io/quran-statistics/>**
+**Open the page: <https://quran.hamzasoftware.com/>**
 
 It is a single file, `index.html`. You can also download it and open it in a browser: it needs no server and no internet connection.
 
