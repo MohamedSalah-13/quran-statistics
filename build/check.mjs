@@ -3,11 +3,13 @@
 // GitHub runs it on every push, see .github/workflows/check.yml
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browser, flags } from './browser.mjs';
+import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
 const results = [];
@@ -238,13 +240,15 @@ expected.set('verses around a verse', 'the ones before and after it in the sourc
 expected.set('shading of the letters', 'each letter lies in its own shade');
 expected.set('pressing words in the verses', 'each shows itself, opens its number and comes back');
 
+// The installed page
+compare('icons and preview picture', wrongFiles(root) || 'right', 'right');
+const installed = await offline(root);
+for (const [what, value] of Object.entries(should)) compare('installed page, ' + what, installed.error || installed[what], value);
+
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
 const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r;try{r=await (${inside})(T,${JSON.stringify(WORDS)})}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
-const browser = [process.env.BROWSER, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
-if (!browser) throw new Error('no browser found, set BROWSER to its path');
 
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
 const shown = await new Promise((done, fail) => {
@@ -252,7 +256,7 @@ const shown = await new Promise((done, fail) => {
     if (q.method !== 'POST') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(served); }
     let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => { r.end(); stop(); done(JSON.parse(body)); });
   }).listen(0, '127.0.0.1', () => {
-    child = spawn(browser, ['--headless=new', '--disable-gpu', '--no-first-run', '--window-size=1280,900', ...process.env.CI ? ['--no-sandbox'] : [], '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+    child = spawn(browser, [...flags, '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
     child.on('error', e => { stop(); fail(e); });
   });
   let child;

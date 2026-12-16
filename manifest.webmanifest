@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "حروف القرآن الكريم وكلماته",
+  "short_name": "حروف القرآن",
+  "description": "اختر حرفًا أو ابحث عن كلمة أو جذر لترى كل آية ورد فيها مظللة، مع إحصاءاته في سور القرآن الكريم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#17254f",
+  "background_color": "#17254f",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

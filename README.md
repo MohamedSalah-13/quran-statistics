@@ -36,6 +36,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Chart:** distribution over the 114 surahs, as a count or as a share of the surah.
 - **Excel file:** download every verse of the result, with the count for each surah.
 - **Links:** the address keeps the letter or word, the filters and the spelling, so a copied link opens the same result.
+- **Phone app:** install the page on a phone or a computer, with its own icon. After it is opened once it works without a connection, and with one it shows the latest version.
 - **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 
@@ -43,6 +44,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 **New**
 
+- Install the page as an app that works without a connection, and a preview picture when its link is sent.
 - Context around a verse: open the verses before and after any verse of the result, and widen it five verses at a time.
 - Press any word in a verse to see its root and its counts, then open all of its verses.
 - The most frequent roots and words, for the whole Quran or for the surahs, juz or part you chose.
@@ -77,7 +79,11 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | `build/template.html` | The page's markup, styles and code |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
+| `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
+| `images/` | The icons and the preview picture of the link. Drawn by `build/images.mjs` |
+| `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
 | `build/check.mjs` | Compares the page with the independent counts |
+| `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
 | `source-font/` | The font of the verses and its licence, unchanged |
