@@ -35,6 +35,8 @@ compare('index.html', built, 'up to date');
 // 2. The same numbers, counted by Python from the sources alone
 const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'build', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
+// Two terms in one verse, as verify_pairs.py reads them: a root after root:, a part of a word after part:
+const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم'];
 const expected = new Map();
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -45,10 +47,12 @@ for (const line of python('verify_words.py', ...WORDS)) {
   const m = /^(.+): exact whole (\S+) part (\S+) #(\d+)/.exec(line);
   if (m) expected.set(`word ${m[1]}`, m.slice(2).join(' '));
 }
+for (const line of python('verify_pairs.py', ...PAIRS)) expected.set('together, ' + line.split(': ')[0], line.split(': ')[1]);
+expected.set('together, every pair of the most frequent roots', python('verify_pairs.py')[0].match(/: (\d+)/)[1]);
 
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
 // step() tells the check what the page is doing, so a page that stops answering says where it stopped
-async function inside(T, WORDS, step) {
+async function inside(T, WORDS, PAIRS, step) {
   const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, number = t => +t.replace(/[^\d]/g, '');
   const keys = [...document.querySelectorAll('.key')], places = [...document.querySelectorAll('[data-place]')];
   const go = hash => new Promise(done => { const was = location.href; addEventListener('hashchange', () => done(), { once: true }); location.hash = hash; if (location.href === was) done(); });
@@ -73,7 +77,81 @@ async function inside(T, WORDS, step) {
     out['word ' + q] = [sum(w.whole), sum(w.part), h].join(' ');
   }
 
-  step('roots');
+  // Two terms in one verse: the link, every filter, and the colour under each word of each verse
+  const link = pair => pair.split('+').map((t, k) => { const [, how, text] = /^(?:(root|part):)?(.+)$/.exec(t); return `${k ? 'and' : 'word'}=${text}${how ? `&${k ? 'andmatch' : 'match'}=${how}` : ''}`; }).join('&');
+  const colours = () => {
+    while (!$('more').hidden) $('more').click();
+    let h = 0, name = '';
+    for (const row of document.querySelectorAll('#ayat > *')) {
+      if (row.matches('.surah')) { name = row.firstChild.data; continue; }
+      const p = row.querySelector('p'), t = p.firstChild, r = document.createRange(), verse = row.querySelector('b').textContent.replace('البسملة', '0');
+      const washes = [...p.querySelectorAll('.wash')].map(e => [e.classList.contains('two') ? 2 : 1, e.getBoundingClientRect()]); let pos = 0;
+      t.data.split(' ').forEach((w, i) => {
+        r.setStart(t, pos); r.setEnd(t, pos + w.length); pos += w.length + 1;
+        const q = [...r.getClientRects()].find(q => q.width >= 1), x = q.left + q.width / 2;
+        const k = new Set(washes.filter(([, b]) => b.left < x && x < b.right && Math.abs(b.bottom - q.bottom) < 1).map(([c]) => c));
+        if (k.size) for (const v of [T.surahs().find(s => 'سورة ' + s.name === name).n, number(verse), i, [...k].reduce((a, b) => a + b)]) h = mix(h, v);
+      });
+    }
+    return h;
+  };
+  for (const pair of PAIRS) {
+    const marks = []; let n = 0, scopes = 0, told = '';
+    for (const kind of ['simple', 'uthmani']) {
+      step(`together, ${pair}, ${kind}`);
+      await go('x=0'); await go(`${link(pair)}&basmala=1${kind === 'uthmani' ? '&text=uthmani' : ''}`);
+      n = verses(); marks.push(colours());
+    }
+    $('simple').click();
+    // Under a filter the numbers beside the surahs add up to the result, and the line below it names the number in the whole Quran
+    const beside = () => [...document.querySelectorAll('#list .num:last-child')].map(e => number(e.textContent));
+    const add = (x, filter) => {
+      scopes = mix(scopes, x); if (!filter) return;
+      const all = $('line2').textContent.match(/من ([\d,]+) آي/), sum = beside().reduce((a, b) => a + b);
+      if (sum !== x) told ||= `, ${filter} has ${x} but ${sum} beside the surahs`;
+      if (x && n > 2 && number(all?.[1] ?? '') !== n) told ||= `, ${filter} says ${$('line2').textContent}`;
+    };
+    for (const x of beside()) add(x);
+    for (let j = 1; j <= 30; j++) { $('juz').value = j; $('juz').onchange(); add(verses(), 'juz ' + j); } $('all').click();
+    for (const p of places.slice(1)) { p.click(); for (const j of [0, 1, 30]) { $('juz').value = j; $('juz').onchange(); add(verses(), `juz ${j} ${p.textContent}`); } $('all').click(); }
+    out['together, ' + pair] = `${n} verses, scopes ${scopes}, words ${marks.join(' ')}${told}`;
+  }
+  basmala(false);
+  {
+    step('together, every pair of the most frequent roots');
+    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '))); let h = 0;
+    roots.forEach((x, i) => roots.slice(i + 1).forEach(y => { h = mix(h, T.together(x, y).n); }));
+    for (const x of roots) h = mix(h, T.together(x, x).n);
+    out['together, every pair of the most frequent roots'] = h;
+  }
+  // Every button of the two rows opens a result with the number written on it
+  {
+    let off = '';
+    for (const scope of ['', '&place=madani&text=uthmani']) for (const id of ['whole', 'part', 'root', 'whole2', 'part2', 'root2']) {
+      step(`together, the button ${id}`);
+      await go('x=0'); await go('word=رحمة&and=كتاب&andmatch=part' + scope);
+      const t = $(id).textContent, n = /آية واحدة/.test(t) ? 1 : /آيتان/.test(t) ? 2 : number(t.split(': ')[1]); $(id).click();
+      if (verses() !== n || $(id).getAttribute('aria-pressed') !== 'true') off ||= `${t} opens ${$('line1').textContent}`;
+    }
+    out['together, the buttons of both words'] = off || 'all open the number they show';
+  }
+  // The same result by typing, and the first word alone again when the second goes
+  {
+    step('together, typing the second word');
+    const state = () => decodeURIComponent(location.hash) + ' ' + $('line1').textContent, seen = [], see = () => seen.push(state()); let gone = '';
+    const type = (id, text) => { $(id).value = text; if (id === 'word') $('ask').onsubmit(new Event('submit')); else $(id).onkeydown(new KeyboardEvent('keydown', { key: 'Enter' })); };
+    await go('x=0'); type('word', 'الصلاة'); see(); type('also', 'الزكاة'); see(); $('root2').click(); see(); $('root').click(); see();
+    for (const hash of ['word=الصلاة', 'word=الصلاة&and=الزكاة', 'word=الصلاة&and=الزكاة&andmatch=root', 'word=الصلاة&match=root&and=الزكاة&andmatch=root']) { await go('x=0'); await go(hash); const typed = seen.shift(); if (state() !== typed || !typed.startsWith(`#${hash} `)) gone ||= `typing ${hash} shows ${typed}`; }
+    const alone = async (what, hash, act) => { await go('x=0'); await go('word=الصلاة&and=الزكاة&andmatch=root'); await act(); const got = state(); await go('x=0'); await go(hash); if (got !== state() || /معًا/.test(got)) gone ||= `${what} leaves ${got}`; };
+    await alone('removing the second word', 'word=الصلاة', () => $('alone').click());
+    await alone('emptying the second word', 'word=الصلاة', () => type('also', ''));
+    await alone('emptying the first word', '', () => type('word', ''));
+    await alone('a letter', 'letter=ق', () => keys.find(k => k.lastChild.textContent === 'ق').click());
+    await alone('a root of the most frequent list', 'word=ق و ل', () => { if ($('topRoot').getAttribute('aria-pressed') !== 'true') $('topRoot').click(); document.querySelector('.rank[data-name=قول]').click(); });
+    out['together, typing the second word'] = gone || 'the same as the link, and the first word alone without it';
+  }
+
+  step('roots'); $('all').click();
   const names = T.roots().names.slice(1).sort(), spaced = name => [...name].join(' ');
   let h = 0, g = 0; $('uthmani').click();
   for (const name of names) {
@@ -137,7 +215,7 @@ async function inside(T, WORDS, step) {
     return words[w];
   };
   const title = () => document.querySelector('.peek h4')?.textContent;
-  for (const scope of ['surah=2&text=uthmani', 'surah=2', 'word=الله&surah=2-4', 'letter=ت&juz=30&basmala=1']) {
+  for (const scope of ['surah=2&text=uthmani', 'surah=2', 'word=الله&surah=2-4', 'letter=ت&juz=30&basmala=1', 'word=الله&and=رب&andmatch=part&text=uthmani']) {
     step('pressing words, ' + scope);
     await go('x=2'); await go(scope);
     for (const p of document.querySelectorAll('.aya p')) p.firstChild.data.split(' ').forEach((_, w) => {
@@ -197,7 +275,7 @@ async function inside(T, WORDS, step) {
   // The rows joined to this one, from one end strip to the other
   const group = row => { const g = [row]; for (let e = row; !e.matches('.edge');) g.unshift(e = e.previousElementSibling); for (let e = row; !e.matches('.edge');) g.push(e = e.nextElementSibling); return g; };
   const toggle = row => row.querySelector('button').click();
-  for (const scope of ['word=رحمة&text=uthmani', 'letter=ض&surah=2', 'letter=ق&juz=30&basmala=1&text=uthmani', 'surah=108-114']) {
+  for (const scope of ['word=رحمة&text=uthmani', 'letter=ض&surah=2', 'letter=ق&juz=30&basmala=1&text=uthmani', 'surah=108-114', 'word=الصلاة&and=الزكاة&andmatch=root']) {
     step('verses around a verse, ' + scope);
     await go('x=4'); await go(scope);
     const text = source(/uthmani/.test(scope) ? 'uthmani' : 'simple'), rows = [...document.querySelectorAll('.aya')], count = $('line1').textContent;
@@ -244,6 +322,8 @@ async function inside(T, WORDS, step) {
   out['pressing words in the verses'] = missed || (pressed > 3000 ? 'each shows itself, opens its number and comes back' : `only ${pressed} words`);
   return out;
 }
+expected.set('together, the buttons of both words', 'all open the number they show');
+expected.set('together, typing the second word', 'the same as the link, and the first word alone without it');
 expected.set('buttons of the most frequent list', 'all open the number they show');
 expected.set('verses around a verse', 'the ones before and after it in the source');
 expected.set('shading of the letters', 'each letter lies in its own shade');
@@ -256,8 +336,8 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
-  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{r=await (${inside})(T,${JSON.stringify(WORDS)},step)}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
+const served = page.replace(end, () => '\nwindow.T={st,search,together,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
+  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{r=await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},step)}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
 const shown = await new Promise((done, fail) => {
@@ -269,7 +349,8 @@ const shown = await new Promise((done, fail) => {
       watcher.done(); stop(); done(JSON.parse(body));
     });
   }).listen(0, '127.0.0.1', () => {
-    child = spawn(browser, [...flags, '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+    // Chrome ignores changes of the address that come too fast, about 200 in ten seconds. The check makes more than that, a reader never does
+    child = spawn(browser, [...flags, '--disable-ipc-flooding-protection', '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
     watcher.browser(child);
   });
   let child;

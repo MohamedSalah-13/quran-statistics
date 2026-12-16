@@ -27,6 +27,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Letters:** how often each letter occurs, and the verses it occurs in.
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
+- **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Press a word:** press any word in a verse to see its root and how often it occurs, then open all of its verses. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
@@ -37,7 +38,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Excel file:** download every verse of the result, with the count for each surah.
 - **Links:** the address keeps the letter or word, the filters and the spelling, so a copied link opens the same result.
 - **Phone app:** install the page on a phone or a computer, with its own icon. After it is opened once it works without a connection, and with one it shows the latest version.
-- **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale.
+- **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale. The two need not meet in any verse.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 - **Notes and ideas:** the address at the foot of the page, quran@hamzasoftware.com, opens your own mail program with a subject and the link of the result on screen, which you can remove before sending. A button copies the address. The page itself sends nothing.
 
@@ -45,6 +46,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 **New**
 
+- Search for two words together, or a word with a root, and see the verses that contain both.
 - An address for notes and ideas at the foot of the page. It opens your mail program with the link of the result you are looking at.
 - Install the page as an app that works without a connection, and a preview picture when its link is sent.
 - Context around a verse: open the verses before and after any verse of the result, and widen it five verses at a time.
@@ -70,7 +72,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | <img src="docs/screenshots/ar/02-root.png" alt="A root search with its words and chart" width="400"><br>Root search and its chart | <img src="docs/screenshots/ar/03-compare.png" alt="Two words compared on one chart" width="400"><br>Two words on one chart |
 | <img src="docs/screenshots/ar/04-verses.png" alt="Verses with the match shaded, Uthmani text" width="400"><br>Shaded verses, Uthmani text | <img src="docs/screenshots/ar/05-press-word.png" alt="The window shown when a word is pressed" width="400"><br>Pressing a word shows its root |
 | <img src="docs/screenshots/ar/06-context.png" alt="The verses before and after a verse" width="400"><br>Context around a verse | <img src="docs/screenshots/ar/07-top-words.png" alt="The most frequent words of a surah" width="400"><br>Most frequent words of a surah |
-| <img src="docs/screenshots/ar/08-install-notes.png" alt="The foot of the page: installing it as an app, and the address for notes" width="400"><br>Installing the app, and the address for notes | |
+| <img src="docs/screenshots/ar/08-install-notes.png" alt="The foot of the page: installing it as an app, and the address for notes" width="400"><br>Installing the app, and the address for notes | <img src="docs/screenshots/ar/09-together.png" alt="The verses that contain two words, each in its own colour" width="400"><br>Two words in one verse |
 
 ## Tech Stack
 
@@ -127,6 +129,7 @@ python -I build/verify_counts.py source-text/quran-uthmani.txt
 python -I build/verify_filters.py
 python -I build/verify_words.py "رحمة" "رب العالمين"
 python -I build/verify_roots.py رحم قول
+python -I build/verify_pairs.py الصلاة root:زكو
 python -I build/verify_top.py 12
 python -I build/verify_press.py 20:94
 ```

@@ -5,7 +5,7 @@ from openpyxl import load_workbook
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_roots
+import verify_pairs, verify_roots
 UTHMANI, ROOTS = verify_roots.load()
 sys.stdout.reconfigure(encoding='utf-8')
 MEDINAN = {2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 76, 98, 99, 110} | set(range(57, 67))
@@ -35,6 +35,28 @@ def recount(surah, name, facts):
         for i in range(len(w) - len(q) + 1):
             n += w[i:i + len(q)] == q if 'جزءًا من كلمة' not in facts['المقارنة مع'] else q[0] in w[i]
     return n
+def pair_checks(wb, facts, rows, surahs):
+    """Two terms in one verse: every verse, and the number of matches of each term, worked out again by verify_pairs.py."""
+    terms, sides = [], [k for k in facts if k and k.startswith('المطابقة، ')]
+    if len(sides) == 1: sides *= 2
+    for k in sides:
+        name = k[len('المطابقة، '):]
+        terms.append(('root:' if name.startswith('الجذر') else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1])
+    chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
+    bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []
+    for s, a, j, words in verify_pairs.load():
+        both = verify_pairs.together(*terms, words)
+        if both and s in chosen and (a or bas) and (not juz or j == int(juz[1])): want.append((s, a or 'البسملة', len(both[0]), len(both[1])))
+    checks = {
+        'every verse with both, and its two counts': [(r[0], r[2], r[3], r[5]) for r in rows] == want,
+        'matched words are in the verse': all(len(r[k + 1].split('، ')) == r[k] and all(w in r[7] for w in r[k + 1].split('، ')) for r in rows for k in (3, 5)),
+        'headers name the terms': [c.value for c in wb['الآيات'][1]][3:7] == [h + k[len('المطابقة'):] for k in sides for h in ('عدد المرات', 'الكلمات المطابقة')],
+    }
+    for i, t in enumerate(terms, 1):
+        if t.startswith('root:'):
+            words = list(wb['الكلمات %d' % i].iter_rows(min_row=2, values_only=True))
+            checks['word sheet %d adds up' % i] = sum(w[1] for w in words) == sum(r[2 * i + 1] for r in rows)
+    return checks
 bad = 0
 for path in sys.argv[1:]:
     assert zipfile.ZipFile(path).testzip() is None
@@ -43,23 +65,25 @@ for path in sys.argv[1:]:
     source, notice = read('simple' if facts['الرسم'] == 'الإملائي' else 'uthmani')
     rows, surahs = list(verses.iter_rows(min_row=2, values_only=True)), list(per.iter_rows(min_row=2, values_only=True))
     total, count = sum(r[3] for r in rows), sum(1 for r in rows if r[2] != 'البسملة')
+    pair = 'طريقة العد' in facts
     said = re.sub('«.*?»', '', facts['النتيجة'])
     for one, n in (('مرة واحدة', '1'), ('مرتان', '2'), ('آية واحدة', '1'), ('آيتين', '2')): said = said.replace(one, n)
     numbers = [int(x.replace(',', '')) for x in re.findall(r'[\d,]*\d', said)]
     checks = {
         'text is verbatim': all(source[r[0], r[2]] == r[-1] for r in rows),
         'no verse twice, in order': [(r[0], 0 if r[2] == 'البسملة' else r[2]) for r in rows] == sorted({(r[0], 0 if r[2] == 'البسملة' else r[2]) for r in rows}),
-        'totals match the page': numbers == [total, count],
-        'surah sheet adds up': all(sum(r[3] for r in rows if r[0] == s[0]) == s[3] and sum(1 for r in rows if r[0] == s[0] and r[2] != 'البسملة') == s[6] for s in surahs) and sum(s[3] for s in surahs) == total,
+        'totals match the page': numbers[:1] == [count] if pair else numbers == [total, count],
+        'surah sheet adds up': all(sum(1 for r in rows if r[0] == s[0] and r[2] != 'البسملة') == s[3] for s in surahs) and sum(s[3] for s in surahs) == count if pair else all(sum(r[3] for r in rows if r[0] == s[0]) == s[3] and sum(1 for r in rows if r[0] == s[0] and r[2] != 'البسملة') == s[6] for s in surahs) and sum(s[3] for s in surahs) == total,
         'shares': all(abs((s[5] or 0) - (s[3] / s[4] if s[4] else 0)) < 1e-12 for s in surahs),
         'makki or madani': all((s[2] == 'مدنية') == (s[0] in MEDINAN) for s in surahs),
         'copyright notice': facts['مصدر نص القرآن الكريم'] == notice,
     }
+    if pair: checks.update(pair_checks(wb, facts, rows, surahs))
     if len(rows[0]) == 6:
         checks['matched words are in the verse'] = all(len(r[4].split('، ')) == r[3] and all(w in r[5] for w in r[4].split('، ')) for r in rows)
     if len(surahs[0]) == 10: checks['second side recount'] = all(recount(s[0], per['I1'].value[4:], facts) == s[8] and abs(s[9] - s[8] / s[4]) < 1e-12 for s in surahs)
     root = re.match('الجذر «(.+?)»', facts['النتيجة'])
-    if root:
+    if root and not pair:
         places = {}
         for a, b, w in sorted(ROOTS[root[1]]): places.setdefault((a, b), []).append(w)
         mine = [r for r in rows if r[2] != 'البسملة']
@@ -68,7 +92,7 @@ for path in sys.argv[1:]:
         if facts['الرسم'] == 'العثماني': checks['root words'] = all(r[4] == '، '.join(UTHMANI[r[0], r[2]].split(' ')[w - 1] for w in places[r[0], r[2]]) for r in mine)
         words = list(wb['الكلمات'].iter_rows(min_row=2, values_only=True))
         checks['word sheet adds up'] = sum(w[1] for w in words) == total and len({w[0] for w in words}) == len(words)
-    if root or 'الجذر' in facts.get('المقارنة مع', ''): checks['root notice'] = 'Kais Dukes' in facts['مصدر الجذور'] and 'http://corpus.quran.com' in facts['مصدر الجذور']
+    if root or 'الجذر' in facts.get('المقارنة مع', '') or pair and 'الجذر' in facts['النتيجة']: checks['root notice'] = 'Kais Dukes' in facts['مصدر الجذور'] and 'http://corpus.quran.com' in facts['مصدر الجذور']
     m = re.match('حرف الباء', facts['النتيجة'])
     if m: checks['letter recount'] = all(r[-1].count('ب') == r[3] for r in rows) and (len(surahs) < 114 or count == sum(1 for k, t in source.items() if k[1] != 'البسملة' and 'ب' in t))
     if facts['النتيجة'].startswith('حرف الألف') and facts['الهمزة'].startswith('مفصولة'): checks['letter recount'] = all(sum(r[-1].count(c) for c in 'اٱ') == r[3] for r in rows) and total == sum(t.count('ا') + t.count('ٱ') for t in source.values())
