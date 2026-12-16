@@ -319,6 +319,38 @@ async function inside(T, WORDS, PAIRS, step) {
   }
   out['verses around a verse'] = astray || (opened > 150 ? 'the ones before and after it in the source' : `only ${opened} verses`);
 
+  // What a verse gives to the clipboard and to WhatsApp, compared with the lines of the source text. The real clipboard is left alone
+  let spoiled = '', given = 0, copied;
+  for (const scope of ['letter=ض&surah=2', 'word=رحمة&text=uthmani', 'letter=ب&juz=30&basmala=1', 'letter=ب&juz=30&basmala=1&text=uthmani', 'word=الله&and=رب&andmatch=part&text=uthmani']) {
+    step('copying and sending verses, ' + scope);
+    await go('x=5'); await go(scope);
+    navigator.clipboard.writeText = async t => { copied = t; };
+    const text = source(/uthmani/.test(scope) ? 'uthmani' : 'simple'), rows = [...document.querySelectorAll('.aya')];
+    const buttons = rows.map(row => row.querySelectorAll('button')[1]), plain = buttons.map(b => b.textContent).join();
+    const places = () => rows.map(row => [row.offsetHeight, row.querySelector('a').offsetLeft]).join(), before = places();
+    rows.forEach((row, k) => {
+      let e = row; while (!e.matches('.surah')) e = e.previousElementSibling;
+      const name = e.firstChild.data, line = text[T.surahs().find(s => 'سورة ' + s.name === name).n].find(l => l === read(row)) ?? 'not in the source: ', cut = line.indexOf(': ');
+      const label = line.slice(0, cut), right = `﴿${line.slice(cut + 2)}﴾\n[${label === 'البسملة' ? 'البسملة، أول ' + name : name + ': ' + label.slice(4)}]`;
+      copied = ''; buttons[k].click();
+      const link = new URL(row.querySelector('a').href), sent = link.origin + link.pathname === 'https://wa.me/' && link.searchParams.get('text');
+      if (copied !== right) spoiled ||= `${name} ${label} in ${scope} copies ${copied}`;
+      if (sent !== right + '\n\n' + location.origin + '/') spoiled ||= `${name} ${label} in ${scope} sends ${sent}`;
+      given++;
+    });
+    await new Promise(done => setTimeout(done, 50));
+    if (buttons.some(b => b.textContent !== 'تم') || !$('copied').textContent) spoiled ||= 'the button does not say that the verse was copied';
+    if (places() !== before) spoiled ||= 'the row moves when its verse is copied';
+    await new Promise(done => setTimeout(done, 2200));
+    if (buttons.map(b => b.textContent).join() !== plain || $('copied').textContent) spoiled ||= 'the button does not return to what it was';
+    // A browser that refuses: the verse is selected, to be copied by hand
+    navigator.clipboard.writeText = async () => { throw new Error('refused'); };
+    buttons[0].click(); await new Promise(done => setTimeout(done, 50));
+    if (getSelection().toString().trim() !== rows[0].querySelector('p').firstChild.data || buttons[0].textContent !== 'نسخ') spoiled ||= 'a refused copy does not select the verse';
+    getSelection().removeAllRanges(); delete navigator.clipboard.writeText;
+  }
+  out['copying and sending verses'] = spoiled || (given > 150 ? 'the verse of the source, its surah and number' : `only ${given} verses`);
+
   out['pressing words in the verses'] = missed || (pressed > 3000 ? 'each shows itself, opens its number and comes back' : `only ${pressed} words`);
   return out;
 }
@@ -326,6 +358,7 @@ expected.set('together, the buttons of both words', 'all open the number they sh
 expected.set('together, typing the second word', 'the same as the link, and the first word alone without it');
 expected.set('buttons of the most frequent list', 'all open the number they show');
 expected.set('verses around a verse', 'the ones before and after it in the source');
+expected.set('copying and sending verses', 'the verse of the source, its surah and number');
 expected.set('shading of the letters', 'each letter lies in its own shade');
 expected.set('pressing words in the verses', 'each shows itself, opens its number and comes back');
 

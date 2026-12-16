@@ -30,6 +30,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Press a word:** press any word in a verse to see its root and how often it occurs, then open all of its verses. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
+- **Copy and share a verse:** copy any verse of the result with its surah and number, or open WhatsApp with it ready to send.
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
 - **Filters:** by surah, by juz, and by Meccan or Medinan surahs. Filters combine.
 - **Two spellings:** the simple (imlaei) text and the Uthmani text. A word typed in everyday spelling is found in both.
@@ -46,6 +47,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 **New**
 
+- Copy a verse with its surah and number, or send it on WhatsApp.
 - Search for two words together, or a word with a root, and see the verses that contain both.
 - An address for notes and ideas at the foot of the page. It opens your mail program with the link of the result you are looking at.
 - Install the page as an app that works without a connection, and a preview picture when its link is sent.

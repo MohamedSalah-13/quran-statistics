@@ -179,7 +179,7 @@ button{cursor:pointer}
 /* الآيات */
 .surah{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;background:var(--page);border-bottom:2px solid var(--bar);margin:28px 0 0;padding:8px 0 6px;font-size:18px}
 .surah span{font-weight:400;font-size:15px;color:var(--muted)}
-.aya{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+.aya{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
 .aya div{color:var(--muted);font-size:14px;line-height:1.5}
 .aya div b{display:block;color:var(--ink);font-size:16px;font-weight:600}
 .aya p{margin:0;font:400 27px/2.15 var(--mushaf);max-width:38em}
@@ -190,9 +190,12 @@ main{background:var(--page);isolation:isolate}
 #ayat{position:relative;overflow-anchor:none}
 /* آيات السياق قبل الآية وبعدها: خلفية واحدة تجمعها، ونص أهدأ من نص الآية نفسها */
 .aya button,.edge button{padding:3px 0;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
-.aya button:hover,.edge button:hover{color:var(--ink)}
-/* زر السياق في سطر وحده تحت عدد المرات، وإلا التصق بالعدد القصير مثل «مرتان» */
-.aya>div>button{display:block}
+.aya a{color:inherit;padding:3px 0;text-underline-offset:4px}
+.aya button:hover,.edge button:hover,.aya a:hover{color:var(--ink)}
+/* أزرار الآية في سطر وحدها تحت عدد المرات */
+.give{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+/* يقرؤه قارئ الشاشة ولا يظهر */
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .amid,.near,.edge{isolation:isolate;margin-inline:-12px;padding-inline:12px;background:var(--surface)}
 .near p{color:var(--muted)}
 .edge{padding-block:6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
@@ -272,9 +275,14 @@ a{color:inherit}
   .each{flex-direction:row;gap:14px}
   #swap{flex-basis:100%}
   .aya{grid-template-columns:minmax(0,1fr);gap:2px}
-  .aya div{display:flex;justify-content:space-between;align-items:baseline}
+  .aya div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
   .aya p{font-size:24px}
   .aya button,.edge button{min-height:36px}
+  .aya a{padding-block:7px}
+  .aya div>*{flex:none}
+  .give{gap:0 16px}
+  /* مع كلمتين يمتلئ السطر بالعددين، فتنزل الأزرار إلى سطر تحته */
+  .each~.give{flex-basis:100%}
 }
 @media (min-width:861px){.panel{display:flex;flex-direction:column;min-height:0;flex:1}}
 </style>
@@ -353,6 +361,7 @@ a{color:inherit}
     <p class="hint" id="tapHint">اضغط على أي كلمة في الآيات لعرض جذرها.</p>
     <ul class="legend" id="marks" aria-label="ألوان التظليل" hidden></ul>
     <section id="ayat" aria-label="الآيات"></section>
+    <p class="unseen" id="copied" role="status"></p>
     <button class="btn more" id="more" type="button"></button>
   </main>
 </div>
@@ -370,6 +379,7 @@ a{color:inherit}
     <li>عند اختيار جزء تُحسب الآيات الواقعة فيه وحدها، فالبقرة مثلًا موزعة على الأجزاء 1 و2 و3.</li>
     <li>المكي والمدني على التقسيم المشهور في المصاحف: 86 سورة مكية و28 مدنية. وفي بعض السور خلاف، وبعض السور المكية فيها آيات مدنية والعكس.</li>
     <li>زر «السياق» يعرض الآيات التي قبل الآية وبعدها في سورتها، للقراءة فقط: لا تُظلل ولا تدخل في أي عدد.</li>
+    <li>زر «نسخ» ينسخ الآية كما هي معروضة مع اسم السورة ورقم الآية. وزر «واتساب» يفتح التطبيق بالنص نفسه ومعه رابط الصفحة، ولا يُرسل شيء حتى تختار المستلم.</li>
     <li>عند فصل الهمزة تُحسب أ إ آ ؤ ئ ء كلها همزات، ولا تدخل في الألف والواو والياء.</li>
   </ul>
   <h2>كيف يعمل البحث عن كلمة</h2>
@@ -15390,6 +15400,22 @@ function context(k,before,after){
   row.before(...above);row.after(...below);
   around.set(k,{before,after,added:[...above,...below]});
 }
+/* نسخ الآية وإرسالها: النص كما هو معروض دون أي تغيير، ثم اسم السورة ورقم الآية */
+const quote=({s,p})=>'﴿'+p.t+'﴾\n['+(p.a?'سورة '+s.name+': '+p.a:'البسملة، أول سورة '+s.name)+']';
+function give(hit,v,first){
+  const {s,p}=hit,box=el('span','give'),copy=el('button','','نسخ'),send=el('a','','واتساب'),name=(p.a?'الآية '+p.a:'البسملة')+' من سورة '+s.name;
+  copy.type='button';copy.setAttribute('aria-label','نسخ '+name);
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(quote(hit))}catch{getSelection().selectAllChildren(v);return}
+    /* كلمة أقصر وعرض ثابت، فلا يتحرك شيء في الصف */
+    copy.style.minWidth=copy.getBoundingClientRect().width+'px';copy.textContent='تم';$('copied').textContent='نُسخت '+name;
+    setTimeout(()=>{copy.textContent='نسخ';$('copied').textContent=''},2000);
+  };
+  /* يفتح واتساب بالرسالة جاهزة، ولا تُرسل حتى يختار المستخدم المستلم. ومعها رابط الصفحة */
+  send.href='https://wa.me/?text='+encodeURIComponent(quote(hit)+'\n\n'+linkNow().split('#')[0]);
+  send.target='_blank';send.rel='noopener noreferrer';send.setAttribute('aria-label','واتساب، إرسال '+name);
+  box.append(first,copy,send);return box;
+}
 function ayat(from){
   const box=$('ayat'),forms=formsOf(st.letter);
   if(!from){unpeek();box.replaceChildren();around.clear();rows=[]}
@@ -15410,8 +15436,8 @@ function ayat(from){
     };
     const each=el('span',hit.to?'each':'',hit.to?null:times(n));
     if(hit.to)each.append(...st.duo.two.map((x,j)=>{const e=el('span');e.title=label(x);e.append(el('i'),times(j?hit.to.length:n));return e}));
-    ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),each,b);
-    const v=verse(hit,forms);hitOf.set(v,hit);ps.push(v);row.append(ref,v);frag.append(row);
+    ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),each);
+    const v=verse(hit,forms);hitOf.set(v,hit);ref.append(give(hit,v,b));ps.push(v);row.append(ref,v);frag.append(row);
   });
   box.append(frag);shade(ps);
   /* مفتاح الألوان، ويذكر اجتماع اللونين إذا ظهرت كلمة تطابق الاثنتين */
