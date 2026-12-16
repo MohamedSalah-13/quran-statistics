@@ -1,14 +1,26 @@
 # Quran statistics
 
-[العربية](README.ar.md)
+An interactive Arabic web page for letter, word and root statistics of the Holy Quran, in one file that works offline.
 
 [![Check the numbers](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml/badge.svg)](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml)
+[![License](https://img.shields.io/github/license/MohamedSalah-13/quran-statistics)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/MohamedSalah-13/quran-statistics)](https://github.com/MohamedSalah-13/quran-statistics/commits/main)
+![HTML5](https://img.shields.io/badge/HTML5-single_file-E34F26?logo=html5&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-no_libraries-F7DF1E?logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-build-5FA04E?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 
-An interactive Arabic web page for letter and word statistics of the Holy Quran. Pick a letter, or search for a word or its root, to see every verse that contains it, with the match shaded.
+**English** | [العربية](README.ar.md)
+
+<img src="docs/screenshots/ar/01-home.png" alt="The page: letter bars, the most frequent roots and the count of the letter ب" width="800">
 
 **Open the page: <https://quran.hamzasoftware.com/>**
 
-It is a single file, `index.html`. You can also download it and open it in a browser: it needs no server and no internet connection.
+## About
+
+Pick a letter, or search for a word or its root, to see every verse that contains it, with the match shaded. The page counts over the whole Quran or any surah, juz or the Meccan or Medinan surahs, and draws the result on a chart of the 114 surahs.
+
+It is a single file, `index.html`. You can also download it and open it in a browser: it needs no server and no internet connection. The page itself is in Arabic.
 
 ## Features
 
@@ -27,6 +39,36 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 
+## What's New
+
+**New**
+
+- Context around a verse: open the verses before and after any verse of the result, and widen it five verses at a time.
+- Press any word in a verse to see its root and its counts, then open all of its verses.
+- The most frequent roots and words, for the whole Quran or for the surahs, juz or part you chose.
+- Search by root.
+
+**Improved**
+
+- The page moved to its own address: <https://quran.hamzasoftware.com/>.
+- The verses are shown in a Quran font that is part of the page, so they look the same everywhere, even offline.
+- Every push is checked: the numbers the page shows are compared with independent counts.
+
+## Screenshots
+
+| | |
+|---|---|
+| <img src="docs/screenshots/ar/02-root.png" alt="A root search with its words and chart" width="400"><br>Root search and its chart | <img src="docs/screenshots/ar/03-compare.png" alt="Two words compared on one chart" width="400"><br>Two words on one chart |
+| <img src="docs/screenshots/ar/04-verses.png" alt="Verses with the match shaded, Uthmani text" width="400"><br>Shaded verses, Uthmani text | <img src="docs/screenshots/ar/05-press-word.png" alt="The window shown when a word is pressed" width="400"><br>Pressing a word shows its root |
+| <img src="docs/screenshots/ar/06-context.png" alt="The verses before and after a verse" width="400"><br>Context around a verse | <img src="docs/screenshots/ar/07-top-words.png" alt="The most frequent words of a surah" width="400"><br>Most frequent words of a surah |
+
+## Tech Stack
+
+- **Page:** one HTML file with plain JavaScript and CSS, no libraries and no network requests. The texts, the roots and the font are inside it.
+- **Build:** Node.js, no packages.
+- **Checks:** Python 3 scripts that count straight from the texts, and a Node.js script that compares them with the page in headless Chrome or Edge.
+- **CI and hosting:** GitHub Actions runs the checks on every push. The page is served by GitHub Pages.
+
 ## Project layout
 
 | Path | Contents |
@@ -39,6 +81,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
 | `source-font/` | The font of the verses and its licence, unchanged |
+| `docs/screenshots/` | The pictures in this file |
 
 ## Build
 

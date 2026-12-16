@@ -2,13 +2,25 @@
 
 # إحصاء القرآن الكريم
 
-[English](README.md)
+صفحة ويب تفاعلية لإحصاء حروف القرآن الكريم وكلماته وجذورها، في ملف واحد يعمل دون إنترنت.
 
 [![Check the numbers](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml/badge.svg)](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml)
+[![License](https://img.shields.io/github/license/MohamedSalah-13/quran-statistics)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/MohamedSalah-13/quran-statistics)](https://github.com/MohamedSalah-13/quran-statistics/commits/main)
+![HTML5](https://img.shields.io/badge/HTML5-single_file-E34F26?logo=html5&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-no_libraries-F7DF1E?logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-build-5FA04E?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 
-صفحة ويب تفاعلية لإحصاء حروف القرآن الكريم وكلماته. اختر حرفًا، أو ابحث عن كلمة أو جذرها، لترى كل آية ورد فيها مع تظليل المطابق.
+[English](README.md) | **العربية**
+
+<img src="docs/screenshots/ar/01-home.png" alt="الصفحة: أعمدة الحروف، والجذور الأكثر ورودًا، وعدد حرف الباء" width="800">
 
 **افتح الصفحة: <https://quran.hamzasoftware.com/>**
+
+## عن المشروع
+
+اختر حرفًا، أو ابحث عن كلمة أو جذرها، لترى كل آية ورد فيها مع تظليل المطابق. تعد الصفحة في القرآن كله، أو في أي سورة أو جزء، أو في السور المكية أو المدنية، وترسم النتيجة على السور الـ114.
 
 الصفحة ملف واحد هو `index.html`. يمكنك أيضًا تنزيله وفتحه في المتصفح مباشرة، فهو لا يحتاج إلى خادم ولا إلى إنترنت.
 
@@ -29,6 +41,36 @@
 - **المقارنة:** أضف حرفًا أو كلمة ثانية إلى الرسم نفسه، الأول فوق الخط والثاني تحته بمقياس واحد.
 - **قواعد العد:** ضم الهمزات أو فصلها، واحتساب البسملة في أوائل السور أو تركها. القواعد كلها مكتوبة أسفل الصفحة.
 
+## الجديد
+
+**مزايا جديدة**
+
+- سياق الآية: اعرض الآيات التي قبل أي آية في النتيجة وبعدها، ووسّعه خمس آيات في كل مرة.
+- اضغط على أي كلمة في آية لترى جذرها وأعداده، ثم اعرض كل آياته.
+- الجذور والكلمات الأكثر ورودًا، في القرآن كله أو فيما اخترته من سور أو أجزاء.
+- البحث بالجذر.
+
+**تحسينات**
+
+- انتقلت الصفحة إلى عنوانها الخاص: <https://quran.hamzasoftware.com/>.
+- تظهر الآيات بخط قرآني موجود داخل الصفحة، فيبقى شكلها واحدًا في كل مكان حتى دون إنترنت.
+- يُفحص كل رفع: تُقارن الأرقام التي تعرضها الصفحة بأعداد محسوبة بطريقة مستقلة.
+
+## صور من الصفحة
+
+| | |
+|---|---|
+| <img src="docs/screenshots/ar/02-root.png" alt="البحث بجذر مع كلماته ورسمه البياني" width="400"><br>البحث بالجذر ورسمه البياني | <img src="docs/screenshots/ar/03-compare.png" alt="مقارنة كلمتين على رسم واحد" width="400"><br>كلمتان على رسم واحد |
+| <img src="docs/screenshots/ar/04-verses.png" alt="آيات مظلل فيها المطابق بالرسم العثماني" width="400"><br>تظليل المطابق بالرسم العثماني | <img src="docs/screenshots/ar/05-press-word.png" alt="النافذة التي تظهر عند الضغط على كلمة" width="400"><br>الضغط على كلمة يعرض جذرها |
+| <img src="docs/screenshots/ar/06-context.png" alt="الآيات التي قبل الآية وبعدها" width="400"><br>سياق الآية | <img src="docs/screenshots/ar/07-top-words.png" alt="الكلمات الأكثر ورودًا في سورة" width="400"><br>الكلمات الأكثر ورودًا في سورة |
+
+## التقنيات المستخدمة
+
+- **الصفحة:** ملف HTML واحد بلغة JavaScript وتنسيق CSS، دون مكتبات ودون أي طلب من الشبكة. النصوص والجذور والخط كلها داخله.
+- **البناء:** Node.js دون أي حزم.
+- **الفحص:** ملفات Python 3 تعد من النصوص مباشرة، وملف Node.js يقارن أعدادها بالصفحة في Chrome أو Edge دون واجهة.
+- **الفحص الآلي والاستضافة:** يشغّل GitHub Actions الفحص عند كل رفع، وتُنشر الصفحة على GitHub Pages.
+
 ## محتويات المشروع
 
 | المسار | المحتوى |
@@ -41,6 +83,7 @@
 | `build/verify_*.py` | فحوص مستقلة للنصين وللأعداد |
 | `source-text/` | نصا Tanzil وملف Quranic Arabic Corpus دون تغيير |
 | `source-font/` | خط الآيات ورخصته دون تغيير |
+| `docs/screenshots/` | الصور المعروضة في هذا الملف |
 
 ## البناء
 
