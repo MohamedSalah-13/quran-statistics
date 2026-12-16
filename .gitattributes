@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# The Tanzil texts must stay byte for byte as published
+source-text/*.txt -text

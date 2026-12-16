@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حروف القرآن الكريم وكلماته</title>
+<meta name="description" content="اختر حرفًا أو ابحث عن كلمة لترى كل آية وردت فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<style>
+:root{
+  --page:#f3f5fa; --surface:#fff; --ink:#1b2140; --muted:#565e7c; --line:#d6dcea;
+  --night:#17254f; --night-ink:#eef1fa; --night-muted:#aab5d8; --gold:#e8bd5a; --gold-dim:#6f6a63;
+  --mark:#ffe391; --mark-ink:#a81717; --bar:#3e5ca8; --bar-off:#c3cce2; --pick:#e3e9f7; --blend:lighten;
+  --ui:"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,system-ui,sans-serif;
+  --mushaf:"KFGQPC HAFS Uthmanic Script","Amiri Quran",Amiri,"Scheherazade New","Traditional Arabic","Sakkal Majalla","Noto Naskh Arabic","Geeza Pro",serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#0f1731; --surface:#16203f; --ink:#eef0f8; --muted:#a6afcc; --line:#2b3862;
+  --night:#0a1024; --gold-dim:#57534f;
+  --mark:#5d4812; --mark-ink:#ffdc85; --bar:#8aa4e8; --bar-off:#324070; --pick:#22305c; --blend:darken;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--ui)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:24px}
+
+/* الحروف: كل مفتاح عمود يمثل عدد مرات وروده */
+.band{background:var(--night);color:var(--night-ink);padding-block:28px 20px}
+.band h1{font-size:30px;line-height:1.3;font-weight:700;margin:0}
+.band p{margin:4px 0 20px;color:var(--night-muted)}
+.top{display:flex;gap:16px 40px;justify-content:space-between;align-items:flex-start}
+.ask{display:flex;flex:0 0 360px}
+.ask input{flex:1;min-width:0;min-height:46px;padding:8px 14px;border:0;border-radius:0 6px 6px 0;background:#fff;color:#1b2140;font-size:18px}
+.ask input::placeholder{color:#565e7c;opacity:1}
+.ask button{border:0;border-radius:6px 0 0 6px;background:var(--gold);color:#17254f;font-weight:600;padding:0 20px}
+.keys{display:grid;grid-template-columns:repeat(28,minmax(0,1fr)) 10px repeat(3,minmax(0,1fr));gap:4px}
+.keys .gap{display:block}
+.key{--h:88px;display:grid;grid-template-rows:var(--h) auto;justify-items:center;padding:6px 0 4px;border:0;border-radius:6px;background:none;color:var(--night-ink)}
+.key span{align-self:end;width:14px;min-height:2px;background:var(--gold-dim);border-radius:3px 3px 0 0}
+.key b{font:400 27px/1.5 var(--mushaf)}
+.key:hover{background:#ffffff14}
+.key:hover span{background:var(--gold)}
+.key[aria-pressed=true]{background:#ffffff1f}
+.key[aria-pressed=true] span{background:var(--gold)}
+.key[aria-pressed=true] b{color:var(--gold)}
+
+.cols{display:grid;grid-template-columns:264px minmax(0,1fr);gap:40px;padding-block:28px 48px}
+
+/* السور */
+.side{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;max-height:calc(100vh - 32px);min-height:320px}
+.side h2{font-size:18px;margin:0 0 10px}
+.open{display:none}
+.quick{display:flex;gap:8px;margin-bottom:8px}
+.quick select{flex:1;min-width:0}
+.place{margin-bottom:8px}
+.place .btn{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;min-height:38px}
+.btn:hover{border-color:var(--bar)}
+.btn[aria-pressed=true]{background:var(--pick);border-color:var(--bar)}
+.find{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;min-height:40px;margin-bottom:8px}
+.find::placeholder{color:var(--muted);opacity:1}
+.list{overflow:auto;border-block:1px solid var(--line);margin:0;padding:0;list-style:none;flex:1;min-height:120px;overscroll-behavior:contain}
+.list label{display:grid;grid-template-columns:18px 28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;cursor:pointer}
+.list label:hover{background:var(--pick)}
+.list input{width:16px;height:16px;margin:0;accent-color:var(--bar)}
+.list small{color:var(--muted);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.rules{border:0;padding:12px 0 0;margin:0}
+.rules legend{padding:0;float:right;width:100%;font-weight:600;margin-bottom:4px}
+.rules label{display:flex;gap:8px;align-items:baseline;padding:3px 0;clear:both;cursor:pointer}
+.rules input{accent-color:var(--bar);width:16px;height:16px;flex:none;position:relative;top:2px}
+
+/* النتيجة */
+.result{display:flex;gap:22px;align-items:center;scroll-margin-top:16px}
+.initial{font:400 84px/1.35 var(--mushaf);color:var(--mark-ink);background:var(--mark);min-width:112px;padding-inline:16px;text-align:center;border-radius:6px}
+.result h2{font-size:28px;line-height:1.4;margin:0}
+.result .seg{margin-inline-start:auto;flex:none}
+.result p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+
+.words{margin-top:16px}
+.words p{margin:10px 0 0;max-width:75ch}
+.words p:empty{display:none}
+#note{color:var(--muted)}
+
+.dist{margin:28px 0 12px}
+.dist header{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.dist h3{font-size:18px;margin:0}
+.seg{display:flex}
+.seg .btn{border-radius:0;margin-inline-start:-1px}
+.seg .btn:first-child{border-start-start-radius:6px;border-end-start-radius:6px;margin:0}
+.seg .btn:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
+.seg .btn[aria-pressed=true]{position:relative}
+.plot{position:relative;margin-top:8px}
+.plot svg{display:block;width:100%;height:200px;cursor:pointer;touch-action:pan-y}
+.plot text{font:12px var(--ui);fill:var(--muted)}
+.plot .top{fill:var(--ink);font-size:13px}
+.plot line{stroke:var(--line)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--night);color:var(--night-ink);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.5;white-space:nowrap}
+.hint{color:var(--muted);font-size:14px;margin:2px 0 0}
+
+/* الآيات */
+.surah{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;background:var(--page);border-bottom:2px solid var(--bar);margin:28px 0 0;padding:8px 0 6px;font-size:18px}
+.surah span{font-weight:400;font-size:15px;color:var(--muted)}
+.aya{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+.aya div{color:var(--muted);font-size:14px;line-height:1.5}
+.aya div b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.aya p{margin:0;font:400 31px/2.05 var(--mushaf);max-width:34em}
+/* التظليل طبقتان منفصلتان عن النص: لون خلف الحرف، وصبغة فوقه. النص نفسه لا يُقسّم حتى لا يختل رسمه */
+main{background:var(--page);isolation:isolate}
+.aya p{position:relative}
+.wash,.tint{position:absolute;pointer-events:none}
+.wash{background:var(--mark);z-index:-1}
+.tint{background:var(--mark-ink);mix-blend-mode:var(--blend)}
+.more{display:block;margin:24px auto 0;padding:10px 24px}
+
+footer{border-top:1px solid var(--line);padding-block:24px 40px}
+footer h2{font-size:18px;margin:0 0 8px}
+footer ul+h2{margin-top:24px}
+footer ul{margin:0;padding-inline-start:20px;max-width:75ch}
+footer p{max-width:75ch;margin:16px 0 0;color:var(--muted)}
+a{color:inherit}
+
+@media (max-width:860px){
+  .wrap{padding-inline:16px}
+  .band{padding-block:20px 12px}
+  .band h1{font-size:24px}
+  .band p{margin-bottom:0}
+  .top{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:12px}
+  .ask{flex:none}
+  .keys{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .keys .gap{display:none}
+  .key{--h:24px;padding:4px 0 0}
+  .key span{width:18px}
+  .key b{font-size:24px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}
+  .side{position:static;max-height:none;min-height:0}
+  .side h2{display:none}
+  .open{display:flex;justify-content:space-between;width:100%;text-align:start;min-height:44px;align-items:center}
+  .panel{display:none;padding-top:12px}
+  .side.on .panel{display:block}
+  .list{max-height:45vh}
+  .list label{padding-block:10px}
+  .rules label{padding-block:8px}
+  .result{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px}
+  .result .seg{grid-column:1/-1;margin:0}
+  .result .seg .btn{flex:1}
+  .initial{font-size:56px;min-width:76px;padding-inline:8px}
+  .result h2{font-size:21px}
+  .plot svg{height:170px}
+  .aya{grid-template-columns:minmax(0,1fr);gap:2px}
+  .aya div{display:flex;justify-content:space-between;align-items:baseline}
+  .aya p{font-size:27px}
+}
+@media (min-width:861px){.panel{display:flex;flex-direction:column;min-height:0;flex:1}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>حروف القرآن الكريم وكلماته</h1>
+    <p>اختر حرفًا أو ابحث عن كلمة لترى آياتها. طول العمود فوق الحرف يمثل عدد مرات وروده في السور المختارة.</p></div>
+    <form class="ask" id="ask" role="search"><input id="word" type="search" placeholder="كلمة أو عبارة، مثل: رحمة" aria-label="ابحث عن كلمة أو عبارة في القرآن الكريم" autocomplete="off" enterkeyhint="search"><button type="submit">ابحث</button></form>
+  </div>
+  <div class="keys" id="keys" role="group" aria-label="الحروف"></div>
+</div></div>
+
+<div class="wrap cols">
+  <aside class="side" id="side" aria-label="اختيار السور وقواعد العد">
+    <h2>السور</h2>
+    <button class="btn open" id="open" type="button" aria-expanded="false" aria-controls="panel"><span id="openText"></span><span id="openAct">تغيير</span></button>
+    <div class="panel" id="panel">
+      <div class="quick"><button class="btn" id="all" type="button">القرآن كله</button><select class="btn" id="juz" aria-label="الجزء"><option value="0">كل الأجزاء</option></select></div>
+      <div class="seg place" role="group" aria-label="مكان النزول"><button class="btn" data-place="" type="button">الكل</button><button class="btn" data-place="مكية" type="button">مكية</button><button class="btn" data-place="مدنية" type="button">مدنية</button></div>
+      <input class="find" id="find" type="search" placeholder="اسم السورة أو رقمها" aria-label="ابحث عن سورة بالاسم أو الرقم">
+      <ul class="list" id="list"></ul>
+      <fieldset class="rules"><legend>قواعد العد</legend>
+        <label><input type="checkbox" id="ham" checked>ضم الهمزة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)</label>
+        <label><input type="checkbox" id="bas">احتساب البسملة في أوائل السور</label>
+      </fieldset>
+    </div>
+  </aside>
+
+  <main>
+    <section class="result" id="result">
+      <div class="initial" id="initial" aria-hidden="true"></div>
+      <div aria-live="polite"><h2 id="line1"></h2><p id="line2"></p></div>
+      <div class="seg" role="group" aria-label="رسم النص"><button class="btn" id="simple" type="button">الرسم الإملائي</button><button class="btn" id="uthmani" type="button">الرسم العثماني</button></div>
+    </section>
+
+    <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
+      <div class="seg" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button></div>
+      <p id="note"></p>
+      <p id="forms"></p>
+    </section>
+
+    <section class="dist" id="dist">
+      <header><h3 id="distTitle"></h3>
+        <div class="seg" role="group" aria-label="وحدة القياس"><button class="btn" id="byCount" type="button">العدد</button><button class="btn" id="byRate" type="button">النسبة من حروف السورة</button></div>
+      </header>
+      <div class="plot" id="plot"><svg id="svg" role="img"></svg><div class="tip" id="tip" hidden></div></div>
+      <p class="hint">اضغط على عمود لعرض آيات سورته وحدها. الأعداد كلها مكتوبة بجانب أسماء السور في القائمة.</p>
+    </section>
+
+    <section id="ayat" aria-label="الآيات"></section>
+    <button class="btn more" id="more" type="button"></button>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <h2>كيف تُحسب الأرقام</h2>
+  <ul>
+    <li>الأعداد تختلف بين الرسمين. مجموع الحروف دون البسملات الافتتاحية 330,709 في الإملائي و326,159 في العثماني.</li>
+    <li>الحرف المشدد يُحسب حرفًا واحدًا، والحركات والتنوين لا تُحسب.</li>
+    <li>الحروف الصغيرة لا تُحسب: الألف الخنجرية في «الرَّحْمَٰن»، والواو والياء الصغيرتان بعد الهاء في العثماني. لذلك يقل عدد الألف كثيرًا في العثماني.</li>
+    <li>التاء المربوطة والألف المقصورة حرفان مستقلان عن التاء والألف.</li>
+    <li>الياء الأخيرة تُكتب في العثماني دون نقطتين، كما في «فِى»، وتُحسب ياءً. أما ما يُنطق ألفًا، كما في «عَلَىٰ»، فيُحسب ألفًا مقصورة.</li>
+    <li>همزة الوصل «ٱ» تُحسب ألفًا، والهمزة المكتوبة بلا كرسي في العثماني تُحسب همزة على السطر، وعددها 773.</li>
+    <li>البسملة آية من الفاتحة فتُحسب فيها دائمًا. أما في أوائل السور الأخرى فتُحسب إذا فعّلت خيارها، ولا تدخل في عدد الآيات.</li>
+    <li>عند اختيار جزء تُحسب الآيات الواقعة فيه وحدها، فالبقرة مثلًا موزعة على الأجزاء 1 و2 و3.</li>
+    <li>المكي والمدني على التقسيم المشهور في المصاحف: 86 سورة مكية و28 مدنية. وفي بعض السور خلاف، وبعض السور المكية فيها آيات مدنية والعكس.</li>
+    <li>عند فصل الهمزة تُحسب أ إ آ ؤ ئ ء كلها همزات، ولا تدخل في الألف والواو والياء.</li>
+  </ul>
+  <h2>كيف يعمل البحث عن كلمة</h2>
+  <ul>
+    <li>اكتب الكلمة بالإملاء المعتاد، مثل «الصلاة»، حتى مع عرض الرسم العثماني. لذلك لا يتغير العدد عند تبديل الرسم.</li>
+    <li>لا يلزم التشكيل. والكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها، مثل «مَلِك» و«مُلْك».</li>
+    <li>«كلمة كاملة» لا تشمل ما اتصل به حرف، مثل «والكتاب» عند البحث عن «الكتاب». أما «جزء من كلمة» فتشمله.</li>
+    <li>«لِلَّه» تُكتب بلا ألف، فلا تظهر عند البحث عن «الله». ابحث عن «لله» جزءًا من كلمة لتشمل الصورتين، مع كلمات قليلة أخرى مثل «اللهم».</li>
+    <li>إذا لم ترد الكلمة كما كتبتها، يتجاهل البحث الفرق بين أ إ آ ا، وبين ى ي، وبين ة ه، ويخبرك بذلك.</li>
+  </ul>
+  <p>نص القرآن الكريم من <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، بنسختيه الإملائية والعثمانية 1.1، منقول دون تغيير بترخيص <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0</a>.</p>
+</div></footer>
+
+<script type="text/plain" id="text-simple">/*SIMPLE_TEXT*/</script>
+<script type="text/plain" id="text-uthmani">/*UTHMANI_TEXT*/</script>
+<script>
+(function(){
+'use strict';
+const NAMES='الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس'.split(',');
+const MADANI=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+/* أول كل جزء: [السورة، الآية]، والأخير حد النهاية */
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1],[115,1]].map(([s,a])=>s*1000+a);
+const LETTERS='ا الألف,ب الباء,ت التاء,ث الثاء,ج الجيم,ح الحاء,خ الخاء,د الدال,ذ الذال,ر الراء,ز الزاي,س السين,ش الشين,ص الصاد,ض الضاد,ط الطاء,ظ الظاء,ع العين,غ الغين,ف الفاء,ق القاف,ك الكاف,ل اللام,م الميم,ن النون,ه الهاء,و الواو,ي الياء,ة التاء المربوطة,ى الألف المقصورة,ء الهمزة'.split(',').map(x=>({c:x[0],name:x.slice(2)}));
+const JOINED={'ا':'اأإآ','و':'وؤ','ي':'يئ'}, SPLIT={'ء':'ءأإآؤئ'};
+const BASE=0x621, SPAN=0x64a-BASE+1, PAGE=60, NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const isLetter=c=>c>=0x621&&c<=0x63a||c>=0x641&&c<=0x64a;
+const isMark=ch=>/\p{M}/u.test(ch);
+const fmt=n=>n.toLocaleString('en-US');
+const pct=x=>(x<10?Math.round(x*100)/100:Math.round(x*10)/10)+'%';
+const rules=new Intl.PluralRules('ar');
+const say=(n,one,two,few,many)=>{const r=rules.select(n);return r==='one'?one:r==='two'?two:fmt(n)+' '+(r==='few'?few:many)};
+const times=n=>say(n,'مرة واحدة','مرتان','مرات','مرة');
+const verses=n=>say(n,'آية واحدة','آيتين','آيات','آية');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+/* نص بطول الآية نفسه: في موضع كل حرف محسوب الحرفُ الذي يُعد به، وفي غيره مسافة */
+const VOWELS=/[\u064b-\u0652]/;
+function isYaa(t,i){
+  let after='',before='';
+  for(let j=i+1;j<t.length&&isMark(t[j]);j++)after+=t[j];
+  for(let j=i-1;j>=0&&isMark(t[j]);j--)before+=t[j];
+  return VOWELS.test(after)||!after.includes('\u0670')&&!/[\u064e\u064b]/.test(before);
+}
+function classify(t,uthmani){
+  let k='';
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    k+=c==='ٱ'?'ا':c==='\u0654'?'ء':c==='ى'&&uthmani&&isYaa(t,i)?'ي':isLetter(c.charCodeAt(0))?c:' ';
+  }
+  return k;
+}
+/* كل سورة: قائمة مقاطع {a: رقم الآية، 0 للبسملة الافتتاحية، t: النص، k: حروفه المحسوبة} مع جدول أعداد الحروف */
+const tally=(k,into)=>{for(let i=0;i<k.length;i++)if(k[i]!==' ')into[k.charCodeAt(i)-BASE]++};
+const parsed={};
+function load(kind){
+  if(parsed[kind])return parsed[kind];
+  const out=NAMES.map((name,i)=>({n:i+1,name,parts:[],aya:new Uint32Array(SPAN),bas:new Uint32Array(SPAN),verses:0}));
+  const add=(s,a,t)=>{const k=classify(t,kind==='uthmani');s.parts.push({a,t,k,o:s.n*1000+(a||1)});tally(k,a?s.aya:s.bas)};
+  $('text-'+kind).textContent.split('\n').forEach(line=>{
+    const m=/^(\d+)\|(\d+)\|(.+)$/.exec(line);if(!m)return;
+    const s=out[m[1]-1],a=+m[2];let t=m[3];
+    if(a===1&&s.n!==1&&s.n!==9){const w=t.split(' ');add(s,0,w.slice(0,4).join(' '));t=w.slice(4).join(' ')}
+    add(s,a,t);s.verses++;
+  });
+  return parsed[kind]=out;
+}
+let kind='simple',surahs=load(kind);
+
+/* يربط كلمات الآية بين الرسمين، فبعضها منفصل في الإملائي متصل في العثماني مثل «يا أيها». الناتج [من، إلى، من، إلى] */
+const bone=w=>w.replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ت').replace(/[^ب-غف-ي]/g,'');
+function far(a,b){
+  if(a===b)return 0;
+  let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){let d=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const t=row[j];row[j]=Math.min(t+1,row[j-1]+1,d+(a[i-1]!==b[j-1]));d=t}}
+  return row[b.length];
+}
+function align(ws,wu){
+  const a=ws.map(bone),b=wu.map(bone);
+  if(a.length===b.length&&a.every((x,i)=>x===b[i]))return ws.map((_,i)=>[i,i+1,i,i+1]);
+  const n=a.length,m=b.length,best=Array.from({length:n+1},()=>Array(m+1).fill(null));best[0][0]={c:0};
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const at=best[i][j];if(!at)continue;
+    for(const [x,y] of [[1,1],[2,1],[1,2],[3,1],[1,3]]){if(i+x>n||j+y>m)continue;
+      const c=at.c+far(a.slice(i,i+x).join(''),b.slice(j,j+y).join(''))+(x+y-2)*.6,to=best[i+x][j+y];
+      if(!to||c<to.c)best[i+x][j+y]={c,i,j}}}
+  const out=[];for(let i=n,j=m;i||j;){const p=best[i][j];out.unshift([p.i,i,p.j,j]);i=p.i;j=p.j}
+  return out;
+}
+
+/* البحث عن كلمة: تُجرب الكتابة كما هي أولًا، ثم كتابات أقرب فأقرب حتى ترد الكلمة */
+const exact=t=>t.replace(/\u0654/g,'ء').replace(/[\u0640\u06e5\u06e6]|(?!\u0670)\p{M}/gu,'').replace(/ٱ/g,'ا');
+const bare=t=>exact(t).replace(/\u0670/g,'');
+const loose=t=>bare(t).replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئى]/g,'ي').replace(/ة/g,'ه');
+const spoken=t=>loose(exact(t).replace(/\u0670/g,'ا'));
+const LOOSE='لم ترد بهذه الكتابة تمامًا، فعُرضت الكلمات التي تطابقها مع تجاهل الفرق بين أ إ آ ا، وبين ى ي، وبين ة ه.';
+const LEVELS=[{src:'simple',key:bare,note:''},{src:'simple',key:loose,note:LOOSE},{src:'uthmani',key:bare,note:'وردت بهذه الكتابة في الرسم العثماني.'},{src:'simple',key:spoken,note:LOOSE}];
+const DAGGER=[{src:'simple',key:exact,note:''},{src:'uthmani',key:exact,note:''}];
+const clean=t=>t.normalize('NFC').replace(/ی/g,'ي').replace(/ک/g,'ك').replace(/[^\u0621-\u065f\u0670\u0671\u06d6-\u06ed]+/g,' ').split(' ').filter(w=>bare(w)).join(' ');
+function lines({src,key}){
+  return key[src]||(key[src]=load(src).map(s=>s.parts.map(p=>' '+key(p.t)+' ')));
+}
+/* لكل سورة ولكل مقطع منها: مواضع المطابقة بأرقام الكلمات [من، إلى] */
+function scan(level,q,whole){
+  const k=level.key(q),len=k.split(' ').length,pat=whole?' '+k+' ':k;let n=0;
+  const found=lines(level).map(list=>list.map(line=>{
+    const out=[];let i=line.indexOf(pat),from=0,w=-1;
+    for(;i>=0;i=line.indexOf(pat,i+1)){
+      const at=whole?i+1:i;for(;from<at;from++)if(line[from]===' ')w++;
+      if(!out.length||out[out.length-1][0]!==w)out.push([w,w+len]);
+    }
+    n+=out.length;return out;
+  }));
+  return {level,found,n};
+}
+function search(text){
+  const q=clean(text);if(!q)return null;
+  const levels=q.includes('\u0670')?[...DAGGER,...LEVELS]:LEVELS;
+  const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
+  const whole=first(true),part=whole.n?scan(whole.level,q,false):first(false);
+  return {q,whole,part,asPart:part.n>0&&(st.part||!whole.n)};
+}
+const result=()=>st.word&&(st.word.asPart?st.word.part:st.word.whole);
+
+const st={letter:LETTERS[1],word:null,part:false,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
+const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];
+const formsOf=l=>($('ham').checked?JOINED[l.c]:SPLIT[l.c])||l.c;
+const nameOf=l=>l.c==='ء'&&$('ham').checked?'الهمزة على السطر':l.name;
+/* أعداد حروف السورة، أو ما يقع منها في الجزء المختار */
+const cut=new Map();
+function tables(s){
+  if(!st.juz)return s;
+  const id=kind+st.juz+'/'+s.n;
+  if(!cut.has(id)){const c={aya:new Uint32Array(SPAN),bas:new Uint32Array(SPAN),verses:0};
+    for(const p of s.parts)if(inJuz(p)){tally(p.k,p.a?c.aya:c.bas);if(p.a)c.verses++}cut.set(id,c)}
+  return cut.get(id);
+}
+const count=(s,forms)=>{const t=tables(s);let n=0;for(const f of forms){const i=f.charCodeAt(0)-BASE;n+=t.aya[i]+($('bas').checked?t.bas[i]:0)}return n};
+const size=s=>{const t=tables(s);let n=0;for(let i=0;i<SPAN;i++)n+=t.aya[i]+($('bas').checked?t.bas[i]:0);return n};
+const fits=s=>(!st.place||(st.place==='مدنية')===MADANI.has(s.n))&&(!st.juz||s.parts.some(inJuz));
+const chosen=()=>surahs.filter(s=>fits(s)&&(!st.sel.size||st.sel.has(s.n)));
+const counted=p=>(p.a||$('bas').checked)&&inJuz(p);
+const matches=(s,r)=>r.found[s.n-1].reduce((n,x,i)=>n+(counted(s.parts[i])?x.length:0),0);
+const wordCount=s=>load('simple')[s.n-1].parts.reduce((n,p)=>n+(counted(p)?p.t.split(' ').length:0),0);
+/* العدد والمجموع لما هو معروض الآن: حرف أو كلمة */
+const countNow=s=>st.word?matches(s,result()):count(s,formsOf(st.letter));
+const sizeNow=s=>st.word?wordCount(s):size(s);
+const inText=(k,forms)=>{let n=0;for(const ch of k)if(forms.includes(ch))n++;return n};
+
+/* لوحة الحروف */
+const keys=LETTERS.map((l,i)=>{
+  if(i===28)$('keys').append(el('i','gap'));
+  const b=el('button','key');b.type='button';b.append(el('span'),el('b','',l.c));
+  b.onclick=()=>{st.letter=l;st.word=null;$('word').value='';refresh()};$('keys').append(b);return b;
+});
+/* قائمة السور */
+const plain=t=>t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْ]/g,'').trim();
+const items=surahs.map(s=>{
+  const li=el('li'),lab=el('label'),box=el('input'),num=el('small','num');box.type='checkbox';
+  box.onchange=()=>{box.checked?st.sel.add(s.n):st.sel.delete(s.n);refresh()};
+  lab.append(box,el('small','num',s.n),el('span','',s.name),num);li.append(lab);$('list').append(li);
+  return {li,box,num,key:plain(s.name)};
+});
+const sift=()=>{const q=plain($('find').value);items.forEach((it,i)=>{it.li.hidden=!fits(surahs[i])||!!q&&!(it.key.includes(q)||String(i+1)===q)})};
+$('find').oninput=sift;
+const places=[...document.querySelectorAll('[data-place]')];
+JUZ.slice(0,30).forEach((o,i)=>{const b=JUZ[i+1],at=k=>NAMES[Math.floor(k/1000)-1]+' '+k%1000;
+  const end=b%1000>1?at(b-1):NAMES[Math.floor(b/1000)-2]+' '+surahs[Math.floor(b/1000)-2].verses;
+  const op=el('option','','الجزء '+(i+1)+': '+at(o)+' – '+end);op.value=i+1;$('juz').append(op)});
+/* عند تغيير التصفية تُلغى السور المختارة التي تقع خارجها */
+const narrow=()=>{for(const n of [...st.sel])if(!fits(surahs[n-1]))st.sel.delete(n);$('list').scrollTop=0;refresh()};
+$('juz').onchange=()=>{st.juz=+$('juz').value;narrow()};
+places.forEach(b=>{b.onclick=()=>{st.place=b.dataset.place;narrow()}});
+$('all').onclick=()=>{st.sel.clear();st.juz=0;st.place='';refresh()};
+$('open').onclick=()=>{const on=$('side').classList.toggle('on');$('open').setAttribute('aria-expanded',on);$('openAct').textContent=on?'إغلاق':'تغيير'};
+$('ham').onchange=$('bas').onchange=()=>refresh();
+for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);refresh()};
+let wait=0;
+const ask=()=>{clearTimeout(wait);st.word=search($('word').value);refresh()};
+$('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
+$('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){$('word').blur();$('result').scrollIntoView()}};
+$('whole').onclick=()=>{st.part=st.word.asPart=false;refresh()};
+$('part').onclick=()=>{st.part=st.word.asPart=true;refresh()};
+$('byCount').onclick=()=>{st.rate=false;numbers()};
+$('byRate').onclick=()=>{st.rate=true;numbers()};
+$('more').onclick=()=>{const from=st.shown;st.shown+=PAGE;ayat(from)};
+
+const filtered=()=>st.sel.size||st.juz||st.place;
+function scopeText(){
+  const juz=st.juz?'الجزء '+st.juz:'';
+  if(st.sel.size)return (st.sel.size===1?'سورة '+surahs[[...st.sel][0]-1].name:say(st.sel.size,'','سورتين مختارتين','سور مختارة','سورة مختارة'))+(juz?' ضمن '+juz:'');
+  if(st.place)return 'السور ال'+st.place+(juz?' ضمن '+juz:'');
+  return juz||'القرآن الكريم كله';
+}
+
+let hits=[];
+function refresh(){
+  const forms=formsOf(st.letter),list=chosen(),r=result();
+  hits=[];let total=0,all=0,allV=0,hitV=0;
+  for(const s of list){
+    allV+=tables(s).verses;all+=sizeNow(s);total+=countNow(s);
+    s.parts.forEach((p,i)=>{if(!counted(p))return;const at=r?r.found[s.n-1][i]:null,n=r?at.length:inText(p.k,forms);if(n){hits.push({s,p,i,n,at});if(p.a)hitV++}});
+  }
+  const per=LETTERS.map(l=>{const f=formsOf(l);let n=0;for(const s of list)n+=count(s,f);return n}),top=Math.max(...per);
+  keys.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',!st.word&&LETTERS[i]===st.letter);
+    b.setAttribute('aria-label',nameOf(LETTERS[i])+'، '+(per[i]?times(per[i]):'لم يرد'));
+    b.title=nameOf(LETTERS[i])+': '+fmt(per[i]);
+    b.firstChild.style.height=(top?per[i]/top*100:0)+'%';
+  });
+  $('initial').textContent=st.letter.c;$('initial').hidden=!!st.word;
+  for(const id of ['simple','uthmani'])$(id).setAttribute('aria-pressed',id===kind);
+  const w=st.word,who=w?(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»':({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter);
+  const spelling=kind==='simple'?' بالرسم الإملائي':' بالرسم العثماني';
+  if(total){
+    $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?w.q.includes(' ')?'تظهر في ':'تمثل '+pct(total/all*100)+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+  }else{
+    $('line1').textContent=who+(w?': لم ترد في ':': لم يرد في ')+scopeText().replace(' كله','');
+    const out=w?r.n:0;
+    $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?'وردت في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
+  }
+  wordBar(list);
+  items.forEach((it,i)=>{it.box.checked=st.sel.has(i+1)});
+  $('all').setAttribute('aria-pressed',!filtered());
+  $('juz').value=st.juz;
+  places.forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===st.place));
+  $('openText').textContent='النطاق: '+(filtered()?scopeText():'القرآن كله');
+  sift();
+  numbers();
+  st.shown=PAGE;ayat(0);
+  if($('result').getBoundingClientRect().top<0)$('result').scrollIntoView();
+}
+
+/* خيارات البحث عن الكلمة والكلمات التي طابقته */
+function wordBar(list){
+  const w=st.word,r=result();$('words').hidden=!w||!w.part.n;if($('words').hidden)return;
+  const sum=x=>list.reduce((n,s)=>n+matches(s,x),0),phrase=w.q.includes(' ');
+  $('whole').textContent=(phrase?'عبارة كاملة: ':'كلمة كاملة: ')+fmt(sum(w.whole));
+  $('part').textContent=(phrase?'مع حروف متصلة: ':'جزء من كلمة: ')+fmt(sum(w.part));
+  $('whole').setAttribute('aria-pressed',!w.asPart);$('part').setAttribute('aria-pressed',w.asPart);
+  $('note').textContent=[w.asPart&&!w.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',r.level.note].filter(Boolean).join(' ');
+  const forms=new Map(),text=load(r.level.src);
+  for(const {s,i,at} of hits){const t=bare(text[s.n-1].parts[i].t).split(' ');for(const [a,b] of at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
+  const top=[...forms].sort((a,b)=>b[1]-a[1]),more=top.length-12;
+  $('forms').textContent=top.length>1||top.length&&top[0][0]!==w.q?'الكلمات المطابقة: '+top.slice(0,12).map(([f,n])=>f+' ('+fmt(n)+')').join('، ')+(more>0?'، و'+say(more,'كتابة أخرى','كتابتان أخريان','كتابات أخرى','كتابة أخرى'):'')+'.':'';
+}
+
+/* توزيع الحرف أو الكلمة على السور */
+let vals=[];
+function numbers(){
+  vals=surahs.map(s=>{const n=fits(s)?countNow(s):0;return{n,r:n?n/sizeNow(s)*100:0}});
+  items.forEach((it,i)=>{it.num.textContent=st.rate?pct(vals[i].r):fmt(vals[i].n)});
+  $('byCount').setAttribute('aria-pressed',!st.rate);
+  $('byRate').setAttribute('aria-pressed',st.rate);
+  $('byRate').textContent=st.word?'النسبة من كلمات السورة':'النسبة من حروف السورة';
+  $('distTitle').textContent='توزيع '+(st.word?'«'+st.word.q+'»':nameOf(st.letter))+' على السور';
+  $('dist').hidden=!vals.some(v=>v.n);$('tip').hidden=true;
+  chart();
+}
+let geo={};
+function chart(){
+  const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const R=44,T=22,Bt=22,iw=W-R-2,ih=H-T-Bt,v=vals.map(x=>st.rate?x.r:x.n),mx=Math.max(...v)||1;
+  const raw=mx/3,mag=10**Math.floor(Math.log10(raw)),step=Math.max([1,2,5,10].find(k=>k*mag>=raw)*mag,st.rate?0:1);
+  const slot=iw/114,bw=Math.max(slot-(slot>5?2:1),1.5),x=i=>W-R-(i+1)*slot+(slot-bw)/2,y=k=>T+ih-k/mx*ih;
+  geo={W,R,slot,x,bw};
+  const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+  const out=[];
+  for(let k=0;k<=mx*1.0001;k+=step){out.push(mk('line',{x1:0,x2:W-R,y1:Math.round(y(k))+.5,y2:Math.round(y(k))+.5}),
+    mk('text',{x:W-R+6,y:y(k)+4,direction:'ltr','text-anchor':'start'},st.rate?+k.toFixed(2)+'%':fmt(k)))}
+  v.forEach((k,i)=>{if(!k)return;const h=Math.max(k/mx*ih,1),r=Math.min(bw/2,3,h),X=x(i),b=T+ih;
+    out.push(mk('path',{d:`M${X},${b}V${b-h+r}Q${X},${b-h} ${X+r},${b-h}H${X+bw-r}Q${X+bw},${b-h} ${X+bw},${b-h+r}V${b}Z`,style:'fill:var('+(!st.sel.size||st.sel.has(i+1)?'--bar':'--bar-off')+')'}))});
+  const best=v.indexOf(Math.max(...v));
+  if(v[best]){const c=x(best)+bw/2,left=c<110;out.push(mk('text',{class:'top',x:left?c-bw/2:c+bw/2,y:T-8,direction:'rtl','text-anchor':left?'end':'start'},NAMES[best]+' '+(st.rate?pct(v[best]):fmt(v[best]))))}
+  [1,20,40,60,80,100,114].forEach(n=>out.push(mk('text',{x:x(n-1)+bw/2,y:H-5,'text-anchor':n===114?'start':'middle',direction:'ltr'},n)));
+  svg.replaceChildren(...out);
+  svg.setAttribute('aria-label','أعمدة لكل سورة بترتيب المصحف. أعلاها '+NAMES[best]+'.');
+}
+const at=e=>{const r=$('svg').getBoundingClientRect(),i=Math.floor((geo.W-geo.R-(e.clientX-r.left))/geo.slot);return i>=0&&i<114?i:-1};
+$('svg').onpointermove=e=>{
+  const i=at(e),tip=$('tip');tip.hidden=i<0;if(i<0)return;
+  tip.replaceChildren(el('b','',(i+1)+'. '+NAMES[i]),el('br'),times(vals[i].n)+'، '+pct(vals[i].r)+(st.word?' من كلماتها':' من حروفها'));
+  if(!vals[i].n)tip.lastChild.textContent=fits(surahs[i])?st.word?'لم ترد فيها':'لم يرد فيها':'خارج التصفية';
+  const c=geo.x(i),w=tip.offsetWidth;tip.style.left=Math.max(0,c>w+12?c-w-8:Math.min(c+geo.bw+8,geo.W-w))+'px';
+};
+$('svg').onpointerleave=()=>{$('tip').hidden=true};
+$('svg').onclick=e=>{const i=at(e);if(i<0||!fits(surahs[i]))return;const only=st.sel.size===1&&st.sel.has(i+1);st.sel=new Set(only?[]:[i+1]);refresh();const l=$('list');l.scrollTop+=items[i].li.getBoundingClientRect().top-l.getBoundingClientRect().top};
+new ResizeObserver(chart).observe($('plot'));
+
+/* عرض الآيات وتظليل الحرف مع حركاته */
+const spans=new WeakMap();
+function wordSpots({s,p,i,at},src){
+  const mine=p.t.split(' '),spots=[];let pos=0;
+  for(const w of mine){spots.push([pos,pos+w.length]);pos+=w.length+1}
+  if(src!==kind){
+    const its=load(src)[s.n-1].parts[i].t.split(' ');
+    const pairs=src==='simple'?align(its,mine):align(mine,its).map(([a,b,c,d])=>[c,d,a,b]);
+    at=at.map(([a,b])=>{const g=pairs.filter(x=>x[0]<b&&x[1]>a);return [g[0][2],g[g.length-1][3]]});
+  }
+  return at.filter(([a],n)=>!n||a!==at[n-1][0]).map(([a,b])=>[spots[a][0],spots[b-1][1]]);
+}
+function verse(hit,forms){
+  const {t,k}=hit.p,p=el('p','',t),at=[];
+  if(hit.at){const a=wordSpots(hit,result().level.src);a.word=true;spans.set(p,a);return p}
+  for(let i=0;i<t.length;i++){
+    if(!forms.includes(k[i]))continue;
+    let a=i,j=i+1;
+    while(a&&isMark(t[a]))a--;
+    while(j<t.length&&isMark(t[j]))j++;
+    at.push([a,j]);
+  }
+  spans.set(p,at);return p;
+}
+/* تقاس أماكن الحروف كلها أولًا ثم تضاف الطبقات، وتعاد عند تغير عرض الصفحة */
+function shade(ps){
+  const r=document.createRange();
+  const boxes=ps.map(p=>{
+    const o=p.getBoundingClientRect(),least=parseFloat(getComputedStyle(p).fontSize)*.3,out=[];
+    const at=spans.get(p);
+    for(const [a,j] of at){
+      r.setStart(p.firstChild,a);r.setEnd(p.firstChild,j);
+      for(const q of r.getClientRects()){
+        let x=q.left-o.left,w=q.width;
+        if(at.word&&w<1)continue;
+        if(w<3){x-=(least-w)/2;w=least}
+        out.push(`left:${x.toFixed(2)}px;top:${(q.top-o.top).toFixed(2)}px;width:${w.toFixed(2)}px;height:${q.height.toFixed(2)}px`);
+      }
+    }
+    return out;
+  });
+  ps.forEach((p,i)=>{
+    const f=document.createDocumentFragment();
+    for(const css of boxes[i])for(const c of ['wash','tint']){const e=el('i',c);e.style.cssText=css;f.append(e)}
+    while(p.childNodes.length>1)p.lastChild.remove();
+    p.append(f);
+  });
+}
+let wide=0;
+new ResizeObserver(()=>{const w=$('ayat').clientWidth;if(w!==wide){wide=w;shade([...$('ayat').querySelectorAll('p')])}}).observe($('ayat'));
+function ayat(from){
+  const box=$('ayat'),forms=formsOf(st.letter);
+  if(!from)box.replaceChildren();
+  const frag=document.createDocumentFragment(),ps=[];
+  let prev=from?hits[from-1].s:null;
+  hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit;
+    if(s!==prev){const mine=hits.filter(h=>h.s===s),v=mine.filter(h=>h.p.a).length,h=el('h3','surah','سورة '+s.name);
+      h.append(el('span','',times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s).verses)+(tables(s).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
+    const row=el('div','aya'),ref=el('div');
+    ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),el('span','',times(n)));
+    const v=verse(hit,forms);ps.push(v);row.append(ref,v);frag.append(row);
+  });
+  box.append(frag);shade(ps);
+  const left=hits.length-st.shown;
+  $('more').hidden=left<=0;$('more').textContent='عرض المزيد (بقي '+fmt(Math.max(left,0))+')';
+}
+refresh();
+})();
+</script>
+</body>
+</html>
