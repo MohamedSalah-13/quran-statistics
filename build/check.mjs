@@ -33,6 +33,7 @@ const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows 
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
 const expected = new Map();
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
+for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_top.py')) expected.set('most frequent, ' + line.split(':')[0], line.split(': ')[1]);
 const [, perSurah, places] = python('verify_roots.py')[0].match(/surah counts (\d+) \| places (\d+)/);
 expected.set('roots, count in each surah', perSurah).set('roots, shaded words in the Uthmani text', places);
@@ -79,6 +80,17 @@ async function inside(T, WORDS) {
   }
   out['roots, count in each surah'] = h; out['roots, shaded words in the Uthmani text'] = g;
 
+  for (const kind of ['simple', 'uthmani']) {
+    $(kind).click(); let h = 0;
+    const names = T.roots().names, forms = T.spellings().names;
+    T.surahs().forEach(s => s.parts.forEach((p, i) => p.t.split(' ').forEach((_, w) => {
+      for (const { root, form } of T.meaning({ s, i }, w)) for (const c of names[root] + ' ' + forms[form]) h = mix(h, c.charCodeAt(0));
+      h = mix(h, 0);
+    })));
+    out['root of every pressed word, ' + kind] = h;
+  }
+  $('simple').click();
+
   const all = T.surahs(), st = T.st;
   for (const [name, kind, tools] of [['roots', 'root', false], ['words', 'word', false], ['with-particles', 'word', true]]) for (const bas of [false, true]) {
     $('bas').checked = bas; let h = 0;
@@ -105,13 +117,48 @@ async function inside(T, WORDS) {
     }
   }
   out['buttons of the most frequent list'] = wrong || 'all open the number they show';
+
+  // Press the middle of the words on the screen, follow some of them, and go back
+  let missed = '', pressed = 0;
+  const shownTimes = t => /^مرة واحدة/.test(t) ? 1 : /^مرتان/.test(t) ? 2 : number(t.split(' في ')[0]);
+  const press = (p, w) => {
+    const r = document.createRange(), words = p.firstChild.data.split(' '), from = words.slice(0, w).join(' ').length + (w ? 1 : 0);
+    r.setStart(p.firstChild, from); r.setEnd(p.firstChild, from + words[w].length);
+    const q = [...r.getClientRects()].find(q => q.width >= 1);
+    p.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }));
+    return words[w];
+  };
+  const title = () => document.querySelector('.peek h4')?.textContent;
+  for (const scope of ['surah=2&text=uthmani', 'surah=2', 'word=الله&surah=2-4', 'letter=ت&juz=30&basmala=1']) {
+    await go('x=2'); await go(scope);
+    for (const p of document.querySelectorAll('.aya p')) p.firstChild.data.split(' ').forEach((_, w) => {
+      const word = press(p, w); pressed++;
+      if (title() !== word) missed ||= `${word} in ${scope} shows ${title()}`;
+    });
+    if (!$('more').hidden) $('more').click();
+    const address = location.hash;
+    for (let k = 1; k <= 6; k++) {
+      const ps = [...document.querySelectorAll('.aya p')], p = ps[Math.floor(ps.length * k / 7)], rows = ps.length;
+      scrollTo(0, p.getBoundingClientRect().top + scrollY - 300); const y = scrollY;
+      press(p, k % p.firstChild.data.split(' ').length);
+      const ways = [...document.querySelectorAll('.peek .way')].filter(x => x.querySelector('.btn')), way = ways[k % ways.length];
+      const n = shownTimes(way.querySelector('small').textContent), name = way.querySelector('b').textContent;
+      way.querySelector('.btn').click();
+      const got = shownTimes($('line1').textContent.split(': ').pop());
+      if (got !== n || !$('line1').textContent.startsWith(name)) missed ||= `${name} ${n} in ${scope} opens ${$('line1').textContent}`;
+      await new Promise(done => { addEventListener('hashchange', () => setTimeout(done, 150), { once: true }); history.back(); });
+      if (location.hash !== address || document.querySelectorAll('.aya p').length !== rows || Math.abs(scrollY - y) > 2) missed ||= `back from ${name} in ${scope}: ${location.hash}, ${scrollY} instead of ${y}`;
+    }
+  }
+  out['pressing words in the verses'] = missed || (pressed > 3000 ? 'each shows itself, opens its number and comes back' : `only ${pressed} words`);
   return out;
 }
 expected.set('buttons of the most frequent list', 'all open the number they show');
+expected.set('pressing words in the verses', 'each shows itself, opens its number and comes back');
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r;try{r=await (${inside})(T,${JSON.stringify(WORDS)})}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 const browser = [process.env.BROWSER, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));

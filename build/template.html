@@ -154,7 +154,22 @@ button{cursor:pointer}
 .aya p{margin:0;font:400 31px/2.05 var(--mushaf);max-width:34em}
 /* التظليل طبقتان منفصلتان عن النص: لون خلف الحرف، وصبغة فوقه. النص نفسه لا يُقسّم حتى لا يختل رسمه */
 main{background:var(--page);isolation:isolate}
-.aya p{position:relative}
+.aya p{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ayat{position:relative}
+#tapHint{margin-top:20px}
+#tapHint+#ayat .surah:first-child{margin-top:8px}
+/* نافذة الكلمة المضغوطة، وخط ذهبي تحت الكلمة نفسها */
+.aim{position:absolute;pointer-events:none;border-bottom:3px solid var(--gold)}
+.peek{position:absolute;z-index:2;width:330px;max-width:100%;background:var(--night);color:var(--night-ink);border:1px solid #ffffff3d;border-radius:8px;padding:10px 14px 14px;outline:none}
+.peek h4{font:400 27px/1.7 var(--mushaf);margin:0;padding-inline-end:36px}
+.peek .shut{position:absolute;inset-inline-end:6px;top:8px;width:36px;height:36px;border:0;border-radius:6px;background:none;color:var(--night-muted);font-size:22px;line-height:1}
+.peek .shut:hover{background:#ffffff1f;color:var(--night-ink)}
+.peek p{margin:6px 0 0;color:var(--night-muted);font-size:15px}
+.peek .way{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.peek b{display:block;font-weight:600}
+.peek small{display:block;font-size:14px;line-height:1.5;color:var(--night-muted)}
+.peek .btn{flex:none;background:none;border-color:#ffffff3d;color:var(--night-ink)}
+.peek .btn:hover{border-color:var(--gold)}
 .wash,.tint{position:absolute;pointer-events:none}
 .wash{background:var(--mark);z-index:-1}
 .tint{background:var(--mark-ink);mix-blend-mode:var(--blend)}
@@ -274,6 +289,7 @@ a{color:inherit}
       <p class="hint" id="hint"></p>
     </section>
 
+    <p class="hint" id="tapHint">اضغط على أي كلمة في الآيات لعرض جذرها.</p>
     <section id="ayat" aria-label="الآيات"></section>
     <button class="btn more" id="more" type="button"></button>
   </main>
@@ -312,6 +328,7 @@ a{color:inherit}
   <ul>
     <li>اكتب الجذر نفسه مثل «رحم»، أو أي كلمة منه مثل «رحمة»، ثم اختر «الجذر» تحت النتيجة. وإذا كتبته مفرقًا «ر ح م» ظهر الجذر مباشرة.</li>
     <li>تُعد كل كلمات الجذر مهما اتصل بها، مثل «الرحمن» و«برحمته» و«يرحمكم». وتُظلل الكلمة كاملة.</li>
+    <li>اضغط على أي كلمة داخل آية لعرض جذرها، ثم على «عرض آياته» للانتقال إليه. زر الرجوع في المتصفح يعيدك إلى الآية التي كنت عندها.</li>
     <li>تُكتب الجذور بأصلها: «قال» من «قول»، و«الدنيا» من «دنو»، والهمزة فيها دائمًا «أ» كما في «شيأ».</li>
     <li>27,832 كلمة من 77,800 بلا جذر في المصدر، وهي الحروف والضمائر والأدوات وكثير من الأعلام والأسماء غير العربية مثل «موسى» و«جهنم».</li>
     <li>رد الكلمة إلى جذرها اجتهاد لغوي، فقد تختلف بعض الأعداد عن المعاجم المطبوعة.</li>
@@ -600,13 +617,15 @@ function follow(){
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
   refresh();
 }
+/* عند الانتقال من كلمة في آية يُحفظ مكانها، ليعود إليه زر الرجوع في المتصفح */
+let trail=null;
 function keep(){
   $('link').hidden=true;
-  const a=address();if(a===location.hash.slice(1))return;
+  const a=address(),url=a?'#'+a:location.pathname+location.search,from=trail;trail=null;if(a===location.hash.slice(1))return;
   /* سفاري يرفض التغيير إذا تكرر كثيرًا في ثوانٍ، ولا يضر ذلك لأن زر النسخ لا يعتمد على شريط العنوان */
-  try{history.replaceState(null,'',a?'#'+a:location.pathname+location.search)}catch{}
+  try{if(from){history.replaceState(from,'');history.pushState(null,'',url)}else history.replaceState(null,'',url)}catch{}
 }
-addEventListener('hashchange',follow);
+addEventListener('hashchange',()=>{const was=history.state;follow();if(was&&was.shown){while(st.shown<was.shown)$('more').onclick();scrollTo(0,was.y)}});
 const linkNow=()=>{const a=address();return (location.protocol==='file:'?SITE:location.origin+location.pathname)+(a?'#'+a:'')};
 let said=0;
 $('copy').onclick=async()=>{
@@ -684,6 +703,8 @@ function ranking(kind,tools,list){
   sums.forEach((n,id)=>{const name=names[id];if(n&&name&&(kind==='root'||tools||!roots().tools.has(name)))out.push([name,n])});
   return out.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
 }
+/* يعرض آيات جذر أو كلمة كاملة */
+const visit=(root,name)=>{if(!root)st.how='whole';$('word').value=root?[...name].join(' '):name;ask()};
 function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
@@ -698,8 +719,7 @@ function topList(list){
     b.setAttribute('aria-label',(root?'الجذر ':'كلمة ')+name+'، '+times(n));
     bar.style.width=n/full[0][1]*100+'%';b.append(el('b','',name),el('small','num',fmt(n)),bar);li.append(b);
     b.onclick=()=>{
-      if(!root)st.how='whole';
-      $('word').value=root?[...name].join(' '):name;ask();
+      visit(root,name);
       if($('result').getBoundingClientRect().top>innerHeight*.6)$('result').scrollIntoView();
     };
     return li;
@@ -925,11 +945,68 @@ function shade(ps){
     p.append(f);
   });
 }
+/* الضغط على كلمة في آية يعرض جذرها. الكلمات ليست أزرارًا حتى لا يُقسّم النص، فتُعرف الكلمة من مكان الضغط */
+const hitOf=new WeakMap();
+function wordAt(p,x,y){
+  const t=p.firstChild,r=document.createRange();let pos=0,best=null,near=[Infinity,0];
+  t.data.split(' ').forEach((text,i)=>{
+    r.setStart(t,pos);r.setEnd(t,pos+text.length);pos+=text.length+1;
+    const boxes=[...r.getClientRects()].filter(q=>q.width>=1);
+    /* قد تتداخل أسطر الآية في الارتفاع، فيؤخذ السطر الأقرب وسطه، ثم أقرب كلمة فيه إذا وقع الضغط على المسافة بين كلمتين */
+    for(const q of boxes){
+      const line=Math.round(Math.abs((q.top+q.bottom)/2-y)),gap=Math.max(q.left-x,x-q.right,0);
+      if(gap<=12&&y>=q.top&&y<=q.bottom&&(line<near[0]||line===near[0]&&gap<near[1])){near=[line,gap];best={i,text,boxes}}
+    }
+  });
+  return best;
+}
+/* ما يقابل الكلمة في النص الإملائي: رقم الجذر ورقم الكتابة. «يبنؤم» وحدها فيها جذران */
+function meaning({s,i},w){
+  const mine=load('simple')[s.n-1].parts[i].t.split(' '),ids=roots().at[s.n-1][i],forms=spellings().at[s.n-1][i];
+  const [from,to]=kind==='simple'?[w,w+1]:align(mine,s.parts[i].t.split(' ')).find(g=>g[2]<=w&&g[3]>w);
+  const all=mine.map((_,k)=>k).slice(from,to),rooted=all.filter(k=>ids[k]);
+  return (rooted.length?rooted:all.slice(-1)).map(k=>({root:ids[k],form:forms[k]}));
+}
+const occurs=(at,id,list,ok)=>{let n=0;for(const s of list)s.parts.forEach((p,i)=>{if(ok(p))for(const x of at[s.n-1][i])if(x===id)n++});return n};
+let open=null;
+function unpeek(){if(!open)return;open.box.remove();open.mark.remove();open=null}
+function peek(p,x,y){
+  const found=wordAt(p,x,y),same=open&&found&&open.p===p&&open.i===found.i;unpeek();if(!found||same)return;
+  const hit=hitOf.get(p),box=el('div','peek'),shut=el('button','shut','×'),r=roots(),f=spellings(),list=chosen();
+  box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','الكلمة '+found.text);
+  shut.type='button';shut.setAttribute('aria-label','إغلاق');shut.onclick=unpeek;box.append(el('h4','',found.text),shut);
+  const way=(root,at,id,name)=>{
+    const all=occurs(at,id,surahs,q=>q.a||$('bas').checked),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
+    text.append(el('b','',(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
+    b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY};visit(root,name);$('result').scrollIntoView()};
+    const here=w&&(root?isRoot(w)&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
+    row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
+  };
+  for(const {root,form} of meaning(hit,found.i)){
+    if(root)way(true,r.at,root,r.names[root]);
+    else box.append(el('p','',r.tools.has(f.names[form])?'من الأدوات والضمائر، فلا جذر لها.':'ليس لها جذر في المصدر.'));
+    way(false,f.at,form,f.names[form]);
+  }
+  const o=p.getBoundingClientRect(),a=$('ayat').getBoundingClientRect(),q=found.boxes,left=Math.min(...q.map(b=>b.left)),right=Math.max(...q.map(b=>b.right)),top=Math.min(...q.map(b=>b.top)),bottom=Math.max(...q.map(b=>b.bottom));
+  const mark=el('i','aim');mark.style.cssText=`left:${left-o.left}px;top:${top-o.top}px;width:${right-left}px;height:${bottom-top}px`;
+  p.append(mark);$('ayat').append(box);
+  const h=box.offsetHeight,up=bottom+8+h>innerHeight&&top-8-h>0;
+  box.style.left=Math.max(0,Math.min(right-a.left-box.offsetWidth,a.width-box.offsetWidth))+'px';
+  box.style.top=(up?top-8-h:bottom+8)-a.top+'px';
+  open={box,mark,p,i:found.i};box.focus({preventScroll:true});
+}
+addEventListener('click',e=>{
+  if(e.target.closest('.peek'))return;
+  const p=e.target.closest('.aya p');
+  if(p&&getSelection().isCollapsed)peek(p,e.clientX,e.clientY);else unpeek();
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()});
 let wide=0;
-new ResizeObserver(()=>{const w=$('ayat').clientWidth;if(w!==wide){wide=w;shade([...$('ayat').querySelectorAll('p')])}}).observe($('ayat'));
+new ResizeObserver(()=>{const w=$('ayat').clientWidth;if(w!==wide){wide=w;unpeek();shade([...$('ayat').querySelectorAll('p')])}}).observe($('ayat'));
 function ayat(from){
   const box=$('ayat'),forms=formsOf(st.letter);
-  if(!from)box.replaceChildren();
+  if(!from){unpeek();box.replaceChildren()}
+  $('tapHint').hidden=!hits.length;
   const frag=document.createDocumentFragment(),ps=[];
   let prev=from?hits[from-1].s:null;
   hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit;
@@ -937,7 +1014,7 @@ function ayat(from){
       h.append(el('span','',times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s).verses)+(tables(s).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
     const row=el('div','aya'),ref=el('div');
     ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),el('span','',times(n)));
-    const v=verse(hit,forms);ps.push(v);row.append(ref,v);frag.append(row);
+    const v=verse(hit,forms);hitOf.set(v,hit);ps.push(v);row.append(ref,v);frag.append(row);
   });
   box.append(frag);shade(ps);
   const left=hits.length-st.shown;
