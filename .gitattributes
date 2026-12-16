@@ -1,3 +1,5 @@
 * text=auto eol=lf
 # The Tanzil texts must stay byte for byte as published
 source-text/*.txt -text
+# The font and its licence must stay as published
+source-font/* -text

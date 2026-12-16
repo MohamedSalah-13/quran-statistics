@@ -19,11 +19,13 @@ const compare = (what, got, expected) => {
 
 // 1. The sources are the files as published, and the page was built from them
 const SOURCES = {
-  'quran-simple.txt': 'f3268cfe7a400add8a8024fe23368d66f58cc8baa51773fe94e323625c66344b',
-  'quran-uthmani.txt': 'bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8',
-  'quranic-corpus-morphology-0.4.txt': '910b721a8f04f4334ac5d4c62b19e858f5d720c525bb975f2e750ea2c6bb532d',
+  'source-text/quran-simple.txt': 'f3268cfe7a400add8a8024fe23368d66f58cc8baa51773fe94e323625c66344b',
+  'source-text/quran-uthmani.txt': 'bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8',
+  'source-text/quranic-corpus-morphology-0.4.txt': '910b721a8f04f4334ac5d4c62b19e858f5d720c525bb975f2e750ea2c6bb532d',
+  'source-font/ScheherazadeNew-Regular.woff2': 'fd12c322cd8a0033d5c30b0a9fc0432e1d51288cd065f3f04a85a7974f1de3b7',
+  'source-font/OFL.txt': '43a9d664d0d2551f5f446bfa9b7c50416e0bf0966ccfb830c7f2356ca9db6328',
 };
-for (const [name, sum] of Object.entries(SOURCES)) compare('source ' + name, createHash('sha256').update(readFileSync(join(root, 'source-text', name))).digest('hex'), sum);
+for (const [name, sum] of Object.entries(SOURCES)) compare(name, createHash('sha256').update(readFileSync(join(root, name))).digest('hex'), sum);
 let built = 'up to date';
 try { execFileSync(process.execPath, [join(root, 'build/build.mjs'), '--check'], { stdio: 'pipe' }); } catch (e) { built = String(e.stderr).match(/Error: (.*)/)?.[1] || String(e); }
 compare('index.html', built, 'up to date');
@@ -150,10 +152,32 @@ async function inside(T, WORDS) {
       if (location.hash !== address || document.querySelectorAll('.aya p').length !== rows || Math.abs(scrollY - y) > 2) missed ||= `back from ${name} in ${scope}: ${location.hash}, ${scrollY} instead of ${y}`;
     }
   }
+  // The shade must lie on the letter itself. In a font that draws letters above one another a letter has almost no width of its own
+  let loose = '', shades = 0;
+  const face = [...document.fonts].map(f => f.family + ' ' + f.status).join(), mark = /\p{M}/u;
+  if (!/^"?Scheherazade New"? loaded$/.test(face)) loose = 'font: ' + face;
+  for (const c of 'جحخمعهقلر') for (const kind of ['simple', 'uthmani']) {
+    await go('x=3'); await go(`letter=${c}&surah=2&text=${kind}`);
+    for (const p of document.querySelectorAll('.aya p')) {
+      const t = p.firstChild.data, em = parseFloat(getComputedStyle(p).fontSize), boxes = [...p.querySelectorAll('.wash')].map(e => e.getBoundingClientRect()), r = document.createRange(); let n = 0;
+      for (let i = 0; i < t.length; i++) if (t[i] === c) {
+        let j = i + 1; while (j < t.length && mark.test(t[j])) j++;
+        r.setStart(p.firstChild, i); r.setEnd(p.firstChild, j); const q = r.getBoundingClientRect(); n++; shades++;
+        // Only the tail of ر may run under the next letter, and then the shade follows it
+        if (q.width < em * .15 && c !== 'ر') loose ||= `${c} has no place of its own in ${t}`;
+        const left = q.width < em * .15 ? q.right - em * .3 : q.left;
+        if (!boxes.some(b => Math.abs(b.left - left) < 1 && Math.abs(b.right - q.right) < 1 && Math.abs(b.top - q.top) < 1)) loose ||= `${c} is not under its shade in ${t}`;
+      }
+      if (n !== boxes.length) loose ||= `${boxes.length} shades for ${n} ${c} in ${t}`;
+    }
+  }
+  out['shading of the letters'] = loose || (shades > 1000 ? 'each letter lies in its own shade' : `only ${shades} letters`);
+
   out['pressing words in the verses'] = missed || (pressed > 3000 ? 'each shows itself, opens its number and comes back' : `only ${pressed} words`);
   return out;
 }
 expected.set('buttons of the most frequent list', 'all open the number they show');
+expected.set('shading of the letters', 'each letter lies in its own shade');
 expected.set('pressing words in the verses', 'each shows itself, opens its number and comes back');
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';

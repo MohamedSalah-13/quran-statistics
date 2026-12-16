@@ -1,4 +1,4 @@
-// Puts both Tanzil texts, unchanged and with their copyright notices, and the root of each word inside the page: node build/build.mjs
+// Puts both Tanzil texts, unchanged and with their copyright notices, the root of each word and the font of the verses inside the page: node build/build.mjs
 // With --check it changes nothing and only compares index.html with what it would write
 import { readFileSync, writeFileSync } from 'node:fs';
 import { rootLines } from './roots.mjs';
@@ -23,6 +23,11 @@ if (!notice.includes('Copyright (C) 2011 Kais Dukes')) throw new Error('roots: c
 const place = page.split('/*ROOTS*/');
 if (place.length !== 2) throw new Error('roots: placeholder must occur exactly once');
 page = place.join(notice + '\n#  Only the root of each word is kept here, matched to the words of the simple text above.\n#  The line that starts with * lists the spellings that are particles or pronouns.\n* ' + tools.join(' ') + '\n' + lines.join('\n') + '\n');
+// The publisher's own font file. Its licence reserves the name, so it must not be converted or cut down
+const font = readFileSync(at('source-font/ScheherazadeNew-Regular.woff2')), face = page.split('/*QURAN_FONT*/');
+if (font.toString('latin1', 0, 4) !== 'wOF2') throw new Error('font: not a WOFF2 file');
+if (face.length !== 2) throw new Error('font: placeholder must occur exactly once');
+page = face.join(font.toString('base64'));
 if (process.argv.includes('--check')) {
   if (readFileSync(at('index.html'), 'utf8') !== page) throw new Error('index.html is out of date: run node build/build.mjs');
   console.log('index.html matches its sources');

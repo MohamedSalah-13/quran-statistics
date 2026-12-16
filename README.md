@@ -19,6 +19,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
 - **Filters:** by surah, by juz, and by Meccan or Medinan surahs. Filters combine.
 - **Two spellings:** the simple (imlaei) text and the Uthmani text. A word typed in everyday spelling is found in both.
+- **Quran font:** the verses use a font that is inside the page, so they look the same on every device, with no connection.
 - **Chart:** distribution over the 114 surahs, as a count or as a share of the surah.
 - **Excel file:** download every verse of the result, with the count for each surah.
 - **Links:** the address keeps the letter or word, the filters and the spelling, so a copied link opens the same result.
@@ -31,11 +32,12 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 |---|---|
 | `index.html` | The finished page. It is generated, so do not edit it by hand |
 | `build/template.html` | The page's markup, styles and code |
-| `build/build.mjs` | Puts the two texts and the roots inside the template |
+| `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
 | `build/check.mjs` | Compares the page with the independent counts |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
+| `source-font/` | The font of the verses and its licence, unchanged |
 
 ## Build
 
@@ -53,7 +55,7 @@ One command opens the page in a hidden browser and compares what it shows with i
 node build/check.mjs
 ```
 
-GitHub runs it on every push. It also fails if a source text was changed, or if `index.html` was not rebuilt.
+GitHub runs it on every push. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
 
 The Python scripts behind it count straight from the texts, without using the page's code:
 
@@ -80,6 +82,8 @@ The Quran text is from the [Tanzil Project](https://tanzil.net), version 1.1, co
 
 The roots are from the [Quranic Arabic Corpus](http://corpus.quran.com), morphology version 0.4, Copyright (C) 2011 Kais Dukes, under the GNU General Public License. The file `source-text/quranic-corpus-morphology-0.4.txt` is a verbatim copy: its terms, written at its top, do not allow changing it, and ask that the source be named with a link to corpus.quran.com. It gives a root to 49,968 of the 77,800 words of the simple text. The rest are particles, pronouns and many proper names.
 
+The verses are shown in [Scheherazade New](https://software.sil.org/scheherazade/), version 4.500, Copyright (c) 1994-2026 SIL Global, under the [SIL Open Font License 1.1](source-font/OFL.txt). Its letters stand side by side, so the shading falls on the letter itself. Fonts such as Amiri Quran draw some letters above one another. The licence reserves the font's name, so the file must stay as published: do not convert it or cut it down.
+
 ## License
 
-Copyright (C) 2026 MohamedSalah-13. The code is free software under the [GNU General Public License](LICENSE), version 3 or later. The files in `source-text/` are not part of it: the Quran texts and the corpus keep the terms described above.
+Copyright (C) 2026 MohamedSalah-13. The code is free software under the [GNU General Public License](LICENSE), version 3 or later. The files in `source-text/` and `source-font/` are not part of it: the Quran texts, the corpus and the font keep the terms described above.
