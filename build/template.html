@@ -165,6 +165,8 @@ main{background:var(--page);isolation:isolate}
 /* آيات السياق قبل الآية وبعدها: خلفية واحدة تجمعها، ونص أهدأ من نص الآية نفسها */
 .aya button,.edge button{padding:3px 0;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .aya button:hover,.edge button:hover{color:var(--ink)}
+/* زر السياق في سطر وحده تحت عدد المرات، وإلا التصق بالعدد القصير مثل «مرتان» */
+.aya>div>button{display:block}
 .amid,.near,.edge{isolation:isolate;margin-inline:-12px;padding-inline:12px;background:var(--surface)}
 .near p{color:var(--muted)}
 .edge{padding-block:6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
