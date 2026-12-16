@@ -160,7 +160,14 @@ button{cursor:pointer}
 /* التظليل طبقتان منفصلتان عن النص: لون خلف الحرف، وصبغة فوقه. النص نفسه لا يُقسّم حتى لا يختل رسمه */
 main{background:var(--page);isolation:isolate}
 .aya p{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#ayat{position:relative}
+/* لا يحرك المتصفح الصفحة من نفسه عند إضافة آيات السياق، فبعض المتصفحات لا يفعل ذلك */
+#ayat{position:relative;overflow-anchor:none}
+/* آيات السياق قبل الآية وبعدها: خلفية واحدة تجمعها، ونص أهدأ من نص الآية نفسها */
+.aya button,.edge button{padding:3px 0;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.aya button:hover,.edge button:hover{color:var(--ink)}
+.amid,.near,.edge{isolation:isolate;margin-inline:-12px;padding-inline:12px;background:var(--surface)}
+.near p{color:var(--muted)}
+.edge{padding-block:6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
 #tapHint{margin-top:20px}
 #tapHint+#ayat .surah:first-child{margin-top:8px}
 /* نافذة الكلمة المضغوطة، وخط ذهبي تحت الكلمة نفسها */
@@ -227,6 +234,7 @@ a{color:inherit}
   .aya{grid-template-columns:minmax(0,1fr);gap:2px}
   .aya div{display:flex;justify-content:space-between;align-items:baseline}
   .aya p{font-size:24px}
+  .aya button,.edge button{min-height:36px}
 }
 @media (min-width:861px){.panel{display:flex;flex-direction:column;min-height:0;flex:1}}
 </style>
@@ -312,6 +320,7 @@ a{color:inherit}
     <li>البسملة آية من الفاتحة فتُحسب فيها دائمًا. أما في أوائل السور الأخرى فتُحسب إذا فعّلت خيارها، ولا تدخل في عدد الآيات.</li>
     <li>عند اختيار جزء تُحسب الآيات الواقعة فيه وحدها، فالبقرة مثلًا موزعة على الأجزاء 1 و2 و3.</li>
     <li>المكي والمدني على التقسيم المشهور في المصاحف: 86 سورة مكية و28 مدنية. وفي بعض السور خلاف، وبعض السور المكية فيها آيات مدنية والعكس.</li>
+    <li>زر «السياق» يعرض الآيات التي قبل الآية وبعدها في سورتها، للقراءة فقط: لا تُظلل ولا تدخل في أي عدد.</li>
     <li>عند فصل الهمزة تُحسب أ إ آ ؤ ئ ء كلها همزات، ولا تدخل في الألف والواو والياء.</li>
   </ul>
   <h2>كيف يعمل البحث عن كلمة</h2>
@@ -14834,7 +14843,7 @@ function keep(){
   /* سفاري يرفض التغيير إذا تكرر كثيرًا في ثوانٍ، ولا يضر ذلك لأن زر النسخ لا يعتمد على شريط العنوان */
   try{if(from){history.replaceState(from,'');history.pushState(null,'',url)}else history.replaceState(null,'',url)}catch{}
 }
-addEventListener('hashchange',()=>{const was=history.state;follow();if(was&&was.shown){while(st.shown<was.shown)$('more').onclick();scrollTo(0,was.y)}});
+addEventListener('hashchange',()=>{const was=history.state;follow();if(was&&was.shown){while(st.shown<was.shown)$('more').onclick();for(const c of was.near)context(...c);scrollTo(0,was.y)}});
 const linkNow=()=>{const a=address();return (location.protocol==='file:'?SITE:location.origin+location.pathname)+(a?'#'+a:'')};
 let said=0;
 $('copy').onclick=async()=>{
@@ -15189,7 +15198,7 @@ function peek(p,x,y){
   const way=(root,at,id,name)=>{
     const all=occurs(at,id,surahs,q=>q.a||$('bas').checked),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
     text.append(el('b','',(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
-    b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY};visit(root,name);$('result').scrollIntoView()};
+    b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(root,name);$('result').scrollIntoView()};
     const here=w&&(root?isRoot(w)&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };
@@ -15217,17 +15226,50 @@ const again=()=>{unpeek();shade([...$('ayat').querySelectorAll('p')])};
 let wide=0;
 new ResizeObserver(()=>{const w=$('ayat').clientWidth;if(w!==wide){wide=w;again()}}).observe($('ayat'));
 document.fonts.load('31px "Scheherazade New"','ب').then(again,()=>{});
+/* سياق الآية رقم k في النتيجة: before آيات قبلها وafter بعدها من السورة نفسها. لا يُظلل السياق ولا يدخل في أي عدد */
+const NEAR=2,FURTHER=5,around=new Map();
+let rows=[];
+function context(k,before,after){
+  const {s,i,p}=hits[k],row=rows[k],toggle=row.querySelector('button'),on=before+after>0,name=p.a?'الآية '+p.a:'البسملة';
+  unpeek();
+  if(around.has(k)){for(const e of around.get(k).added)e.remove();around.delete(k)}
+  row.classList.toggle('amid',on);
+  toggle.textContent=on?'إخفاء السياق':'السياق';toggle.setAttribute('aria-expanded',on);
+  if(!on)return;
+  const from=Math.max(0,i-before),to=Math.min(s.parts.length-1,i+after);
+  const list=(a,b)=>s.parts.slice(a,b).map((q,j)=>{
+    const e=el('div','aya near'),ref=el('div'),t=el('p','',q.t);
+    spans.set(t,[]);hitOf.set(t,{s,p:q,i:a+j});ref.append(el('b','',q.a?'آية '+q.a:'البسملة'));e.append(ref,t);return e;
+  });
+  const edge=(end,note,text,b,a)=>{
+    const e=el('div','edge');if(end){e.append(el('span','',note));return e}
+    const m=el('button','',text);m.type='button';m.setAttribute('aria-label',text+' من السياق حول '+name);e.append(m);
+    m.onclick=()=>{context(k,before+b,after+a);const g=around.get(k).added;(g[b?0:g.length-1].querySelector('button')||toggle).focus({preventScroll:true})};
+    return e;
+  };
+  const above=[edge(from===0,'أول السورة','آيات أخرى قبلها',FURTHER,0),...list(from,i)],below=[...list(i+1,to+1),edge(to===s.parts.length-1,'آخر السورة','آيات أخرى بعدها',0,FURTHER)];
+  row.before(...above);row.after(...below);
+  around.set(k,{before,after,added:[...above,...below]});
+}
 function ayat(from){
   const box=$('ayat'),forms=formsOf(st.letter);
-  if(!from){unpeek();box.replaceChildren()}
+  if(!from){unpeek();box.replaceChildren();around.clear();rows=[]}
   $('tapHint').hidden=!hits.length;
   const frag=document.createDocumentFragment(),ps=[];
   let prev=from?hits[from-1].s:null;
-  hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit;
+  hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit,k=rows.length;
     if(s!==prev){const mine=hits.filter(h=>h.s===s),v=mine.filter(h=>h.p.a).length,h=el('h3','surah','سورة '+s.name);
       h.append(el('span','',times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s).verses)+(tables(s).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
-    const row=el('div','aya'),ref=el('div');
-    ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),el('span','',times(n)));
+    const row=el('div','aya'),ref=el('div'),b=el('button','','السياق');rows.push(row);
+    b.type='button';b.setAttribute('aria-expanded',false);
+    /* عند الفتح تُرى الآية نفسها، أو أولها إن طالت، مهما طال ما قبلها. وعند الإغلاق تبقى في مكانها من الشاشة */
+    b.onclick=()=>{
+      const y=row.getBoundingClientRect().top;
+      if(around.has(k)){context(k,0,0);scrollBy(0,row.getBoundingClientRect().top-y);return}
+      context(k,NEAR,NEAR);
+      const r=row.getBoundingClientRect(),under=r.top+Math.min(r.height+16,innerHeight/2)-innerHeight;if(under>0)scrollBy(0,under);
+    };
+    ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),el('span','',times(n)),b);
     const v=verse(hit,forms);hitOf.set(v,hit);ps.push(v);row.append(ref,v);frag.append(row);
   });
   box.append(frag);shade(ps);

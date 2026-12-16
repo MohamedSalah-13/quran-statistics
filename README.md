@@ -16,6 +16,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
 - **Press a word:** press any word in a verse to see its root and how often it occurs, then open all of its verses. The browser's back button returns to the same verse.
+- **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
 - **Filters:** by surah, by juz, and by Meccan or Medinan surahs. Filters combine.
 - **Two spellings:** the simple (imlaei) text and the Uthmani text. A word typed in everyday spelling is found in both.
