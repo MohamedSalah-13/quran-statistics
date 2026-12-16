@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حروف القرآن الكريم وكلماته</title>
-<meta name="description" content="اختر حرفًا أو ابحث عن كلمة لترى كل آية وردت فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<meta name="description" content="اختر حرفًا أو ابحث عن كلمة أو جذر لترى كل آية ورد فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
 <!-- لا تضف canonical ولا og:url: بعض التطبيقات تشارك ذلك العنوان بدل الرابط الحالي، فيضيع ما اختاره المستخدم -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:title" content="حروف القرآن الكريم وكلماته">
-<meta property="og:description" content="اختر حرفًا أو ابحث عن كلمة لترى كل آية وردت فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<meta property="og:description" content="اختر حرفًا أو ابحث عن كلمة أو جذر لترى كل آية ورد فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
 <meta name="twitter:card" content="summary">
 <style>
 :root{
@@ -93,7 +93,8 @@ button{cursor:pointer}
 .words{margin-top:16px}
 .words p{margin:10px 0 0;max-width:75ch}
 .words p:empty{display:none}
-#note{color:var(--muted)}
+#note,#kin{color:var(--muted)}
+.as-text{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
 .dist{margin:28px 0 12px}
 .dist header{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
@@ -183,7 +184,7 @@ a{color:inherit}
 <div class="band"><div class="wrap">
   <div class="top">
     <div><h1>حروف القرآن الكريم وكلماته</h1>
-    <p>اختر حرفًا أو ابحث عن كلمة لترى آياتها. طول العمود فوق الحرف يمثل عدد مرات وروده في السور المختارة.</p></div>
+    <p>اختر حرفًا أو ابحث عن كلمة أو جذر لترى الآيات. طول العمود فوق الحرف يمثل عدد مرات وروده في السور المختارة.</p></div>
     <form class="ask" id="ask" role="search"><input id="word" type="search" placeholder="كلمة أو عبارة، مثل: رحمة" aria-label="ابحث عن كلمة أو عبارة في القرآن الكريم" autocomplete="off" enterkeyhint="search"><button type="submit">ابحث</button></form>
   </div>
   <div class="keys" id="keys" role="group" aria-label="الحروف"></div>
@@ -215,8 +216,9 @@ a{color:inherit}
     <input class="find" id="link" type="text" dir="ltr" readonly hidden aria-label="رابط هذه النتيجة، انسخه من هنا">
 
     <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
-      <div class="seg" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button></div>
+      <div class="seg" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button></div>
       <p id="note"></p>
+      <p id="kin" hidden></p>
       <p id="forms"></p>
     </section>
 
@@ -262,7 +264,16 @@ a{color:inherit}
     <li>ينطبق هذا على كل كلمة تبدأ بـ«ال» ودخلت عليها اللام، فكلمة «للآخرة» لا تُعد من «الآخرة». راعِ ذلك عند مقارنة كلمتين.</li>
     <li>إذا لم ترد الكلمة كما كتبتها، يتجاهل البحث الفرق بين أ إ آ ا، وبين ى ي، وبين ة ه، ويخبرك بذلك.</li>
   </ul>
+  <h2>كيف يعمل البحث بالجذر</h2>
+  <ul>
+    <li>اكتب الجذر نفسه مثل «رحم»، أو أي كلمة منه مثل «رحمة»، ثم اختر «الجذر» تحت النتيجة. وإذا كتبته مفرقًا «ر ح م» ظهر الجذر مباشرة.</li>
+    <li>تُعد كل كلمات الجذر مهما اتصل بها، مثل «الرحمن» و«برحمته» و«يرحمكم». وتُظلل الكلمة كاملة.</li>
+    <li>تُكتب الجذور بأصلها: «قال» من «قول»، و«الدنيا» من «دنو»، والهمزة فيها دائمًا «أ» كما في «شيأ».</li>
+    <li>27,832 كلمة من 77,800 بلا جذر في المصدر، وهي الحروف والضمائر والأدوات وكثير من الأعلام والأسماء غير العربية مثل «موسى» و«جهنم».</li>
+    <li>رد الكلمة إلى جذرها اجتهاد لغوي، فقد تختلف بعض الأعداد عن المعاجم المطبوعة.</li>
+  </ul>
   <p>نص القرآن الكريم من <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، بنسختيه الإملائية والعثمانية 1.1، منقول دون تغيير بترخيص <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0</a>.</p>
+  <p>جذور الكلمات من <a href="http://corpus.quran.com">Quranic Arabic Corpus</a>، الإصدار 0.4، حقوقه لـ Kais Dukes عام 2011، برخصة <a href="https://www.gnu.org/licenses/gpl.html">GNU GPL</a>. أُخذ منه جذر كل كلمة فقط.</p>
 </div></footer>
 
 <script type="text/plain" id="text-simple">1|1|بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
@@ -12799,6 +12810,1676 @@ a{color:inherit}
 #
 #====================================================================
 </script>
+<script type="text/plain" id="text-roots"># PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK
+#====================================================================
+#
+#  Quranic Arabic Corpus (morphology, version 0.4)
+#  Copyright (C) 2011 Kais Dukes
+#  License: GNU General Public License
+#
+#  The Quranic Arabic Corpus includes syntactic and morphological
+#  annotation of the Quran, and builds on the verified Arabic text
+#  distributed by the Tanzil project.
+#
+#  TERMS OF USE:
+#
+#  - Permission is granted to copy and distribute verbatim copies
+#    of this file, but CHANGING IT IS NOT ALLOWED.
+#
+#  - This annotation can be used in any website or application,
+#    provided its source (the Quranic Arabic Corpus) is clearly
+#    indicated, and a link is made to http://corpus.quran.com to enable
+#    users to keep track of changes.
+#
+#  - This copyright notice shall be included in all verbatim copies
+#    of the text, and shall be reproduced appropriately in all works
+#    derived from or containing substantial portion of this file.
+#
+#  Please check updates at: http://corpus.quran.com/download
+#  Only the root of each word is kept here, matched to the words of the simple text above.
+أبب 1mlc
+أبد 191 77t 12b od ou 1n4 675 xk j 8n 3m 947 7e 7v 9s 51z 4u 1u 7dq 4r 8ms 3hb 8g fu az a9 1fh 2br
+أبق 191i
+أبل eim 18ou oi
+أبو 1u0 j8 3 k1 4pi h g 7u 4cu 3 1a7 5c 2l vk ji t ls l bo zt 1mm h 1de 1ax 16i ae 93 64 2 17 m 5 c o 1m 5 al 16 8l m k 3 11 22 4l x j a 3 52 a 10 m 9 8 im gj 1bq 2bm wf s ha 3s 2 d e a 1t4 2k b 7 1f8 6j b7 3o m8 2 j1 ag nf 7p m 9 1e 19m 7 hx p m 5h 29s ir 8 ik 8m r9 qh m5 7f 1x 2k 37 1qk 2ag l e h l h7 4m cu 2mg v5 y7 gi 3np 1d9
+أبي ez 45j 1l dyh c6 79e 2p0 4k 10w 1ej j5 4d5 6c5
+أتي 8f 1d 6u 1s 33 6f 9t 13 1c 7 3o 3p 3v 20 b 4c 1m 7q 4 58 d 2 u t e7 f 8o 8 77 d 3l h 1o v 6z e 36 5f 99 f e 2w 17 1d 3b i 4 33 3c 2i 5 3 u 47 hj s 1d 1e m8 4 a 3b 17 1r 41 2x bt 7m 6 18 8y 49 4y 1u 1o m l 2g 4h 18 f 8f m 21 3 m 3a 16 c 3y 32 1f 2c 1o 22 y 8 5 5 73 2q 1s hu 75 5k 2n 11 7m 2d 13 47 7 p cl d 5 56 6r 3 b3 8 5 4a 1x 2l 12 m f s tu 9o g 6k 6d r 2b 4 1n t c cz 59 23 e7 4q 3 37 1r 4j 9c 25 3 3 5 3o 4k 8z 2k 79 8a 41 w a 7v 9 36 15 4j 1f 2t 3o 7k 51 9 2t 1c 1l 55 1x 6 6 3w eh i9 60 2k 3e 37 31 e1 1w 6 5j e n 2r 8 7p sm 6n 6z j 46 cs 30 aq 2r 23 75 1q j 9 2g c1 4w 8h 3v 20 da 45 32 8 5n f c 26 1l f 2l 4 7 8i 44 2 3e 1x 6 jz 2m 1l w 53 1u n 1w 19 3a 2d 15 3y 47 u aa 2o u a 21 2 7o a j 2e 3 5i 2y 9r 67 8t l 3w 37 97 av 1q 5e 4s y 5 1e 45 2b 4i 1q 38 7i 2k 6n 4 2y 15 3l 3a 3m f 7t 3z 11 26 1o 5o 50 m 2e 8 2d d 9 v 32 34 33 r 11 1l 1y c 8n 6k w 2o 5 18 l n a6 1o 19 6 n 2b 2x 6 1q 1s ca 8u 5 6t 4m r 4 a4 cr 2a 2 23 u 4e 8q 3j 3v 75 5 30 69 3j is j 1a cj c z y 30 14 8f 9g 1x 61 47 14 4 2o o k 1o l 2c 1j 4 7 g 4 7 i 1f 41 5 b3 79 88 a 5s 1n w 3 5 c 16 n 2u 41 j 1g n q 15 8 5i 99 e a 4 b 7f y 1s 4c cx 18 h c 1v 5d 23 2y 2o 9x 3l 3n 91 1w 18 4m k 11 7s 26 89 3b 5 1a 24 g2 i bv 9g ad 41 dj cd 4n 7m 5 sg 53 4f 28 f 5m aj 68 66 z v 16 7c 4k 1h 5 bx l 1o e1 6l 4d 4k 43 cy 6u 1r 23 i 8h c 41 5l 9x dp h 7 6h 4n 3l u6 18 3f 21 3t 3c x 1e1 36 10 1y m g t 7m 19 5g 2z 1b dz 9 s y 3e 56 81 25 f 5g 3s l 8 cb 6s 5t 5i v 7 9n iu 3r 9 2g n 5a dd 4e i3 d 4c 4b bp 6d e j
+أثث rdc 3kg
+أثر ba0 d60 4pv qt 1n2 44 48 924 36c s0 235 or 1gt l 15o 1ae 2la kn 2zr tw o5
+أثل 16we
+أثم 12p 1c8 50 e 4 5d 8y 5 1c 8i 4 191 6j 2g9 qi i6 o yf 1k d 8 10m 1s hq 1 lk e q2 6 1ur 5 13k jpd 1il 125 4zk 65e 128 3q 1un rf b3 pu t6 x 265 1kp qs
+أجج 10c5 76y a32
+أجر rf rk 2pa 7t 23 10m 103 it f 3m 31 7h i0 16 8t el 2o fz 2b 8h gw 2b 5h 5p 83 3q 335 2kq sq ps y1 1it 13o 2 kg 8j aq 2 r1 s5 2 fo 5g 2bn no i fl 14b d4 iv 6cc e8 ac 2 2u 2 2i 2 2z 2 2h 2 1ea k 4 d cf qb cq 1ue r 2l 4c 1w yq 4 5j 9s ai 2p 1ns 6u 95 gl 10f vc 64 2cx 4n 3m 8d 1k z8 18n 29 3t d 5i xz oq 4p o ea 5z 6l yc 1dw lh
+أجل 3gx 19 2x 1a xx 26 1zr 25n 281 1kq 1 qu yo 2 zo 3 17c rs 39w k0 3 qp 1a5 1lu kv 78 f5 3l 12v 4 1w4 32o 11p cy v9 4gs d sd kf 7i ws 29n e6 4 1v6 gp 15c yd 1su 5dv c 83 1t 17t 3 123
+أحد 19h 36 l il nm 1r9 ba 2 3s zl 6v 2g rn 12z 1m et 1pi kq ao 34 1br 75 vf 2ld 1mi y8 11 ot go o5 2h8 hz dt 3c gu 22h pk 8p v7 15w g 26 1j 3b 28 1q 1v 18 m4 6y jx 3m4 7k 5y 30 3l7 q f 13e 27m 56 a 1mw h 1l3 3ih 2n5 2i 308 uz 1ap dj 1a 31 i f 1e at 1lw 4 10 9 4l hv b
+أخذ jy 14 u t 50 5 1i 6r 13 t 5m 7 5 dd 4f kn pt cj 6 26 2e j5 61 5m ea 5e 8h h7 8a b k gm 8w pq l4 3 5 6 45 o6 b6 a 5 1r 7s e u 7p g 2m 7s 3e 2r 1c 4 t 2u ez 4j 29 gf 7y 3k 2 l 76 68 3d 6 hz 8e d2 y h bn r 2k 1ot c b7 bc d 1q 6e 16 j j 9t 7c h 4 q 6 m j 12 z w h 7v 1m b 2 15 a bl po 7b w 5n 52 39 51 ba of k 2c p 10 r5 jh 189 4f w b7 12 2e 3 5 fc pw 1f b l m9 9n 16x 1e jj 7 1c 30 2z g bv 15 7r 6p e3 dq e8 1c 3d 4r da l 20 14 15 w 2q 1v s 2t 4u 19 4v 11 59 dh i 1a 5 o 5l 2h hf hx 2 12 q 11 38 16q 1r nw 5d 2v 3f 4n 2u 10k d 5i 3a 8 k 36 r 4c bv fs 41 7 57 151 fd qg 4b 59 10 9 k 7 yk rv c sj rk 3p 8m 9p 5j 74 5l 12r 3p 5b w hr eq 6 6i h vo h8 1h oo 50 4h i0 43 h 4y 56 ej p9 2t 9 s6 47 z tc 1 7f i4 3y ip 7f 8m lb 19d 1 2z 1y dz 8l 1a 1 l k0 a0 2s
+أخر 1j 15 on ck 4s 51 76 5s 23 oa 4d 1a b5 c q 93 1f 4u 4k qm cq 7e 36 4w bv 54 6h 2t 4x cr d3 1f 1x m de 13c e aw 6o 2p 8 8f 8m gc f 1v d3 ea et 40 3s 15 i8 kr 15 56 6l 56 5w tm b8 a4 b8 88 dy 2n i 3o 17b 5b 94 15c 3x cz p 59 6g 6 3b f bi 3j c4 1w 6 1n in kl 63 n2 3r 29 14 107 a m4 13 28 16 19 4m ka 2z fl 4y 5i 47 8i 60 n 3p 47 cj 6y 3i 5a 5r k 8 l9 m 59 51 18 1y 1i s a 6c 24 76 2r 1j cf 25e r 1k 5k mk 6j z8 1j un 5o n 2a 7 78 aa 1d 4q 1w 2d sk k8 ew 8 2m d8 6d 2r 7 d mh 132 39 3n 2d 7m 3b 3m b4 3a 34 im zo 3f gl 64 3a 6g 3o jm ch vh g 3w 1d 16 r 73 99 3n 9y 1j 7l 5v 18 93 jt 1s hj 43 5n jq f o0 5l co 1fz 92 a2 bk co c4 s 13 o 3c 13 m4 2b 14 6j 9i ht 30 ev 5e 58 26 8i 9 8t 2t o5 i1 a hi 8 5r 1u 1z w a8 aw 9p fx bm 14
+أخو 2ij r2 2uu pd 6c nd 2b 2 68 4 2 4 u 2f0 l k3 25 f c 2od 1oc dk 3m 50 b6 au 5e o p9 15l 5h i 2r4 xs 4r 9u hf 12 6 mv d 1i d s 2n 4 d 1m 5 7 m 4w 17 c 4a 1pa 1y5 2cn 7j ha 1l 11 31k va 3 3 it 3 fl jw au 2w 2k 31 qf ju bt h 120 1rj 6b ky 3 3 2uu 3wg 17q 16u 3 1w 63 2mc 6r l 283 1om
+أدد v1a
+أدي 2in 25d 12b 8 2qn 154q
+أذن 6b 13v 34 1qv 6r lt l 3q hv w4 7 16y 34 9t 108 lm x3 195 ia 1 13y 5 4 4 gf 2m8 1 70 oq ol 6b 6z x8 5p nb a e 1s 5j 2 bs 1q 1f 1u mc rg ht 1fj 12j 1 4k za 2d 2v 38 5s o 1pe zd t8 ml 1p7 cr 14n dm 5m 32 7w 1b8 70 b0 1f 2 3i 3 7 3 zq 470 ty g8 4y ex 5k rb 3s3 3q g8 1q d3 cu 3us 1mo 91 147 110 d9 13s 5p jf a qw
+أذي 2tw hb x0 i c 1yp 11u 4e e9 1hk 3op 3fv 2xq i 66v e3z 2n6 52 o 21 d s 2z cjn
+أرب v71 41j
+أرض 3k 43 3y n k 1s 1h 99 i 5n ko 5g 6 nh l e 24 nh y3 30 p ah 3b 9f 3y cu py 3b 85 9e 15 1p at cj 4n a i wy x8 4 13 r d3 36 l b j4 1j i8 5 10 1o 2h 21 11 m a f 1a 1q hc jd 4m 9w d s 14 23 c 10 9o 1e ad 6d u 13 1p c3 6t sp 2u 5b gj 11 86 h e 47 5p 13 3i 3x i r 34 59 8g 5n 43 3e 19 ht hh 2d 3g 1i c6 6e 1w j6 ls 1b 7m 2c 3c 2t 2z v 8 3j 9s k 2z 1p 19 4p 1r 6j s 63 g 70 aq 8d 1u 8n 8l k 3a 27 3f 4q gw 8 7m 3o 99 19 1m 2t m 5z a 26 i 2y 2q 22 40 1x 2y 1e 26 b 1t 3z 24 35 3d 2 4s 4h 7l 3d 31 w 8f 39 1b u 4s 48 21 n2 cg 5 22 4f 8x 52 1y 1x 1m b b 4m 23 77 8k s 29 cn 30 gn 7v 6a j 1o d a1 17 1o p2 31 w i 2z e 4g 39 3d 3a 7m 4x 5p as 1i 70 c e b 1n 82 ec 25 15 6k j4 4c f 64 17 6t t 1x gv 1k 5f 3e 23 ht 59 fi 8i 33 q s 10 g 1a 1i 1x 1t 33 m 8 6i a8 78 8p 22 1d 9j s 6i y k 1i 3w 19 1e v 2o 1j h d 2e d 14 z e 7 8 i 6f 3j 6e 3m x v 2a e 9 4j 11 p 1i 6c dv 3 mf 11 c z 2i 5 2n 3z 12 ct 1i 2o cb a v p 10 r m 88 x b7 13 q4 4t s l 7u 5w 4f 3w 6g 36 q j 6a 14 l e 2l 86 g 20 1p be 2i 49 2i f 3h w 1r 9f 8g g 2l k 8y r q 3e 3l 29 1k 8 el 51 j a 22 3t 1q 3i o 2s 3i 2k 3h 7 e n 93 5s h 4w 66 6q 1c 34 ix t u q 71 1d 2p e 4s 8i 8b r 5u 88 2e t 64 ae 7 l c n 22 4b 2h l 8b 9r c4 a3 6a 3v 3w 27 n b d3 bs h 2n cc 6t 7y a 1p 3h m 6s 2c lk 3g 33 47 4f be 3t 38 4d 3b 3x be 3
+أرك tiv etc dnk ul 1n
+أزر v8q k9g
+أزز v0a 1
+أزف 1au8 60s 1
+أسر 12t h8o 17 no7 fxy 41
+أسس k0z j a
+أسف gpm 7n9 4t6 2ic hmb
+أسن 1etn
+أسو axa r9 4f8 puj c2v vz 1u
+أشر 1h02 5
+أصر 4qp 141 b00
+أصل hh9 7fi sc 9o3 jr 6c9 2ii 6ed 3ew 3he
+أفف s5z 4hx hqb
+أفق 1c75 4f3 625
+أفك bss 21a 2ha 2kk l4 1fj e1m z xb w2 qu 26v id o1 2by 62 1fv 8n 29w 2 25m bl h2 5v 32 1jb 3 r2 2n0 180
+أفل djj 4 9 k
+أكل fb 7w g 1f 1n4 1x 1e 8y 10 8 1kp 60 yy 11e r3 9y 1b x c 1o 5 fa 22k bw 1q pd de d 23 5t 5y gt 1p5 d 14 b2 6 j ki 5x m7 130 h 1eg lh 1tl 1w3 s8 7 12 9c 36 y 19 r 8 ur hb gs aq j8 2u kn km 1s7 zj vh 8d cj 7t 17q 3m ma 9 f 4j 2 3z 1cr 11 5m k 47 5l3 17v q j mu mt b 9h c4 38 2oc 1vw 1d4 2 wo h6 8r 14p 2rc gq 1w 1e8 d 12i 2 lb
+ألت 1gfo
+ألف 19k 2gu 2dw a8 f b5w o8 a 5 x q 2 10e ebv 1t8 48l 1qa 3n0 btp 2r4 8w 2
+ألل ikf q
+ألم 3a 1bd 118 36 2i9 qt 6v 15a 6q ir 1ha 2 2 he bn 6o si ol au 1du 2dy 207 n2 gf 3c b7 7a 26 5c op 13k 3n ha b4 nj hw 236 ld uv j2 5e 80 5cn 1ny so d6 195 2ch 171 rx yp 1bm m2 3dy fq 80 nk 78 9v 15 mh 3i ov r 3x sw 1zm ji hl dv sn mn fx lx v4
+أله 2 4 20 g 7 d 1p s t i 5 10 k 1g o h 7 c aw 2j 1e 6 j 11 w a 1p v a 11 2 e o b r o 4 5 z 29 1e a i b 4 l i 1f g o e b 6 s b 1k v y 5 i 8 9 1c 3 g 2 q z e p 7 2 5 t 14 e 2y 2p p 1 5 11 18 5 4 8 r 8 2 v 17 3 4 y 1w 3 i 1u 9 p i g k n d 1 3 n v 4 5 a 3 t x a 18 g b 8 g l o 35 g 26 a 11 e r 5 1a 6 6 w a o 3 6 8 6 1s 3 n n k 2 7 13 4 j e i 8 f 1 s 8 9 e 6 h b s 9 v 4 l n i a 16 4 1 o i 7 3 v v 2 f 8 9 5 9 d 7 f 6 j o 6 9 6 r 3 r 4 b 3 p 7 1q 3 p i m 8 1n a a v b i 5 d 3 7 7 p h e 7 n 8 5 13 15 9 1 k 5 8 7 7 g e l 4 q 2 1p 8 3 y g c i 4 19 15 9 b 4 8 r j i b h y w 8 5 s m 8 e f m 15 f a 4 u f u w 7 1p w 2 1 m a 4 g 7 f j 1c 2 q 4 5 i z 14 e f 2 n 7 v o 1 l 3 9 8 i 2 8 i 7 10 14 1m 9 3 b 8 q 2 7 3 4 5 5 5 e s 18 2 t 6 j u 15 x 13 7 x 3 g 5 2 f 1 5 1d f 14 a 2 2 7 g c 12 t m 15 f 4 7 10 a 7 c s 5 3 9 c q 14 e 16 b a l 1h u a s c b 1 d 8 p 5 b a 6 l 1k 6 5 4 8 e w 7 9 j 6 k d r 1n l c 9 3 5 5 x c o d d 9 p b 7 1t 6 5 c 14 3 9 u 5 n 6 h d d x q k g v 8 j 3 s 5 3 8 5 a 5 m 2 5 d r 5 8 1 6 12 b c k q a j 3 7 r 6 7 1 o 3 h o e 5 7 e g 4 6 5 k 7 2e 13 4 i 2u 1 x 3 9 8 4 9 b m 6 1w 19 19 i 1s 2 2g 1 5 3 f u d 7 b 3 1m 2r c u k 13 4 a 3 e r f i e 4 i c e g j 3 5 o f e f 6 2 4 12 1b i 4 3 y x 3 e c b t 3 l 13 p f 5 9 c 5 18 i 9 k 8 5 1o 6 d 2 n b i a e u 11 16 c d b 7 j 8 2 a s a 8 6 m e 6 2 d 7 9 3 k w d 2j 2 c f f 8 4 g 4 9 3 b l n 5 7 d 9 2 2b 9 u 5 d 6 2 b d b e h 2 b j h b o q e h g 7 x 5 i q 8 3 8 8 w s n 7 5 3 h 4 8 3 8 a a 5 b c d a e o o b h f g 7 8 d e j k 3 6 6 6 5 9 d 7 6 n c k 18 a l s 3 t z 17 a 5 4 a 8 b f h 6 d 9 8 9 1 f 8 y j e 14 4 o b 15 2 c 1d j 7 3 2 2n f b 2 a f 2 5 m d 2 5 a c 1e o o 6 l 9 e 9 a h w d m w a 1y g q 1x 14 8 1i 1 a 4 6 b 1c 6 6 10 9 s i v z 7 k f c d b 7 g m i l k d 7 4 5 d 6 n q j 3 r y z 5 1j 5 19 12 7 9 b 6 3 e 5 2 g 2 w 8 1w 9 1r d t 5 7 4 7 12 z 7 x 8 8 1e 6 2 k 5 d 9 6 4 8 g r 2 e e c u 14 e k q 2 7 f 2l n j i a 3 13 w g 7 c s 3p t 16 s g 1 8 o s 3g 1b i q e d 15 d 5 1w 7 7 2 f 12 1z 5 19 s h 24 r 2x t c g 1a 2c s 2e y f 7 t x g l 11 d 2h x 3 1f 8 h 2 i c 13 14 16 o d 15 1t 1 a 8 k 1k 2x 9 a 3 m o 15 3 18 1h 7 7 w 1m x d 1j 10 2d 1r 18 d 9t 15 5 6 w o 12 9 1e m 3g a 13 7 1k n 3 21 r m 1n 4 z 13 4 1o 6 u u 4 9 7 q 3q 4 y u u 9 b 8 3j 4 16 18 5b d 4 1l 3c 3 h 2 bt 9 6 6 3j 2t 3y 12 1h g 13 g 13 h y 11 16 2e 3 5 a 1i d s b 2 1f 4 3 10 8 7 8 5 p 8 j 8 e 8 i s c a 9 g 1 m j 6 8 12 e 15 4 8 c c a m f 5 c h 5 c 5 9 f 1 10 1 g 2 l c 2 3 6 d o 12 o 7 8 d b k a y k 1 h 3 6 d 2 e b 8 5 c w n s 2 6 g 2 5 8 g p q c e f l 1t 9 d 4 9 8 6 a f 3 a f 6 4 1 b 6 i 16 8 2 7 n i 7 m 6 7 8 l 5 b 9 8 3 a 3 12 9 r 6 n k 4 5 h s 9 h 3 d 3 b j 7 5 g 7 8 h l g 14 5 f v k b 15 4 2 6 f 5 1 f a 5 3 d o c y 7 b 1k l 4 2 4 h j j c h r 9 5 i i 5 2 a 8 o 10 b f 13 l o 7 13 j 4 e p g 3 g 7 8 8 4 c 1b 5 g 6 9 7 g 6 e 9 o 9 g h 4 c e n 12 9 c 5 b 7 18 8 9 g h i i 15 1s o 2 16 m 9 13 f 1a 8 5 34 k c a 3 14 k 12 28 12 z h v 5 u g x c q 21 p e y 2a 8 s c 9 5 7 5 1i l a 7 d r j 9 x 2 q 3d 3 6 z 8 2e 2b 1r 1q 3 l e 1g h w x 3a j b 3 28 f 7 i 1v 1u i a f 2 r g 2z 14 3p 4 1b c 5 g 2f 4 1i b 7 37 2 1y 2j 4 v 1q 1r 30 5 4n m 2l 6v i 10 w 40 36 g 6 g e 7 5a q 46 14 b l 6 h 1w 1f u m r g 17 n h 3 f 6 n o 7 6 3 b u l y 36 a d 7 2j 3t 18 2 b 10 v h o 8 v g 1b 8 1h 7 d r d 3 w m a k 2 q p g 13 n m 5 s d k o n h m e 15 j o 13 f 2 8 9 2a e 3 g 6 h 1n i j b 3 9 b w 16 1z 9 v 1s a 5 b g 6 b dl 46 1 o l 1m 34 4 3 a d 1 d 14 1e 1a v k z 6 j a 5 10 1h u 9 3 m 3 4 d 7 u 6 14 8 m g v 2d h 3 k 2 i 6 e 3 6 l 6 s e 5 q 7 p x 1f d x h a 4 q c u 7 5 c w s 1a 3 b 6 i c 8 1d e 2 j 5 f 9 f 6 1c 2h b 8g 1 3s 2j 1 w jj 15 j b 16 3z m k w 35 a b 7 z 3 2h 1x n 5z d 4 1m 6 p 9p e0 1 8m 16 f 35 o f 23 66 18 1 4k 2 1d 2 ah 47 54 1 33 c 1 3 43 d2 8 2 3 f t 11 2i 23 45 j n w d 6 5w 3h 9 2e 1 22 7 2i i a d f 8 o m c a l f 6 8 o 6 18 10 1i r l 6 i m 7 1 9 h 6 i c 7 6 c e 3 c 3 4 h 1w 1q 6 2 x p m 6 4 8 e 2 5 a 5 b 7 9 b 7 k y 4 c d 5 13 h j 4 3 8 a h z 2n 2e 4 l 1t x 4 1t ax d j b 7 4 8 5g 4 9 1 18 4 1h g 7 d 7 8 4 1i 5 r h 9 3 i 7 4 l a 4 h 7 2 r 5 1l f h 24 h 3 a h i j 10 5 3 7 j c 7 l 4 t a e 4 5 5 10 9 m 4 9 9 g o e d 3 6 c 6 m 2s 3 g 3 n 1x 5 9 i c 2 d j g z 4y 7v 6 g 3l 40 1 7 r 4 a 79 9v h g 1l e 2i r 1t v 26 2j 5c 1 20 2d 7 27 3o d c 2 12 1q 3a v b f b h 2l 6 o 2 j 2 f 2 h 2 2 d 2 g 3k 2z d 1v 4t 7i d 1d 3m e 4j o 2 1v 27 2n c 2 g 8 2 9 8 2 13 v 7 b 8 d 1a m c b 26 f 1 3 t j 3 b 1d 4 5 b 7 1p c 9 7 o 7 b 5 p 8 l e 2c 2k 1v b f k o 2 n 1 1q m d 27 g 3 a i 3 p u 7 i h a 8 3 n 16 f 4 1c 56 a 8 29 o f 7 4 1s 1m 16 1d 19 15 9 15 10 y i 9 d 1z 2 v k j e j 8 e i 3 5 6 k 2 b 6 i 6 a c g 12 8 3 n u 9p 6 b 7 2 4 k b k h 1a c i h 1b 8 n e 6 14 5 u 6 4 a 3 d d b 5 8 4 r o 5 l 5 18 4 f 3 p 4 c b a 8 5 4 p a 3 8 6 6 2 b 4 9 11 9 b 2 14 18 t 6 n 13 m c 8 r 2 7 g 3 13 t 9 a 8 n t 5 7 c p 6 5 4 3d 76 1d 13 2k 5y t 2a i 7 m 6 6 d 8 8 10 d 4 l k w 1a 10 1 d y k 1d s 5 7 w k k 1v 14 r j 11 5 j f j 52 67 a 68 1 2t 33 1v 2 5 k 1y 2i 1g 2 i j 1j 2x a 2w x 5 11 1e y 1 d 69 6 8j 2 49 9 5 d 3 9 9 b 1g 5 8 1d 1f d j z d d u 3 5 u d 5 j 3 7 t u d l r c 9 7 6 b 7 3 f 14 u b c h 10 1v n 2 1b 9 x 9 a g 6 k 7 s 2q s 7 c 9 2s r 8 i t 6 d o b p 6 b 29 j j 10 h 5 o 6 9 7 6 k 23 t d 2 4 1c 1y e d 1i a b 6 a 2 f 3 6 8 c 1o x d o x 4 6 p 1b f 1h 1 30 r 1f o p 23 v 15 15 h 7f 1f s 9 v m i 2 1v 1f 6 b 8 f x 16 12 n 7 4 5 z 1r 1f 18 13 1h 3 g 11 v 19 b c5 3c 1r 3 4h 3 z 1j 1w 9 41 2i n h 7 9 11 g 12 20 7 s f 3 f 15 h 1s 1b c k o t 19 19 d 18 2o 5 27 b c 1u n 2 1f f h 1x 10 q b h f f 6 a 33 t 2 5 13 h y 5 f e b h b 9 c 7 9 v a k e e 5 j 9 7 8 5 9 c 2 e p c r 6 b g 6 s q f l 4 n 3 i 9 h v n e 6 9 t 4 e t h 3 2 w 4 p p 9 h 2 m 8 a 1y 2 i 3 j 8 7 a 6 2 8 e a 5 5q 1 ce 9 1 1g 4l 34 2 2 46 k h 1k 4c c tw 1o 9 g i o a 1 o 2 8 21 2 p m f a 1d l 4 4 n b e n 6 17 i e d 4 4 6 8 1 4 n k m 4 7 h 6 2 8 14 s 6 o g 2 f 7 8 o e 7 2 b d f b a k d 6 5 7 6 s 6 4 4 v 2 l e 4 2 d 5 c 6 7 6 o 2 d 3 2b q 1i i 7 2 8 r 8 3 a 3 c 4 13 1c n b c w 6 5 9 2 5 g 5 s 15 3 j g n 2 b d m 7 m 5 2 f r 6 8 2 x 5 u b a 5 g 16 4 l 1 e f y i 2 g 6 a 1 4 b 10 a h 3 e 3 h j u 5 5 n n t 1 j 3 5 d z 3 3 5 a 2 4 j 7 5 h 7 j f 4 7 j 7 5 c 4 5 q 8 5 1f 3 6 q 5 8 7 d e 3 d 6 d 5 5 4 g l 8 18 o i z j 8 3t 50 m e5 2n 6f d 1w 9 b a s s 21 a k 1e 1j 4 6 r a 4 33 2i r 5 a a 6 2 3q 5 36 60 k f 42 2 ci 98 2b 7a 19 8 1p 2m 3o 7j 2 51 1j 1s m 1e 53 39 7 y 2 14
+ألو 3d2 2yc 9gi 34 j82 hrq be f 8 b 8 a e e 8 l c a c a f 9 6 7 9 d d 7 9 7 5 7 8 7 8 a a
+أمت vva
+أمد 565 o1j opo 3hl
+أمر be 75 ao 10 e5 99 47 qt p6 4 9q 10y 4q jv cz fn 6 b5 1y 6 2a 6f 7p 1v 26 5 f 3l e4 wp 67 4f w 14 c0 d k8 27 4 1wv ow eb 59 2c kg 7j 1cb 1h 4p 6g 6 9 em 4 ai di d4 31 4k ks ki t k 6 qw 46 a2 5 t 7o 2l if 3y b9 cj 3q hc 5 j d4 ki 1u m 6i k 3h 2m z 2v 23 3y 10 3 1c 3x 3y 5k 12 1o 5g 47 t 5g 6c 78 8k 4t 4h 6f 1o 34 3q e3 55 k3 4 4d y c 36 7g 73 b9 b 5n m2 qd dp 2b 3h c 3r 9i 7g r h 3v 26 co 3z 15 4r 2x dl j 7r 9y l c9 90 cw 2s 3y p9 7 91 x 43 81 72 nx is 7i 1c kn bv hl mk 4 a 4 ka b 97 bf 1bs 7c 8x c9 d 2l 7k 6t jr 6 1i l m6 9l b6 13c er kb gg 7 ku af d7 88 15 3b 6a p0 b a1 1l 4l 10 kk 33 2 cj 1r q jv es 1m mx 17 6q 9j 6e 8e e4 1r 6h n6 4t 5f pl vg 67 19 x 3 11 12 b 3 1q 3k 3 2b2 6r 6q uo 1h 13
+أمل q02 3ol
+أمم yx qd 29 2r 3q 11 141 1qb 72 qh e1 25 20 1ea 6 8i 9 6 bx 25z dk k6 av 5j ok jp 1n os 8r 19z 28 c 1dr 41 1r b 9 2x 1w 6i 1e7 21m ei u tf 4b ev 3 tl ly 197 5 6c pp e0 g1 9q 7r 2o 1v 1z 4 h b0 uq 1vc pe 10 gq xz 6l 1 lb e1 gz b 1b m 1 1cn s1 1tk 58 h 1h 17 50 9a 7w 5r e0 1bu j8 3f 1c 1wv 8f 4q 1te uz 15r et k m0 50 l 2w y3 3 8o 13 2k 2cv 1e4 2 15d 2hq si 17k
+أمن 13 8 t h 6 4 14 2 3 2 c 2 4m 19 77 4x 4j 6 6b k 2 2r 23 25 1l 5 l z 3 1x w 2r d 2c e 6u 1q o 6 4m v 3 40 56 5d 3h 2u 17 2l 2t 6q 6j 1y 1b y 38 1y 2 a 2 1r 1u 4k 67 6c y 38 h 29 f 3x 2j c 2h 68 k a 1e 3s 5 1 18 7 2 4j 4f 5u 5 b5 17 6 1o 4v 3 13 5 8 18 7 42 13 1b 19 35 14 d a m 2b 1c 3 7 1r 1w y 6 16 h d 2b 31 h b 3o 22 w 2l 2u 1b 1d n 1x r v r t n 4 21 4y 2 2 30 s dd 51 7 3 26 5r f 1k 2w 8 24 a 17 u o n i e 2p 28 2p 4u z 4d 1 t 3 5 4 f 3 e g h e r 63 5u 2b 1d 5t 12 1 r 4 q 1s b 14 7 u 4 9 19 j 2j 1k 16 1 c 3a 15 1c 12 1u o 4d j c 29 r h k l 8d 67 2x 3 2l 5w 1e g e q d 9 k m 16 2i 2i 6 6e i 8 u 7 11 q 1d 1d 9 5 a o 3q 28 k 51 4 p 9u 3h 1v 15 9i 2w ed 5 3 4 4p 2 55 3w d 6 m 10 27 2z 1f er 37 28 3 6 3t 91 2d 5r 5g 7e 2a 1y d 6 3l b i 6 j 3s e 9 9 4 11 4w 8 z 35 v 51 1e 43 2k w w 6 d7 23 5h 1h 2 c c i 24 s 10 16 11 4 15 1h 6 g 5w 2l 4x 2t t 5 3m g 15 b 7 3s 1p 1l b u t p i 10 a 1y q s 2w 37 3v f 2u 4j 2 1 3 k 1g 2w 1 p 1 3m 3v s 3a 2g 3i t 2e 1c 5 3q 26 n o 3 2 1r 10 1j 23 5 27 bt 3f 5 40 2f 2v 5d 1p 16 r 11 p u 6 2j c 2 5 e b 5 n k 5 r a5 m 25 2z 30 6 1u 2 6m 1x 41 86 4b 9n 4 4n 1z a1 8l u 26 4 g5 2g n 6 2t f ei b 1k dh 5d 1m 1a 22 2j 67 6t 5c q 1e 7v 9u 4p 28 40 3t 89 o 13 n e b 6 2a a1 b 3m 9c 9d g 4y 2s 16 j 5b 4 2f 14 1y 9e o ah 9i 33 5r cg 6b 3w 51 41 ce 5 19 s 2f 99 4p 54 6 70 gw 1p bx 1a 2s 7a 4m 1u 9 q 8n 1j 12 97 1e h 2e 3t 8c 39 8 i 3a 1 22 g o 1r 1b 1k f 22 9q d 12 1w m z 4m 2 i oj 2i 1d 78 7 11 2a 4r 8 k j k s i j 21 j j 1y k 20 j 2b d w 7 21 1j p d 40 8b 5h 83 11 1u 1b 1y 35 7t 33 71 24 5 1r 3t 6j 4e 1c x a u 7 59 s 7n z j 5 1s d 15 e 3g 6 1g 3i 8r 39 17 2g 18 3f ij 14 8 3t 2r e 15 11 45 1f e 3 17 4e 1 s 2 1j 1w j p m 3 1a e 2a 39 l 1 g 35 h m p 1 22 1p 5d t a 3y r 2n c 1g 4h 3z ja u 3w 5u d5 73 49 1f 16 1u ai 22 i1 e3 3h b5 4 1k p 4s 12 5 5 1p 2i 18 y 4a 29 i 9h b 24 4j 8t 1q 5 bn 1m 3 25 l 1n 3m 31 3v jc 4j 23 16 i 4v h 12 15 2k 2v 3u 77 c 3p 6w 2w 3 m 1m 16 a 3y 1 7 4k 15 21 2 2 a 1 1f 24 g 33 10 23 2 13 p 25 a g 1p v m s c u a 1g 3 6 h 2 1a fm 42 3n 3 2o 7a 129 9 9 4 7 1x 1 o 1o 1f 1y 3s 9 3 39 3m n a 4 i d 46 m 21 3j 13 7 3h 24 t j 2a 37 3 5 3 1q 6 11 v 3i 9 14 4 j 9 3j 2e 2n 8 1y 23 i 12 r 4 3b 4i e 8 36 f a z o 1q 5i c 3w dq 13 4h o 8b 1 1 m 32 3 d4 1 6 k1 fd 6z o 2m k s 7 h 1 c dc 5z d 53 4v 25
+أمو 3a4 vzd
+أنث 2id 1 2pu 7 25a 8q 1v1 2p ss 45d 5 g 5 aa6 28s iz r4 f67 1ko 21q zo pb 8 6c 2pi y8 1r 43 536 1ji
+أنس p0 6uq hf 60p 80 4 y 11c lu yx 9o 3cl 1dm 1fo 2gk by dt 1i8 5 q f0 67 1n 42 1n 5p s3 ra c0 9 96 1aq 1ff 7m 12r zl 68 1am 3w e2 pl 9 su 1g6 dd zi 88 1sz 1eu hk 1hx 1c 8t 18 mm c 5v 1da 2v 1go g0 ct 47 c9 14 2i 19 29 1w 1d8 269 bh 9 jf c g c 6 2a u a jo 2w r 51 6x 5y 7b 1i 19 7i v a 6 52 15 2l
+أنف b9b 1 13lo
+أنم 1h5v
+أني 3by hi b2 14s 1g 2y vj pc 4u8 21a 2x 4yx 1zw r 9hi 3a 1ld 2ke 5lh 26p wq 2m zo 1gb 1y 1gh 36 22i 2d 1ar 2f3 lz 1ku 2il 166 55
+أهل 1et 25 9g 14l c2 2e0 v 1t b 9 d 1j bo d 58 1m 4f 126 jp 5v 3 c1 8r bs p h1 g0 3j 5c hq 36 hg 7n 3t 1p 5h 60 2ci 1mc 5y p h 9 p 66 3l8 al jb 1jr 2m d ci 32 f7 c0 g gh 1i b9 25 6c 1p1 n kr 315 1t 3 fv bf d0 3s 2c sg 3j ji 2q 1el xs 25x 4 a9 9p 69 7 1y dc 3i 14 7j 7 7a 6l p8 4 d n 9 4p 1r2 6w 3j 1sb e6 in 7p hk 47 c3 2sj 2fo 12 7w q7 ap 1o0 e8 2x 35 1de 1pz 2 3l zd 1s g q8 1b
+أوب 4xp k6h 59 2xd em8 2ht c 2k 24 24 15 w x 6ep 6bc 2c v4
+أود 41k
+أول hu 2d l 1yf cv yq 2 id gm 3 g 1b 1d 23 84 2 tk 1ao 9p ua 2j k cx 98 31o 9n 9r 4y ya 7y uk h7 g 6v 3 ux 4v 25 187 3c 72 z b a2 6l 11x 1d 71 4c 3b uq 294 4i 6 5x 7e c 4b c nw 17 42 c0 ex kb 24 k 91 d dc 19r 5 11 ai 5l 3h 15t 3i 8h 1z ab u2 64 12 2w kf 21 2f st 17j b7 3b k ha 6 5a 96 f2 s1 51 ce 7h 1z fa 2 8n 53 a5 ee 2q ay 2s 2d0 d2 qv if jk kr 3p 5x 1r 7f 52 ag 32 l dr 10 24 1p wg 8h d 2n jg 13h f jv 3f 4g 3d mr 8l ml lm t8 5e q 6k 16 d9 2b 13 3 1q 4t t6 t 1aq 14 22 k2 zp nh 2f 8l d2 cq bg 17
+أوه k58 2m0
+أوي 6ox 8e hj 1rg cd 28e 5wy 3x lx 1j 13k bn n7 1ur gw 1cn ch hd 3yr 89 2d mt 4hr 19w 46j 1py 8 sv 7ry 2i0 19f 287 sd 1kg d 10r
+أيد 14g 2ub y1 7g0 5f5 h1 tm q87 6zd 27q sz
+أيم z9c
+أيي h1 y 8q 5o eh 4m 6r c 5i 9b 3d 5h f4 cs 74 1s 6h 8o 4d l 30 7h 61 go 13 2j j 3l z ad 2 3a x i 30 54 cz u 1b 1k 1n 27 j 2q m5 dg 4k 101 1d3 81 lb mb jx 56 24 g3 56 2 7h 1j 13 2s 16 p a t 37 z 2n p 5e m e7 21 d 18 26 1r 5 47 2x 1p 1v cm 4i 8 i 5 62 68 3k 1g c i 2d 60 44 25 3n r de 16 49 2y e 1b 5f a k 6 5y ap 8 x a 1v 88 2c ba ax z f1 w sm zo 2y e g 34 1r 1j o 39 ir 1t 1a 11 6c 6 1h g 1r 40 rc 2x dz 27 7m 2f c2 w2 3c y q r 1i aj 73 41 e ku eb 8 i 6e f d jh w 11 5g 9e 2 1a e 9q 3t 2 3 ht e f8 1f 6h 3d j4 8 gp h 48 2 2w b7 49 1r 8t 4 3e 1c 21 d m3 b k 1t n 1y 7v 1j ax 50 dj f7 s 20 5y d bd 42 v 1s 1w 9e 3l 6s a2 7h 6d j 2s en b b7 1c f 12 19 9h 4z 2x 15 1f 27 t 2k 2u x 4q 3e a ei 9a g b 8 s 2r 9 fz 8 41 12 59 ch 5w 36 s 4s 3o 1s i 9 7 5 a3 19 10 b g 4 a 3 a 4 h 4 1t 3e 3l 3e 27 s 18 bk 4 l 6q 2j v s hk m2 29 2z 1z 8f 1y xq 15 13 17 2 bd uz up 4f 2k 1b 37 2s 3y 41 5r 80 2w 2y 2t z 2 27 51 4w 32 v p 1w 4m ej 14 g f kf b 8 5t a3 4j 8 k 4 9 7 g v y 4y 2c 1l 32 av f sq sm 2z fi 87 2g 4n pw 53 v 9i 13g 1a bx 9d jn 14z oq 43 dg lf
+بأر xmd
+بأس 15v 2g 5g d6 qt 3 ih 4g 1rh 1ss 8e cz 4k 1he 5 2nw d 9w a 17l 7 b7 180 p bb a 161 19 9 k2 ak nt 1ux 2qp s3 9 149 hu bu qx 10e mr kw 15v d3 92 2h9 jp g5 2 70 is 1py 27b 41f 3oj t 10i d9 ic 3a g 1kn 23v e7 28f 5l 8r fn m3 c8 fv 3r
+بتر 1nxl
+بتك 9hx
+بتل 1lgz 2
+بثث 29u 577 gwi gnb 7kx 17c 3m8 5s1 lf
+بجس gwr
+بحث az7
+بحر kp 1op 9uu 3b 131 25 i0 2nx g4 3qe v0 488 to 20f c 1m 16t d w 53 9q 5 1ai 28j 1kf x6 jg 1a6 u 2jz iq 5 1v 27r 53y 107 8w 2ha tr m 5fa 2n
+بخس 4ky be8 60m w1 m8 dvb jya
+بخع t5s 7e5
+بخل 75t f 109 3 be6 vhj d 2 2 2yu 3 5f4
+بدأ f7b 3f4 1t9 gk 6 3bn 8r6 57o 1kb g ng 4z vv 1v4 fqb
+بدر 7jz
+بدع 1ln cb8 10co 3u1
+بدل o2 1y qo 134 8 i5 4fg d6 lh 4id 14v 20t tu 23f 1jl 6 ny 4hc 7u 1no 1u2 at b9 5km ux 15p 2ym 1dk 1 eq 6a bo 10h 30u 45g 6b 4c l9 1m0 2h3 i7 gl 127 2
+بدن ll1 bx0
+بدو en 3z2 b2 gh 16c gd 35w 284 s 9 ok uv 1c5 w 71r 1k6 k1 a8 7fv 1dy 1ta q b 3c7 3dw 8v a4 3vq 8 3ry 4t1
+بذر s72 1 2
+برأ m0 7 1oy i 3 33b 3zd 2z4 ej sk 4ig d7 y 1ny uv 4 194 9a 1g9 b67 2dn 1qb 3dl 6g5 40k xt qm 30 2u 4s3 9
+برج 8se haf 9n9 ou 5or 1 gvl
+برح ob3 5jz 1vj
+برد wog 2sn a1a 80c 4se
+برر il 1y1 8 9a 7 m4 2mq 1dt 2k 2zh 1ph 163 25 i0 6uf 7xx a 12 1rg 56 7lg 23x g2 lg b5e 1u8 or 2xw lw 6m 3c c
+برز 3wv 2vj 21q gs2 cc 3qb 7ak 9u3 bnr
+برص 5f3 6yh
+برق 67 d ooh amd 51f haj
+برك 60z 7py 106 um j9 d1 5xf b9 56r 2na 1zd 4t 3a 1bb 57 13e g6 2p 3l gb 17h 17y 42q 21f h6 1y6 ao 1te 1j 2ba 1k6 2s3
+برم 1dgb 3
+برهن 1in 8sk d91 8qy 2ik 3dj o7 hi
+بزغ djr i
+بسر 1ln9 7w
+بسس 1hf6 2
+بسط 3rk 2g 6sw b7 6 mv 276 1zk 948 6o 356 2 6 12o a6h rc fq 4x 2bu 19 384 1xm 8r 6bo 290
+بسق 1fup
+بسل dfq l
+بسم 11qd
+بشر 94 119 cc je i6 o ea 90 1p1 95 2o t f5 m6 lw d 2qy dn ms y 5 2b1 l2 1wn 1om 9v wl 8n 7u 15c n 7k 2n ur 9v aj bi k5 w 13 qq 64 tk 10j i n4 13 3k 4 6 2 2b p3 e ep 5t 8 di wc f 4q 2u o5 is 1y 32 q 1r ji 12x 90 12y 1q n1 3m b 2z 1py 7l 1q o vg 5d 6p lx 1py kw av 1l 66 19z 8 ra ly ct 15 uy 1w pw bn 1 br 1aq r 9x lv bd 5c v5 h5 u3 10q t3 v2 1cd 2y cz 20q c 1o d w2 ct
+بصر 2c 3h t f 12t 8e 22i 3o m8 mf 1b 2f 1ts 31 1k6 186 20a 1dq 27 rs 3 6 4 2j 1gn 1pi 6y 18 t o he gt 2ga 5r 9u sc z 133 19q u 51 au yx 69 190 l d0 8h 3w 28 4n 29 8w eh 30 ei 176 1c l3 is 3 92 4s rb pv 5w 6c ld mc f 6g 3r a kr 1lp ew ai 6o fr c6 nc 1ab 6q 13 5s 57 a 10n t1 3v 80 1d ei rm 2 d 2 cz 39 18m bc 48 g 16 gb v 7p aq 9b om pc 1f ic 7 eo ge eb 1t 3a 7o 95 91 99 7p jo 36 eo e5 d2 op lz 7 4 4i 1b 2q 1 5m 1w 5u 3 2t 4n rz s 3i gk js
+بصل py
+بضع nhu c4 7p 1d 9 bg fxd
+بطأ 8ny
+بطر i23 l4f
+بطش hdp jrj 1 1il a94 ok 1 2et 11k 5za
+بطل i7 27b 1jg 1fg 1nl pg 22k 67g 7y l8 fw 1 1d7 2j0 jg 2ym 2a5 1jb 2 10u 2gf 1jn 6b0 1n 53 n1 cw 209 23q 1ad u2 ic id 1iq me c1
+بطن 2fj 2sb 13g 1au 6jh 9z 95 kj bwe 1c 4z 5zo tp 1cr 5o7 3lr a2 rz 3wm 1n8 1e2 jz 83 63 5j
+بعث mu 151 1b9 ox 1a bi 2t0 179 2ic bq 1x1 3l bn 22 1ng 16l ta 24q 28j m h9 4bf gr 6e 1a iv 1v ib 49 cf c8 5m 1v 8f 3o j 14h 56 2hx 2b y9 77 ai 4c 1ip 32 f3 8a 18t zb 1pw 3 cl 31g 9x h6 np 1bz 6hi p1 7h vm bx 4 1mb 1i9 nm
+بعثر 1mpk 12j
+بعد ba 9v 7 1k 5a 4e 1b 6e 3f 9f 8 63 6h 7y 5s 27 6s 2d w hd 13 1h cf bq 76 2 5j pw 57 6h dn 2f 7q 13 1u z a 28 2o 2f i jk 1i 5d 5i lr 15 o v 86 ky wy z ah 8g 4x 13 t ha cj 3a 1o 22 us 7h 1o 4o 65 lu 6k 23 vd 19s 5j 2z 4q 2a 4j 1c 6z 9z 1b 1o 5 a2 2v 4n af w6 63 7p j 9n as 4u l8 y 17 8n 5b 3y 75 ie m h9 1a gd 7e 3y 5z 3p 2g 3 d5 b7 5o 19 f mw il 7g 45 2v 3f 1k 1b5 8f 2i a1 i 1e 4g 1l 9 3u 6 9o xx yo t2 uz jt ds cp 16 13 3t 39 hy dx 5f 2r 6 p jq eo 87 3m a 1d b ai 5l yx gf 39 49 186 6v d1 pj 2p b 4r 23 b9 i z 6 d8 150 2a bi 5b 5z 8t a 1j 38 ee 90 1ck a1 32 ut bk 1e 118 2e 1k 6f l 18 19 4v 41 12 fp nh f 3v 2t kb 4p 8g 2b dh af 4r 5i u ps 14l 3v ql iw ln 46 4t fr ew 1cg 7t 144 3s
+بعر o3i 3m
+بعض aa 5m 1 ga 21 2 4q 3 yi 3 1w2 1 l 2 6 6h ix 1 jf 2 8f 5o 1 17o ki 2 gc 16 2 3t 2 3j 2 19 2 1ug 2 1eb d q 2 1td 1 6d 2 o3 2 82 1 l 2 i7 5 3g 2 7w 1 2sb 2 h3 2 v 2 12 2 yu 2 2j 2 v4 2 p2 w4 kg wd 1ch 2 hy 1u 1x1 2 x1 2 cj 3 d4 1 go x1 4 1rg 1 1kb 1 s3 1 b6 2 4w mh 2 9o 2 49 j 1 8m 1 1do tl 1kg 1 2 1 wf 106 2 1bv 2 4t 1 ng 1 rf 2 35 2 m6 2 11 2 1lx j8 1m0 2 3 1 8j 13 1 l1 2 r4 1 8k kw 1 57 7 1 ri 2 3jy a 3 iw 2 at
+بعل 3e6 689 d3v chh 5 5 9ru
+بغت cwz 6e 16 303 15g 7c7 7u9 1a2 3q1 2pl 69u 2xq 1hv
+بغض 6bl 4e7 vt f3 16x3
+بغل qju
+بغي 164 18p 9h 7y 49 3d 166 4o f2 2 61 vg 15 61 1vh 6u z6 6z 55 cp lp o1 b3 1lj 13o hw w a4 dp 7f j8 jn 2mb 9 1k4 9 tr hw 213 va 2i co 18q v0 ap 9h 5x 58 5k 48 h7 sy eh 6h 2l hl 2qi 9p 187 k 4 qb 1go 1nk 74 10 n h bz s0 9y 1kx 164 o5 79 wz 13 42 2wm 7c 3z w 16a 1z 1jl 4z 6 1kc wn ja 8u ja kv z8 l6 1xl
+بقر ta n n f c dne 2b 995 19
+بقع 12u5
+بقل pu
+بقي 3up nx idf c8 4c9 23y 1a8 kz x gz 1s 50h 23z 5lo 3um eu 3rh dh 3ho ye 1ht
+بكر u1 4hn p3o ez 52l 6c9 50x 3vy 1wa fs 2k7 201
+بكم 5v 27z ana 4p4 9kf 1nw
+بكي jnn 3st 5mm 1q1 iuj 35u 1y
+بلد 1qb 5of 884 f a62 q7 9rj 24k 4ge kz 37s 295 2x2 5i 78u c 2u 4 7k
+بلس d3g lgw 5v0 er 8lk
+بلع md6
+بلغ 2tn n9 19 2x 19 1ee a6 28s 111 32i a dw 23 2e lr 1ij cy 2b zj 27 5s 6r dq 223 3zy zt 1d1 4 et o6 kc aq jy rh 44 19 1k1 7 4x 2l 15 1i o 84 2ln 48 2i1 1x 15 2w7 15o 21u f8 118 sl ui 26l 7k 4l a 45 19a 1jz 2 4p 6f qi 1bz 5u rf 221 36 16 ra sm 1o fs
+بلو ki 14j gs 1pk 2uk 2o gl ad 3sl q2 2uf 1nj f3 28 n0 3 35u 11b 3jw 233 1nn 2t3 fm 1ty 3p3 3v3 34l 4qv 11l 9v 6 570 aw 2 1fi 15k 6x a
+بنن hmn 146e
+بني 7q 9j 21 13 gv 35 ju 4x 3 k 8h f3 km 3m m9 11 5v yk fz 19 5l 1 fk 1o6 89 4 2 s 94 1vv 6u ek 44 d p 4z 2i a3 f8 17 5 1k 1v 6 id 18 x y 16 bh 14d 1 189 k 2d 2a yg 54 3e 14 e 1f 64 di v0 su 3y 5 n fm ps a h 2 1hq l s qp 5 1j en k j8 s5 7b 27 11k e0 jx c9 c6 71 p1 i z 7q 4y cb c5 14 bk 2 b9 x3 r1 a0 4q d 143 1i1 1e sx 2 5 3 1ep 16 6o 4c 5v n aa uq 6r as 1wn dh 4 1j p h8 3n 26 k9 2 2 2 56 4 3 1q 1tp iw 2 t 67 2 h 2 e4 j9 w9 5y 6p 3t 1ly 2 bm t c3 9i d3 1jc gb 98 2 1jv ec 4l jn t 3 3m f v7 f bd fb 78 i8 nb 6n 5e t8
+بهت 440 3r3 1je na mes 2k8 7i4 cku
+بهج x4x 4zy dpd
+بهل 5k8
+بهم adf n1f 2j
+بوأ qh fy 51w 55 jr 41e 4w4 1t6 3ur 2s 3 2ee 2wz 6gu 6tp 6fr 807
+بوب nt 22o 7a8 v6 279 2al 1k7 6lp z 8 jo 4 xa 10h 67 2 ij 7t2 azy 11c q i v3 1n9 3sh y3 4f3
+بور pqq aas 7gc 7v 7im
+بول nxb 7g9 jb9 1n
+بيت 1pl f 14 fs jb 8 2oz lg l qy zi 12c 9 cy 5a 11o 1qg 2t2 x4 ag 1dv ch 37l fe 2 17z sr 2aq kp rm 6d 7 1j7 4hi 7 19 1t 1oa 2 12 6g dz 2 3 3 3 3 3 3 3 i nu s5 tr s i9 1g8 3 1 1t0 9k k 7 al 6pu 7 32y 56 26p 18d dv 11p 2or
+بيد tkb
+بيض 2ol 3h3 i a31 83r 6uq 5if xm 17h 4th 10h f
+بيع 402 gq 5 67 fgc 2 5o6 7su 1su fss 2 5d 3rq p as
+بين sv u e 9 i 9l 34 2r l 25 4d 2j 2m 9a bq 5 d 23 2g 7u 1r 2e q 9 bl 7 u 1b f 2 58 1u 1l 48 1o 5v 1r 8q g 1x r 3z 5n 8y 2i 2v 22 81 25 44 1 9l 2e 34 1 az v 42 37 e t 6b 7h p ec 9o g 1m ka u 20 35 14 3n d 8l 3d 48 31 1 ax 1 1p 12 1 1b o 46 33 2z 1c i 21 4a k 7b u w 25 b h 14 7 aw 1l cs i h 1g 10 9 3i 1 3r 6c d 2t b t 7 14 8y 73 79 r r 80 4k 9 8v 3d x 1 ga z r s 1 y 7w 81 2g 56 jb a1 9c 2q ce g 5r 1y 5g 50 1p 1p 1 4e 1n n zh 9h 1l 7h 8s 5 93 a 5 53 1 po cu j9 47 g k 94 5j m 31 61 a 1 41 36 w 2p 3n 5m 11 6n 9g v 47 3z 1c 7b 4v 4t ai 45 4z 4u 1i 1b 98 wn 1 4t 5i ib 1 1m 2u 1e f9 29 3h ba v 14 2j bd 1p 1n 5 6w z 8m 2k 1j c t 3r 82 id 1 33 6 gv 1 2h 3d 55 2e 1r 6e 89 3s 5q 1 51 r 1 b 1 8 ew i 7y 5 a 21 6t be 1 14 3a 7n 2w 1o 7u 55 3f 8m ax 7q 3n 1v j eb 2t 4z 1b 24 dp 1m bh 4e 4r 1x 3l 6l 5f 22 t 12 1l 2t j 2s 1d dy 37 k w 1v 2h 3c 4k q g d ab 2m g 1 c7 51 3q 19 22 dz 10 3v k b 5g 5x 12 54 1 42 m9 7x 2r 4i u j 4l q j 1 7x z 3b b2 8u d0 7m g3 3s cu 75 22 1s 1b 1l 1 i 33 c 4 1j 5o t 1a 2a 1 bh 2b 4m 4o 17 19 1v 54 14 31 20 1u 26 1q cx w h 4k 7 1 4o o 2t 20 s 8f q 48 6v 3f 9f 8z 2v 8j d 22 2v 6k k 5y 69 1z 1 37 4m 3p 1 3b 1w 3t 6c a s a 1 3 2t 6u 77 3b s 3a q 25 1 o 3c 2e 4 5 l 4k 17 v o i 18 27 y 88 c 4 3d 25 2w 1y 9 l 1 r 6l 4g 14 6v 54 2b 2s e7 1f 27 1f h b dr 7c 2c b 88 gq l 4p 1r 3q 1 9y 82 1u w 2a 19 2z 68 50 i 8n 4d 68 s 1 1s 1 2w 1d 35 d 4 4j az 2v 2l 3t 23 13 4u ag 15 mh d7 fd hq by ei l5 k
+تبب n2y o0p cv9 4
+تبر gj9 bgn 3 87t 1 l03
+تبع gq v7 b6 9 c8 1u 4 4 4 9h 3 8 v l 6 5h ib 176 m ky 6o 68 ak q 5m 1q bg wj 2i 38 y0 uz 6y dq 47 5y c1 o8 ks 14 gu 1ca 36 pp 57 dv 50 u 2l 2 w 66 7 4b 10z i1 9a y 11 8y d 7l 3f tf tu tb 9l ex bo c ck 8 9q 9 8g cf ff 5 gt g 6r ii vl my cv 79 3b 65 54 3z 1il k1 6g 2v su g7 x 5r 1i o ie 4w d8 6a 9a 4e l 4b 4y 43 y8 19w 60 jq 4 66 pm t3 2w r 7f g5 15 1d8 2p 2i 14 a 5 2b il wx i9 37 6 hk 19h 126 2q 2 h2 u6 cg 9d ft ak dl 3o 16v xw aq bk 2 ba f4 5 48 1w 3w a4 8 162 8x 1f 63 3s 13s 3r 2yj ov ai 8z
+تجر 59 4hk 3eq aq2 glp 8cd bj3 6o f
+تحت 9e 41k n4 1kn vl w bs ps 12b 155 yn ar ls 32 r8 21e 437 8m 6e ky 4qa g5 13f 2qf k6 g0 6 le h8 1mz 42 2mf 47u x 5rn 1l 1vl 1df 1ij c9 6n e 2j8 n9 rg f0 a9 52 1d 2vv oy
+ترب 49g 19w j87 2az 2ih 3id 176 aw 3mw 28z 30p 12x 59 ua 1uf 4e7 1p4 13 4sr 1q pa b2
+ترف n8o 4ui 457 21d 7a 8nl 5wz 4hc
+ترق 1lve
+ترك 5p 2dt 1b9 es 3b4 6 q 15 c 1a e b d e3 28v e 3gc 3cm 1ht 3ac k5 em k5 a5 3cd 35c 4h1 2i0 2d6 dk 3zo q3 5h 4c 1d 16 4mo 7 2kt q6 1mp up 2gv
+تسع t09 ey 88n dk 7aw 1 cbq
+تعس 1eqx
+تفث xf3
+تقن 12ek
+تلل 18x7
+تلو ip ta 7m 49 2 43 co 1tg 1ku h5 34 3b 2n ou 2nh s4 jv 3ql 2gs dp ba 2qz 17 lo 4j oc 341 3y7 d8 nl ph 49 2ii hd d k1 9e 25h 1jn u k3 3d 2y uv 1v 1b uh 14n 13o he tg 22v 389 g 73 2f 4k 535 mk jn 2b8 ls 9f
+تمم 1p5 f8 kf 4h py 6xc 45 3im nd 1re 2b 2 1xq eq 4cm 3c 7 411 bec cb8 44g w9
+توب gb 4 5j a 4 15c 4 g6 4 3 fz nm 17b 1er j hm 1cc 7 3 8 4 8 b 73 8 kl hh tw 15b 23 7 lp 20 1ge 3dk 5i 1py 1h 2k 1s 6a qb en s 8 p 3n 2m k t 2 4 4i 1h8 ns 4c d0 85 1y6 2op 2zu tx ch 2wf 1q b3 18f f 4 3 2rp 2q1 o5 404 24 1tz 1tb 1az y 2oh 1ne w 18 3 1gg 1go yb
+تور snp 2r7
+تين 1njy
+تيه ax6
+ثبت 3x3 d0 2dh 1z1 8zd a 76 80 58i 20t ef t 5 1tk 32 134 7g4 ekx
+ثبر t14 6yi 4 3 mxo
+ثبط j5h
+ثبي 8nr
+ثجج 1ma1
+ثخن ibj we1
+ثرب og8
+ثري v45
+ثعب g91 kgw
+ثقب 18jy eih
+ثقف 2r1 3h2 2t0 95i odk cc7
+ثقل 87w 6qu o2 1n3 1x 1p5 25 252 3n2 1oa 5zu 26v 4yl 1 2 1f6 1ln 99 mt 8xw p0 3eg th m9 1ns k 6 1q
+ثلث 2ul j3 1xr 132 13t 4c r 2u 2j0 3f 1er 1 87 4kp 3mr 2go 6pr 1n zx 594 f 7ok o0 1t5 4ig 2b2 ro tq 1le 1oy 3 n0
+ثلل 1hfw 2b 3
+ثمر 7y 1m 1gw fm 252 9l2 2 kx 2 15w s0 8b5 11w 2g qe ky v 2d0 2u 9jj 4id hv 3xs 2q3
+ثمن i0 hk 1ft 3c6 1ir 5s 98 3ji 11j 27n 42t 4x9 421 1tq 5i7 3wb 71n av6 1x
+ثني ou 6tf 4b 2q0 aw 1m4 28i 3 i 3 2dn g 221 38 1 2sb gt 2f5 1pi k8 65y 11o 923 3b ny 21k p3 2 9ql
+ثوب 1e3 bj 4wo 6 1c 3 2l nw 7 2b3 4 1tb ec 9x8 7o2 a 4o 10 1a8 2cg 2d3 1o 3q9 bvk 5rn i6 fm uu
+ثور ve 13it ez 2no gao
+ثوي 6p0 7la 985 1g 37d c9i 1ap 5ul bq 4k vl ca 2yf 3n
+ثيب 1k28
+جأر r0v 7g9 2
+جبب nej 1l
+جبت 8e9
+جبر av9 bp9 2zu 4vk 56 6k8 1j4 8ec 500 2rl
+جبل 46u bo3 qf 9 hf 591 i 2sl sw gv rm 78 xf 1dm 1cs tf wk ix 26m 1qw 5r 10n 497 5i vm op xm 72p 11m 1e1 1x7 66 lf 2 mf 4w 1b 65 5r l4 l5
+جبن 18x8
+جبه iye
+جبي 75c 6is 3s5 5wd 4hp 2yk 16y 205 564 3of 5in 8an
+جثث ppp
+جثم fwn 6e 6lj c9 gy8
+جثو uw5 z j5l
+جحد cy6 2le 70q 4o6 afv 2fe r 17h 618 dz 4w 2na
+جحم 1mv 8zo 1be 86q dju 3ax 7mo 4e 19 m 3i 8r 1ls 30h 1e 2mu 1a2 9n 2u4 ox zh a 5t 3f 2v 10d
+جدث 18at 8lw 44i
+جدد orn ud 2tf jp chr 1ao ts 3b 878 5cr
+جدر jv7 a5i 1o oo9
+جدل 2vm 6gf 11 6 3h8 1bt 1mg 1qr 4og 2 j3 24j 2ui 5n 1wl q 39g 3a pv 671 13q 5i3 o d2 80 5u 17k nw 4u2
+جذذ n5b 9gk
+جذع ui7 n 10n
+جذو 12ts
+جرح ahc s5 21t 10o4
+جرد gg7 10gk
+جرر gq0
+جرز t6i cgm
+جرع pkl
+جرف k1w
+جرم aen 6z 2n1 yl t dv s6 kg hy 145 1u5 15n 29 gv bg 25 m6 5x 4 8e gd ar 1fe 1ai 3d 96 d7 fk ld 208 26 192 jz 9l 48x 2a v0 fv sm eb s9 zv dj 3h l2 3z 1f5 2v 199 az 2i0 29r 7g 2i eo en 1oq wc 6l e 3a5 c1 tr en 37 mo
+جري 9c 200 21k n4 1kn vl w bs ps 12b 155 19e ls 32 2sm 437 8m 6f kx 77 1mg 7 2dq iq g5 3s zn 2qf 22y 16p ga 42 i1 24e 48r kv hx t 28v n8 1a3 c5 7c 2m2 my m8 wb c9 6n rw uy 9i 3y jc n9 rg f0 a9 52 ma 1xn db 65 it
+جزأ 46w m1q mqg
+جزع pmx vaw
+جزي jo jh lg 131 35n l9 3d p 2gi gl 1f6 26 2s ty 5e 1kg 4w db 9n l 5i 6v 24 jm a 19w 30 ge 1lq 1u sk 6w fb 5w 4j 8k b6 2fa 1k mr 5 6 2 6z 1k0 t8 sd k 10b 1 dd 16c 5d vp fb fs bs 3 2f1 ll mg iw 1w8 6a 5m r9 3u 15j kj 7 73 g0 qi 6h 4 7k 1j mp ja cn 5e 3r i 1f 16 15v 8 n6 aj r5 6 8 t2 17x 32 2z 9d 3r 2k 1w1 cg 5 20 1 4t 3r az 48 1b1 1b6 1vw i 25 6h 34 y 15o 7w
+جسد gok f0x hn d9j
+جسس 1fox
+جسم 3u3 1fn1
+جعل 68 1d h 4o 5 fx wg c p 15 7m c 1cy t7 1a 14g 6j 2j ut f5 9i fj 8s 2k 8s mp 5 a3 w ti 1i oc 44 5r 3 he 7 79 lg 2r cq 24 16 2 6f 7g oy 3u c 1z 2s 2h 4t l u p 9 4h j1 2x 6v bg a0 2z od 2p 4t l0 q 8t 7z 3s 7 s9 dj 1dn 44 7b eu 3v 38 4l i 5v 15t ep 6y ji 23 4t cs 6v 7 7c 9e 36 gq 2e 13 17 77 t a4 2z j k7 c 1y 4w 5 3f q 5 k 5 5 41 18 c2 2o 1k x 11 7 2o 16 2h 1l 2a 22 9 62 7z 7l 52 1j b cq 7 61 28 25 15 au 12 5 c g o 57 b z 2z x 1x 2 e 5g 6 bv 5z 5i 1g ro 1q 4n 8 7 6 k 79 2t g 2 6g hn 3w y 77 5w 4v 2t 8w v 12 ao r5 1a cu 51 a 3g 17 1v 1c k 2r 3 b 6 1n b 2c 4 7 3u 4w 1k 8z 6 wv 9w 3 3 3 i 7e 3q m 2 x dr 1r y bz j k 5m 5m 23 59 fw 71 bo 2e 6 k5 d 5b 4 34 8 7 17e o 6e 8 8w 56 bh 5m 9 4u 1r bi 9z 1v 2l 7u 3s 6a 19 9 ee 2a 5n 1aj 13 61 4r 6 85 60 7s 1e id 17 w 1g 4 m v 11 2u 1u 34 32 x 6 mh 14 11 ib wi 1d 90 8f b2 1m 17a 3h m f z 4d aw l 14 k2 a1 x u5 j s 1z bd 2o 2t 71 33 28 da x 3 k 4 e 9h 3x 3k 1t 6 8h u 7v e 5 3b 7 3 3 7 ug 8y ij c
+جفأ oyv
+جفن 16ug
+جفو 15j1
+جلب slm dxn
+جلد 8g7 2 iwr 5ym 1ix 5 19 2 b6o 6 1pu 5 r
+جلس 1icc
+جلل 1h7x 6v
+جلو glj o8 11ad 4up 1g
+جمح jad
+جمد 12ec
+جمع c9 4b 1mf 5k 2g 2jw 7s ut 6k p4 1t 43 3b ut qq 9u v7 s 5 gj ho 8f 6 2c 9h wq 2y cm 4a 6h 1a9 di es an 5f uo it 11f 24 aa 26a e2 cq 39 33 bj uh ky 63 6b wn 46 45 eo 5v b 62 4d 62 jt 1q o 2x 5f 3k 2a3 6z ts 7 de 1 179 11 j0 qs 17h 1aw in x y5 9 28 14 h w 46 bk qv 1cz 22u 1ii 65 aj oa 5u ph nj 1o f k8 1e 30 4e 1q6 5a 6x ij 6c f3 6j 5m 31b 3 g3 ow 7h ak d nt 9f 2 197 c va m 11 cy 1k8 34
+جمل fdw 83g v4 234 3q 9mj 5vw 9n eky l7 pf
+جمم 1naz
+جنب 7bp qk 3r 2 39 115 197 1gr 6y1 1kw 5a2 119 1sn 5m 1y9 vj 1t3 4 2n 51u 93 6t v 2i0 30l 1fu gw 1q1 hu 30g 12n 6dn cm
+جنح 270 p6 jc v 3r 8 t c 1b 2p xi 39x 1d 19s 1l cy 2f0 z2 57s 2 87u 1py 31e 3yp if 17 1t 1ql 1d1 2ut nb 3l w0 bos
+جند 3v9 12 m ew7 9h 2hm 9eb nm 5dt pp n 62 lr 11 fj b 2tc 4 2c6 br pd 3m 4du 1h3 1c 133 441 1ct 1ca
+جنف 2k9 7wm
+جنن 9b 5z lr hb 1m5 6d zd l n7 1jc 1b 20 ob 5a w bs ps 12b 1c 13t ya 4n 6h ls 101 cm n 5c 7v 15 5v ld 1j 24 6h 1m v z 7 1a 17 b 1o0 1s 1i0 rq a 8c 6f 5r fc ag 1b0 11a 4o 1h4 aq 6t g8 cb 4e 3l j3 n 21z 16 mo w 9 o 1e m 4e kf ir 4 n qu dc 13 18l 42 eq dj 2e bc 1fo s 1a 3m le 5l 42 p 6b 22 f7 2t 7b xp 1cr st hx 1y 17n 23 1f h k 1 b1 2n h1 d0 23 5v c5 s f0 4 g1 12i p 39 ec q6 1c n d0 8i w2 k 6a 1y 4a ko 1s 1a 57 63 1p 17 b2 6n ji 4r 4z 48 2u j 2w 2o 5o 4q 5e 7m 1l 2c 1c y y e n 19 1l 8m 69 5a f5 2u b0 2 ge 8 6u 7y a9 52 2c a7 1w 2k 3j 3i 83 i 40 3u 11 c h0 95 ak 7p 5j w cn 5y 5g dj b9
+جني uiz msz
+جهد 388 3cj 2jz 8 c 1x8 cu t 2k1 4dg 1l k 7t 1w g 1z b8 1k e4 35 16 2k s 757 u5 6a2 4 1l8 qo 2 39z 2 o oz rk 2sm 74d r0 34p d8 vo
+جهر mo 9at 2i 2l1 jl 4ck 7cm 2gi 1t9 20p 1wm iio 3 4qx t6 20z
+جهز o0o 1 5o 1
+جهل tk 3ls 2c3 11a 3ks 1m3 8p te 2hj w3 4rd 82 1ab qa 3ec 8m3 1np 11y 2ye k3 3v1 3yx xs 5p
+جوب 2na 5 4eb bn 4yt ng 2y7 1fk 7c 62 3t1 f8 ms 138 16y 3a 5 oc 99 2je 1b6 2yt 2l 1g j 58l 2f xc 5z c jl 2s 3oq 18l 2in 13i 54 43 3h 1fw dj f 8nj
+جود 19fz
+جور 85w 3 9ws gg 1 67h 1ti 82k 2 7x6 81o 5tl yf
+جوز 3w0 cmj 51i 8bl ki7
+جوس ryw
+جوع 25x pkz 47t r7z pv
+جوف 15p4
+جوو rcf
+جيأ vp 8v m g 1v 3v c4 ef zd 13 1h vd hw iq et 1f 3w ai 2o 8g 12e j zv 5 1a ad 11 a1 4k 10m 7j 3e 8q 6a e 2s b 6 6t 6c 4r 7y 5t 7n gt 7n 8w 2i 1s 3w 57 47 e6 2p 59 26 d 6w kf 29 6 3g a bu 1i 42 46 m 50 23 q 1x 50 7s 1o b 1b z 23 1h o 5p 141 1hf ko m1 73 5c 3 cm u 2s 8e u e 7 m e 55 q r 4x 63 cr 6v 23 41 12 b 1q i 9 c 2a 61 2f 77 6e n i fl 3b 6n c 7b 2p 24 4e lu 73 us a w qp d7 ag 7k z sj 4y 3e 16 3 nf 3d 68 y 8l 3c 6k 1m 4i d0 9s 1l 2k 4o 11b 1mb 4y 5g i 6x 8w 13 f7 i8 8a 19 je 1u pn 55 1z 3r 3y 2y e2 1z b 9k 2a f 5h l 4p g3 6 n 4n 8s w 2c 6h 58 32 ee 4x uk e 3z 16q 5e 28 cx 57 2q 8 28 2o 1o ll 61 d6 yl 7 b3 3h q 18 a6 1s 12 1q a cv 4j 1p 56 2o 8u c6 oe 19 5 2p 2b 22 28 5 3f 4y q c6 ap 8g ek 5 p8 7p s 38 f 2m 6e ih 7h 6m th ed do 77 5q 24 41 8q 4u oi g8 d6 1eb 1s m 24 pp 5 d9 9u
+جيب z7m 2g1 17h
+جيد 1nzf
+حبب 2ah 1 5 6j 9r 2a 6r 6a 5h 2 vn 8 a5 fd 9c 3 h bu 8h 7y ct 2 5o 2i 2v t 1n 6c eo vq 15y l6 rw 39 ex 8g 1 63 cd 3m 18s 8u a3 1z ls qr ds b2 2a5 b5 1v 6v p 19l 4 3c6 9d 1o 1os 1b9 100 3le 19a 10a 1hq 28 41x 8j q 1dc bz 1d 30k 1a5 1 2bo xj 2wh 1d 1y 5k 1bf ve m1 cv 5a 47 2l1 3x 3v 7j b0 ps 2 gz
+حبر b8c c6 7bg 1m lig 8yj
+حبس ca0 9mf
+حبط 37s 1tl 5hj wk 294 2zk 208 s2 2jn 8a7 bn1 4lu 484 82 1g iz
+حبك 1g3c
+حبل 63y 47 3 p9j 5ab f45 839
+حتم uwv
+حثث flf
+حجب fgv cwz 22q bzg 30a 26h 17l 9z5
+حجج yh yb 7d 2q j7 38 12 c m 6 8 17h wz jm 29 f 6 2y bw 44s 3eu 3 1k 10d 3u2 85 eoz 5e4 8ex 17p 9 8 1m8
+حجر 91 fq 7w 6 6zr 6ib 2hv xs 501 3j9 t 20x 7nr 1 8z 1 f85 n0 3v5 36a n6
+حجز 125m ipf
+حدب wwu
+حدث yc 7ak ka 4t vh 3la 3ud 63o 63 11g 45 4hl s9 16e si 83 27d 27y 4eq 1g8 hz 351 3rj 2bo cl d1 s5 25b 7v ly 1m9 64 ms 4b d7 7i
+حدد 2p3 q6 6 9 6 r 3 4a0 m blv i5 8q 8bk 1rt 34d 8lc w3 94g 24m 5g 7 8v o 1b0 4
+حدق 124t k72 9e
+حذر 6e 3g7 3u 1eg 1c 3hi li u 1w0 6r od 7cc g wq 87z 7bb 10k 1np 7ee 9ky 8s
+حرب 4iw q7 17 5qr kr 6kv 1tt aer cf7 2h4 5ec
+حرث vi 24c c0 3 1lk 1dc 82o 1d ic5 fpw 5 4 546 2xf
+حرج 8lq 1yu 3o5 of 4uq e8b 1q9 4 4 6gi h 5d 8xr 4 4
+حرد 1kj4
+حرر 2i9 1 2pl 3tr i e 2wx 7nx 5 7qe 5yt aa2 4l afe 3sy
+حرس 1l9y
+حرص 199 8e2 apy 47w 2a1
+حرض 8w4 9dt 63e
+حرف xt 7d7 2do h0 6i0 fj6
+حرق 4be 2vr ax3 don vb i8 5o 6h8 j7g
+حرك 1lua
+حرم 12w xp 2s h al cz w 2 1 2p 1i a1 e 19z yz jt 1w8 27j a8 g 8 h i hq tv 76 4v 1f 6 a 4 204 a2 m m 1x l 13 z 7 16 15 o t jh q 9y 1bm 10p n6 1i 5c 4p r 2 4e u 5 4 26d 4nm zp xr u l 46 bu 4nc gr 26 1g9 1lc 1yq 4s ll 14p b3n 1y op 1gr 2e3 jk ey
+حري 1lbx
+حزب bh6 ajp 384 3yl 1er 3sb 684 1as 5 11 1gv 1tv f 1f2 bd 2d2 535 4 1s 4
+حزن gx aq rk 2pa 7t 23 215 72 at 1z 41p k5 18q 79 25g 7w 3jv qd 1g5 l 25x xp j 22n 1gf 2m0 s0 1o4 5aa 9m d 23 1ck 1a3 15z 1du ov 21p 1es 1hf xu 3zn
+حسب 2yf 1t 2r 1f 1ax 9m b5 47 5f im s9 g0 1y 1t 1h 4p c 5k 47 1cz 1kd 17v il yo 5 5e 2p f3 1dg 2zj 1l u dp np 4i xx 34 4j8 13 a9 g kd 2 22 15 22j o 146 3y bo n2 q 1uz el 1vd e5 u 4f 20 du 6 d 3 8s lv t5 x5 ep 16a m 2ca ax 324 42 37 2s d3 au 47 hi 3y 6s 20z am iw 100 25z 15m 53 3l 75 qm cg 6 3a 1 ua w 10c 3k 4m ai w kr 1 bd 4c a hs
+حسد 1h6 6y0 16uh 8qv 2
+حسر 2bw 4ie 62s 4za abp 2ex 1n5 b6h oe 2ba 9ru n9
+حسس 5gf 18s hop 6p6 150 qg
+حسم 1kp4
+حسن o1 de 7 hb dn m5 af 4 4t 3 gr 8k 3y 16b b5 3 13x 50 61 5 e0 cj r9 29 ai 1p 33 58 s 3b n 7z f8 7 2a 112 1e o8 k6 48 3 1lj 10p 11 1g 3h s8 hx aw 2w 4r 6h 4q 3e 5x h6 1ih y k3 4w 3s 8u f if 1 119 22 11l af c 3b 80 i 6h 9v 9v 5v 3f 8u 75 20 2v 1ne 4 5a 6y 28 41 71 3i i 9e 15 4 19 2d 1 69 44 j 6d ms 1l 1a bv s lm l 4v nj 8 6t k1 19r kz 8b bv l7 p4 px 2i bk 1l 142 de e1 6s j7 35 6f 2 3t 43 7 gb 8x mx 8r 8f ij 3p cg 11r 1dl 3r i g z h p d2 48 21 dc 4 2j 2k 41 9 8z 1e wc k6 e 6 7t da 4 1se q 1a wm u9 mn 1 li 2 y s fe b 3t wn 2h 1u mw 5g 7l 8a 1dq na 18g 8 3f
+حشر 2z4 1x0 1z0 3f5 1uf o8 83 5c bm jc 8d 209 1hc 5c 2x1 7j 53r 2tj qh 175 4l fb ee 6f 7 2jy 1fq 5r kg 3h vd mx 4uc 1ew pd 2h6 2fx 1ub 295 7k 1uz 21n 70
+حصب sne 4a8 72g d1f 3aa
+حصحص ny4
+حصد ehb 6ag 2aj tq 8cu jlt
+حصر 2te 1lo vi 3p4 9iy 9ho
+حصل 1ns7
+حصن 7xg i v l 7 8 2ig 3 a de0 8v4 3p 20c 83 6w j8n 75 1fw
+حصي pt0 u9 2kc id 1c7 cyg a7w 1jf 1nv 44 rq
+حضر 1tm ps bm 1ru j1 2f9 85 1tj 2mn 4pa crd 160 3t3 4j5 181 2pw zi 5u 4s ag 9f 3u 5gj 2g3 5mx
+حضض 1kta 2he m8
+حطب 1lc3 2na
+حطط nw g9y
+حطم 11q7 8bg 7jw dw 5vm 4
+حظر s4w ow6
+حظظ 73r in 2qi bx s sqh 8il
+حفد r8s
+حفر 64j 1g9u
+حفظ 3of d6 42p 3 pn 2ee re 1c4 fj 71 u 64p 2fu ci iy kf 2q e m 8j i9 17a 1g 6b8 eh 18z r 14k f 6xt 2 tg 1kp 365 jt jh 30n 69 4z9 v 1qo 5e 6g e
+حفف tj9 h45
+حفو ha5 dfl kci
+حقب tv9 sfq
+حقف 1egj
+حقق ai 7o 3 8l 4w bc ad 59 17 d3 1f 3 z cx 3c jo s a3 96 2j 3q 4j mo c 6l 9b ih 10 3v 3 8k 6q 2t 28 im fo 24h 7q fn 2f 6k u ov do k hr 38 f dn 7 6 69 43 ay dc 2l 1t 3y 6 3x 3j 2z ah e4 7o 9r 8s 1w 67 k 6 42 i5 5o 8 32 bt 92 64 5g b4 d 8 r 1 5 1 9x l4 73 8e 27 98 6i oa 20 ch 15 9l 49 10 3 6 x 4 4 1 n 6k 6 10 9n b 1l 2 5i j 2r 2e 90 ct f4 h1 o3 l4 5t 6q 2y 1f lp 1j ds 9e 1h 3e 3a c6 11 qs gm 3o 29 iz 9n 2 5z 4x 4f 6d 5o fa d2 1bt c5 22 9n bt 4c 3s 5j 9j 5q 34 5r 16 bt 4r 1x 2 4 4n 66 b6 5 f4 ka 26 au 1u9 5o 4a dj 3e 29 48 4g ot 9f 29 b7 49 5b 25 a8 23 1e 3w 7m h5 93 b5 8w 11 7s 26 5 44 8b 2r 8u g8 7y 11 lu 20 21 8m 3p 1 12 1m 76 92 a9 1b 16 1p 1k 6 5g 1z d3 7q g 12 7j 41 cp 8e j 3n 1 5y db 5 cu 3 24 7a 4c 5y 38 11 2g 20 64 9 1b 4z 1v 1j i qq d t cf 24 19 58 2x k kk z6 7v 6s rl cw di 12k 2 4 6w 2t 1eu ja a xx
+حكم e3 15s 89 5 ck kt bs 1z 6l 4q 33 81 7q 9n 5p 5 g4 8 61 2m cd 3r 10 1q 8c 17 l6 in q2 4v 5k 20 4i 3 ad y u 4 1l 2h hg 8g 6 2m 11 8u 6i 8g 3e 1z 5h q7 30 c 1 8 4 g s v x 9 j 14 w 7 pm 9u 5x 81 im 2s 65 4e 1v dx 7t 3n 1v 1kl 5 1kn ih 5p 2a 1n 9u 75 8j 8z 61 dj 4n 2h bb jf vf 4 3 6 kv 1 z9 5z 9a cc 6g 5 1b 7b ph 1x 3 2t ql xq c sc c fx 14a zr 2a2 1b 9 6 9x nu 5 1l 4z 129 37 i9 12 4l j y6 ah nc 12 oc ah pi 9i y 98 6u iz e3 1y 19 7r ex g2 k7 cn co ki 14z 7u o 20 dc t jp f1 1g fq tt 6h 2w ji 1m gi 4x 1t 9d 4n 2b 6f 7 q4 7v 1c 6e a9 kp e6 b2 td t8 c4 3w 3i 2 4 2j 6b e f fj 8r ki m 1p 1es 1k 1hb 1
+حلف 8k2 3fp 73z 63 2w 6b b7 i 5w ye2 18 3 219
+حلق 2tk 1cmv 27a
+حلل 2ca bb 64 k2 16 15 10t yy js 1ua 33 s 25u 9t 9 e k 2j 3 r 7 3 1fz e 5l 4qd 1hq nq 9 26g 144 2va km 20r 12 3fv er 4 1m 1qr 1f 8uj 2m 1dl 2hb 55i 3n2 4 y8 d 3c9
+حلم 3d0 9q m2 2kq x4 4gj 7y4 2ly 5o xw 4 4in 3sn 1lt 1w4 17 6os 1hj 10s 7lk 39m
+حلي goi 8a0 1np 2w9 3tz a6v 7s 58r 91j
+حمأ q54 j 14 3xe
+حمد 5 cz 3zb 2y8 2e9 2v4 jm 2bh 4on eu 288 24h hp 3c ev mf ss 12z 32 bb c4 k 2y3 1ai h4 ea 25g 1b1 ff c5 ui yk 75 ll 6d f a0 15c b 2k lp 8d 68 1f8 yl hr m 6 23 k7 42 nr 6y cu 1k8 1vm jx 1gj xi lx 1w 3cx yo
+حمر 45g mef elw 2ix bnz 2ew
+حمل 3uw vr 4 7 4ni 3is 1kc 3n 2kb 64 1 2gq 5 2ik 1ex h4 m1 54 1l7 5j 193 q9 1tp 1m 91 wj 4p a 2d 15k 1 13i 1g9 3 42i 4 7 ja uo 1g7 4q 3 uj 3k 2 m9 2hm u4 kh 289 5 1qc uv 2eo 4 3 i0 4 10 5 u1 f h 38i
+حمم dgh 6zm cvd 3p8 7ri sw 19f m4 hs 1sb c 13i 2g9 7t 3 1f 4z 34h 37 1 1eh
+حمي c7p 6qi wh9 1 7qr n7
+حنث 19iv 805
+حنجر 15sx 51f
+حنذ mpb
+حنف 1uy 3s5 dk 3k3 405 1a1 6vt 63f s 5l1 75u j33
+حنك sl3
+حنن ufm
+حوب 7hv
+حوت gyx cwi q f5m bll
+حوج o5h ne4 743
+حوذ 9uc 18lw
+حور 5gp 6xl c h59 z k6x 2nm yj 2x ow 14n 6 3nb
+حوز hnr
+حوش nnq a3
+حوط 6h u5 30m 2c3 2zn 88 8h7 14j 1iu 9a 1wl 46 148 4fw xn 52 b4 87 1qc 5vj 3 l5 1tg 81i 34u 4mv 1g3 1mc
+حول 5l 3dh 69 367 2b4 4kk 3zv 26f at 24o 5ki kp 8u 1k6 kz 5si 1m w6 2oh 31j kh 2qm 2a 1jx 29z
+حوي ela 18j2
+حيث fe 8b 1cx 2l h 7 n5 4 5t en 5nm 1w 56u ua 3v 1rq aa 1ai 5he 58 27a dg 8i 4kb dyn ml jb 7wc 1a7 1r r5
+حيد 1fwx
+حير dh9
+حيص 9is g4b mhx ip 3ct
+حيض 3b4 7 1gj1 a
+حيف zk2
+حيق cnt 98t 4wp 5nk bfg 2gi tv e8 2jv em
+حين g5 21n 9p3 2n 2v6 6j9 6m 1v1 1zr u0 2 u2 52p l2 15v 7t 19g km 19x 12w 1up 2 8 3s2 tx 36 f z jw il 76 5sk bz 12e 49g
+حيي a5 1p 4 8g bv 74 g 5j wd 40 9g g6 38 o3 9u 32 4 x 1q lc 5z 6e 6 b0 vi js 6d 8a 1g0 84 1 1 6r 97 1nb 2 1vj 1g i4 e7 6 cj 4w js 9m 3y aj uh 6b 74 4m v7 8y 2 114 6 8g wb bi y 87 b 47 6 aa 3j a5 4m bp 33e 3 4y 5i 20 9b 1e ec jg h7 fx 1 3n 11e qo 71 n lh 6b 4r f ab bn cv s 7h 3y 6s ah rj pr 4 et 11 3 a0 px h9 44 et 2n 5m eq 1jf 9o gj j 7o e4 fa h 9 34 3s 6 1 22 6w 4e 6 ic oq 82 63 4 ze 1v 5t dk 5h 9b 1y 5 1mv nl 5d 70 4z 4s 1t bv 5n 36 1 ai d3 g6 18 ex 9d 64 1a 3 w 3m ad 6s f7 t1 7b o6 38 w6 7v 18 w au 3 1wh 1py 8w bi nu b 64
+خبأ 11sx
+خبت m3j be2 8e
+خبث 4c2 2sz cl 4oh 5 3h8 177 11z 4 7sw 2 706 2eu 1 1 1
+خبر 3lf ss 2cl fr z0 yy im 3v v2 252 rj fg 4pw 15v 1zd 1di 4x2 4n pm zs 88 3nr 1dd ee sg h 17k sr f2 2as 5z 37 b2 fv k3 w6 5i 4uu 2ez 7m i9 241 d0 5w 19 ea sf 32 da 9m 3fw 1q
+خبز nq2
+خبط 4gk
+خبل 6bf cud
+خبو syo
+ختر 15c1
+ختم 25 d1s t4s 251 460 1go 8u8 1
+خدد 1553 hud
+خدع 2s 5 9ry 3 8du
+خدن 7zj 2j8
+خذل 6w6 l9a 7zk
+خرب 1kf 1gzb
+خرج 7v 7v 9y 6d 11 53 d g 10a h 8b f2 3 fv id 2 v 2g 9r 9 96 s1 4 132 16s 188 3s hh 1jm 4g 3 7w 5 gd ts 1ep 1f 4 1j 5 3 b8 fu dz 10 38 s 2s ek 6 6 7 ag 30 8m 2r 16v ac 8i kc fn 1v 1f e 88 a5 3 16z 4 2sc kp b7 t9 1u 56 8e et 2j cs kr 4z q6 of 1e 1 dp xb 3x 8b gj c1 6o k b 1o 8k 94 15i 7u 86 ku 5r 8d 1 88 o1 1l 4f 156 44 go ci 58 3k 75 4s 3r cx 5 5z ke 117 4 9 2n 9r r0 2o m7 fj ue 56 48 d8 lr xs by qi n7 p1 tw 17o 8p ek 1w 4s 2r fu 2j ad 73 5j p1 ak jh 23 q5 d 3m 2a 1 f 2 5t 9 4d j 5 ii 8u 4 1h 4l 12x 45 1 14r 6h 6 m5 1e m8
+خردل wjd 8kp
+خرر glo 7x7 26s 2d2 b 1q1 8g 2ep 32e 509 1cd 2i8
+خرص e42 iv 6nf rqd 32x
+خرطم 1khy
+خرق dwl eef 1nj 2
+خزن d5j 91i 1sk 24b h 2vj g8y 1co 18 lf 5aq 301 q7
+خزي 13b hg 5rj w 3oi 4z 7a6 61 ql 2ac mz dg 4g 7i 3cz cy d 5e5 11q 3sm 956 4x 1ig 6 6tg 1iw
+خسأ sr g7v hqs lgm
+خسر bo gr vq 48k rn 2u0 1 10p c0 41 gg 19c 3h 4e 1je iw 5c ge i5 j 2l jg h1 ql 1jk 1kt li g4 d bu 7u su 49k 139 1h1 2ez ii 5 131 g3 2ms 89 2kh 3o8 24i 2 8 jp l zx 2o 89 10 w5 2 1bc cs 2qf 1av 13f dj 18d 18p d8 12i
+خسف qy5 1p2 atd 11 io 2s4 dj0 1i1
+خشب 1jha
+خشع j0 6ww ln8 2sd zw 15u 83q 1 5v2 qv 45q 10a wf 1su f9 1cv rv
+خشي xa 171 1 4y1 j3 ei rg 2 4 1ot 1 s8 2 5x 77x 4 2a 2q 696 37p rk 11x 11l 88 aa 5d ld 71 1vl 15j 5rc uf 5 1e 2 1du 2z b3 22l 5wy 2tq 1gu 25b p 27 12 lh ld
+خصص 1f5 4ar c1j 10wi
+خصف f3i gw1
+خصم 2zl 2d8 3yz h76 6s3 1 3p1 10h 69v 6f ul d av 10 hz 2ua bn 2n5
+خضد 1hhj
+خضر dvl 9yr 19 5n3 4ax ao1 8wv 4mt
+خضع 10kc 5ix
+خطأ nz cp 3pw 4ax 4 cn 7js 6ol tk 1y 3qm 3bn 59e 4e 1l1 15a 5 21n ezg 44 cw 2fz
+خطب 3ln io9 1nq 2dc 5gs 2g7 27q 2al 6l3 19 6uk 65h
+خطط 1441
+خطف 6l hl9 fof 5pl 14x 493 1
+خطو 2ce oj bgv kkg 4
+خفت t3l 2qs ooi
+خفض qg9 1px 9c4 fwq
+خفف 13x 14q a4 3et 23i 6xu 2cs yy sf 8a2 1z 7b9 680 2u0 3fy 227 aiq
+خفي 4du b2 3n ck 16m g3 2km 4 le sh 259 h6 dm 1vi 68k 2zf 10w 4 4hq rr 1t 42v 2k3 3qd n1 ac 4cp 17 15y qe 650 1v2 2 2dj
+خلد a1 76 jn a 17g zi uy ej gl zd 8w 43 8b wh bs d pf mc fz od 1nq 2g ls 1qx ss 7t 3v 1qi 1j8 22 mt 25 2s 8m 6e vi r ah zs 10o k 1n2 wl 12j 3ju 1af 8k 5b 81 7f 4 j6 p 13w nz 19h c h1 1x lw 32f sp i8 12p 410 o ux e3 1j3 j wq i6 a8 vc 1ge ej kw 2d 9t wn d 9w 1fh ml 1oi o 4x
+خلص 18q oe 7zn 4iw rk 1k 5h3 2uo eq ba 1xd xx 3l6 9j7 11i 10t 2c5 4g 79 3y 11 e3 1 6w 18 6 66 k uf l6 cat
+خلط 39k bbt 5cr sy 8wv foy
+خلع v5f
+خلف ct g5 7a ju p5 78 n2 3 h v7 1y ty 4f io n6 vu a6 1y 8a 19f 17b z6 b1 2zt 4l fe 4 4z q9 2z hz 26 5x 52 bv 3 xu 7a 1ec 1s 2 1k 1l 33 dy 1a 8l 3i 36 a ps 7g j d xh dx 8m 39 1kw c7 h3 ap nl af 8o 28 bw ca b v4 1vp 6u 3 1p ko 3u 5j 4 3m 3i ge 1ao 8s 3c lo 11e 4 7i l8 e3 1cs 4p 21x 5g 14a 15t eh hu 7 8 4o 60 9e 14v ee 8o j aj 1e2 4m 72 1k 7s 111 u e g0 4k i ig q2 27 v tl 1og 3nk tn
+خلق 7e 4q 11m ve op g3 202 r 4l 8d 1jn i 5 4x 4 k6 1gy 1a4 n 1ke 6w d xk ax 3n m e 11y q 3 kq m 66 1fx 11 2k 16 3 1mh h0 2 6 yj x y f f7 6 yy 1e2 1i7 62 1 2 4 nw 8 5v d5 8 b 15 8l g 2x 7 9 x 30 3 p 3 b6 8d 68 11u 8 54 3v ai 7 6 lh 49 1t 4 nh h8 7u 9t 1c u6 5e 1a jo 41 c 2 uj 4f d 3 3 8 5 c 7 jm 5f oq k d6 a 3 fa 18 1l jm 8m 4j 2x qx 2d 137 g2 13 f a3 6k 51 1s 24 b j 21 1y 3q 5x g 4f s 4 6x 18 4z 1d 2 x 1ao lp 11 3o 3e 96 c4 1m 6h q 1c b f f 6 4 1y 3 2 bd 4e 2w 5i 6a 9f v b 3 3f 8 n e 4 3 dj ag sm 5 1v 21 95 31 27 6a m9 7s 3q 4 r 1a x ib 6v 7 3h 6r 6n n fc 5 131 62 7 3 51 9h 1h 6k 6 2 az ai 11 14 5 dx 7 3 5n 14b qy 9 dc 7z b 7 37 5q h8 2q 47 5 hj ag q 5d 2k 43 6v 3w 3 5p cr 1 1c 3g 1o 3i 3n 3v u 1 f4
+خلل 405 5kp 9l0 6lx 276 qs 63 nv 5x8 nu 20p 2o5 8kb
+خلو 4m tl w5 3q 16k 37r 6k 2f 56z 3js 36u 36e 1oq 1e6 c5 xt 997 6wi cj 137 3y5 94 2jk r 1h wu 5el 24j
+خمد w8v bw1
+خمر 38l 8rl k bp4 3b bef fmc
+خمس 6ew bjj bf5 5jg k 4rq ejz 2mw
+خمص agt 9s1
+خمط 16wd
+خنزر 2ek 80x 13v 30x d7k
+خنس 1mnm 1da
+خنق afn
+خور gom f0x
+خوض 9te 3l4 6 c4 5nb 27 2 u0v 2wm 4n4 q2 2
+خوف gt aq rk 1k l9 ea v0 6 9c jp 7t 23 2j0 1u 3 1 er f 3b is j q9 cz e6 19c 2p hw 8s df 95 ed f2 18 f0 h 4 1on 7w 3v 1y 1sx ap bh 3m n9 1rg n6 8l co aj l3 3 5t 7z c0 1fm a 5i jb 2 1ej 10 r7 rj 19 k 1ss bu ik 4g 9 5y 4 3s as 3gu 6g 2u z5 e 1c i0 he 3 v8 6 4t 1v 2a 3f z e 11a la 26 1 y6 df d 3es mc 16 7p qj 2n m w2 1hc xv 4y zm mb 3k 3 1m 12v 1gp 2jy gf 6i n ii yf gk
+خول 7w4 5wy lyc 3 6ki 2 3jo hh
+خون 2o2 6np d 8 1cp 738 3 em 9 60 2 5l8 7 9kz daz 9ao
+خوي 44e pig 3zg 4g7 imv
+خيب 6fq j4k 5w6 fz riz
+خير m4 42 o1 u j 2g ks 4f cc 22 2 4 a1 5 9h a g 3e o c y3 4h w l b v 3t ea 5r 2b bh np 21 g 25 7 eo 6e 9l 1k 9h f6 5g bl 6t 41 5j nh 6n m b3 a4 1b 130 13w al 6y c5 1jo 6p 53 u7 1a 1s pk 13 9e 8f e4 1e 37 j7 2 4h lx 8y 7j 6s b6 h5 nf lc 19 eo nx o vu 8c t 1p 8n c4 23z 9 ja 97 c7 4q 96 1ad 1e 1j 2 w 4 dl 4x qd 19 4 6s ex ir bq ac 5h e bq 8i 2u 9h 7z 8z 6h y 2y 2 8r 2c 48 n 6i 4t fu 8g 1b 3q 1se 8e ag c0 y fx 2g 4 61 1y 7l z0 18b 33 5l 10x k2 10j ot 3g 8 5d 2bo 4d iu ge 5i 1c d0 t ly ma nh 32 9 9y 151 aq 2y wn vu 5n x 6 b3 b2 fd 2t 10 cq 2v ka 5 1kh cq 4v 2h 1f u
+خيط 2ok 3 cpc
+خيل 4xe 390 a1a 8c5 21v 2w5 9nm cw2 jv
+خيم 1hdz
+دأب 4vm d8w z 5qh 1wn l7p
+دبب 29y aqi 4po fw 3ox o2 4gm 3n 678 27e 2uc 1vr t1 1u3 tu 95 4nu 17b
+دبر 67u 24n i9 20a 28i 2pu 1r1 35 4 gj op 1m8 g9 2pd 16 a 13m 1mj d 21r 47g 1vx 357 oo j5 20g jy fs 301 kl 1le 3wx a x e4 ok ju hy 1mg 27m pt 2h o5 1s
+دثر 1llh
+دحر f1q d2i 7m g7u
+دحض tt4 f8l 1ng 1q9
+دحو 1mgo
+دخر qzb bex 66w 2qy
+دخل nk 8 uj 2a 1g6 3p 24k s8 jd ob 3b 1z co h 5d 5 5o 1 e4 d 11y 1c gf aw ci 6o m 8 9 4 e ng 2l aw 3er d 1g 3h 11 18e 77 2ce m9 3t3 aw 3x 4 l u 8i 3z 7 ix 8 mm kh 11 h8 u k pw 15 g9 3 ry 1 sa 1e 186 1we 3j ek 42 fn 1 1dg k k lk 1vn 2k s 4f 47 m4 11h 278 kl f 1bq cx 17m 1ak q 3k ec 2b 4z 5p si 148 p1 n1 1l cb 6p 3u 1c a3 9i 60 2c4 rg f0 a9 52 1u 3 dd hb 6g y vx 18n 3 ma
+دخن 1boq 1vv
+درأ vy 64d i0y 9w0 47i
+درج 3el k0 2yv 27n c 4he p3 ko 2bf b0 174 5in 3wf 3g1 f7t 2b8 1b7 3e9 j6 29r
+درر cm9 9v7 cug ls8
+درس 5to 84x sz 2au q6l dc2
+درك 8s9 fb ot 41h 3 1el 67u a1n 593 1cq 5zw cfv
+درهم ni2
+دري 7nu cy5 cem f 8ca 6 17f 5uy f2 19h 5b 5j0 vu 3w i3 49 92 h1 e2 85 6 19 1m 8b b8 9j 5i r 1s
+دسر 1gxx
+دسس r2g
+دسو 1nfg
+دعع 1gdw 4 7it
+دعو 8j h2 41 n i 1j0 9k 1 2 na 4 w6 f9 fn 7w d 9x ky lf 2qz 6 3ka 6 3 4p 24 3w 3y o i6 yi 96 4f a8 e uh qq 4f 10 7 6 6 q g a c3 2rf 8 s d 65 2a 6l bd 9t 72 7v nm g9 m4 xr 9b 3 i d1 7w b 64 7t 9 19 qm rx g0 5i 3 f8 1i e 4n 1u ei 3 4 4y 83 b2 2j iy cw 4 5 bj ts de 9s cp c5 e la 2c 2p l4 ae pt 12 95 3 5x 4 4 gw 2x d9 l5 nz 5k fn 83 9u 2 aq 8 h8 8t 9h 1 3d 85 c0 3m w 7k 69 b hi 2t 5a jd gv 4o 8 3 16 8n i4 ng kc bd c c1 57 ed k q 25 2j 7m 3 3 b 7 4 2f g 2 33 25 e 2v 5d aw 9 75 c 1e 6i 16 uq 98 4j 55 az 44 t d dd f fp w 7j 176 fc 1 e f v1 1fb 17b 72 b b6 5h 6 5 e 94 9 7 1ka p7 2
+دفأ qj4
+دفع 3xn 31t kd j pz2 x 14a d9h 4fd 4id
+دفق 1n2t
+دكك gln dmp qi4 1 2kl 2 1
+دلك sr1
+دلل f39 g72 ov 4az 2ah 46m 3p cdr
+دلو 2pj ks3 1 t4p
+دمدم 1nfw
+دمر gia bl2 1 83n 1 14o qn 6ys 5h5 9b
+دمع bwm 7w2
+دمغ w9j
+دمو d1 p2 1cf 80x 44q 1w5 70t 3on m1 5r6
+دنر 5qh
+دنو q3 db g gw 7w 151 d 1c 38 5b 1f 1dd ay 3v bv 54 s8 bo 1i 1w jd 9k 16g 2w c1 97 ch 4 1bz 4w 14t kn 1g i4 g9 fj xc aj 17w 26 8i xf cg pe 6 8g 6t 3j 5b s6 95 b i6 2p 7g 4m bp l4 1zu ig 3 4y 5i cp 11h 5a rt 5t 1m9 71 n lh 1aa iz 133 z 1j 113 11 ow 1w 2d 6v 3oo 83 j 67 1h e4 14 en 27 16 qg 9d 84 gm c0 4x q 5 vv 141 1e5 6s zy 1s 37 gc 24 5n k1 6r g6 18 vo 4l ad lz 1kg 6 3w ln mu w 9o at 1nz jm rm gk hi o5
+دهر 1e14 7w5
+دهق 1mc0
+دهم 1hd5
+دهن y4z j4s dq 2tl 1
+دهي 1h3l
+دور 128 e 60 2hq 2g u3 2r2 188 2sj 1iy 1bq 3v 1jf 6e jx fk zl 1tq 2 wa 1vk v c9 1mo dz m n 3g 5z em 10z 4 176 5l4 5dk gj 2h 16 h8 as 1my 49 w 1pu 1rq 1ks 57 mg 39c 3dx 3u f cs j 26k
+دول 6jy 1c2c
+دوم 5qn 55r 184 dv am5 k 23g 5ce qd8
+دون 8m 106 7f u7 2u2 h7 7q hz 21p 13z e v 1k 8u 3e ew 1hz o6 pf 2f 71 t iu xz a5 3z ly 13s bv 1c 2k qs ft 8d 1a1 gm bc q bb g7 o 7x 3q g1 k2 4n kv 12q 11 16 1ql 63 9 f5 6g id k0 gf a1 a 70 l 72 3g 3x b4 i 36 74 9c f 9h 1bb 1x 4m 63 d 4g 53 9v lo 3h 1k io 1ex 4y k bi my st 6t 3z mv qs 97 9 27 17 72 l 105 9a 46 61 b1 gk m8 8g d1 a4 8z cp 5x 8k xa 6t 8h x 2g 10 jj jg 2l s7 1h bx 57 g3 ae d4 bn t c7 25 un 149 a6 hu 1kk fu zd u5 40 2z
+دين d 1sz yo fg 7 u5 if 1 f6 33 mo 62 1a 1r9 15 o v l1 191 cc bq 7t 7 7 z3 1q by 1m1 z1 f7 13 ch bv 2ek 5z ar 75 d 90 1 27 4 20 1b8 fg 107 l 223 fs 1yk tc 6zo ur 9m i7 1bj 3c1 bj d j 4j kk ec 2vg 4q zg 1w 3 69 k uf 4q gg yd g 4r 2zf 4 aa bv n 1ge 3v 1bw k 7q 4 1q1 sq z5 j 9 6 1h s2 42 7 7q 1k 2 a
+ذأب nfj 7 12
+ذأم f1p
+ذبب xy8 6
+ذبح kc 8x 2i 9k7 ezf cc4 pu 6fe 11
+ذبذب 9vc
+ذخر 5fc
+ذرأ edf 2t3 9f3 7z4 dr0 82b
+ذرر 1pd 25 2jq w5 19 1d 2bn mb 5fe r oh 2r6 q 43q 92 3kh 8k jt 1m 22c n5 15j 11w 7 5q5 3bz 2ut 99 196 lb 53 1s8 3mr 223 4 1n7 5oa 6
+ذرع mrx 6iw amo gvi 2
+ذرو to3 met 1
+ذعن zjt
+ذقن t2q b ewb
+ذكر hb 21 8m sc 3z gq 1 rg 5 o 2 4 11 cl 6h 4e 2y ob 8u 8b e4 35 7i l2 dy tj 23 8p 1nz 9s b5 hm 4s 37 1v 27 s 4k 16n bs qe by d c 61 3w ew d 15 3c 5x h 2j l 79 77 f 7s ht 21 23 7 c 2n h 50 f6 ks 3f cg 16 1d 9a 9u 5e 25l 32 x1 rl 2u 10x 1 2a jk 5 18 i6 88 ev 3i 3 as e ai 9z 18 n kj 17 ag 9 jo 3f rg 1v 10h 2b ch 2w 21 57 5k 39 3v 79 3c o k 3p 7s 2j 2x 2h b i0 3i 3c 4m 1s r 3k 3 43 3 1w 2c b 2d 6x 6c ey 2m i m 2b y6 3 3c 5u 2g b6 7d f o1 3e 6j 3z 35 20 q4 6x 2k m8 tv 1f 2e yh 2y 19r 3o 2f 6x 6f 5q y 3 3r 2 150 ev 3 73 2b cl 3u 1m 2 j0 1m 1p 1n 8 20 4x m 1s o h b 7 9 74 60 4t h o 1p 6g a hb by 1n 3h 1q pw sf 3 2j 23 74 1x dl 7j 89 fl fg p t4 4o 6c 25 7q 18 2 5i 6k 2f 3g 4l 8 3 t 3 f 1b 3 1a 3 1v gq 1d ad jf yb k 4n e7 q3 7 1s 4c o he 4f 26 6k 1u o 3 2 4l j 4u v 11 d0 13 s 2 m 3 55 fx 3 1 j 2h 3 3h 4 4t 37
+ذكو afw
+ذلل qf 4y 482 14l 64 51v 5b3 41j e 6dw ze y0 309 5qz 11 6j4 4bb 5px 12h ro b8 f9 yl 2
+ذمم ikh q 9j0 18 sib
+ذنب 4vw 2p 82 1bh 3 59 pc 3fw km 196 3jw 1yh y 1sc 3oe vj zo 2lz 8a7 8i 2t5 kg 2n5 3s3 8w 3q 41 e5 3bp af 7g 192 2 xf 1zc 10p se 1kn sx
+ذهب 5m 1d 4qd 11f 1vc 1v6 177 3fu 39h fz lb av 2ze tl gv 7o j o xa 2m id n3 2zb 8k ot 1pd 39 8 5j bc 11i f8 3k rt j6 tw bd e2 fo 173 43d m 6h 1cg 4r 5z 9 14l 4at 3g 4e 114 4n0 2t8 j4 9m
+ذهل x1t
+ذود 12q5
+ذوق 65z 114 1i 17q 3ne sv h7 18q gv 9z 29r 8s 8c uf 1pt fj 80 kw b 5mj 76 z7 3ow re 5q 1j 2oc 44u f g0 p 2q 1q pz 8 27 7 19b dl ld u6 10 kh cb ik e 1nd 41 a0 r ms y5 y v9 1gt y4 8 1l 1n6 vg au 2dn m
+ذيع 8v9
+رأس 2tl d 1p5 60e 66h 703 3b 232 2jn 1ws 1ej w3 o0 862 3ab 4z5 1pj 41g
+رأف 206 10f 25q f0n 6e 66f f2 6vy 101 78 iqz ai l9
+رأي mm 9q va 8n ah 4 h i 1ee 1h be 35 2y ni 2 4y 1jh 4f 1hf 3d 32 o 4k 13 78 kr ji 4s zd f3 5p am 1u pa 8f u 16 5b 29 n a2 4f 6 c c i 7w 13 1co 3 6 id 24 uj 5 9 1f d 7 7 11 e pv l8 6 e 1f q a 3 q p9 9h r6 5n ck o oz 1k 1n 1j da 3n hk 5 7 2 b 11 fy 2v 61 1m 22 cu 6 8 7x 1t 10 l 1v c 6 b 3u h 3 6a 92 94 6b 5m fv c ah 36 1m 86 nn cn de 2n b i8 mj 2 s ed ae c7 30 q 26 4b n7 eo c r 18 4m 34 4e 2r as 17 48 i1 1y k 2e jp b 2h 5g jc r u2 c qv c s b if 3m a 52 7 m 5 p b6 9z 2a jb e 1x t 37 4f 6k 1u ds w 25 1l cm en 1v j fi ji 86 5g 57 1b 5w q 4h 41 15 8 66 5l 5h 48 1z s2 1d 8z 1g 1j 7m 4l 36 4w 5z 7 aw a1 1b 3x 5u 68 7 n ot es j 6b 91 l 5w 52 7b 3 g4 27 1p 1b g 5a 5c 3t 6o g ay 8h 3 8 g8 1h ro 2h 48 6 35 7j 4 o 3u 1f 8w 33 gi 1c 12p 2k 4 2 k 5 4j a p 2l op u j h 87 4w 9f 1b 49 aj 4g m4 1p v pk 9 4e 2i d s 3g 5y 9 6y 2 8a 9q lf 13 5 2 eg 1r 17 5v 77 dd 49 8g 6 6 8 8 4l 7 6 2m 3 1k 13 m 19
+ربب 7 1j 5m 38 23 3m 2w 1f 53 1u 27 n i 3r gj 3y 62 15 y 7 h 11 4 2q 17 1 43 1i z 32 ca di 19 d wr 2b 69 8 2q 25 7t 10 13 2p 3a 1b i f 7 b 3c 6 f 35 i 98 h m 11 2 v h e l 1i 10 1f 6 1 p 2m 21 3z 3x e 29 ic f 2f 1b 46 m dg b2 9 b 8 2 a g 1m 17 k fp ow 4h 1s 1ga 3d 38 i1 6 1s 9v c6 y 19 n w 8 2b 1 61 h hk x 2h 1 24 y 4s 3d 1y y 7 3j x 2q 2p e 19 1e 8a 1t d 7 b 14 3 1e ai r o 14 27 z 8 s 1a 3q b k j 17 b 4 8l y 28 7 2w 12 t 5 5 1l k e 2 g m p 5d w e 2x 23 3m 2u k 6 1b 2r o t 3 1k 1f 4 e 1p 4 a 18 1f 1m k p 25 31 2 7 1c 4f f 3b 2 x 9 3 1j 24 1d 23 a k 2 i 3q k q h h i c 7f y b 2j b 5v 26 4m 4 e i 15 f 6 1h 1f jm kl 5q 1hq r 8 o 2o l 31 24 c 7h c 2i 1a 4n 1j 28 a4 t a 4 2f q k y 46 1b 6x s g 7 1s 24 t 2d 2y 1v 2 10 2j 1m 1 9 d 7 n j v y 1l k 2q 23 13 2h 1f 5 y 36 7 1n 2 i y c 2c 8 b 5 1c 1t k 6m g 4b i 1o 15 19 m 4 3e 9 1i 2 j7 10 m 8 4z v 1v l 7 b 40 2f v p 8 2c 1d 84 2r 4 47 18 3l o 3v a f c e s 3 6 3 12 7z n 1q e 3a 4t 13 w 5 20 54 2l 1f 4d 1l z 1d 57 j 8j 6c x 2w b 3o c 1g c 9 47 1l 20 15 4 n v 5 t 8 k 38 6 f 2b 2s e x a 1a 2d 2 5d 4 1g d n 2k 38 y 1y 4 41 y 9 1 15 28 1k q u 7 16 e s 3e o 3 m 14 1i h 14 g 1z x p 80 l 8 1v 29 13 4 5 1r 15 7 k 7 5 5 4 b l g g c 2d j 12 3f 1 3h c 5 1v 2s c 2 u w 1y 6m 2q 3p k b i 4 g 5 50 1e f 39 m d 1i 4m 2m 24 4 z m q b t k f z m 4w 6p 1e 11 1j 1 7c 1y 1 17 5d 3 a 9j 4e 4q 35 2j 5j 48 7g 1g 2u 32 z 5 4 b 32 y 2b 3 1r 5 n 8 9 1n 7 i 1s g 6 16d 21 d 2b f 4a 2s e j 2b 5 2k 8 t 1x 6 b v 10 g 3 e 1 b 3m 2 t 7 1i z 1b q 25 t v k m w u 1q u 26 v a l u u 1d n 6 7a 42 2t 4n d 1n 8 9j a y 4m z 67 d 29 b 13 3q 13 9 1k 3y j 2n 2i 1r 1e e 8g k g 3t 6u 1p 8i 33 5x 99 b bq d7 1p 9 2u b 9 1 1d 9 22 x 2f x8 7 3g 1h 33 1x 5 18 18 1b z 1u 2g 19 4h p 8m 21 5h 12 1b 7r 27 d 50 1n 1n 6f 5 45 3h 3i g 1h 2 3v 1 2o 3o 1 9 29 1g 31 2u k 1c 3r 17 x 1r 4m u f 14 j z 2c 1l n 2v t 8z h 4q 16 p 15 7 1o e 6 e 18 5u g 1 k 6 9m 1s 1r y x 3 e g 4 9h 24 3p 27 g 33 2h 1a g 20 1l c 10 2i 2h z 1 q 33 5m e 3h 6g g 4z i 10 2u s 44 1 2v 10 3 1n 10 5 e 1 j 1n 1 9 5l 3c 1n u 5e 2c 2 2 5x 14 5f 4t 1i i 3z 15 144 31 31 x 1k n 1y 3s 1n 2 2e 1j 2b 5 28 13 1w z 1t t p 2i 8w f 2 2 4 b 8 a 8 6 e 8 l c a c a f 5 4 6 7 9 d d 7 9 7 5 7 8 7 8 a a 4 7z n 1z 32 63 1i oc e 31 3x 2o 7 8 lo 31 4m 56 4o 1p p 1n r 1v 1r 5z g 1s 18 g 7 d 2l e 6 1y 16 3m 11 31 4 1v 2c 12 1q 1d i z 5 23 u z p 1p r 1b 4 25 3 2a 9 3n 4c 19 o 3i 2a j 9 y 92 3 v 1t h e 1u j 6z o 2a 1a 2w a 8 13 3b 2s 1h 3j s 4 7 4 a r x 3u 21 a a m r 12 8 j 1s 2c i g z m 3b q 13 1b 19 n
+ربح 58
+ربص 3d5 h 7a 68y 8y4 fw 6 a 3 nd c8w 1 22b iam 5 4 1e7
+ربط 7gj a5c ls b0d 9bz
+ربع kz 2s7 7s ln 3bq 6b b 2s 35f 5nd 1w3 il aec 5ie z k 1v j2 7ut 4bd 2oe 3wc
+ربو 4a8 65 h 5 n 1 11 1y1 3n3 euj 2k7 ny 4yc 191 298 424 1 5 7av 8pn
+رتع nf5
+رتق wde
+رتل 105z 1 laa 2
+رجج 1hf3 2
+رجز oe fs6 d a h7 nf mc8 2sl 754 7py
+رجس c0a 28n be 18c 41v hb 2 1cr br5 8oc
+رجع 5z 62 77 1n6 od 73 em b6 s3 yc 6y 6k bf 55e wq qs bq of w6 1tc c2 37 wf 1mp 5m h4 4y b7 b5 3s 69 ib er 11q l2 1h 4r 2 9h 6bz n0 dt 1l w hl 6t 6y 14 8x j 12t gl 9e 3u ct 1 ol 1z9 1v i 12n c6 9i 2b 3v gj 80 bg d1 43 9j c 3f 8s 18s c8 oe 2b 53 3w 45 9m 12x ft 17b ay ck x7 5t 99 f9 mi 19a 1v3 37 3z 163 hr oi 7 2v7 d 8o 9o
+رجف fwj 6e pd n6n 2kv ey6 w2 1
+رجل 3ej a6 ww 4 1 2vd 3h 52 d7 11 lv gs 16b 6q c4 5t lf 10p q4 23b u 7l 23 62 f0 fo ld 2nr cu 2en 1u8 2af d7 14b 6t xe 22 1y7 ng 17g sn 48 t6 4d b 4a 4z fz v3 19x iq 2t 16y b1 1id a5 9g ip gw uh b9 14e 3z in 4 2 t3 8 25b 2av 3pa 25i 4
+رجم 58p hqi 33t 3x 1ej 1qu 1d 1br 6dq 6z1 1nc 3x1 6lr 2gf
+رجو 38d 62r 5 6yh 3q5 hi 1o 1v 213 5ll au 1tm 5dt cs 5n id 2sn 2a d5 1zr ep 1cj 270 406 52a 1rr do 16x
+رحب isr 1ej pe3 9
+رحق 1mul
+رحل o1p 4t 1d zoe
+رحم 3 1 5 1 g6 5x 5z mu cn 8e 6d 1m u 1 61 3s 1q 79 5c b9 4 4v m 1d9 1n 1u c1 j7 83 89 a9 n dp c m5 b6 4y 2s 1n jh ag 9r 4 28 45 1v u 91 br c6 5e l8 25 nq dl iy 1p hs e 13q 67 l 1s y 56 c v 4t 7e e0 1j 2j c 2v 3r w0 1h 2 1 t b 16 l 7h fi a vi p 2s 36 79 3d iq 5g ac 4f 4 1s w 7m v 5j b3 hk 5 c8 9k 4z 3r 54 64 11 28 4y 2p 1c 2i 86 1t 8s pm 5 x 2u 1 dk 1 1w 6e 4j be p9 fn 19 90 3l bh 61 c3 8z 2b 1p 66 68 3 13 9n 1b 47 5w 1m 5t 3d 3t 2b kv 2m 5g m 57 49 4i z 1i 5e a 1m q 1o v 2j 1n 18 1e e 4 h 4 c i 16 mp 54 d g6 3g 1r 8t 2s 1 c e 6g 1b 2h qz or 89 3 29 3 2b 1f 1r 29 4 l 14 7d cc 62 3s 6s 6s 3h 8 3 v 2f 2n 11 aq 4z 2x 2k 30 2k 2u 3n 4t 3e 3e 1 6l 5p 48 c6 d2 15 b0 77 8o u cf 79 58 5e p 4g 1w 4e en 2i aq 9 55 46 9j 3j 6h 4o y og l4 1g 1b 1z 57 f 26 1c wc 9p e3 bn 4 6m a at x uy 1 bk 7v 3n 1a b6 7i 6k l a 3g i e t 2b 8z 2u 6l 5 8v 4b 5w 21 m4 be 61 2h 3e 2l 20 1c 8x hk nu ny 2m 7w x a 8v b7 55 1 2t 31 4e md 9l 7h 4t e 2f 9 15z ia 8t g 11c
+رخو 19ha
+ردأ 12w7
+ردد 13h dk 1qd 6 6o 2or l9 1o7 5r d6 1z 3c 1ub kr vz jl h gi 4p 14v yr 3kn os 3z 1o uw x6 101 1bd 9 e8 6j 6p m5 fl 1b1 o qy 1lg c3 86 u3 1hr no 4td l1 27 xx 18l 18o 3ga 1po xz mr 1i 25u 4g1 309 161
+ردف hkw kon k4k
+ردم u7a
+ردي afp 3yq gs5 dk1 33d bn4
+رذل m54 52f 5wt 3xx
+رزق 18 6r 1i 4 4 dm 1u 118 nu oo gh gj 14a 51 e 1ra ii 1y mc 3qw hl 3 207 1b 6s k3 ab 1ei lg b 8w nl 2f9 bq f0 9k 124 2 t7 1aq 1l oo q 2d 98 xs 4k 1z 5 n h r 2 gi r gt f fu nl 1ia sp ga b 2 1b7 2j o 69 3b 2 6 rd ly 8x 2t1 xv 1c b3 96 4 hg 2 k ca 3g 1g ti jn ne 5k 45 53 19 f 7k b8 jz f6 vy tu e4 c8 8p yl 4k 48 3w 14s 40 1xb ah 6u 8 1b7 1sd 49 9j 2v 2g c6 1v 3 2xb
+رسخ 4tz 5a7
+رسس 107i fno
+رسل 14a b 5z t 54 66 5a 7b d 4y 2 10a td 2 kp 6d c 6 h0 7k 2p db 2l 6c ds 47 5 4x 7j 3x 3m 5 24 9 f 4t dp f hg 9a b 1e 13 2 f 1r 6l 2 6 7 1g c4 8r aw 5 b 6p 6 n 2x 3k 6 8 a 1l 11 a ep 2e 36 6 74 g 3w bq d 63 c 1v 2 3 2s 5 43 4n 7 4g 2i 3u 2b 7s 1k aj j 3h 2j 1 71 9 vp 6 31 nd 3 bt 17 42 4s 29 19 10 5 22 5 4i 6 q e 3k 37 a 2v 19 i 1a 6c w 57 7w 1a h 2i jj 8 4p 4 2s 15 1i 65 36 ep n b 2j 2l 1f 42 16 1u 27 1 by 20 8 1c a d 11 2u q 1t 33 a 1y s m 10 o 1y 1j y 36 z 7x 4n 73 4q d8 3 bw bk ei d9 21 10 4l r 21 1u 7k 8p 58 2i 5n 80 1x 54 1g j7 v 7n 8v 28 3l 1 9 1x 1m 2 h 2g a a y 1b df 15 3c 9 2b 6y 3 k 2z fn 9 2s 6v my bw eb 1y e 3q f 30 3 61 f e 49 k7 6r 1 hr 5y i 9x p 8h c6 2 fp c7 2 22 b 4x 4 52 j7 ok 4 ac 1i 55 3h 2 33 1 6 c 18 43 10y g p d d s f 1b 57 i j 3s 4m 3 2f l 24 1e 24 2e 95 k 4 11 z 2 56 79 a 2m a 2a a 2r a 2a 9 am 8d 6 4i 68 cb dd 4u v 2 58 2f fi 1y 5g w 2p ee ds f 3 g 1k xm 17 4r m 3 2x v 18 1r b 25 j 19 6e 22 3e 1g 8y 58 32 a 4d f 3j t x 23 6k j ao 2d 2 9 l 11 2b 65 cy 4j 6y 16 m y 34 12 3e 102 bl 3g 73 a 5i 6m e 7d 2 21 1 e 1y 56 i s av qn 1r 1 23 4t u 12 4f 4 8 8 8h 2z 1h q 9 nj 80 5y cv k 4s 6 21 j 2l 4m i r 1 c 1q z 1i 52 f 4l bo 3 4 w l 2e nk 1h n j 7v ii i 60 1y 1o 1 k 7 h 16 3a b 2k x 1r 10 2n 8 g 32 p c d 5 g q 8b ao m a 16 1 p 2k 4m 5 1l y n 3g w 1t 5 7j v dn e0 4c 7m 2e 9z 4 15 d 2k 2 4 3 3 lc q jd 7s k0 8d 7t
+رسو h9k 527 2ed 1d8 j9 5r6 5rr 2v8 1tt 4tp 45u 6bz at 18
+رشد 2nk 1eb 3hx 93q 65a 44 4n 65p 39 4i id 2mx efo 3z 4i8 5m8 2e 18 1l
+رصد iiq 1ho 119z 54 vd z2
+رصص 1j5t
+رضع 3j0 8 11 4c2 3 p5h 2 5gf 25 hbi 9
+رضو 1mx dj 102 hv 1n q1 bs cf 1yw 5q vi 39 1b6 3a yh 24 a9 1sm 3 1iy 4i0 5v 1c 9b 9m a 1w 5 5j 5v 1n 33 1q 3 5 1z 3 4n fr 9w5 ef vz 7z 6w 9v 1f6 1uv 246 4mu 3h2 5 4if lx c6 6b 17o 1aa 43 ef 3 4v 8r 145 ro nk 1rm 5c 1 5w i 7j 3 2x
+رطب dax h81
+رعب 6oo axs bon cpp cix
+رعد 66 op2
+رعي 1eh 6wt n38 2no 4o8 fdf 2 2vl 1hc nh
+رغب 1sb 7th 9pk x6 agn 264 np2 2zm
+رغد fd 8e r2v
+رغم 978
+رفت sfb jp
+رفث 2np 7t
+رفد n20 1
+رفرف 1heg
+رفع rr g3 j6 27j 1j1 4iy 2a 3k0 19o 28q 73j a2 6j 62y 4kq 84m 3be 2b5 2f8 tu sb 9l 2w uo 43t 3f nd g bv
+رفق 8nc 1w3 iq4 8c 14
+رقب 2hf 501 1k7 i e 2wx j3 61u p qk 3om 3 8rb 6vs 1v 3ph 75r 83 2 wv 176 13q 16d 56x
+رقد tal f0i
+رقق 1gd0
+رقم t6o tlu 1m
+رقي swd 5 gco cmb
+ركب 3or a6y 43n 4ca o 47m 3ek abk 3yb 7e 33n 1ex 5n5 44s 83
+ركد 1cn0
+ركز v39
+ركس 8y6 2k
+ركض w87 2 da0
+ركع ig 2 17l 3m4 2 64p 8mu da9 lj bdv 644 6r2 2
+ركم hwu hjw h3o
+ركن mtf dm 5iu nik
+رمح c2d
+رمد pl6
+رمز 5bi
+رمم 18h6 7s0
+رمن dw0 kz 12wl
+رمي 9ec 89x 2 3 h7c u 79 n2z 1p7
+رهب hl ben 4eq h3 1fo oa 1m 82n 5v2 604 f85 mj
+رهط mz6 9 f20
+رهق ksh h 968 2u qk6 f9 84 25 b5 ze
+رهن 4nu 1bs3 5af
+رهو 1dn1
+روح 14h 15j 1os 2bx 3yb 23t 39q 2f8 2nl 5 3om 6 2r 149 iu 1r cb 17 137 11c 5j 2 uo sj 2ba 3n ku 2ub 14l r8 2lp y 1k lp by 117 3 n7 20e 73 14t y4 vr 7s yz og 1qr py 7a ia 1 tg 1oo ic 74 1gp 1aq
+رود aq 15o 169 5 rk 4t s a fh 26y fn 6 39 4 du r4 5i f 4 8 4b 5a 8e a x e4 27 p5 6i 28 b f8 6l 7 73 6u 4s 2s c 6q nd ep rn 11h 8 20z 1ao ok 2w 4 1g je 8o 4a fn bi 1qx 7x 93 7 ke 47 8 79 ek 1k b 1k 1e 9i j 38 t6 ne 1eh 16l s 8 9 wv fd 6 k2 t k n 1e2 7y ke fg jx v 2g 1n sy 14c 14k 4 az 1r7 69 a 8 8 3i h n9 27 16z m ux 9s 1h 4 5p b 27 8d vv 92 m5 ev ca 1b c8 kg fj 8 sb 1ga 9 2qc 4 1p 12t 5 7l 6j bq 25u 22o 5 ee 2o 1e 5w 12m 2b
+روض 14fz 82e
+روع mqy
+روغ 18uy a 7at
+ريب y 7c 4ef 8a 7r 3v3 3ce el 6g9 4 x8 vy 1o3 jz 2ay 3ib d8 3qc 29 2ej 4k6 19p 1yy 3pc 9g s2 67 4d 1o0 23 1ms 71 jl 1ef 1yf 1u9
+ريش f55
+ريع 1150
+رين 1mt6
+زبد oya b 8
+زبر 78g 2x3 gs6 1k2 1pl 2s7 1f1 312 68b 9fa 1f
+زبن 1nmq
+زجج zbs 1
+زجر 18iq 1 2g 8b0 12 5hg
+زجو oeq 47l 6u8
+زحزح 19o 5z5
+زحف hnf
+زخرف e20 6pe 84x k8s
+زرع egv 9f0 uy 13c qn 2yl 7od 4fh 4e7 3lw 1ut 9 230 3
+زرق vuc
+زري m7d
+زعم 8io 4ai 104 b k2 1e 9s6 4ao e3 tc 25 9h3 48 3lz cej 9y yg
+زفر n4d 9tp 31b
+زفف 18ve
+زقم 18rf 4z1 3tf
+زكو if jb g5 aa cl b2 1r 118 zc 19x 161 1ff 4 dm 1dg j5 t5 5d0 1p0 2k 3e sv gy 9d9 nn 2q dg 1j 3m 71 to 13x vq fl o 119 7 38 v 6l 9s 1xh 34p 9a 153 1ie 2 414 54l 1m2 xl 296 um 3i e m3 9z 2d 79
+زلزل 34s twv 8rh 1 hx8 2
+زلف n7l do1 3o 669 284 48 a4 67c 4fc 28s
+زلق tmb r1p
+زلل fn 2lh 3s2 kqd
+زلم ag3 1k6
+زمر 1ala 18
+زمل 1lfx
+زمهر 1lzx
+زنم 1khj
+زني s8t 6lo 1 p 4 3 4 1lk imh
+زهد ni7
+زهر w33
+زهق j9p fn 92u 5 3hb
+زوج 9x 5c xt 236 23 2k 4b 2 18y 2iu 7b 6h 2 m3 5yu 28 k3 29f 1g0 3jp 2f5 bc 8k 15x si 4 45n k3 4l s1 9u wr 60 oy 1m9 2b po 36t jl o0 1f as 50 k 8 4d 18 1m 22 2n z2 oh 5i 9p zf 8k 6 wq 1ky 3 i3 4a gh d8 22h g8 4x eb i0 3q q6 x3 7 nd 9u k 1f wy xw cn dh
+زود 2vv 3
+زور t9o 468 2gs lk ho4 5n7
+زول pxa o hxb 2
+زيت dvz kz c3v 8r8 6 n90 ys
+زيد 35 kv 35z 248 147 27 2nh ih 1ap 30 43j 16a ki 1h8 5z 15n 6 9 gn 1p2 5i fx 10k pv mh 20e w7 7y 8a 64 4e 4v 78 1jd z4 3g8 10u 5ka 1e6 cn 41 8 21 16h jg 2uy 2c 1b 2ar 8q v9 t 52z 2r p 1b 1p 6q 6f 1x n5
+زيغ 4tl v fc9 lm4 118 2sg 70v 2ix 1
+زيل 37b 7hn 9db rk 2ff 1wl 72w 1hm db6 4dm
+زين 32g 1um 85p x1 75 7b tp f 2u3 xw 1jh 7n rp gg 37w ve 4s cb kd 21x ai 7o 1rg 9f 3i6 b 1d h1 1uz 7g 1f4 81 jm 22b 1ei 133 3 2k3 m0 55 2yr ev ds 7z 254 297
+سأل qc q4 3 69 7s 3q j3 5s 2q c1 3b 1b 21 e f 1q 14h 31q ls 1wg a ha 1pk 8 e 1i7 18w 4 206 aw n 7m 1wa 1z5 94 jv 8a i 20 wl jt ep 9a 17m nw gr 43 hq qr r ik 70 au mz 1w 3a 15v lp 8n 3d 1m 2d 4 c3 1vw 76 2m 17s cr 13 nh 2w 2k 31 2j 1wy 5p 9f je r za ji 2p k 2u i1 2 4o fw 4 9p sn j8 d 37 mz dz gz 1gy uf e4 37 79 1 aw 1jo 3 11l 16 bo 2t oo 1v 1s6 3 16v ch 1c 8q 1 12 1m s8 2p fp 92 52 w0 b4
+سأم 4m9 17dl 58
+سبب 2bf bo1 6 g47 2 1i o 32s c0f 1ts 1
+سبت sm 7k1 1o9 6xy 5 4 aw0 8ff lz1
+سبح d3 q 17k 3q9 20e 2xf 27q 1fm 2p3 vs 1ev 1lv 50 nk 3bs 8j 1mc g js vb fr 6 b 5 ja 64 1ci 6i n2 tj b 7f j 1h 2f cz 2p 1tl cx cd 2p c kw cr 18o 1nx 161 9u sp q9 xz zf 1f aj ji 23 v 1g 4m hu qz 3r 29 k7 pq 91 pw id 1p1 ve a if 18 7 116 2m 4 t6 bu c a1 6a 9y ym 2 bv ld lm bd 1 q3 us
+سبط 1vg 1w 3yl 49e 6r4
+سبع cf 2ia 1cr 68d 6cc 2u9 47q 4 2 13 4 2 d h 2c4 7b 1xa 10o 4q6 if 6mx 6fu 8a1 8a hn 40 bs 150
+سبغ 1564 1n4
+سبق 22r 99h 4l2 2a2 4n 1kr qz 1nm ut ai 3x 2fv 5t6 8j a6 m0 19j 49 45 556 a2 4g 3qx h1 6d ra 2xx ac 1xd 34o 1 52 f2 ol 2cg 1d0 1
+سبل 1gu or br 9c 29 cn 1a 1g iq 16 h eo n 76 hf ue am s kn 7p 4q 1a dd e3 3u 8v 1c 3a 19 3w ae a e u 6 5d 2n f 1d 38 17 1x e 9f bt 2h z 30 4x 37 hl 2g bo dn 3e ab 1eq v7 h lz 4 qa j5 l1 2o 4 3 3 13 17c 2g 3m 5y 5k 1j 3p 1x 4n g 1z 5v 9 2u 2c 8i 3 be 4x s a4 5x 1ag l i5 2kd l7 5z 5p 7q n1 64 2l k3 9b 3o bs g b0 1y 3u 2e a6 3z af rr w 1ht zs s6 6z ea 1c1 v1 2i 3l 21 2i o 3u 1f5 x2 yn 7b 3r c6 d7 ak 47 m5 wa 2s8 6 hs u5 1n 80 3l e 1lp 2 15 17 5m 89 1if 21 a2 w 1b on zk 12h m1 6z 9m i 9f 3b 7j 10a oq dp 1b d7 5i h4
+ستت fl5 4tr 1gl ein 50k amf 1p9 h4
+ستر sdv 1rx hnj
+سجد eu 2 8y wd 5x ag 2s h l8 2c 3o bx 258 x4 2zl rv e3 4kv 2 6 5 74 v 13p m8 jr dl oo 48 f p 4p 16a q 2v 38b 16t dl 19f 1 a 9 4 b3 hk 5 xv 3 2g kr 2 4 i3 an cw 2 12q pq fb 2 1by 32 x 6i f1 2ew 5 18 cq qd 9g g 3q1 45j 1 g 7o 22p 4 3f0 1y 1b b ju ts 9x 3gn b qb pr w8 o8
+سجر 1bgp 4wi 69n
+سجل mul 3j9 6la qwy
+سجن nl2 3d 6 x 5 27 16 x pj c60 m2w 4
+سجو 1ni6
+سحب 2a1 dcq 98e ajx 1i 2xw 2er 2no 3zo 53u jg
+سحت b6w de d jvq
+سحر 1cc 3mi 7fb 8v 3mg i 3 u 5 o 4a 3yo 10k 8 4 l 4 f fi 46k 2c9 lr 2el 4 1e 6 z o 3 4 i 18 l8 2hd 1b4 s4 7 c 3 b 7 15 k fd 5d ag 18s 5l 467 1bx mr 1p7 26q 5i zt 1w3 3p 2u 2w hm 5t 25q 2g5
+سحق xgh mtl
+سحل v9t
+سخر 2a2 sj 9la 2xo 40e 2 2ob 4 3 3 2ez 12o 7 3 5 sj 7 n qe 54k ah ra f b3 xr 5gg xj 49 29o 10k 8 qa 6a 5a 6u n9 2i5 5o rj c 1rf 51d
+سخط 6x8 4xs 7ft voc
+سدد 7lu mkc s cfy 1cn 3
+سدر 16wh 9qk 7 ua
+سدس 7my l 2f lnn ovr
+سدي 1lwf
+سرب otx 51n 5in mwj
+سربل pys 1f1 3
+سرج 10ez 5v5 eux 14u
+سرح 3eu 27 n2d fi9 1 9m 1
+سرد 16tb
+سردق thk
+سرر uo 45 2n7 tz 21l 4xh 15y 3jl 3gv 1jc px 1n5 re kh 7j q9 ho ed 11 lq 3u3 cb ot 3rn 76u lo qy 8f 4g3 bk 1i9 1gh 10t 1fs qb ea 9y te 2 vo xq g 5h 40
+سرع 2ye 21n 19j 7m m8 cx 31j n9 9f 5n 1sc 1ka 24a 3nr 4ms nm 6vz 1jx z yn bfg 58a 4yu
+سرف 6nh wh 3gz 3gg 4 qn 4 pi 4m3 xv 6rr 3rw 67 48x rq 6ud 2cc kb 2x 41 1qd rq 2jf
+سرق b3n 1 d32 t 1h 2 2m 1rf t0e
+سرمد 13b9 j
+سري mtq 3id 1l1 2ln 12y 58a csv 9lu
+سطح 1n7u
+سطر cun 4zh 8us 1u8 62o 1ay 2by 3il 8nl 1y4 61 lr 3bd 1r 2b8 ez
+سطو xxc
+سعد n45 r
+سعر 7m7 tq kit 449 2w5 582 1e0 92 lf 4uc 2yl 1r9 3y 34n 1l 5 1nw pc a7
+سعي 1kd 1fb 17c 6u4 kr gih 2 5 25a wh 11 an 1ed s0 50h 41m fm wo ts 7wk 2 11g 1k3 pi 1xn e0 1g 28 ne 9n
+سغب 1ndt
+سفح 7y0 1g 2j8 41i
+سفر 2l8 1a 218 3lw 2a8 8jp asb d1i cfd 2d6 u1 24
+سفع 1nmi
+سفك d0 p2
+سفل 9we 82z 13f 3ro 3j9 ff1 338 30i bnx 1
+سفن tyi 2v e 9nr
+سفه 47 4 1o6 5y 2mr 2xz 6x3 1ae a 11q 14g9
+سقط dam 3ed 2hu 9p2 1n1 6v7 5ee 9ru
+سقف qpp 5oe gqp 38c
+سقم 18uu 7e
+سقي ol 6w g14 1sl 53x dd ki tj js 11a 6zo 25w mn 1sa b 7 r c37 6ht o8 z 4n og bq 9k
+سكب 1hhp
+سكت gro
+سكر 895 hte az sj 5w4 3 iui
+سكن f7 b9 b3 1fr 48 k0 p4 2dv 1cs km 3tb 4e li 155 17t 1vm dw n2 t4 1a 9k 8y 6v gi 1bp 2cy 1wj a0 3c 2 1fj u2 ul zw 20f 6l 1vt z3 35 13k 1g5 nc t4 2 5f a mw if 73 y0 18x 4gl 1ap 1vl lf 7u 3u 2rw en nf lw 3 nj ac xk 7u 1c0 37 j1
+سلب xyd
+سلح 98t f 7 k
+سلخ h4x 1dh pok
+سلسل 1bgi 9cg 150
+سلط 6ow 2b2 1a v0 48 3ln 1nh jg 5i9 1pz r8 1pr n 4r kl 1de 8 nl cs 5w gr 4ny g6 3eo 14z 1r2 2al 1ot gl 1sx 5t 80 2c1 2m1 av 55 kt 1cc 279
+سلف 4h8 3ej 1j 46l 5tg 2x5 sge 7h3
+سلق 15x0
+سلك q1x 14v 47b 2tg 38q 1es 766 arv cf 72 2s bb
+سلل y2p 1r5 5mb
+سلم vj na 8m 5 1c 2 j r 1p 14w jm 1f2 p a 2 gf 4x 1a 6x 1a 11 4 7g 2hx 1 ed q t p 1e gp w6 a9 hb 16b b9 9e 8r 9q qu w m4 lp w2 1nb 7w 1av z6 9p lb 4l 2q en fy 9r 2 1vf hb mx b5 8x 13 gs 1p lq 1q 16 5t 2t5 56 4e 4p ii 1bs bw h6 is 154 mk nr 3j g0 v8 2e 28 z 47 7q 3w op n y2 sb bo ru 5l 1 4z 8j 1 1u8 9y 77 o 2y q 1d 16 63 ri 3y 33 ad 7d rv ja 1gi 4k un o0 8l g3 1k 5 7w 62 2 20 b4 y8 1 7d 15j dh ue ip 1n pd 4 2bq
+سلو n6 ga1 epm
+سمد 1gvg
+سمر vo7 16 2f 2pv
+سمع 2a 4q qp ac 2 6h cr 54 ha 66 8 si y dm b6 nl hm i 22 13j t0 2p 37 yo 2 2 a 2 64 186 38 4n nd ke 2 1a me 36 fh dd 4o 5t 47 zo 22z 10j 6y x m 1b 7t 17 5 3 g 2 3c 67 5d 38 an mo pz 2z w3 59 3 9b 15 s3 13 1j8 23 268 7o 129 6r d0 8h d0 3x 3 10y to de 1c 66 94 2g 6k je 9p q ch 3u bv b ob 60 56 16 7j du ef 1l 2i ho 5m 91 a5 d7 21 85 l4 14 e rz 3 d lb 7u 6m a6 mf ak c9 3 d 4g 9x 6q 15 5a 1om 8y 3 2f 5 gt fk oo rp vb fk bp 68 u 1r 3s cx uo a0 39 ah a 5x if 6 1f g 9r oh hp x 8 h5 3 xx oa b 4 1bf 9o hu 13 3z ac jy 6 1z 2 15 m9 eg uw
+سمك 1mgf
+سمم fdy are qbn 11k
+سمن nu6 19 sar 70e
+سمو 1 62 1m 4 4k 3 z 8 l 3 8 9x rm 4a 16 6 ep 8s h i 1qm r iu 4b 44 co 33 4n ia be 9e 17 p1 4n a i 295 36 l b ap 8h 1h 80 af 10 bi 10n 9s w 3w d j 8 1c 28 10 9t c9 6k 13 1p aj 1k 7l d 15 2u 6f yi 7c 7p 1 c8 qk 2w 8w 8 14 19 bq 8x 14i 16u 8x 2c 63 3t 3u ac 33 1j 19 dt 4v 1o ga 1l 45 n5 k 5h hn 1 s4 19 3q e 6w a 18 90 61 4e a 40 3f 2o 4 35 3d 3w f 1f b2 3d 1u f0 w 31 1o 4b 21 13 10l 4g ef j 17 1p 1m 2i 4t 77 6t 1o 34 mq 7 h8 a 5x m 1q 9 m 9q o0 3o 31 w 3h r 7c do 4w 4x 1c 4e 1n o b 14 2c 8u c o 1q 43 3v eg 3p p9 1i 2u f o dg t 1x 6p 73 33 w 5c 45 pv es 1a ab 5 2d g 2s 3o 1eg 5p 3p 3w e 29 s 4a 7 31 1h w h f i 8y 79 i 37 1s 2c e 1m 47 o 188 z m p 2k c 6d 14 ct 1i 5m 4e 4z 1b j 2b o 6g da 13 8 pw 5l 8f 5w h 7q 6k 2f r q 6t 1a d 8i aj 7p 2l 24 98 f 6 3 j0 8 2v k 1u 7v 7p 27 1m k ja h c 22 p 34 1q 3i k 2u 3k 2k 3g 8 e 7 m f6 hs 1c 34 fn 38 v 1c r 6i 2c 1z 5 4o 3g 56 1m 3t 1 w j 2 1c 6k 7y 2r t p 51 7z 2m 7 7 l k f 22 6s 8u 9r c0 6 a1 2b 3z 7t 25 p b d2 8a r 36 c f0 4v 10 61 1j r 52 72 1x hv 1j 26 66 1t 3z 6w 22 6y 2z z 22 14 m 1h 25 7d 60
+سنبل 47h 3 jmr 19 j
+سند 1jhb
+سنم 1muv
+سنن 6j0 1hd 392 1 6o0 84q 2z j 14 2jw 9 11r cf2 cj 9 1c1 4 5 3ot 3rq 9
+سنه 45d
+سنو 19l 9nk 5hv 41k 3df 1y 45s 15p 7r 1vq 2ck 153 ov 15v tq 28a mv 13f 8xe 6jb
+سهر 1met
+سهل fuu
+سهم 191m
+سهو 1g3r 7tf
+سوأ ka gb 1c1 21h rw 16v 3 pv a3 1a ej i 2q 6k 4v lf q 3d 9j 78 35 2x dw i q1 bc c mm p jr qm av 15w ec 1x 8b s 1o r oj 9x b3 4i 7f 8s u k 4h 53 i1 rv fg 6o ou 2d um 2 14f kz 56 4d h fh cm m d0 w t8 2l 54 13 g 1c co 19z 16 e 2e 4v 45 c 8 gw 9w 5y 6 99 2c 16l 126 nr m9 5h qh t 1xy 1jc 87 1i rd 2r 9g 26 c cy 3d 1x 94 g5 9k dk 5 2s 3 v b5 hf 1 97 17q 1ke 1j em 4 19p xd 36 5r e 17 8 3u 8v 3 cg y 2a 6 2m 1y k8 2i 5q gk 4o 1 44 141 2a a 4z 97 aw 4i bg f 3 8 2t 1iv 1nv hm k2 7q 6z 8c b1
+سوح 1961
+سود 2oo 2lv v7 4 hew 3hb fju 12x 2su 2i1
+سور 8g j56 bw lq 1a m3 102 7jw 3tz 1hq 8wx 1kc 3yr 1m5 3 2z1 45w
+سوط 1n9s
+سوع cwy 4r 28b 1zi 2x1 up 1v 3j5 1t8 o3 7y 21b 7o 1dv 7r 1dv hr 3o l7 28g 4 4g8 e gm 6 gl 17m 9 4f cp 44z 4g sk 1p a6 k vp 1j 4c kj 1o 8 jh 7n 203 7x 2 42p 1br
+سوغ pko 1l5 gd6
+سوق fmt 1wu dh2 4wt 4r 1xh 3na 1tw 1zj 14q 17 4vy ey 4oq 19o 1 4
+سول nh7 v4 7fv j65
+سوم k9 3v8 hy 1hl 921 t 121 h1 5tr 2kn 15e of2 i0 ps 12s
+سوي 1x ae 3 14f 44d ns 1zs q2 5r 1jw v5 ab c7 zz 2f7 1rq u4 ij 1pe 1p0 9g 2c1 45 3r 5 pe iv 12n 1y r 2a2 mc 7m 1p 7q fc bw p3 vr cr uu 263 m4 5k 1fk 4a 1va ts 1j 3m 1yy 3m c cz qo lp c2 8l 8d 15z dg 3 9c 10c 8 sa 8u 1im wa 7o 149 2y zh 3f ls vg 1fj 3q jq 9j e4 b2 v
+سيب c7l
+سيح igh 1na zyg
+سير 6j1 5lb jq 80z 2pl 2x 15n hw 1pv 2ts 1is 2f1 4m9 kj y7 mc cx 26c 1 zt 2yb os 37b 1ma 2 5x1 by
+سيل oy5 4 hvf 2i
+شأم 1hfl 3 5yu
+شأن l7i elo hf6 5dk
+شبه 9u l6 rf 371 8 58j 3tu 2 kx 2 ago l4t
+شتت veg 4df iyy 4pn ah
+شتو 1nwa
+شجر fj 860 6gs k i g al8 m uz ly 1dl 3f3 1b7 ue 176 2t2 p7 2eu 38j 9t 7 aq 4o4 1l6 1ts eg 2l
+شحح 9mu w9o l cqx 132
+شحم el4
+شحن 113o 74h tg
+شخص pw9 70s
+شدد wp 6u 173 g g5 41 26 50 1px 3n mf 347 4z 4v 2 1iu 1gd 9w 22n h7 2aa nc 4k bt 1l 1ax 7m 7o 1gv 7i 19z 9u fw d8 w6 34 ho 2l 5a 2do b0 94 lr y4 ti cc ax hx 10u 1s 1g4 377 3m qd b0 iv yv 1f2 1h1 5l 1y fh mu r5 3a 19o 7g r at 81 57 6d a 4i k4 55 c6 1fx cs 35 hd 7a gy 1z ls 1dh 2r cm 5r 23 3b o 16l f 4z 17b 6n m7 70 6g kz qr
+شرب p1 2 j2 1gb 170 e 9h 9b4 1rn 1oy 3j1 64j la 15 2au 118 3r2 2 2yr 2 6a2 wv 9b t8 1w 59o 1l5 li je 4 1 1q 360 169 7 38 6g 37 js
+شرح e8f dfw 3ju etq dhd
+شرد i6o
+شرذم 10ua
+شرر 36b 3zt 4cu i 66n fw 2ct 3qo 3rm rw 25h 1gk 1ik 10r 186 9ee 1j 2iw 18 8rb cp o4 s 7g 1in 1u 8t 4 5 5 d
+شرط 1evo
+شرع bbv 5n5 vda 57 1gy
+شرق 1ky dt i0 1n4 ce0 9vr 42u 4vn 1cz 5s 7o9 rx 19h 2lp 40j 3tv gj
+شرك 19f 5h g6 1ez 7 5 7 2au 1u dj nz kt gm fi 7a 9 13q 9 29p 50 u2 27 y 2 f 8p b2 7e c c h 4 2n 4u 35 2j 5 77 7c 3 b 8 3 1j 62 5 21 6v b e3 1uw 7x 6 1 1p 12d s n n o h 4f 5s 2p t 23 14w j4 6a 3 4 2a h dh 2l e4 rq 18t um v au 9e 29 eu sw 12 p 7d 3f 7m e5 1 4 6k 89 s qq ib bq 5k 1q 4c ku wk 20v 48 26 3 zm 8c 7c 7 re 8h 292 2c 11m o 1c 28 7d 2k nu 54 3 58 1p t g 28 a t bc 3 o 1ks 1 b8 1y jm 9i d sx 1hg e4 s 8b d4 bn 4h 1x h8 8h 4h p1 10q xs 1 1f5 2ab 8x 55 1d7 2 mp 4t 2ao 1b
+شري 54 cu hk 4a 24 7o 9 11i n kh 2r0 1ck 69 6 5l uj ei 2jq 11j 6af 1i1 3fa b 41o df9
+شطأ 12u1 co4
+شطر 20j 8 2k h 8
+شطط t8i g3j bwx
+شطن 4o b0 wc 8 107 oj 1bi 45 s3 1kj 9v 146 c1 7g 3 51 lr m d 2hu 6 12a c1 2c kn 4c bo ko 1g 1o l 1f 1xf ad e 63 gn 5a0 hb px 13g fu 11d h3 lt 2 9g 4 53 1ac sd 2 e 6y 47 yu ta ac m7 7 b zo d9 4 12l 1cq 1j 9d tz 1cs 17r 28a xl 6g 8g pk t 2gm 16u 6s 1lw 3df 4l 6 4 ar 1gz 2gd
+شعب 1fpp 6gv
+شعر 31 u 21x 10 pr 2rf 4q3 2gy 15k 6x 1x9 7bn 160 21m 1z 8i ew 1ys 2u7 1ab 1k x3 2ne e2 2t 6v bt 5j bz r 1lv 48j 99 1fx c5 2xq 25z xr cm 401
+شعل ucs
+شغف nmx
+شغل 18c0 6uw
+شفع jw 150 2bb q 4vm 1 7 1 49s 9h d7 1r7 1 4uq 7s ady uv gu 4o0 3ey zi 1kd 146 26w b js 2np 36v 528 1 1h8
+شفق tpj 2n9 76 1vh 886 5sk 1x 3yr 1ws 2l0 1zh
+شفه 1ndc
+شفو 64i dxd
+شفي imx 2iy 618 1le 85d b4v
+شقق x1 za k8 5oh 1b8 86i 4 1gv 3uc 2a0 1bm 6k 4b8 2o8 2e5 2or 6ef 302 2td 11y tb e1 1as 4 263 1ud 2 b8
+شقو n44 4 78r 84 51 db v6 1u 2qn odx an 1u
+شكر lf 1k 1i2 29 6y 8v 13u 2nb 7p o 3an 4 ng 1f8 17q 59 1mh 25 m4 yp pn g2 2y0 hb 2kd 1n5 v ev rv pr f8 2t 3y 6d 4nb qw 11v 1us 1b7 7f 4 2 br 12l e4 11x 99 3 2 z 8k 56 1e1 4 16 1t lu 6d 1p ev 9g 1ey oi t9 16u 3t 18w gw 2os ke 25a mf 1jw 1b 2o
+شكس 1a4z
+شكك a2e bjq 3x w9 k1 2aw 9 cqj 4qh ea 1vv 1sy 120 ak 16c
+شكل st5 gs1
+شكو odi ay5 itx
+شمت gqb
+شمخ 1m62
+شمز 1ab4
+شمس 43t 9gf a0 1r8 4uw 2vo 1dk 12z sq 25t ij uf 1i 1x1 bv vx 2zs 1ib 2g0 11s 29o na g 1lq 25u 4 42a 13r 3zr oh 6e mj s8
+شمل eic l ik bxq 2aq t dl2 90n 1lz 3 39o 7x
+شنأ aeo 6z 1dbw
+شهب q36 biu 6xx cq3 c
+شهد 8k ts r8 46 1e 6 mz d4 1m5 1 c 9 i g 7 10 am i0 b 4m 2f 6n 4 1z 53 i hp 108 78 5 c1 4k 5 eq 13 5d wg d8 33 7 3 eu n1 oc cg 16 m 3 b 2z 13 2r e 8i 3 c 8 qo sr 6 7o 45 2 6 2 oa 1ry 7 1ka 15v 5n 12 tc 7u 5y sl 18 gp 2 lb hl 1 qe hs iu 22b 1v 6 1ao 6g t6 vk 1z4 12 4j ir 4j m1 3 nd 74 u 7 m 3 3 i 2 1v 4 4r 1e2 1cn 70 yn ce sp 1a4 u9 7w sv 137 p3 18r 90 of jf b j bb 2w sm 3 i2 qz 13 1 vd bg g2 3m 1xj aa gt 4d kc 1v 9 bb 1h 5 16c iq 47 17p 57 1 g j rj
+شهر 2lw f 5y 2 30 b9 6n 7s 5hq 1bf 1qs 6bp 1u gc 5 nup 2 7j2 3uh 1nd 3ss
+شهق n4e x4d
+شهو 4x5 33p 7wp b4b 3rh 25b 54k 59b 4kt 1hi 31a 10q 4r4
+شوب 18s4
+شور 3k2 3bl noi i4i
+شوظ 1h9c
+شوك hk3
+شوي thq rfp
+شيأ 6x 9 5d 2w 4d 3y 7e b8 8w m 1w 1n 6 56 a6 49 2q 7k 56 kd 1c 1t 7 3j 27 34 2x c8 3d 1a l 1t 5 4n 1p 1y 38 1j 6l 2l 1h 3 4 3c c 2k 1e 6c 4 3 3 6 k i w 41 1i 2w 7g 4c 7 9e ax 2w 2p h 3 5f 5s j 6p 4r k 1b 5q 7r bm i 88 j 1x 7f i 4j ex f 2f f5 22 42 43 nx ei l 4 k 3 10 ap 3 4 1g y 4p 4k 4p 2r ea 36 19 1y a3 1a 6w b 87 1j d 4 s 12 3v 6 82 66 2 4 1a 1k 1k 1v 3o 1q 3 b 5 1c 29 7 l 8b 1u 6 25 g 71 9 t 14 2m 32 1v 6h x1 2s 6 44 7v 8g 4 5p h 3 p 4 41 7d 3p 1w 1s ct 4m 4f r 91 64 1y 1t 59 5e z r 7b 4 13z g3 6f 5g 39 1w l6 3t 2i 45 9x bb 5 6m 5h x 5y 1x k 3u ie 8j 4 4q n 38 5 9w 19 42 p 4p 25 i 1x 4w q 24 51 3h 3 4e 2w e t 3p 4l 8i c eh 1z 3i 4d 1h 7 9 2d 2o 8o 1o l s 11 9 4v 22 8 3 ij 27 48 51 3v 4 8q 3u kn 7 2o 3 29 1z 2p 40 5l d j y f t 2w ax 52 4c 5n 27 5c c5 fx e5 64 5n 4m 4f 9h 26 o q 4o 12 2x kj 83 g7 g8 9n 7 1a g 2q 4 14 5 9 47 69 1k r 9 2q 1s 9n 1l 1v 6p 5h nu c0 2t lx i 14 cx cy l 1c 2n 77 30 4a 3b 4 3 9a 7a 8 3l bx 1r 37 c x 1k gg 39 1z hz 1g 7m 4b 5 1f 22 7 u ak 20 23 25 6l 19 8 41 2m 5 2y 3 4s n 16 af 35 y 23 4s 1f 1w 2d 9 40 b eg ao c kq 5r 4m 38 4a 3w 3o 4 1x 31 2u 36 e 1e hs 4h 8y 2v 7d n 6h c 26 8 o 6 q b 4 z 3h 1t 17 1f w x x 5o 3 4 8 n n 57 bi e7 4p f 3p a7 99 w 3m 35 9p 11 6p 1e 3 43 24 z c ab 11 17 75 91 1c 5f 2q 29 4d 8 q 6h 7k g gy m 3s 9 aa 4j a 3g 1b 1x 3p j 5i 4 ck 4b v 8v 93 41 4t 59 7 4u z 1i 2k 2y 13d 3b 65 3 q 24 6 50 5k 8 6 3 9 7y 1k 6k h e 4e 5 3 10 19 8x 47
+شيب ucu aj8 gmr
+شيخ mqb 1ji egn 8os
+شيد 8sf ou1
+شيع ddq 1g1 b7v 4uo 453 3fu 4s 7 20i 2pw 1hi 8ac
+صبأ r6 axm lkq
+صبب xbc gfj 8u0 2 os
+صبح 64d 4uo q f7 k ru 1ms 22g 6e 6lj 5q 2 6h 3bz 2b 379 4 9 1f 45i i1 105 1 1xj 1af 3m tr hx hj 4ks 4u 2jb 4l 2of 12u 1h1 28p x9 7m 2f a 3 178 xz 13p
+صبر iu 6n 1ft 5 p a0 1k 1f5 9 11n 1ec 1n 66 2c mh 6u 1 jk 4ya 328 cm t 4a 1jj 4 89 s d 3hf 4t io rp 9g v4 3b l8 10 cx 4g 3o 1a6 ng 56 6l 3 1 2 1js h8 2 c 13 z 1d 1z s0 170 15 q3 oa 1ag 1a6 6e ad 2ll bt r8 qe 6n 6n al iv 1 st 1zf as 2n 8f el 1c8 86 c6 4f oq 2t 1xc 2 co ki go d5 3 6o f9 3ms 92 1 l2 4j dr 2d 1c9 ge
+صبع 69 1kx3
+صبغ 1wh 6 w8d
+صبو nov 6qq 4t
+صحب h3 jn a lu 1l4 uy ej 1sx 1vp 6l 29w c8 z6 1jf fu 1dn 3v 16 2 18 d a t 2 1pr 1ty eo no o1 r 1a9 1o6 16 yy 1md a 2s2 d7 z fe 24k d3 13z 2o 2f4 3x ni hc 2d6 1dx 26i 5q l6 b4 xu ml t9 gl 360 1s 1h8 7 ha 93 ez er 3 2 3 1p 3 q 8 3 66 5 9y gx d9 2 2 bp k6 l4 5 80 58 9p bp fg 29 vc 2j b6 ew 6 h7
+صحف w3z han 3dz 4za rw 3e in 2 ic
+صخخ 1mli
+صخر tw2 b83 i58
+صدد 36s 2vh 2dk 3x 2 1ju 37 7y 1m1 3ft j5 1vh x 62 in cx 34a 35k 5z 4i 2j 1vi 3o 3mm 26p 4fl 6i 1ki fr 33t 53 3v6 22c 5e 18 1bt c3 w d4 30w 11c 1h
+صدر 556 16k 10 fz 8 26s 1lm 3n5 7 og hs 2ls mb 2j0 oh f 34 4b1 8h 16x rd 2sh 2ew 2z0 1o0 ga k7 df gc 13p 2lh 21x 6j st fo 99 10f 57n vy 2h w8 oa 38o 7l 1f 8q
+صدع qgv ean cp0 1ct 4a6
+صدف d4c 1nx 4 7 fey
+صدق 8q 51 3y nm 1s 1v 1a 19 79 z6 c7 1ek c 4r 3y 1t 8a 6z bp 58 es 5q d ol be 7p al tg b0 ap 3z dv 3k 1qa k b t h8 n0 3q 1 io p3 cf f7 2z 16x gg 14l 1qv 66 w 94 19 cu n 8v 6c jp r 3o iz dg 97 18u 4m d 9c 32 dw 2m 5 9j 1ci b2 2fr 3 1vq 34 w k 1f6 8n 2h0 t tv y5 8o 27 84 5k f5 8i 5e 22 mu 6w hz b3 1re 48 2 71 b h 1 55 1 5 1 ss 41 oc k2 11 cy 1u 7e 6c 124 a 1 gv bu 2q5 cu 5s 3y 2h 3d 3p c4 ix b6 z ay f7 ml ff 3v 9o 1 g ew i 9i jl 6p 70 m1 7r 7j cj xg 1ks
+صدي hvt 14nd
+صرح 11zj a yh 84n
+صرخ pnx 3 czj 551 fw
+صرر 6ar 7k 17c4 2c9 1ca 3kj
+صرصر 1br8 57n 3q1
+صرط j 2 1yc 15e 2c1 n6 2jb 1oy ff 2a9 ms kw h1 4m 6f yj 4sm 1qx 2tp v2 13b j5 2ru 28 1gb 185 dc t0 8 zf 786 17k ek 11 7v d2 d2 3j7 2 by 4y x 1qh 8v 510
+صرع 1kp8
+صرف 29z 4fw 60c e1 9p kl 1iv 69 zd 3pt 1 iz 10s 1nr 4h b 4n4 ip x0 2 250 3ka kh 9l 4p 9ek 1ll 2dk q1 m
+صرم 1ki7 c 9
+صعد 6q7 1jt 2a8 3oj exq ft dv5 dv6 a9
+صعر 1552
+صعق 6d gd 9db 6lp 89o lok 15q 2 26 4ho b1
+صغر 4mc 9lq so 1aw 2jn 1ee yp 2g6 4hz 1jd 86q 4ta aeu
+صغو e2b 15z2
+صفح 1hh 97r fqa 1 8ny dsv mj 67i
+صفد pyr jit
+صفر ul 1406 56t 7xs 47l
+صفصف vv4
+صفف tp2 1s3 219 1xk 92q 1 m4 7ai 2qf 16i 20i uk 3z 1
+صفن 19fy
+صفو 1sk q 20n fh xq 4s 2 ba6 bpr 5n1 45h 5m5 1cq gb 94 36p 1uq
+صكك 1g6p
+صلب 7x2 253 z6 5bb 7gm 7q7 59w m9m
+صلح 3o 5k i5 9l rt f8 cd p4 a 2r 1w 13m so 2y 54 f7 bt 1il by 13 ba 6o sl 32 15 2m 2 1 t 95 ds bs hx kv 8c 47 9 137 3f fd 1mo 41 7q 7g 1y q 34 lc gl 1m 91 6 2c 3i 22n dl b7 6j 23 yu gr 5y at 6t r 24 9n s al 5a 16d gy 2i ke 1wd 8y x 5y 63 y8 d3 6h e8 2d 5r 1c hf 55 3s im 2e 95 si 11 3j 1c 16 3l 8g 42 bw 2t n6 bc 6y d0 cy va d gd 8l 1e bp 6u 6 9d 17 n2 44 h6 6j 5q x 3 80 c7 8k bt 7 8a hj 2c iq k6 3a 36 cb a8 1n b6 13k 21 eu 22 1be dy 6r ce a5 5w en l 1n 4l 17y 2j 3u 9v 2 b3 d 1n 1r qf 3w h b 3xd 3n a3 9 32 3m im my 1o9 1t jo 53 4v
+صلد 49k
+صلصل q52 j 14 qzn
+صلو 16 h7 i it g5 80 fi 16 b0 170 1 tj s7 2yv i1 h1 i g 1 16 a 2 kg 9i eq 4f t5 17 iw 96 17p 9m 13p 27p fy cy n6 2k 3e kb 8k 6w 7t 2d 3 1k2 1dl b3 1tl q9 2z 1a 2vf cj 1ha 71 1f cq xf m0 sj 2m l fl h 14 1b7 2l 77 z 9 1w9 2hh 2 k5 cb 5x z6 5h 8o 7 142 3a 4z5 5pe 10i i 1j0 4 1l l2 63 52 19m gf 30 85 4 a
+صلي 7m6 fv e2 10k ga5 2de 2sh 6pg 17t 5jo qz ge j 6sx 1ap lx 2hw ut 133 2t 3y 7j 15 b8 ht
+صمت hd3
+صمد 1nzo
+صمع xkh
+صمم 5u 27z 9c2 7 1b1 4p4 3a5 13j 6up 3jy 404 1sv 2jl 8bi 1r5
+صنع aq1 uq 4xm 5hq 9o b 2vw 2l2 2j1 102 12 7b 2 195 1fn zu 1y0 19d 1o3 3e5
+صنم dis 300 9ap 6s8 4ax
+صنو oqv 2
+صهر xbh 312
+صوب 61 206 1 239 s 7 p 5 1zi 24 a0 3u 7n 1 2 h 2z 1hz 1 44 1 c 44 8 j 6 2ju 1f va 1 1y1 1yc 92 e7 xr 1fo 4 1 c n j8 he 1j0 12d 2 3z 3 11t vg ah 1nb 6dp 5 au 1z9 cz 3 37g 1 1mc 5m ba 4ch wk 8 kr 1n7 2 2q 49 2lo 6e 2ff 2 1of 2 2nw
+صوت sll 39x 9a4 3 1 adm 2 i
+صور 46o m5 8pm 1h5 f95 1lj 2vp 3nx 5wv 298 th 2 4jk 2xl r9 2 14e 1k6 fn
+صوع o6y
+صوف rd9
+صوم 2kr z m 1c 15 58 j 684 2ww 44 ifp blo 1 c23
+صيح mog c9 3cw 1e 7wo 5oj 44m 5j 12 ys 6ru yz 2gg
+صيد adn y 1np m 1b 8
+صير 1qy 2z3 ez 1se 28z ad 1ch 6uv 1ux 685 7wo a0 1im 7c ch 52t 2je 31z 1qq go 29p wt 1ug ec nf ni 31 fv 3r
+صيص 160o
+صيف 1nwb
+ضأن ei1
+ضبح 1nrd
+ضجع 6sk 1c1 xej
+ضحك jnl 32b c27 2yb bi1 3l0 1x 5qp 96 q
+ضحو g5n faa j1 qhm 23 w0 3g
+ضدد v02
+ضرب a7 ei 1o 5t 3j2 1sq h lf 1as yx 4d 31y 4mu pt 3 hj 6ul g ps i 88 1bw 9 r fv on s9 br 4o 1y3 2c5 19n 1d 3p lo 9f np 367 ix cy 33a g7 ee ni lk h 2rg 39 bg e 1dw 8 9i 2wh y2 1be r 1en
+ضرر 1d5 9 df ny 30 n0 ce 2g 13l 1ki 5g 4h 47 hr k md 1e9 aa 11s qh lu ft hn by eg o9 fe 1jm e 164 1qz yn j0 a 6 34 1q e5 of a 5u mf 1v1 im 23k 6 r1 q1 4o 33a xw 4x a eh a 1bv 1cb gw k3 18y 2h1 l7 1zi vu 1s2 cl 4 4v 1sg 2v4 6v 34d 1js 1hv
+ضرع d2i 5 a4 294 ic 1cv h2y omi
+ضعف 3re 2 g8 2p w 9z 1vi 1 6a ym fj 6v hm 17 f4 h fg 5qy 5 ig mg 8d 11i j3 1gr 2b5 wg 2n6 33r 2 28e 302 2ip 200 g 27z 62 5 7 16b 3 jm gs b d 2b 2g9 1la 6my 3t 1ta 1n7
+ضغث nuq 8be dcn
+ضغن 1ezl 2q
+ضفدع gg9
+ضلل t 4c 5p 7 15r z7 gu 1p4 11v 2 ak zw 1c9 3 8p 1 f1 3 gd 2 2d 1 l 9v 1 3w bc 1 63 bc v4 a6 3 2 f4 kr 7m 7t 9v 17 9c aa h 11 3c 7y 2w o3 48 10 82 3q 7 10g 3n dl u 20 1qn 15j p9 14 nk 93 2 an 1as 98 u7 f7 71 47 63 b 7j 4n q 2m hb eb 5q i kh 39 cu 6n 2 cg 7p 2j 8v c6 gw ik d2 b4 fw 8g 1w 2t 9e ko hu 37 1n 1jg 177 2f 5 3v 1r 25 d o dx b8 1f 7 1bc 4e 6h gs 9p 61 12e 9u 3y 2b f4 pc 1 fv 61 8f at 2 52 nh 68 39 f7 6 lj 6 hs 6a u 3x c 1y 2 nt 3w u 6v 88 a ew 8i 27 9l 9s 1k ey tj 7d cg 24 23 22 n 17l n4 4z 95 3y fz 59 17a fn xs 61 13 2j n5 6 q hv 16h n3 d4
+ضمر xeb
+ضمم v7j 7nr
+ضنك w0n
+ضنن 1moj
+ضهأ ivn
+ضوأ 5j 15 k9p c3b 2sk 3za
+ضير 10tf
+ضيز 1gnz
+ضيع 201 51l bw 9pd 36m 2yi s5 fq 529 1b5
+ضيف mso 3h3 36 3np m53 wd
+ضيق e8o 4jz 1ej 5 1ql tz 3pk 1fc 82r mk 1n3 1oa fy8
+طبع a1f 64y o 3j2 33 1la 6ak d8y 64m 3sj 4ls
+طبق 1k7f xf 1tg 2
+طحو 1nf2
+طرح ndz
+طرد d6o k 8z5 h evv
+طرف 6fj gs0 23u l5 668 fj 5fg 6rr ux 36n 4l7
+طرق a7c 2 l9l 4u 8x 297 ghd 6po 1a 1q1 4
+طرو qm4 gx4
+طعم pj 1vy 1a5 9o 1u9 4ih 6 1ad 6l 6 2c 1x q l9 2 1pd 51 1 96g 5li ol 26p 17r 3m 2ev 4r vj 5hf 9 1uc 5 5gn 13c 1if 1v7 2lx 8 o8 94 7r 1 7 ly lm 4b 2z is h
+طعن 8bd aah
+طغي 50 3x0 p 4bl 4s 7k 2ss 22 30 2ck 38e 39q 2nr 3ns 1pq 1ho 161 3h i az 2wr a3c xq ep 5yy d3 6i 5e 76 az 3eh 4q 15 1kz 4d 25 s6 60 60
+طفأ blt 7at 10b9
+طفف 1mrj
+طفق f3h gw1 dgv
+طفل x41 24n gj bpv
+طلب fle e15 4c1 1
+طلح 1hhk
+طلع 757 3js 36u fdu 19 ul 3 tk 13e 55a 1qk 5rz 1 1e 2bd 4ro 6q 7m7 7m
+طلق 3dg 5 14 1b b j 19 4s m 2c q8k x 12 6lt 5ot 2wt 61b 4iq 2 a2 gx 1ng 6
+طلل 4ai
+طمث 1hc9 1w
+طمس 8cd d71 muo 8o1 529
+طمع xh azp 3k5 4y 98u byi 4f 3kv 10d k3 ewt mh
+طمم 1mh0
+طمن 46h 28q 2vb 34t 55r 2wg 4m8 7 2ka 2c 16z 49g q53
+طهر 9y 1g1 1lg 2 b 71 1fe dq 5p 2zc 22q z lv 4rl 1nm 2cx 2r 3 2r1 alg 2x1 1su 40e 1 bv b77 q4 38a fw ib 14d
+طود 10vk
+طور rt g3 8so kql vj 2i8 4oj 7o dbt 4rq 2fe
+طوع 276 ee ly 17p 64 4m gv 9d fb 61 1c e8 74 c2 qk 7x 60 6w 6b 2 2x 22 6u 3 9 cj gk xz dr 126 2 dp k7 14n 2p 36b 20 3f 7l by 5z wa 4n 9a 3x 1d2 103 41 uv 1yz 2ct 15p 6e va 5o az 1h z 1d 1z 4n 4 17 1hb q4 12 1sk 18u 1n 5 j 8 2 c 1e b2 3a a2 q0 e 2i r 1t v 2 24 2j 53 24z 1gl ku fo 6k b8 2 5 1a 1nd 3y 1r 2ee ub 5 1li 2h 1k0 1o 28 2 9b r ak 4x j8 z6 yk 6o b7 107 2 1c 2 q2 7 4y g8 zr m3 yo
+طوف 1q1 h2 3gk x p5 df 2 232 eh b 5q 5co 18x 6 fp zj 47 1uo 3 9a mg d3m 17 1fy to 2sh 184 249 2vd 4pl 27t ty ud 5k 1uf 5 17j 2 117 gk n
+طوق 2lf 1as uu 2f5
+طول 7yq br1 8le 3dh td 6im 7nm 793 3jl ln
+طوي v5k 1th 2 dkm bve
+طيب n9 1p2 1u 1xn y8 1v3 ck i p r7 1ti dp r 2a 1dv h 7j 32d et 17a 2q ur 4n fl 163 171 w8 3ii kx 2 13a gj c7 6d x1 2yg 1pv 11b qq 1 1 1 nc 73t lh 35c qq 2k1 i9 4tr
+طير 46n 187 4 6yd 5 n4 1 3eu 6 7aj 36 3j2 pm 4pl or 1zn 29d g 1c 9x 5 4ry 18y b 18q 85p 2vg 1mg 1xb
+طين 5es 6yh 79 2fv dke 5i0 4vg 2ht 349 13v 18 6i5
+ظعن rd5
+ظفر eky 10t1
+ظلل n0 2em 5fe 1 8g0 62 7tm bu tv wq 2v bm 4f7 4h4 ad ce hy 1c2 245 gs 2b4 ph 1mx 5 2ns cm 4i1 z 2z 4eg 6h 5 16
+ظلم 5r e o 8t 5l n 1j 4 n 9 jd 1h ax 5e 85 4e 27 6k hg nq 1d bt 76 29 b 1d 9e 1e 47 2 t iy fw ec 39 67 48 4 4 4z 1x 2c 4q 80 ac 4z 9o fz 5w 5t 7c 4z 26 dm 7v 6q db 2f 3b 3r jw 7u 5a 5t 4f cs k9 8u 8b c 59 33 2f 15 2l 2x m 1t 2e 7f 51 o 2i c5 3w 14 1j 5y f 8g 2g 3p w 39 1p 6v 3e 27 15 q0 h9 1l 6w 4 n e 1n 60 l7 d3 1h 2f hg 1i 81 6r b5 4 kw hw 27 72 62 1h 6 1b 1k p g da 8y a4 l 5t 28 3m au 6e 5v 1o 2 s 3y 1i b b2 o1 2e i3 51 f8 1u 5e 4a 22 2t 32 n n gx ca 2f 5 3n 6a bw bd x 21 4 fv 5j 4r 5h 3m 73 96 8l 23 m 5z r 2i 1g 9v i3 6y 3d zg 9 8r 2e r 4i 5t 7 34 12 6q a 34 97 6w 6b 2f 1g 1x 7c b3 h 3c 4p 7v 2z nf c 56 ce 1e 3s 2g 33 ef vt 2o 3 30 14 bl 2j 3u 6v 9j 2o 27 64 1f 4m 3n i1 7c 3r 4 29 1o 6i 3i 4 6o by 4a z im oa ed 9m 55 57 ev 42 2j 1t c5 4j a5 5s 6z e5 hk 9d 24 6e 1z 6u 95 f 66 8n un 6h 7k 5 7a 4 a t x ey 72 2a 4 j4 17 an x 3x 18y ah di 8f 9n y9 z7 8x 6i e 58 r es 5u 7v dh mt 1b vv
+ظمأ k8q bq5 3ff
+ظنن j2 g4 2hc fw 2uw 4 3b9 41b iv 13v 1cg 34a ia 1s 61 2 9e 3b v6 1o6 u7 3sn k7 g j8 6 7b 324 eq 1qd 2f3 1kh a 2u7 2 14v 1wq in 1l 1of qd 9 2 b0 s 1vp 33 2 10j 2 2q d 1 gk 3 zm 1f 2 1ta 3 286 hk l 2 1e k5 c we 5u
+ظهر 12n 96 1eg 4jy 5n4 vt cf 9l 64 3e kj 1uj 1ed 29 cw 1a 7y 3t8 27q 3ni he 1y tr 28f 2r5 1a fn om 2a8 ff gw te 3s 9l fx j2 ba wg 2c yn 2zp 1p 1nq ba 6l 2c4 28z 5n a8 n u6 7o 2n pq r c 1d9 1id m2
+عبأ 10jh
+عبث yt3 2bz
+عبد f 6w 13 sx 53 nf 4 2t hn 3y 1 4u dg 9u 1nx 2f 5k 9y 50 80 1e4 y6 1c7 s8 8 196 7b 26 pb o 86 ht 31 co 96 1at fi 26 1y 6 1i 50 fh z3 4b h9 5n rt 12w 4j bp 79 7d 9 vw 2 5 1i 1d b7 c3 4r w 2 8w 1i 8x 3 3 53 9r 7m k 1gk 8x k 8k 28 ed 9 1d 8a n bc w ei s hs 5j 11 l 4x 1w 2r 89 5h bw 6k 4n nn 2 ck 2v 7 82 1p 1o r 1n 3o m r 2 4o 24 3u ft ob 1y 7 8o 2s d 1k 3s 2l 1m 28 7 6q 4 pr 34 67 3f 43 eb hu dg 84 5l 7 bv 18 1k 8n 5y 2j 2 o 2c pe 20 88 18 3w b7 ti 8e 8c a 9 c 80 89 7 1p l0 1z1 1z bq l 9 12 gs 17 9 7s 4s 1w 7w 7 8s 2o 4g w j 12 2o 1f p h 3h 5 w a 57 53 28 11 4 73 18 f 2y 2b o l 4 w 2 6 7 76 4w 2z 3z j a0 7c 5w 1i 3z 2a 7i 4b 9g 4e cp 27 1g n a a3 3t 12 d 27 59 3r 1i x 2v 51 x lg 8i 1dj i 47 cy al 8z 1n vi 14t 14p 30 2 x0 54 5l lf 1dx 9l 2v 7n 1f 2 3 2 3 2 3 2
+عبر 4wz 3ce flb tm 2h8 6zo 1ci j27 3wa
+عبس 1ln8 c1 jf
+عبقر 1hei
+عتب rev dii 6wv 4 2be
+عتد 7tm d5 1s5 54 dj9 4dn 1gj s3 5pi 8b 5vk 95n o6 13 4ak 1pl
+عتق xf8 1t
+عتل 1dqq 6qq
+عتو fw4 149 ddy i4 56j 1 g6g 3no g4 bq
+عثر cap h1v
+عثو p8 f5v 70u ehj 2lb
+عجب 2z8 b2 c 8vk 3j0 23 318 gw fo oz 2cf 2 20x 1 4fd po chz 25x mx h 6al ac 9 12f 13v 1hx 1r6
+عجز azi 3da 3un 9a v 2mw xx 62 ht 48e 6ps 1z6 1o1 2go 2y8 fm ra 13n 1da 283 1zk 1kv sb 3q7 lu 5
+عجف nu9 19
+عجل l3 u lp m 1qe 71j 39f g 3ej 19 15 3rs 4 km d 1li 22s 1pw 1j9 2n 1 1qj 15z n8 a 1l 7x ib 4 17c 3tq jv 8y 1wb c 4zo 4f 35k 226 5i on rz 1y 6j 5hp h 7s
+عجم rn5 9sw amc 5
+عدد 92 qz 1l0 8 1a d bo 23u 1el g 2lv 6u 8xc ra 1d 57 2 lb 6g jg 1ft 17j e8 2at u9 1ej 15r 6h 1mk 2 1o 1 2la 150 9 6mu cb a4 3b 4e 1j 1 7a 2m 317 5j1 2us eo 1d3 2 2k 34 1h1 18 8h ff 1r3
+عدس px
+عدل k0 14t 2vn 11 2wy z1 15r 3h v3 1 1hk a 60 ar vq 2 n9 ki 1t 26m bk a3b 5y ao4 a9e 38e 464 2ww
+عدو fy b1 1k a7 7a h 8 11t 2d 41 7x 5 17 b 2 4 8f eq 2 1d 2n3 4n 1id ap 8s ra 6g se e2 9 am uh 1c 8t 1c 2l 5 28 1x 8p 1of 24 3p cf 2r jc i hj sp bo 8f 10f 3 8h 2 dh 12z gt 44 15d 5q 1sa 4fl ot zo a8 1j2 2 co bt 1q 21x 23e rz dj 181 34 8 b 1c 52 4mf 2 xk 3f9 3g 2l 1e7 1h ub 1pr 2ce x jt 1 1a 1b 1u bd 6k 8r 28 oy hx 1tk yh
+عذب 2f u h2 j9 f 2l 36 4w 69 60 hu 26 8 9 4i 7 2z f6 1qx 37 6d 2m h2 1 9q 5k 1b 6o f a0 d ni c h 2g 3r 2 15 fe 28 67 6y 9j n0 6u ia 4q 1s 55 6n 1 hw a 8x 18 7 c 11 25 l3 3a 7k dt 1 2 27 7c 6i 50 2w t 87 31 by fp kc kb k aw 68 ph 9m 62 1 l r m7 7i 5 6 6 r 8c 7w 5m 52 6g 4x 3b 1 6p 1f 33 1z 12 47 2 26 35 27 6f 5 20 g5 5k hm o x 73 7q 3n f 6b 28 6h 1u 65 4 4w 4h 3c 44 3x 4k 3e hn 110 lr 4 5c 21 k 53 1n 1o 8f cw 2 g6 8i 67 ai 17 2 3m 3p z 2o 1r 80 1y ec 19 2 e 1 19u 1o 9z b 5 1 k2 9b 19 d1 g 3f 38 hu 2o en jj o 3f 4a 1e 1k 9k 3i l pt 2u c aw 28 1h 15 1m 2j q5 7p 5h 1l 33 40 3 16 oh j 2v 7 57 5 1u b 1d 35 62 1 1hv ea 4g 10 32 9y 5 7 7 9s ja g 75 11 ab 27 8 3 6y 7s 2p g6 3j 1q 2r 1d 2a 1a 8j y 18 1l 2f 5l 1y 18 9h 9u hi 3r t 2q ex 2u 5o 3t 3s c7 22 37 e b 4s 4 3c 37 f x 54 4b gh d 18 j0 5 f 3j aq 9e 2e 2r 59 n w ez 2a i 49 1y 5b 5 i 2l 31 17 2f b j 9 kd y 18 3i 1k hn 3w 1r 1 q 1 3t 4 j2 9u 55 1r 1y 40 de d j 1l 1d 5 3 tc 3s 88 i 2l 42 f 4v 6 6x hl dv an 1 c ap 5 6t 52 1 b9 1a 1m 4 3b am 5b lx 7z 1k ll 1q 3 7h 2 1l 1y 1
+عذر gzp 2en cp 2c 7 a6r awz 6bz 8tt 1r6 9w 34
+عرب jr3 40 h g 1i at 32v 1yd 2dp 49p 5il 4ib 46u 1hh gf 6z mh 1fm va 32 g5 1s1
+عرج q2g 9o1 5ou 19r 6ft 25x 2g3 351 1
+عرجن 187h
+عرر xim hw7
+عرش 44g acb 2 14h x8 3v9 1a 1gj 2na 6o 2h4 165 1a5 1gw 16y 1bm 101 74 1ks 1e0 13 3f 1q d 3fz 58o 27 3d 2o2 49e 30e 1x8 de
+عرض di of 2af 98 1gl 1f7 1az s5 a1 9g il 4a 1ga 3 1e9 dj fo ke 32s 8 d8 bf l1 ru hd 9j 2 275 ps v1 ze 1t0 27 1qg fn 5s w6 4j fa 4 1kv 6q 4k 6j 2o 37 1jx hj rx 8u 111 2kd 2ga 2m zg 8r 1d9 16j 7j 1jg ff 3c gr 8 k9 1s 1e7 8v 26 5 4y 237 5o 149 1 20t q7 le f2
+عرف 15o wh 2 gf 11 uv a 27 3 1d z 14 t u 17 2d 6 io 6x 1pm 24 2a 1a2 s 15 8y 50 1gf 2gw vj 2 2oo 2 s 2 1cl ks 1zu 2i gk 5t xg 2z8 18 3ck 66x bx kw 13c 2v3 2n1 17 mg ce fv 48d 3yt 6i 2o 2 q0 1kh 1tp p1 3 34 4n 98 1tv qj
+عرم 16w7
+عرو 425 ig2 ip9
+عري vys d3e bli
+عزب l80 lhk
+عزر anu 674 yaz
+عزز 1s8 17y 17 8k 4q b4 hd l9 p 69 41 hf up 210 1cb 2 a4 3e xn c4 o0 ex 1be 3r0 ih 5p 2a r5 f0 v7 wd 1eu az 5 nb bb bn 4v yd 1d 7v c4 14o 2h3 1fw 2l1 dx 2mo 6n 43 4z 2x 2k 30 2k 2u 3n 3y 8s fn 1jk 6u b3 7w g1 90 69 kr qm a7 co 3d 2 44 3s 9g 2e 68 z5 i 20 3l ao 2x 15 2a e0 gg 2t es jz bx 6s 8k gj t2 s 1o dd 7 xh 1u 6e 1qw mn d2 eh 1p bi m 3w 67 6b t 76 4 89 fn 2ss
+عزل 3b8 5ou s dbd 6wv 1gp f 6rr 4vh 799
+عزم 3df 8s 39k e1 oo7 970 7l7 1xb 9m
+عزو 1l03
+عسر 2mu 1wi fn8 9sp 64x gsu 2z7 r 1p4 1uu 2q 4
+عسعس 1mnr
+عسل 1eu1
+عسي 35z 7 m4 426 11q al 27y 4zw ub 1g3 19a 3k7 u1 3nj g6 bd n9 75 142 7jh 9z 66 kc bnf qd 9 3bf 12g 1p gk
+عشر ov 25y q7 49c 2t5 1bo 2ak 15 jf 1q4 c1 g 1da he 7d 2zr 1dc 8ik 1di 4a8 1a5 4gz 9ze 18y 36e yl lw
+عشو 5bn 7v6 a9m 602 yw ez 4u6 4s5 4uc 4y 1r0 34 1vf 9d5
+عصب ms1 lp 22 bie 4fh
+عصر 4bb jei 74 yd2 1k9
+عصف kpi 4vu 76m ke5 4xt 1 1s7
+عصم 63d k 3ss et 1c1 95m 1jf 5 1bk acj 7us 55i 810
+عصو oq fk8 29 li ea3 b0 582 29 9 32 rc 17t
+عصي qx h7 50q gl 11r hh 2j 3j5 vq 7vl z8 zj 2k 36w 445 hz 8u 12b 8m 5it 4ng 3s8 5nw 2oe x sj yv my g1 8d 4e x7
+عضد tr9 956
+عضض 6ce tru
+عضل 3i8 4bu
+عضو qgo
+عطف x61
+عطل xme p0a
+عطو iv4 fg 5 3uk 4zh 4 38i e4a 7am 8h 5bl 149 1z ev
+عظم 2g i5 ur 5k 2gs 3y 1kh fj wh w x 1t lf 9u 78 55 2b 75 23 l dy 21 a2 q gw 4q 32 hi fj 4x 1cw 6h 1v9 12w mr 96 18i j iw dy o mq 57 8c 6f m 5n a5 7y nn 2cy 1tb 10a 140 4o nl 35 jp 1dr 9u 23x b9 dl 19 mn 2 7a aw z cf 15 g e 3b 1ri a8 3e 5j dk 13 1mq 1mg zk 3c b9 6m 1tu 3s 59 10 26 4g 13 oh ay sv 17k 9u v9 on 32 ll nu 1v bz 1k 1ys 7 3i 9 2d 4a 1d 5j 4t 14f 2o ca 22 4m l5 cr 2c pn 7o g4 5h dl
+عفر 11wx
+عفف 4ff 34q rpn gd
+عفو l9 w7 110 5q kv eu 2 6 131 1qk 8b 3d 27 1ep wm 4 r0 6 27 ov 1a 1dc 38 3xe 1aq 1oy ag edv 1b3 dgt 1z 16 1p 5hc 1jx
+عقب 1zp vk 76 1tk 1n8 2f 4 2k 3r1 1q9 ip sq w7 jm 11p 1q 7m 6f mu ly 4k be f 1l 1fx 1ei ej 12c 274 59 1f 7e m 4q 1v 3 2t l 1j1 112 1 3 1re 2fz 1hr 6o 3 pf 35g 1l dp 6o lv 2t 1j iz vw r c6 go 2pi vu h4 1e5 16 62 z nt i3 105 k 1oj 3t8 23 51 ax ut 3fz 4 2i
+عقد 3m8 1s 4fj 29t 1lp j9b ss3
+عقر 5ay al4 6ri 7pn z 6v2 fri 6f5
+عقل is dn 1i p 1bm 35 l 1c7 1w5 po 56b pq pt 1ra 2dl no 2vx e8 oa sf u3 1ce 3q 1u7 kq 51h ge yk yf 17b h3 fr 2il qk 3a 7w 9r 1x 3s7 1b mn 19c 14u 1gj xr 1qq 2dc t4 1iw
+عقم xqp f38 3cw 24
+عكف 1q2 yx dtr f7x 27 rv sm 3je ehp
+علق 9nh ng1 zj 2 dbw ahp 1og
+علم 8 46 3s 2a 24 p 3 1 i 4 3 f 4 3q 19 5e 3j 5i p 3 8 1i 8p 2q e b a h 6 g c 1f 8 3u 1h t 1h z 2v q y 3g 13 1z 1e 11 i 2c 3 4 2d 5j 7a 1r 23 1w 2w 2f 7 h 38 29 4i m 3 36 2h i y 38 14 5 u 3 1n 18 l 3 5 2b 4 21 4 1x z 9 38 g 32 a 11 3k 15 s 4i h r 2a 3t 11 2u 5 w 5d 6 53 o 5h 2 21 7 i 9 3r 28 5o 10 1l 7 2 3 1o 1d 18 1t o 5x 1k p 4y 39 2r y 4u 1l n 5 82 57 11 2 e g o6 2g 2f 5k j 1h 2q 28 29 1g 1i 9m 38 80 7d 8g 2s 13 4 6z b3 e 4t 1o 2c 1q 4w 44 4 2 3t 9e 3u 3n 2b 8o 3i 3d 9a 80 16 2n 3 b 1 f 2p 3p 4 o 2c 1a w 1 5 6 33 3 47 8m 2j 3c 1x 23 2i 6 3 a i 36 3b r 36 o p 10 1m v 3 3v g 1w m 1c 12 3a k m 6 10 4 2f 2p 2i 30 8 27 11 35 8m 39 8e 22 t 3a 6p 22 32 6 5 1w 4h 1x 4s 5w 1e i 1u m 3c 3y d8 b6 1k m 7 e 4p 94 1q l i z 1 35 2f 8 1v i 4v 2i 2 o 21 21 q 2r f v 23 23 1n 7 6y 55 3u l e e 1a 5w 15 89 3 5 7t o 19 8 h 1t 2 14 2 o h 2h 36 59 5i d 1s 4j al o m o 5s 46 1t 4o 3w 1q 8w 6 c 3y 3 7z g 32 3w i z cw 8 6x co k 4o v c 6 60 1g 28 1z x 1q d i 1b 5z 2 5 1g 1l 1 m 14 16 w y 5 1a 2n 5 26 7 19 7m e 6j 79 2j 23 5 i 48 e0 4o r 8 3p k 4 8 2k 2r 30 2h 1m 2 2o 2s m 11 s 14 m 52 6 x k 3o 4 68 2 4 1u 3 r 1j 5y 2d 1v a f 4 8x 6 5l 4w 40 3x 2k e bt g 74 1s 2w 23 43 11 j q 3 1c ho 3 8 2 qz 73 15 1u 5y 9e 5k b 9t 18 1g 9 1f 70 16 7 10 4g x 3n 4d 33 1f r 1q 9 n 3f 4e q 4 1o 1v 3 1c 8v ai i 3 25 3r d 3 r 2b f2 7t w z v 48 79 z i 3 18 1i 1q d 2d t j 2i 39 4 8y j o 3h q d 8 1z bu dy 1g 22 j 5 1p e 3 4d 2v 1o b 2l l 1z 1j 1i 4 2f 1d t m 1 37 18 1e u 29 i 3t 4e 1k 18 2i 34 1m e 27 13 1x 83 8 7 8y 2w l 5c 2e q 44 2i 1w 3 19 2q 23 4 n a p 16 4 1 4 1g d 5l 1f 47 3 h t 1w 17 2l r 11 m 2b 1 5f 33 v 18 8q h g 10 1b 3w 35 1i o 4f 4 i a 1p 3r 50 1k 68 cq 3r 18 6 2z 3s 3y s 1a 4l 2w 2q o 3p 5j 5t 1p 6t 45 5 48 42 2f 2q h 7g 1p 10 p 6k 4z z 9a t n 1b gv 2i y 1 4c 1h 3 7e 11 3j 2t 1q 7 s 6q 2q 7 25 4h au 5m 2p e k 1p 4i 1b 1z 1e 46 5a 50 f 7v 1a 2o 3t c 2i n 6i 3c 3a 7n 3v 5l a g m t 1g 31 2 1e 4y 2z c p 1p w 12 3n 1k 1m 8c dh x b 2n 14 4 4b 7b 32 7 16 j 3 2i 28 x 3p 1c 4 a m u 2t 6m 40 h e3 x 3q q 4 6 v g a 7r 50 4 2d c1 1g 2 1v f 2s d 15 5v 19 3m 2e 42 16 2t 1z cz 22 27 59 3 15 3n 36 2e 24 d s 1a 3d 2g 5 6 35 24 7s d p t 9e 4 14 2m 16 15 6 3o 25 1o 67 n 33 27 2d bo h k 3t h b 5b e4 24 3j 3 e8 1f d d v 1q 6m 5t go 2 4 v 5r 1m 4 3 1
+علن yv 3h5 heq 36i q9 3c sq 11 b4l h0 10h 4ez qz afj q5 1hi
+علو 41n 1ic 14 yh fq 15m el 3om 1op r6 2oc 1qm 1kh u6 1cw 1z5 1k4 4c p k6 vn 1 1f cw 3 2du 1j bf dl z 2y c1 1w1 jv ak b 59 2v8 5y cc ac tb 7l 12c 5x kp qp yb 1jn 142 1h uq 8i 1g7 m4 1m pz 1y 1dj 1km 2vh 1a0 gu sn ep e2 4 9y 2w b4
+عمد 931 301 cmb gb8 pq his me
+عمر 19j 9 x6 md z ftu f p 1ww 1zf 3rw u5 5ah mc 3iu 2dg 1dm 3 342 2 4 ab lp 7yj
+عمق xeg
+عمل 97 i5 64 3h 2s 67 8b cg 2c 2 x f 2s 2h 89 vy cw p 2z m8 3l 3s 6j cx 4e 5 cr jf k an 5l 7z 3o 34 8w 71 1 f3 i nf nw 8h m 5c q e 33 3v ji 8i 35 5 ta 4x 2o 1x 19 a4 16 9 7g tp 5a 3j cz b7 8 6y 2j 2e 5 t 4 11f 1c 4t 4 qu 3d 4l 4p 6 2z ge q8 4g 6 c7 6b 2z e c1 b3 4y dg b 3z 1a 3 b 9j p 5u 23 1y r 66 92 2 4 4 7k 2 93 ew 1t 24 l 39 as e0 7h 4 4 6l 3 c 3c 4 j 71 od xq h4 3a 7p kq 9y 9 1j q b3 f0 1d 2 g 51 3a 72 si bt 1g bn 8 7u bf 3l 4p j j 1b 1 hf 8x im 2e 94 ft dg 2m 1 3o c2 42 bw 2t 4t id 4 2j 6 8j ex 1v 7n c 7c t 8f 8o 2 e4 1 d kh 8u 7 30 46 1d 15 5p 1s ki 2b 17 5x im 2 4p 6j 23 5 2n v 9 l 3 cb 7g j e 86 ar 12 7 8a 3o 42 2l 78 x 13 c 8 4h 3u 4s 5f k9 37 31 5 4 f e b 63 3p 1b 7 a1 a 1d b6 5 dl 5g 3m 91 2r 1 4d hh 22 g5 bd 6 1v 4 ac 1w 2b g3 w 7 6r bk 2 s 54 12 1u 25 39 5 2i 2g 8p 2 3g l 1n un hw 2j 3f b 4 1c 7m x j 1o 2 8t 3 1z n 8 x 15 60 n t b r 5y 6e 4g 15 6x 1w m6 j j bf pw a3 2w d0 1g 1c 34 1c t dh 4h hb 2f 48 r 1v d c a3 9 4o 2x 12 20v qz 1t 5a ee 53 1e 2 6 39
+عمم 7w3 rv5 3 6kk 2
+عمه 51 dw0 38e 39q 5ue 869 31e
+عمي 5w 27z 9bz 7 1g1 s9 1rl 5ar 137 20 2rj 2v 3oy 4 98 329 5 1m0 3 23e sa 1ph 3l xv 1lq 2r7 3on go b6 13p 1r3 cy 784
+عنب 4av 9l3 auu 1u3 l3 1pr nj 4le a1j e5r 99
+عنت 39u 31o 1oh cd9 v8g
+عند m6 5a 73 x o 55 3f 2r 2q 33 u y er tl 56 am tu 7c 7t 23 4d 7o 3g a 1i 9q b 9q 6d 31 5 mp eo 3f 17 24 dm 3 v 3 s 1cf 8 4 18 p 95 lo 32 1ev 7c 45 11m ku 40 g b q7 7n 1b d7 ki v 17o 17 dg ff m 76 1k 29 4w 2i 1s 1a ac do 2 5 5q i k 84 9f o3 i6 8j o8 3v qr 17 dj a5 m1 d0 7m 90 j3 hc 1q 7x 9t 3m 63 1g9 9 3 lb 5j 1d9 8e 7a nq 6u h 1s cp w8 jc m8 7v 16j 5l w e8 dk 25a f 3c ra 52 4p q 4s 78 bm ec ki no 4i 8b qt 46 1t cu 35 2y oe vi fo 3r 4t 48 1n u l9 t qh 5k 2 id et 6b t 8p 33 5g he 3q 8v 1m qq 78 dc 9z f5 5x 3g 4n 9m bb s 3e 3 58 9e 3a tg 16x ab 33 7y fa 8h 67 2g y1 1p 119 tr 80
+عنق hmj 75c 3a5 5u 8cg 6ju v4 1h8 201
+عنكب 140v 7
+عنو vwa
+عهد b7 6a 2 in 4 as 1 ee d rr 2 39k 9 1g3 7ib 1hg 9i 1ph 4 a1 1f d 1i 7 1y yj j0 4x3 1p 2fe 3 2e py 2 2pb 1s nm 92 24f 7sl 8 4a 2dh 4wc 1xk 5su
+عهن 1kwm 2w8
+عوج 62g 9ea j8 627 3bj 3qy 2qm 7 e9b
+عود 4hd 7mk c1 ft 2bl im 4q 6j d c 1n9 1 87 1jh yx gk 6 1ju 3y k 5 2vl 38 2ge 1 fn 7u op 1v4 7d 1kh co 9o 15o 9m 16j ws 12r 1bw 8g 7s g3 4z 10f 1qk wd 123 1qu pe q 1uz uz 1et dk lg 4e 180 3m 2ee 7 gf 1w4 7o
+عوذ tf 4f5 c6v 4zd 14y qd 3b9 2vi 482 5 c8t cq oa 1nk 7n0 2ql n
+عور z8t fr 65i 3
+عوق 15w7
+عول 7io
+عوم 44r g eou 5y 2 1c4 3kn fsj 1dj
+عون h ic b9 1b7 89o 5 5yv 73h 6pr 2u8 2v4
+عيب u1l
+عير o6o 5f 4s
+عيش ezd b49 5x0 75x 9xg 7nn 1i3 1jd
+عيل iu5 14oo
+عين ow 47u 6cj 1 n9 4ed lz 9z 6z n0 4 1ro 2et 2f 236 1vt 77 30n ni 4v a4 r2 f sc jp 1kr 6k 251 bo b2 22 1bl 1q 2yk d7 gv g4 1cj 7v az e 256 2k8 8e 4a 9 2ck b2 5v cd d 45 99 1y 35 e 2z5 1ia 2e 76 n3 bf r 68 gr
+عيي 1emi 193
+غبر fya ad8 b05 sc 1t8 n 538 dl4
+غبن 1jo4
+غثو ybq osl
+غدر tow x
+غدق 1lcb
+غدو 6dd 6tf 4ag 5xw 1hm 4hs 1y fa 5hf 609 1g6 4dc 5t8 1s7 1qc f
+غرب 1kz dt i0 1n7 6v7 h 5ia crx u5 3 1yj 39k 1cy 2b5 4oj 8ct 157 3tu gj
+غرر 52f 26q 5g 240 3wz mi 9a ry fx 2ke aie cqs 4 2 gm 1ll 4 2 fs 2tl 3gu 3ql 6 2 3j 2d3 2cy
+غرف 3vr 1 wnb 3od 2yh 2un 3
+غرق kr f4y rs 1ob 37x 6o po 31 6au de xc 2s6 1ha 1z5 oo 7v 2wo 480 lk 4gt cd 7jk 172
+غرم jbn k2 gkh g3d 124 31c
+غرو app vu6
+غزل ri5
+غزو 6tz
+غسق sr4 gtz cq5 1p0
+غسل 89g 29v yz1 bbb
+غشو 2d 6oq 8n6 72 1qa 9v 37r 11d 2ri 4b 18i 5na 4 3sm 4rm 151 lb 22u 5l0 fy w8 1qe 3 7e 2 48p 22l 8w 1a
+غصب u1s
+غصص 1lhu
+غضب q ps fy 2 51u 2uu 2g1 49h wx 1e s w5 a0j 3yp 4 14 i 14z 23t dhw 8w 2gu 397 py
+غضض z6s f 5yd aeb
+غطش 1mgh
+غطو u91 loh
+غفر nx 1r4 11 4h 79 58 4 bd 2e 24 d 9d lv 43 cd y 18 7d a 7s 4 ra ib 7 r v 3 d 4v 63 1a u h5 ko 2s a3 2m 4 84 2 kc 4 1e u 40 5 1r 4 31 4 6q 4j 78 7t 9r 5b 6k 9d 25 d nb 2 dl 1h br pl 1ca c4 7d 1l4 1a 10 1g 5 4s 36 r h7 a1 1x 27 f7 m 3 2g 3i am si 4 3 5 5o 4j 1s 5u g 1n6 1k 47 e7 38 26 4d cz nw cm h9 1n 8 5 a3 p7 ca 1x dq du 12k 2b 1p cx 6q 1f0 1o vd uq 32 20v 47 zc 2d 2e 74 4 1c 61 i9 5 3s km bt 4f m ou dc lz 2 4 33g 9k 5e 7o 6h 3i 16 10 14 5s jw 9b n 1p 40 4n 3y 196 5 3b 6f 6c ll 5 8r 1w 9 ff 4c dc aa 4o 6m 8 af 51 1m 16n cp c5 8p 1s 5e 1x 3o 1q 8 9q 1k m 5x e4 mq 180 c 4p 3 1s 73 as 9q m 13 49 5 56 8h c 4 3 84 3 x 8o 4a 2y 31 s1 x n 4 3j dq 4 75 18w xe
+غفل xe 69 u9 37 2h 3z1 36s 52h 7 fk 1q4 69 g8 34 a3 30b cm r2 1pj t 3y 2gg 1t6 1rn 169 1hw sa 16s zt 3co 57 1rf 3lr 697 1pa
+غلب 3wm zh 200 1t8 26o la 4t1 19 1kv 67 7l 6 m 6 57s 5ud 352 28p 20b c m 24i 1f0 8 1 4my 6r 2pn 521 1jk 44d
+غلظ 6ve 102 25k 9hu s5 298 30t fn7 jj 6eh 3c0 4kg 22
+غلف 14x 8wg
+غلق njk
+غلل 6wl 2 3 4o6 1 3u0 1fu 7x2 1h8 1yr ewa v7 3h6 786 247 157
+غلم 5at i6z 2sf 3p7 2g l ba e 34 6 eey 7a8 9u
+غلو a8g 1ky
+غلي 1dqk 3
+غمر ds7 kml 1u hn4
+غمز 1mvb
+غمض 4c9
+غمم n2 2em 3ot 1 i a63 4fs 9xw 1jp hh 2rx
+غنم 942 5gz 3d9 dx cur 1k5 ii1 2s 9
+غني 48r 3n 2z fx 16e 8f wr da 23o 13 1j 4lr 15s la 1m1 13c 1n pc 9h yu 5r dd e0 zp c9 1l 126 n 1az 6a sj 48z 35z 1fl d 277 h7 1nn 1g4 6s 2c9 ie 1r6 j3 tt cy 25g 54 3p k8 jv 1hu 4e x 41 2b 15i dk 6z cz nq 3 i8 n9 1e3 cf 2u kp a6 6 1w 2s dg
+غوث hkn bwz 1 94g bsf
+غور j27 80 ac8 qtg
+غوص wsd cp3
+غوط 89s 2a8
+غول 18p9
+غوي 41x az5 1mn he aw 4su 3ys 5 l 4l3 16d 4zo h jn 145 l3 1 2 5eg 3 12r 6vn
+غيب 14 de 4xv 1sw z2 3y7 9w 5i nr 4o 86 1g4 2ca 2ap 8h 5n oi 1iz 8p up 3z 1l if de 8u 8r 2hv 22c 1q 1ej 58 1kp 243 33f g8 2o 35f 19v 5v fi 1e 9v 77 6v 2bi 5db 3d 7d jy 8q 1a5 rb kc df ip cu rw 4 19f 2f
+غيث nwu hga 787 5du
+غير p nh 2n 1nv 4 o6 db 93 1bo 38 5f lj 19 cb im fo jf 7k 1g bt 52 e0 m 9r bu 1k bg 7s cc 1z 1a 1t hi tc ga fj cg 2c ap dw 3f n 30 2y 2o ay j 9 2g y 5 az ds ba 3j 26 3m 50 km 3o b2 lt l3 6 be v k1 1jg 5b 1nz 2d 2x 1u 1m t 3u 3l 7p 2d k 1ji 1k 3h 4 zm 4c pg 1c ba rf 5 xl 19y 186 1ut 14 26 a6 44 hq 46 3f vx 14 23 5k bz zc ye 3w 13l 2t o 4t 7x j 19f b3 2y 16 5v 18q 3l vj eh 1p0 fv 73 e0 jl 2l 5f 7b 66 2v z9 a3 1gb de 6 99 bt kk 8h am 1j 143 2s9 id e n2 1d0 lh 6u
+غيض mdb 2fx
+غيظ 6ci 3 52 c5f 1lz d02 2q9 v2 55r 9i8 4qk
+فأد e0q 1n 97l 2kf 26 1fn yh 69w 1lf 2dr 2wu 92e 8 23k 3r4 3hj
+فأي 3wk 3 zr 2 41o 8pp 1h c3 1i bkc 9tl
+فتأ od6
+فتح ye 73 8oi 1ku 1o9 78 23d op 7 2d 1jz 3 6dz 1hc i0 6uf 1nf 17i 1bp 3 2a8 29w 6 1d6 4 ck 26k 11d 18 4gl 2 8l 4y 1gn w4 1gd 30n 1ny
+فتر ath lgr h5b
+فتق wdf
+فتل 8dp eh jwv
+فتن 1cs 1ee s f8 1ml 46y 7k 1xw 6p cz 13h e3 1y7 1n7 yi 1b 52 hd qx 9 k 3 15a 15e t 67f uf 5c 2ld 1 d9 29 cv bv m1 60 ib 24r 89 1yx 1jk 2 2l 270 2x1 cx 8w 37 wy 388 2ic 2 w9 vn 12m s2 pz vr c1 1c2
+فتي 7z0 1m7 5 qh 3 dax 2v 3t 11 t 6a 55a 10 6d gs o 2qo 2o9 2k1 6pd ip
+فجج wdx 10i nr5
+فجر os 83 1rv q2h 3 44 c 3 nt 64n 8hx 197 7i7 49w lp 59 1 nx 35 17 1m g7 6q 8i
+فجو ta0
+فحش 2cn 1zx 25d 19n 2q 1k 3u 6ow ht d 2d o5 7n6 3wx rl 6si 12 30k 1sc 70 1zy 6m1 433 30w
+فخر 86f dr0 j81 c0x sl 2k
+فدي 12u 1im 8j lm 2j8 546 a1q 3uz jy1 1ek 4di 36o 30g
+فرت 10c2 76w en7
+فرث r5p
+فرج wvg 163 15d f 6xt 9ot 4ci se 15m
+فرح 6cy nx 9n 5sr 644 fh 12k gt r7 35h 5z 95v 3hi 1ho 5 yb ai 13 6tl 3a 189 58a
+فرد dsv h6t 2o 1sf af1
+فرر tb0 7cm 56n v 2 afc 33f 1p8 og 22 rx
+فرش 7o e9x 11sn 11m 62 6au
+فرض tz 21f rn 2 k 2 3 3xa 2x a8 9 1jd 9u0 fih 4of 2oy 51 dnh
+فرط cx5 3m bf ayt 2t3 2d1 1uu f4e
+فرع pp5
+فرغ 3x0 cg4 dun 8c1 eop 6bc
+فرق kn x c3 4w 28 2 6c g 1d it 6j jx 3h 202 2d 9z q4 40 6o 18 1a 2m0 wf am s xq sr 2 1wh 145 3e dp 2 2bx 9n 5x 1b6 q9 6g 3k 1ti 1o3 cp 2wh 210 z0 we u1 s6 27x rk g be 10l 150 2f8 6u n 16o 6x 3 x2 5bw 3 2y i 160 69n 22k 8g 1 1kb
+فره 117y
+فري 52k xn 2d2 j 3u1 kr 18 xr ar cg l 5 z 2w rp 9w gj pt 3v4 8e 39 j 8d 4 4l mz 6 2q 1r 5u 3 7o 27p 2d7 ec 6d 1b 4w 6 wv jd 1av wh 9 pp 24x 1lc 30m g5 bs m4 12x 1dk gz 5b0 1pa 3 bd 4jh 3r
+فزز slh 4w au
+فزع wyr 5f4 14 4kn c1 200
+فسح 1ica 3 1
+فسد 3i a 7r 1f cd 2ag 8 9p o4 1n6 5fa z kr 4 400 94 44 y 7m 5n 7d 1u8 2ko h5 43 1b2 cc z2 v2 2dw i2 288 240 27y 2pn 5c b2 6s 63 g2 x1 7 3c ea 2i rh 4ow 1ij 3zq 8c8
+فسر 1068
+فسق b4 df mh 1kk 1rt 17s ch 48j gu e dq 2c 5f cr ge te 10q ea 1n1 fk cc 11 1kc 7k gi 6k 7k 26 63 10x 778 1nb 2zh 268 r0 20v 17n 12h 1lo h 7qb 15q 7r wy z 2b lq 1ng 5j 13 gy 7r dp c1
+فشل 6ds bj bb2 1c
+فصح 12w2
+فصل 3jy b9 9dc 1b kx d 7s 22 49 hk i4 at wo 6b i0 1gx 1v8 b5 6b ut 2nt 7s 16 3c1 1 57v 7bf ho jf 2zd pq 2ar gf fc 181 mu 4k8 207 17o 5 2j 2w ta
+فصم 428
+فضح qcz
+فضض 4xd 1y3 c2h u6x 6an 3d 2he 6 11
+فضل ji 8r e0 92 94 17u rz 2i 77 e ee 1cy f 101 ax i 17 9 30 wp h v 2r 8n 81 10 7a 98 c 9d s v8 13 2r 11z 27j 1pd 16d 19k 113 gx 8g u 8 1le 15 kg 26 1 bh 1m6 zj 1ve lh 8 tg 3f 8 cd 4y 1z 5 5m 5c7 rf 1r 29 p l 6k d 3w 2ay n 8f bu 12p 163 9f j 1hv il ql 6c 13 v 3kn 167 20 17m 3v 1i 1k1 4j 2e5 7 4i 3 8 hq p6 7 2s 259
+فضو 7v9
+فطر cpe ve 8wb 238 x6 2yf 2lh ik 11k 80b 3 2qz qc 28e 1x1 2t rc 752 1b3 16g
+فظظ 6vd
+فعل 8t 2 la 1p 7d 1sj 9w bm 40 4d a1 j8 4h h8 6j yp 85 i sc r6 av 9g 6 tl 65 b1 1qa 75 4 27k cg fh c8 1m9 bz v5 1d dv 2iw 47 p5 il my 83 9y 9n d7 dl 1b7 79 fu fi 17 5r i6 h1 13y bh ol 26c 1j b8 n 7 1d 10 2a 7u 90 2i or 1s 1er 10x 65 1 2 5 9n mr bo j7 2bb 110 ge 154 1b2 9b 1o8 1za 1pb 1bm 1j9 19a ib 94 9 ef ix 1g5 c9 9y lc 5o 3l 1s 7f mo
+فقد o6v 2 dk4
+فقر 4ci 1e 14 2rs dg 268 9kz e3l 1uk 3hc 4u3 7hx 3jw 38i
+فقع um
+فقه 8t5 40x jy h7 3bk 13t 1d0 2o k6 2l 2ly 5eh n 1ft cj 122 k1c 3gk qp 22
+فكر 398 12d 305 5uf 3zs 2d 3jq 3yl 1uj cv 9b d5x 4r 2rw 30g 3mb 4wz 2tc
+فكك 1ndm ac
+فكه y4p a7c a cf vi 3v0 88 4g 2my 15 py 5p 1w 34 14 3v 4m9 dh a6
+فلح 1t 2os 3en bn zs 3lz xu 5z me 1kh lk t5 138 16c 1p3 vz p4 3s 24h 48w 1jm 24r 1f 2h5 1a p8 3q fb bh 3cy cc 7o 17c a2 djf 5m r7 bv 3e5 9z
+فلق dto f n1d n4l
+فلك 29a dge 4zl od w6 b 3i6 u1 203 3s5 1ft b8 1s y 2ve 36f ib io 28c oj 8 tg 2i6 1eg xs
+فلن 104o
+فند oh4
+فنن 1hb7
+فني 1h7s
+فهم wr8
+فوت 6qn 10l2 apj 11b 153
+فوج 12cl 78o ans 21h 1o6
+فور 6es fw7 bwi m1c
+فوز 78z 1u ga xp 1 3uu 6q 5zv se 8c 6f 69 15q diz sq 727 1 23v 1qs 97 31a b9 118 2q4 y4 gn ey 2n7 p9
+فوض 1b6b
+فوق ac hg g3 1uw 2f2 24q 2e0 1m8 147 ku 1r 1iz hq zk 80 h9 jh 63i it 1gy 100 a2 gf 5v6 sh 1b3 3 4 4rf 1m4 3hm or 1l 1no kd vi mr 1fe d3 ad 4ih eq 1iu
+فوم pw
+فوه 6bn o6 45h 7f9 b3 13 5zi kr 3oo 5uh 6pf 2oa au6
+فيأ 3d9 nlu fco 9b1 5 2y6 p
+فيض 2wd i 3 8zm 3m4 49y 1fb dry f9b
+فيل 1nvp
+قبح 12zo
+قبر jos dgu ahk bhj 3fr 53 12n 1e
+قبس v51 6h0 g96
+قبض 3rj wc er6 ccy 1 4i7 2 a9c 9so
+قبل 1i 5z 2a a3 lm 1w 9a 5q 2f 2g 7e s 12 10 4 4 f3 47 bu 7x iv ce qy 14 3s c5 u 2 nr 1r c 19 j4 21 e cu 9q f 13 r0 bv 6m la k7 31 br 1c 17 ct f5 4 7 42 16 ek 11 9m 1d dk em 1w 7w 2n 42 kw e4 l2 51 1w cn 66 81 mt 52 2c e4 bw 10a z 7q ig af 13 1a 9 6z g j ic 1h jh 25 d3 f5 4e 23 1i 30 b6 fl 5w 67 dj 2h 3f 1h 8h 50 c5 43 1b 13 1r 18 70 3s i 4p 5 c5 24 3m 1m 4q 7q 3d 46 1h 4e 3p 3w gc 3i 17 36 6x oz pl 7z 5d 6g q8 il 2i q 3r dh 1t 5b g3 76 79 e 3v s 3 1m a 22 8 4n b 30 26 3h 5z v9 32 bs lb ad fd b6 1n 18 cl qv 13i f b i 1g 1q 7t bz ac 6m 13 1i h al 5v 5x d1 8a 1v cx 9 1f 1a 5 kb 88 88 d3 34 9f oo 6 2y f 25 92 9c 88 h1 2k n 31 2q bq 2e 10 li 7u 9x 1s f 34 52 q 6p 5x dz 1v 17 1t an 77 2t 3a c0 7x 8s j 6b e1 3i 2h fp 3z 2c s q 2o 9p i1 y 2z c9 5c 54 1a 3 30 22 3c 19 5c 8 d dd 2m f9 1w 20 2n ao 27 1k 3n 5w h t fd 3n kr 8e 2c pg 7s 5u ac 1y
+قتر 3n9 h5a 87m 7gc m5r
+قتل m1 4q 55 6k 2e 2e yb cp 8e 5 8 a 2 5 3 1 a e1 r 3 k 3 jm 16 a 2 5 c 4f 1m l wy 4h 4 16q w 4v 80 16 5i b 1o f g 4a 9 p c 6d 15 5y 1 nm kc 2v a 4 a u 6 4 n g 46 39 m 2 7 4 x d 5 1g y8 o 8 m tu 1c b 6 m 2 13 9 x og d6 5 6 2b6 1u 85 g 1ow 6b 6b xg f 3 59 42 ci 8h 3g a j 7r 1c 3l 4 op eq 4 1 7q 334 i 4u1 8 d 8 9 1py 2 1b6 294 7p 2pe 5l 1wz 2i 28 2 u 6t 5 xa 222 2r 2b i jd 1 4co g 10 3rv 6d dk 2w 9g 8 gx 1pz 9 vl c n 9l k 33 22 bw 22y 2h 4 wx 34 cb
+قثأ pv
+قحم 19la ds6
+قدح 1nrf
+قدد nkl x a a xox
+قدر 77 18o 1w le 1k2 3 is 3k fo ee 1y 1t9 cc 2eb 8n u8 1n 82 2u 1f3 6w 9a d7 cb 3 4m 44s 12o 1eo b3 12s 2z4 4s 4n ik im 7f wf 23 s 14 wf r5 ox 1ms 1iv bd eo ep 3 5h 8 k5 u1 d0 1 h0 1rb 1di aj gt fo 67 1m j8 lt 6r 1 l8 19 2i 86 1b 6y k9 9l 4 ak 1wm 4w 3 14v 14 az ai 17 8w z 80 3s 9d 1ff a pt b 1ku 56 17 w fm 59 ez gv dy lq 8u 29 30 51 2h c6 cz 4j j2 38 3 4 5t 41 3h 1 55 2 2 el is 13 67 2j a5 5 2
+قدس d5 rd 2ub 6vz 1i2 f9q 3iz non h3 33t
+قدم 193 8u 1u3 l4 2qh jn 1cq 3ay 3f6 2by ib 2a3 or 1yf ux kt 1nc yz fz 2a2 3cv 2wu u1 24d 1md 2e1 ye 71 1e7 7 2ah wt 1i4 fk cl fg fw 1bm 12s i en le 27a 57 3u ji c7 lz
+قدو dpb zci
+قذف v9l 3 fm k5 9ra 1a3 1g 17c a02
+قرأ 2m1 ro 5h2 3c6 kj 4pb 1 2mh hq cy 9q en 1ov d 1tj uo g6 s 14n 1 f2 1v a2 1b 1 n 5z 4p 29 3 15 28 e 1n 5e 2 py 1bd ti i 47v j 1aa 4g 11 oz 5g 12t 1es 24r w5 gl rq xq 6 1hh 95 74 75 mh 7o 1gv dd uq a8 vo w 1t 1d 2m hx 165 1y7 gv 83 3n 4 j 9x 2 2 7a wm 2 3j 2a gj 9
+قرب fh m0 1fr 2e 3n 1x g0 a 5x cr 1pa 1mb 81 cz 6 c 2p 4x ao 2c 5 34 it yg js br br 1 ya ej 2e4 l p cg k4 o2 yl pi vf 9l sr 7 7z 2hc 1s 6r 173 14p qv 1eq 5l po 1w u 6n 24 wj ne ox 1do s1 3q 78 1vg 1oj qg 36f 1wb ki 62 a a5 25y 2o0 39 20v rv 4y fb 5s 4b pd k8 82 j xp 51 iu al 1bx ib ym gu t ix 8z
+قرح 6jq 4 i3
+قرد sq aql 5ha
+قرر g2 m8 4sc 6 7jk gp 19k 1gt 59r 3ur y 4s8 rh 1t8 z5 az 1pt cl 2n h 1ef 24 5g dx 1q 2yk k0 a2 1tl 1em 1ig 93 5ip 6c 4ri 6h 1 56
+قرض 3ra 2 6wj 2 ily oka 2 3r 2 1t8 2 1tj 2
+قرطس cmr 13l
+قرع p5z vio 33t 2 4
+قرف e2j 3 37 4lr trn
+قرن 87a 2 4em m 7xf 2o6 2qk 24s 1zx y 26 r7 5b al o6 27a 2x 1nl 80 2se n em 27h 2is kh h8 ae 2cx 14e 6w j 47 13z 1j9 q 1v
+قري nm 3gq 4lm 516 g2 4l lz 10a 35 2t v h 9 11 r4 y 4ot 1eq z 5s 133 b5 1d4 1q8 co fl 1c1 5r 263 1a hw 6r po 1f 2kd 3q 15q dz 8d 12s i c pc 1d 2yu 4 7i wd 48s ru 2b 1fy 90 5 3t5 4j 16l
+قسر 1lrn
+قسس bw7
+قسط 4mi co 1z 2gv 241 42 vh lu 4 3hz hj 58x mc 2p 1qt 9na 96r 9x9 4 1ik wg y2 5 2bh 7
+قسطس sa7 932
+قسم 7l5 2ux z8 uu y 1p2 130 f1 aez bj 7x ez 8pj 9 2gb 2uq 2za 587 4 2z5 kw ck ma 4 2va bn 6p s2 4 ux ag ar 3l
+قسو wh 9 9rx 2e2 kmt ccn 7v8
+قشعر 1a2l
+قصد bmx 7gn 7gk eld 6e 2eu
+قصر 983 6ms 1l7 g6d 2ch 8qj ux 5w5 1vp 1r 4sx
+قصص 2i6 y 9a 2s3 4l5 6 13q 208 11b nf bu wb z9 1 5wb 7k 1k 3 w 1c0 34w 1el oz 1wp 6h5 9o 76 2 8r3 5
+قصف snt
+قصم w7s
+قصو hzb 9y1 2kr 86n 5dv
+قضب 1ml6
+قضض u0s
+قضي 1lr 1bg 4j 2cc 37q oh 3ab 2q ms 1d 4o6 1d 2hx 4x ef 2p 81 8w rk su n6 c8 1hm pa 1lr 79 2ch 3x 15 9w n2 3 2 df 1hk 4vw bf 6k a 73 2z3 69 18 f nk xe 2hq at 2v 77 7 kp 3e 5z ee af 3z y4 i7 mj 4ub 1dl 1s4
+قطر pyu 48z bml zd af7
+قطط 19af
+قطع bc 201 445 4lv 2c 1zs py 1zw j5 jw 4u j6 2i6 79 ji 20j tv 9r ta bl 2x 16z j 56m 1cn d0 2a 13a 2ep 11l 20w ayw 30 2ka 12x 2a3
+قطف 1krr 18b
+قطمر 17kc
+قعد 1r2 4mg mn bi 1sx i a 52 ix 13b 2ia 1m7 yj 2j1 mw 2 hb 1g 3 1i 19 s7 669 1fs 2l 7hp g6s 18h 456 2 1pi
+قعر 1gz5
+قفل 1exy
+قفو 147 a5r h0g pso 4
+قلب 28 v tf 8e 3b 1y cb d7 n z8 df tl hw 56 x 19v aw h 5v 4 2n a 48 1j 13 4i 2o c1 15t 1gx na 6f ac 16 7x 10w en 8r 19 wq 25q p 4h 17 tx bp 2q t g 4r cf 5k a 3g 7s 2i hz 16 5c 26 78 57 34 12 84 4 47 50 15 11n 51 2ia 11y 7 y1 m9 ab pn x ov u4 2k 6a 3t 1y 74 2bn 11p 9n 11 4w d 2g 3 i pt q x2 2 3t 2e 19o 5p g5 y 2k 1i 1 zn 185 15v r1 1a 2k g 7f 2n aj 26 1 3m 1q e8 1uj 17z o 8b dj 5m 8e jr xd f5 11k up 10 i 19 1i 4k 37 q 9 3k 3q 4p 1s 4i 9d z 1w6 i 60 ee 1w 4w 28 fk al 8e c3 6j 1h0 p7 f4 25 3 1p
+قلد ae9 1qq yde 1tl
+قلع mda
+قلل i1 hk 29 38 lp on 1dm 2x o 1uz 1ir 4h 1b 4u r1 ab 5q 3w zg 6b ni jp 3os 1t nc dc 1rm 8l l 1 jx gk ma 2ny ww np f 3ni 8u nm 4o 4s p 32 kb 7t 4pq 91 8b 21g 1bw 10k 21b 8i ev 12 1m lz am 1u 2gn j3 1f4 2a2 1of uu nm nq 2xv gd 6 k8 1g 5 1h qp
+قلم 5cl zwi f6y 359
+قلي 11bb m70
+قمح 17ze
+قمر djq aj 1r8 4ux 2vn 1dk 12z sq 5t5 vx 34o 3tf 11s 29o nh d 1lm 25u 5 4wd 9n 3zm kt 3q 3 14o gi
+قمص nh2 3k v a a uh
+قمطر 1lza
+قمع xbo
+قمل gg8
+قنت 1lm 230 1a5 dd 2s5 jpt cpw 1io 25 1 3rn a5p 4m
+قنط qan 3 edg 5qs 1qd g4
+قنطر 4x9 1 t0 24n
+قنع pwd 7m8
+قنو dvu
+قني 1gu1
+قهر cqx ku 322 7e8 15z 10l jof 5w 10w cp6
+قوب 1gme
+قوت 8x3 12rc
+قوس 1gmf
+قوع vv3 3j5
+قول 2k v 6 c 6 g 6 4x 12 1y 8 d e 7 c 8 2 e c q n 57 r 14 c a 3 g p m 2o f 9 3 7 8 2 d 8 2 8 h 2 e i 1z 7 12 i 7 a 18 3b 1s 6 d w 8 8 1f 2s 1r 2 3r c n 6 a 5 1g l 4 b 5 r 21 5 3 s h 26 4 t 6 s 6 9 1o f b x b 6s s 57 19 7 6 cw 7l d 1d s 4t g 1e 1z d f 1q ay 1 4d 1h a 9 o a f i y v 7 m 6g 6 4 t d 3 6 s 9 7 3 5 1z 88 95 47 1y 1q p 1q 6 1x s 21 1c e u j 13 6 g v b 6 5 g 15 r 9 a 2e 5 q 20 k 11 s 2s n f 17 6 1j a g 1e 6 2 r 4f i 1a d a6 9 1r 8z 3 44 7 c a 1i 4r 3 n 9 b b 7 1v b 47 2 8 5 e d 8 be 2 1v 2 e 1 7j fx 1v e 2t 54 14 4 3f f 1c 16 m b n 8 4 16 b 9d 24 3 5 6s 4v 1p 1x 8s 8 3a x 1f q 5 k d 5 6r m 2o 5b 3x 2h 1w 1w 7 w 7 10 h 11 i l h d u 2 1j 5t l 8r l 35 l t w 8 9 2r 2k 7 r f 14 g 2s q p 8k 21 9 3u 3 9 1i h 6 f 6 f m i 7 8 6 7 h 13 3t 8 z a 6 s c c 16 5 k 3 14 e 14 p r f 4 3 h y 1x 7 1f 29 n 11 2 9 a 1h g s a b m 2o h a w 2h t p 3 f s 5 8 5 d 7 l 4a g 8 n 11 8 o 60 1t 1o 5j 2b d 10 1l r 17 q 2p l y 1x b m f 8 r 1r 1l e 1v 13 g h 2o 1g b 7 a d 5 4 m 13 15 7 c c 1p 7 6 6 1c b f n 1v 8 9 n b 6 20 18 18 d 11 16 3t g 9 1h c e 19 h 16 1k h 6 e i f s q 25 i 1a x y 3g d e n g e 8 5 b z 7 r l d 8 g a p j t 29 9 e 12 i 5 n 7 36 h f h 1s 17 1q 2c 9 e 3 12 c u 1c f 1m 4 9 5d m a 3k 26 3 x l 85 3w 5 9 2v 5h g g 94 es 3z 5 6 3 53 1i 39 13 k 9 e m 2n 12 3 1l 9 5 4y 2 43 5 o 1s 2l 14 5w bx 25 12 6b b n 15 5 w 7 m 4x 8 w m 2 o 9 8 8 1p 2 1a 2k 7 m o f 1t a c 2s 1c j 6 r 2v 5 2 9 g 9 9 18 d v t o 4d n g 24 3u 6 f w r i 2 33 30 t 1i 9 4 h e t 2 1b p c 8 v 7 g f 7 c o j 16 1a b 6 6 2u o m 16 1h 2 i h d 1i d i d b 1i 1d l 1w 7 c au 1k f 1d s 1 f k d u o j k 1e 3 14 d z h v 8 b j 16 6 h 36 i p 8 x 14 7 f 8 8 14 8 6 18 o 6 i d o j i 4 2 1t o 5 c c 6 18 g 8 g i z q k b c 11 j a 4 j 9 q 9 f 2 9 9 g e 3f 53 16 13 33 5 2 b j 5c 9 1a 2e c 1p 31 5 2p 10 11 d h g 1a 2q h e 2x 10 6 1z 3k 3u 1x 2x v 9 b b 6 8 e 20 2 4 7 8 7 8 5 n 4 12 a 5 33 16 78 5 17 7 11 6 x 14 2w 5 3f ff b 6m 8 g 5d b1 2m 5 2 8 19 2 4g 1 c 6 a 1v g 9 b 3 8 3 e 2 17 1z p 7 5 f 6i e y e x x 1f i 5 e 17 w p 8 p w i d m 1g h 1a 17 b 2s 1 4 6 1h 7 8 4 6 4 k e h 1w 2o f j s 1f 2p m 13 3n p a k l b e a j 8 2 6 g a 2 7 v 6 2f u c l 18 1 k k 6 d 1k 1j i z 1c e 2 c 5 1x 8 9 b 2 n 10 d l 8 12 h 1r 1f d 5z 1u k 16 e 8 1h 35 k 1y d 9 r d n 16 1b 2 6 a 8 u 5 9 5 1h m e k n c h p 5 q 42 9 f l l b 8 g 9 c c 7 1 5 g 7 26 2 a 11 1m g 8 t w u 8 1d 1b j d 18 3 8 2f 2m w a k 2z 1a 19 h 1n a 5 8 7 s 8 4 3 8 7 c d k 7 br d f c bm 32 4c 3m 7t 1v 89 c 10 s g 8 z 1v 5 1o 4m g 2y 3 2 k 8 2 3 8 2 3 e 2 12 s h c 1b f a p 7 8 1a 51 10 g 4h z s f bs 1f a n a aq g 9 c q 1v u 9 o w q 14 p l 17 6d 19 4 16 8 2s q 2h k 9 a h p 5 9 5 5 7 9 8 5 j f g f 9 6 a h 7 l 1l 5 1c 5 6 9 6 2b k 1e r 5 m 9 15 1k 10 1i g 13 13 9 18 1a n 2d 1t 1a 1x 2i k d v h 1 m m 1p i m d c o q b g i k e 3 l b 6 o d 5 i 6 16 n m 31 6 s l i 7 2n s b 31 5 2v z f 1v 9 d j f u h a m 3 f e e 7 b t d d 29 n k c i 40 g e 3 4 13 e t n 2o 6 4 e f 1m j 10 b v 10 x g 12 1p 1v 2j h h 1h 1s 1r e u t r 8 b a 4 m 10 4f 1n 7 o 19 1s v 2 hc 5w 15 4g 4h 6 1l 2 5j 2o e z 2l 2t 7 1w 3 3o d e 12 f t 2g 2o 1x 6 1 2o cw 1o v 7 s b 1 2c 6 1r 64 1e 13 2 2 5 6 b 9 b o 7 a m 1 9 f 15 7 8 19 o 6 l f c 6 10 o h 7 8 q fi 2u 4t 25 4 f b c f 18 3 4s m 6 h w 1j 2r 17 n 6 15 2a f b 17 6 h k 7 1t 1 6 b 9 3t i 9 e 8 c i c 2x 3d 1w 2f 2x b 13 r 5 3f q 4s b b m i p r f a b 6 8 8 3 8 5k k c m e 9 b 19 3p 48 2 m 6 1w 8 t 1r d 14 1f f 9 1u 2t f 8 l 8 s 3w 53 8 e i d b 17 c 1s 11 x 2l 11 f c d 6 2 34 2f 1m 10 9 45 19 h x z 7 o j i 24 5 1t d z i 13 7 41 5 f 6 1z 11 11 7t 4j l 74 g 66 1c 1r o k b 8 e w 6 2i 24 p n 1q 1h 3d q 1t 4 a 2b 3e 80 47 v 6 27 9 n 1w 1p a 2 m o o f m 14 18 l a 22 c i 2o 8 2c 3 7n 5 19 s 1h 1d 6x a 6 1s e 4 4 9 9p 6i 3 4 12 k y 3s 12 q a a 7 4 25 1a t 2g 2 c 6 c 3 2 6 5 19 u 20 5d v 6 f 1 28 bg 14 b 2d 3p e0 1u a bo 9 l 9k t 3 d 41 7 1c a br o 2g 5 5t n 78 9 g o r 2y 9 2l r 1s f 16 2 g x i 19 2k g do 4 33 1a d 3d 6 c q 36 c 8 7 g 6 f d 23 1f 6 3 4 b 49 36 v 1u 5 6 a 3 7c u 11 1q g x z 8 p 9 41 8 8 13 1t 9 p 5z 9 18 1v 2u 1w d4 4f l q 9 r k 83 q 4f m 1x 7z 6m a 15 1e 2p aw 73 1x f n
+قوم k l 5q bh 3e 2 2v 4h 8j 1t ec 26 2m 37 97 b9 5j 1q ld 1j aw 6 16 7 7t 8n 3a 3p 5o 6l 3 1i 4l 4s 9 7j b2 66 1l 8r 19 4v d 3z 2e 5k 1r 8z 3v 94 9j 2g 2v 1m 63 kk 7v b4 49 1z 4p 1r c q 1f b 6b 3 1p 6 d 2g 8n 43 4j f 3 86 1a 79 2x 4j 29 7 16 u 27 1c 2x 2 j j 1q e 5s i 1y 84 n 1l x 1e 3h t 19 a l 51 3p 7j 2e 3n 1 12 cs cq 23 16 9e x 2r 15 18 f i 1q 1h u 5r d 18 29 ai 4 3b b 6s 28 4a 4m 2 6d 5v 1s 4 8q 26 3v 6 3 h 8 19 8 f b w 20 1n 1g e j 5 v 28 1i a u a 25 3e 40 4 g 2j 1c o a g 1k 24 1k 17 m b 1n 41 h 2v 1d 1x 1a 1p a 57 5h 21 mj 1p 3l 41 4a p i 2 1b 9 m r 1s 10 r 1o 73 19 11 75 1d 5o 13 4 q 56 1y 6b 5u c z 38 54 2f 3x e 27 x 7n c et 3m 1j 2 5 1o s 2d j i 5 8 6 11 22 1o 1i 1k dl l q j k 3 2t s l 2q 2i e d e 21 b 17 9 8 1a m 2p 3 18 10 a 2o m 1c z 9 3 3 3 y f 1s 2 b b 4f t 6r cm 1y lk 9s n 1t r 1o 1g 8 6f 5r 76 j i 1h 3p 6i n 2z 1a d 6q 5d 35 l 2c 71 f d 37 y c6 2q g w 11 41 1f i 5l 64 5j y 54 1n 84 8n 27 5x o 6s 68 3h g bx gc 3f 1e o 41 3 4r 4f 2p b9 4t j 34 ge 1b g 8 5 t 10 3n 7 2a 4d 79 b4 1f 4v k n 6 e 8s 6g 3g 48 3w 37 h 4 2 4j 5a c 4t 33 1y 3 f 29 14 28 v g 6 60 53 2s mc 5g 4c 9b 4y 3p 1q 6 8t f b r 22 2c 2 8v 1u 4t 1y 6j 15 2e 5k 1v 39 3 4b 4t 2 27 19 m 14 b a e 5 1q 8i 39 8g 27 43 3o 9 1q 2f 4i 34 j 1h h 1s 9b 8 l 3f f g 1a n f 21 8 3m 37 9x e 29 r l 5 1s i g 9 27 2j 3 1k 3k 2e 5x 9m 83 7i 9z 15y az 1h 3a 2b 6w 5 3q a 1c c 8r 9w 7a 4f d n 4y 4s 7 mv 2a 4p 21 34 f 17 26 29 2r 28 s 4e af u 9 d 34 6 z 22 24 d2 11 9h 4c 4r 72 1g ac 2s 6 3v 12 64 4u 4 1y 3 z 4 i f t x 5k 2y 12 j 8 1k 2c 1s k 2t c 1b 12 2u e 1h 41 2r 17 4l 17 w 25 4 h 2 2p ey p 4l 1q 2k 8m 2g 2 7f b al 1c 2f 4 6 1i 6i 3e 8z 2q 48 4c 5c r4 7r 44 g 2s 3p 5e n 5y i 70 1l 2 h 1c 50 8 2k 2x ap d2 7c 7u 3s ae 26 3 9 w 98 q 32 q 2p 1c t 74 o jd 51 7c 33 s7 40 l 6
+قوي rx g3 12x ebu gk 11l 2p 18b 31m 2 6r 50 4ox 23f lj 8c 35e dx 3w5 2c um lt 1m yv hp 5 14f 1wu 2yd o o3 6e a pp 2c1 1jn 9p 10j fz eh 46y f9
+قيض 1bud 1b7
+قيل exx l5t
+كأس 18p1 7r4 109 4hr 2e bg
+كبب 12f5 hy6
+كبت 6fo 1bs9 2
+كبد 1ncr
+كبر f0 3x lt v2 n5 ju c 4 1j 4 12c b8 oi 10v 165 25 i9 2n 1uw af h 1lm uv 7p lj 8e ef te a4 2v 4i d8 m 4z fi 6q ug xk 20 11g r6 yr 3y 2g y eb 3m 1px m8 r iy st 8z f3 dx d 2l 5r 2p yv 26 4e 2 m 2y 48 2q 4q 9x 9z 1 17 ke oe tn b9 qt by 12 bt kd a5 jr 4k h4 138 y 5 8v h5 1xh 83 115 2r xb b6 83 20 pd bj a 3s 9z 2y 7 h ch ay 57 rr 10o e f9 d3 h 4k 50 10 5o 4d d 4o e 2p d 14 5z 8m 92 dd 5q 5m kd cy 8w 9g 24 4l 5k 27g 3r dd nf 128 ay cq ro p a3 j2 1 2h fl 1r 2m b8 ef 1g k3 3z 36
+كبكب 10zt
+كتب w hu 2t dh 9 1 f 3c 15 11 6i 1 34 25 2n 47 4a 8s f u 2o 2y 7k 11 6 k 13 17 1e 4 3j ez 2i bx 4m 60 j rh 1 2 4 2 4 1m q 6 m 1u 22 1j 6 68 s 1f 3 ce 2u 3y v 1t b 9 d 1j 23 3 4 n i p 7k d r 4h 1m 35 a0 6a 5n 8s 1m x m 5m i1 cu 1m 24 1b 6f 5b g 2q gc r 3o 4e 1z 8 2m 2u 5 9 1g 6j 4 3f 5c 9p d 7o b 9 2m 1k 53 8j n 23 7 6b p 3t 1p 5h 3i g8 9n 1u 3n 8n 76 33 dq 1b s c0 4 nn f b g 55 ee 8c 12s 6s l g 7h h k bn xj 45 f1 3w 8l 11q l 42 b0 9d aa ds 6m 2c 5b 15f 52 1dv jx 1r 8 1q 2 n4 n 14c c6 gw o 3s 4 gu 5r 4 7o 7w bi 9g b pq s 4b 2y 3c o k 7a eg tu os 2r c 38 39 qe h7 2u tr 4 mk 9v d7 10p 93 h 3e cx 6b j3 32 16 fc bk 79 j p 3 j 16 ro 1p 82 77 7s 5b e 9e pf ix 9p 5b 1f p e 4a 5p yl 4n br br 8 b5 6o bg 39 lr 6l 5t fe 1t as l 15 f8 x b 43 k fx 2d 9n 4q 5f 7 38 12 42 5 9f 18e jm 6s 13f a3 3n 17 u r 17 c2 v 1b 10 52 ml uz ec 26 44 5 q 7 w8 9 mu et 1u 8 1e 8 2w d qk d 6 s
+كتم eq 3i dw 11l 4n 52 7r yp 1ae 3 104 1bm a3 wh 29 3b7 ly 4i kqh 25r brl
+كثب 1li3
+كثر aw 3 109 5o 29y n 57 gf yi w0 f7 mt 7j 3w 51 4n 10d 92 36 8b o6 mk 8 a9 cl 5h 1a 16 1p 1b 1u 3p x u ao 1q se q4 b7 21 1l 4k 4h nb yj 75 5 8c qv 3t j eh 66 4t 15 j5 7r 5 50 if 7r 19r 80 1x dv g1 6p r1 k2 8o 16 cy fa s 3a 14h 12c ei 41 7y cx p8 6m os 8b 1go 2 12h z2 3 a5 k1 o cz 1hh 7s 1s 1u 6 9z aq 4z 2x 2k 30 2k 2u 4i o 4u gu 44 s am l2 91 u5 3b u o 7w 4v hj q0 6o 3v sg 3a f 24 rp ea fc k6 7g l0 89 xg o x 7r 20 7g sk 16 rt y 9h ck 19p 9 8a 15 34 wd wp fo 1l 3y 13 5h 15r 1r7 fc 1nu jv 3x
+كدح 1mwr 3
+كدر 1mmi
+كدي 1gsa
+كذب 3d dn ns 3r0 ol 6o 1t 7g iy p0 2 15l 28k j3 1c it 86 a3 dk 2u 4d 2 w 1q l w 19 7 7 2m 46 48 4m dl rs 27 r 1c 4i ih g 2 2d c1 8 z 2o 84 1l 7 1t 1u ao 69 6 hs a 1v xq ye d gv 5z 9l lm 2 cg 9 m 1o 5m 4l 1u a k 8g er 9 3o if cd gx 4k 7 lu g5 1qp gl 17 7h bx 7z 8 39 19 8 6 qk me 3a 242 20 1a 1aa uu 2 c 5a g2 2h 1k 9 10 w 9v 3q 6b b 20 zf 4 2i 5e 7 ci 12 1c f8 20 x 25 f 30 2k 1s f 4z a4 j3 8 jh 27 mm 3j 23 2 82 cb 2 3n 19 14p 16u g9 1a 9 57 2 90 2 db l k2 eg 33 4b 1x i ii ba 21 3 bf a 79 7y 20 2 f 43 cx 13g is 2r0 1n g i8 h 8i 97 16 4 1g w k 5 14 1i 3g f 8 b 8 a e e 8 l c a c a 4 b 9 6 7 9 d d 7 9 7 5 7 8 7 8 a a c 4r 3v 1c 9p g3 1i 9c i1 5a 3j 8e kl 2k 53 5i 23 6p dz 8b 9k 4u 91 c i g 6 m b d l 8 9 2q 2 o 3g an 2c 2 4 11 4y 36 dl d z p 37 1i e a4
+كرب dd6 jda c2u 5j
+كرر 2bm pnj 91n 9g8 9qw 26p
+كرس 41g 15f6
+كرم 82j 9gl wh 52t 5l 4i6 er 3b 3o0 yn df 159 bl 1da 2t 9i zg 49 32v 11q 6t gl 19y 41 kh 4x2 1i 3t 1yo fy 127 6v 3y 4b 7b 3t 2vw 5r 1jz 5 41 1y i jp 4 e am
+كره 35x 4 vp 1tr 1yj f 3 86v 1i2 15 1cd e 83 14 20 t dp 1u1 77 hr 2qp 271 kg n7 392 2y1 s5 c 5 bhv w1 1rc wa 2 ei 7g o mq 3c 3iu e
+كسب zu q tv 3 3n 3 104 ek wu 24 84 6c 3 cj 1qe 3o 15y 4 v8 fo 3 8 1pm 1ha uq k pb 54 im 2e hn rs 3il 6w n6 az bc 42t 4y 9k dn g3 3f7 547 5rw mx 15f 1f2 g5 1pp 94 13 4 8 fr qo 7f q3 42 17 17s 1u 32 2fv 5af 130 15v
+كسد irn
+كسف sw0 8i5 3f9 1z5 9rp
+كسل 9v4 9e2
+كسو 3jd md 3do 4fz m3v
+كشط 1mn9
+كشف cqk bf 3ew a 42c 147 3r 59j 1h2 4ay 1qm 3g4 6b 827 310 bn j 2c4 xr 3qp
+كظم 6hm hvh 2p0 jsa 25c 7nr
+كعب ajk 1jw 1b 1a76
+كفأ 1nzw
+كفت 1m5w
+كفر 1w 4m 2l 1k 13 3d 1w w 8t ce 1z j 5 5 6 j f 1b 2h 7 18 4 l 1r 6 1y g 6w 2o ef 35 3 57 e4 av 4e u pi 26 u 1r o 1f 5t 45 3t 9l s 32 u k 3a z 3i 2o 9h 17 6 f 5t t 51 2x 19 5 9 3 31 b 16 2 2s 7 2i 1a 6 5l 1e 3h 38 i g 53 5x 3t k c 8h 1a l ew 8u 4e 1u 38 2j 1n 36 7c 5u 2c 2 9l 2 y u ef 2x f 4 3 h m j j h 19 2a c a 3 27 e 5 2e 2r b y 88 2k 3l 1l a 30 bg 2g 3x l 6h 1n 21 1p s 1i q 5 1o y k 27 u 2z 1b l 3u 3w e 68 2d 3y 2l 7n 25 jy 8a 9 ht 4m 10d 4w 28 7f 5l 6m 17 3b 1d9 21 p a 1f 47 d 2l 3 f o 6x n 1g 17 35 4c 22 u 4b 2b 2s 27 3 2e 18 2v 4 m 1i q 46 21 u 4m 10 3e f 1 3e 28 l 1y 3s 55 8s 1u 12 2l 1g 9 vu 6e dk 12 3q 1h 2h 7p 8f 3y 129 nc dd y 3p 6u 1f 19 q x 17 3b 6 13 2l 7 10 2k 1i 2z 2k 2i 6q qo 5q 4y 7v 5g b 19 7x e l 1t 9j 73 fs u 7a 3m x hm 3i 87 90 6t f a k g bw aw 1m 10 b 1d0 1y d j g7 u e2 1u 6o 29 4g q 3z 27 h 8f 3h ke k5 8x h 8s 7u 1j 5t a 16 ai 1an 7 16 8s u8 c ez 1u 2m 23 4g 1b 9s 21 m 40 k h 2b 1v h 79 48 2 g 2t 2x 48 5n 3 4c 4y 6r h 3o 88 ac an 46 1x 5g 4 5g 1l f k 3w 3i 3l 50 3e 3z g 17 2 3 1 7 1 fj 42 1l q1 1l k 7g 3 9p 3t 25 8 1e 9u h av 14 2q v 2j x 1p c k u 39 z 82 3j 8n 3w l 1o c 2l 4p b o 56 4s s du 8n 5v 32 1a 18 qv 86 2z 1n 8 1r j 4v 79 e t k 8 i 1h r 9 h 7v w 8 3b 3w 4j 16 y 7 22 10 3k 6u 53 ev 73 d3 16 4w tk 22 m 8i i ar 62 2f 2 3u 1c y 11 2u n l 1y 3i 2n 63 4p y i 9 12 g 6j 7r l 12 c 3h 4d 1y i 8q 7e c 47 7a b b8 3f 2b k 8v 3 b 3y be 6i 29 9l 7 2m 35 20 4b 69 9f 1b 8l
+كفف 30u 5q7 58 4p 1m1 1qs 6lp 3 1an 4lx 4ql 2ti al8 8ax 1e
+كفل 58x 3q 3k9 ikz 3sj 1j1 5rb 6rr 78 8ko
+كفي 1wc 4i1 164 qa 3 32 1z 7m 65 10 ui hj 34 aka 4i9 14s 1l8 1b il bk 3lq 3m2 8a 3r9 f 1je bf 83 2b 3w9 20i 21u 17x
+كلأ wh5
+كلب ahd 6o3 c5b 2r 4 6
+كلح yqp
+كلف 3jg 16n 45y 5ti oz j1q bam a5v
+كلل 6n i 2b 32 y bj fk 6i 4s 1w 3v fr 1c g 6u 182 o1 t q 3k 6p 23 3p 1o b 4m 8o t 1y 5 3a qj cp fj 55 1y 9q 2m bq 2t 7 dd 3 g 4k 7u cr 45 f 35 4j g0 2a g o4 16 f7 1n aw 6y 9x 3q fy da 1a 6w 3f 8x a0 15 1u 5g 1k l 7 7l 1q 3 b 5 23 1i f 5f 4q 91 5w 4x 4 bb v 1t 2j m 43 62 cl 2i 7s cn 4 m 6g 38 po b3 1d 6t k 9q 2k ek 4h 13z 4l 1u di 4r 7o u 1o bj 75 y 5n h y 37 bq 11 8m q ly 3a 10 co lh ft z l 2r 7 7 4k 3x 52 3n 1f 2x 5h h 4i 3i 68 3y i 2k 2j ce 9j ca 43 y 2u 1v f 95 6 i b3 4 2q 3c 2r i dj 4d 20 3l pl 3w 9m 21 mp 5t 5m d 3z 76 1o e9 bb 8y x e a8 28 x 19 2k t 14 3x 5 n 29 d 4o 1v 2j 4 2o 2k bh cj 4p 2a 83 w 70 3w ea 39 1u q c9 r 9u 2a 4 3v 9i 5o 4q 9h eb e 5p 2t kd 1n f 14 n1 3f 6o 7i 7l 7z 77 1t b1 2t 7v 31 3c 9 48 4u 16 m 3t 22 2j gt 7m 4z w 29 u 9n 1c 4s 6 v c3 2r 5s r 8l 82 52 11 18 9k 16 s a q9 18 6b 2c 4q 4w b6 dn 4 2o 42 12 3u 43 4p 56 4y ch 3t 7d 74 c 32 1b b0 av 73 e9 8h 2b 5s 2p 3 cn 2x 4i 7e iq 33 15 aj 2j 5 15 1p q 1o at 5h g5 4m 2a 18 g 5 32 j 3d e9 9 3r 7m 76 1b br mr 8y 3z 41 4t 59 7 4u 2h 21 3h 4r iz 32 cl ag 1i jt a9 72 7g 27 l2 74
+كلم ga hg od 31 qj 1iu 1bz x 1p d 7q 6n 2j9 1ut 3 2z ft h0 176 lr 12l 24 6 2el 2x 19 2j 79 ob z0 je 4 gd 14i 87 dd 7r 62 1gy 24 3e pu 15z jp m 3fy al v6 7 3h 4h u 1ht 2nj 1w 96 3bm 2be lp 284 wd rn us lr 3f 1dx ac 44 27 a7 8p 26h 6g 4qu 267
+كلو s5v 1dj
+كمل 2mv 7z o9 6xd g8k
+كمم 1c46 51u
+كمه 5f2 6yh
+كند 1nrr
+كنز ixv o 5 2zg 84h b 5ux wt 2iw
+كنس 1mno
+كنن 3lq 98a ejq 109 1ft 8ga 10h 5f1 2wx 4u0 10g 68
+كهف t6n a g 1w h 5c
+كهل 5dj 6zg
+كهن 1ghe 4cy
+كوب 1dep 41n 4jx 16y
+كود 6j pa 7xb 7x4 3gg 5dz 34r g i 1g0 uz 4t 2r7 1ev 35 21 ra 2b8 66q 3hz 11k 6yr f3 p3
+كور 19t1 4 cta
+كوكب dje 9sl bzw 97e e64
+كون 3c 1z 2x h 33 1y z c j 8 21 5m 13 25 b 1f c t 2l 1j 7s 20 12 4 d 12 h 3h c 46 a 1b i 1e 1 7m 13 3 b 2d z b g 4 8 c 8 p 1w b 12 5 v 8d 11 6s r k 1n 3w 2 1s 17 1r 6b b1 4j 6g 4h 1n fm 80 k b 1h m 14 w 8m 69 3w 4c 1q 9 z i 1 p o 2k 1b 1 5 3a 6 4 5s b 7 3 4 5x k l k 2z 8 f f s y g 14 b 32 79 g 1a 13 19 4t a 1d a 3 1b 16 1o 2a 2t 1i e 30 99 g 29 4 2a 9 c 5 8 p a 4 k 4 f f 2f j 1v 10 z l 16 2z a b 14 i 16 m w u h b 1j p 1g 11 3r 19 n 46 1s b 6 23 1f 4 2h 1t 8 4 g 1d 2k m b m 1b 9 15 c 2 6 t v n 5 d t 6 s b c g 7 e j l n 18 2 5q 16 s n a w l 6 9 8 c i 1a 1s 7 3 33 e f 1a 3i f 2s 7 x d p 19 h 2h 4 7 6w 4 1q 4k c 5s 2k w 8y 3y 5g 1l j d d 52 2p 1v 2 8 m d9 p 17 32 1p d f 1b 9 t 8 2v c 2a a 1h 5 3b 4 8 a 1n 7 12 27 o 2c 11 2h 1x 4f 19 3o 1l 1 z w 27 2e 3w 6 v 3f 4 2z 1d 1s 1e 17 n l 18 1b 18 s 5 1a 6 n 7 1h e s 1y j 10 5p 1r b q q h d v 1a t y 9 c j r o 1u m 3 19 7a c 1a 8 1v h 2b 1h 15 8 4z 2d 7 13 2y 1d g 8 13 i 5 4 12 h 1j y w 1o y w 6 1e g t 4x 19 6 j 5 y 20 x 1k e m h 5g 2n 12 6 l 11 a 3j b n 14 1i 1b 1v 16 1h 3v u 1z 5r 4f g 6 g b a d 1b 2 11 10 1d x 35 t 46 7 l 7 b 3 3j 4o 1d 1p 1d 11 2b 7a 4q 3 57 4c 13 7 g 14 1c 4 2h t p 2b 8 24 5 33 12 i 55 4d 8 c m 2q 4 1v 3 3v 29 1m 22 d y 2b 1q g e r 2y 8 9 i 36 z i 12 b v y 18 e 3c d 14 34 c f m h d n v 24 6 2w 6 w 4 i 4 6 k x 3 1l j 9 4s 16 28 j r 3 p 1d 5 b 4 9 2g 2i m 10 2g 8 n 1m j t 5z n 5o 3y w 2u 5h 2q n 3 1j 18 1r u j 2a 16 3c a t 1x h 2c 3d 5q 4x 11 18 6 r 12 g 1y 6 19 3 2r 1y 2s 2h w 7 34 f7 3l 7t n 23 1l 13 9m t 20 12 9 m 4d 9 5 41 1b 1h w g 3 d 1o t 1y 6m l 9 1j l a 1o 18 a 1 h j 41 dv h d 1r d f i y f i w 4e 8 a l 1s o 6 s h 1a 1g u 26 1q x q b 1v 3 f 3 11 e 7 o h q i 1a z 1s 8 r n 1q f 3k i 21 28 z p 1a i t n l l j 12 15 2t 13 6 2k ac 2o 3g 8 s 2a r 10 4e 4u 8 9 j 5 4 5q l 6 1q d s x 9 w 3 k 12 5 k j d 7 e 6 d 1i 5 9 g w d 1 1k 14 c n d w 2 m 3 3 5 9 4 1q l h v w 14 k 1e 6 90 6o 1v jf 18 4t a m r q 15 2w 2l 12 1x c 13 l 26 17 5 12 b 4 t g f m d 1q v 7 1x 6 e 16 g 3q 5f 57 2q 5l k 9c 4j 4 3f 4w 1m 2l b 40 4 3w n w i 3d 4 8 g i x 1z 1q j k 2u g 3b 58 a5 n 8b 2f c 1u g 8 1d 9 n 9 o f z 1n v 1k 1m 3 12 3c c 39 d 1a 1x b l 8 j 35 q j 1j c 27 1p l 16 1j t m n 8 1d o w 22 i 27 t 1m y 13 14 e 9 i b g x 6 b l 5w j 2r 28 18 3v h 4 6 1z x l m 1i 2e y n 7 a 5 2u q 2b g 1n p r 8 y 35 16 7 73 1w 1k 13 9 a 9 3 y 14 1e 2b 4 d 18 h e n 9 2h h 4 3f 9 6 1h m b g 1j v l v 16 z 35 2s a m f n d 1b d n 4 k 2q 2x 36 41 5 e 4 4 9 h 5 6w 7 12 36 5 1x y 2o j 6q 6 5 2y 8e 35 13 3 3 e k u g b 17 t b 1q s 1b 29 8 2f m 7 8 1l f r c b p 23 y a 1a b 5 g j b q 3f 3 z n z m f b t 1r 1i 1e 8 16 e 77 9 2i 3q 16 f y 2p 9 l h 17 2a 9 a d 2w 1o 4o 29 4n 2r a 18 5 5 b p 6c 3 g 44 w 15 i 1k 5 5 b f r 3a 1 2f s 8 r 7 3 6 b c s 1e 9 m 26 61 2r 9 1t 19 8 h4 16 15 f 69 l 24 5p m 2j 1y 1t 1d q a y 2m 9 c a 1u 6 5z 62 3 3 c 8 2m 5 8m 11 4m 25 m 1 11 a b 7 13 1e 5 c e c 4 5n y 5 k l 1q l d g k 2i 3m 1q 1w a5 9 ai 2i s 1k e 1z 3l 27 26 3v 3t r n 11 2i b f 3e d c v c 1z 5p 1b 3b 8 16 8 3 j 5 x 2q n 3 18 p r 1d 1r 19 t 7 10 1y 7 s 33 44 1m 47 5w 15 h v 22 m m u 2a g e 18 1s 4 4s 32 9 47 s 3w g 17 26 17 2a d 4 32 24 7 45 j j 1j c 1b 41 85 3k 9 d j 1l 8 8p 5k 3 1o 1t 4 5 4 4w 5 4 9 b 26 1h 3b 1b 2a 9n n 5c 2h 4s 1m 3w t 34 p p 1t 6 a7 w 1n 1r r m 1t 3w 28 6l 2d 1r 5q 1x 1k 33 5 25 29 l 2q 16 y b i 1b g 11 58 m 2z e 3 50 18 17 4u h s v 14 10 50 w 18 2l 41 4 3 4 5f 6 o v e 1q a 12 3 1s 2v 16 j 2a a 4 4 j 2b s ev g 1d 12 1g c g5 7x 1s 4x 4 62 10
+كوي iyc
+كيد 6d5 2dm 8hg 5y an 4tu tr 2 9t 2 2k b 8d 15 9p 77p 11 1h 135 2y kf bmv 218 6f 5g9 4 u 422 1ks 1 w4 1 1 1 s0
+كيف bp 3ty l mo 9p u5 6d g2 1c1 d1 5k 62 2fi 88 dn 7f vm 5d an 9p 7t 2cq 1q 3l 41 73 24r n 20e cp 20 ej 39g je i7 8o xi 19x a1 1ik mp 31s 2c8 bm 1eo dp 6o q7 s3 g mc cx 2h y 2f8 en 8w vu ak 1lv 62 os 1i8 1p3 7g ux 14j d j 1l 3b2 7 8v ju dx 4d 4 1ke 4 4 4 14 mo
+كيل epf 19o 6w8 e 15b 9 y 4 16 3 b9 3va 2 92y lej 5
+كين 6n3 rwu
+لألأ xcl aen 8p8 qt 9n 4k2
+لبب 2j8 cv 1h5 h5 2h5 4uv chz c0 z8 jg2 32 ec 34 1p 17x 8o4
+لبث 44w 2 7 ggx f4 1o1 14o 4ml a4 h3 3p 2 9 3d c 1vi jm c 2xm 6 9 1ub 321 17a c xt 10v 26k 5lu 7n4 7m
+لبد 1ld3 1zy
+لبس i5 25o 3 30g 6z8 3 q2 8p s2 qm 4 n bgf 14n 1rr 392 ky 2xu 78v 7y 60b 247 6dv
+لبن r5r nnz
+لجأ ja5 xc skx
+لجج yjp v5 2kt idi
+لحد h7i afl 1t6 3x8 en2 9dc
+لحف 4fl
+لحق 714 hjh cdq 62r 9ei 2wg
+لحم 2ej 1r8 69p 44s c1v 15p 5r3 kf 9fx 85z qu 10p
+لحن 1ezt
+لحي vra
+لدد 2zk s3b
+لدن 4uo fa 2y6 el 3f 5 d2u 6yx cs 2a py 3a d1 2d 1e0 fm 5cb 1ko
+لذذ 18p5 4pp 1f3
+لزب 18ka
+لزم m5w 5w1 40a 4hj ew0
+لسن 5s8 2j4 3is dju 1pt ja 6 56 2yc bz 5q 3rn 46 1hz c9 h2 1gn 1m1 1ew 7vg j3 vi 3ph 2xt 1iz
+لطف dy0 alv 4s6 4hn 7at 103 6c0 7u8
+لظي 1nhc
+لعب bhk k 1fg hy bb 1sd mj 38f 412 8q6 3q c7 7oh 97i 38 52 1ce 1by 1l1 323
+لعن 14z s 121 2 1 k 3bv d2 2eg r 2 21 3 ok ed 16y ul 1u 8y 3ih 42 3z5 2ma it h8 20p 14f 2d6 6cw 6v 3vm uk 2oa 1q z 12 1 33f 1jr 3oc 7o
+لغب 17s0 898
+لغو 3cq 8m5 iva 376 2h0 2mo 8qa 4ky 10y 4uz uw
+لفت lfl 1eb 3if
+لفح yqk
+لفظ 1fwi
+لفف t1r stu em
+لفو 2d6 l7j l7o
+لقب 1fo8
+لقح q44
+لقط nek f49
+لقف gba f74 5a1
+لقم 191q
+لقي 4g bq 2y ex 1uz j6 ka zz g5 zp 8t 3h 4k 5w 216 q 2w 156 1cl 1bb 1ec fs qi 1z pj 1o 5 2 2 c h cf 1t wg 11 bm 1t l 1jp wd 1o 1v e g6 eu 3 2 q1 17z 124 v 8g 1df j8 46 ox 5 mg 9k 1k2 3l au 1u hc dr 3 2k 8 7h 6 3 l g 6m 19h q0 7 b kd qc xr 1o 37 ek 20 6n 24 3 1 9 8 qv 25 17 6z d of 72 50 dh 8i 2t 29 79 kx 2h kh gb 1d 3e nx 2m5 kt 158 7a b 152 5 26 70 12g 74 ns kb 14n 2a 1 1h g 2k jp d6 27 74 1o9 it un c ij 9i fe dt 59 4m se f
+لمح rbj psr
+لمز jag b6 w2i 86l
+لمس 89u 2a8 22q 158l 3eh
+لمم en7 r94 av5 6jf
+لهب 1m6q 1s9 b
+لهث h5k 3
+لهم 1nf6
+لهو cxl hy 23m agw 65c 3u 342 4wg pj a2p 2wz 1gk b 3y 2zu 19x
+لوت 1976
+لوح gmi 3e 1x 1063 4q2 1e8
+لوذ ztw
+لوم bgb 1 c7r 1zp 1 2k7 3t 5q1 azz 76x 2y 487 f9 tm
+لون uf 8 pr3 lb db5 36d 7 8 2ci
+لوي 5s7 y2 1l2 1ff 19r5
+ليت 1fqk
+ليس 1ja 6 x5 9i 61 ze gn 23 8p ho 3s e9 47 i4 6u k4 7h lq 1as 45 bf so 1bu di fy f1 a1 19 6k 1n 99 hq mz uv 27 1cz 10m 1n2 252 3c ea a i ds 1j 2hz rh 4f 1df oy bm 4kj q7 13d 64 id 19 g 1d 3uz 17 ni rw mv cz 2eq 1o5 x m a7 np e 161 xs 1cd 4 11 k3 3i 1ia 26 jv ww 2hl 2c 116 19h 1m ct
+ليل l0 1o8 ef 18 1r2 nt 6 15c 126 5dq m3 85 au 1r6 yz 7 3wh ao 1o h6 1jd dt 1ir 3i ys jj 90 1bz 43 5 pr 9 1nn 1nn 7h 47 2u 1bd 6 sb wj sw 4q 1yb xs t 9 165 rj 6 1n1 6h g0 6 n5 u tj rs 6 39 1fq mv o 1jh 3p 6e 28c 33 gr 15z 6 2xg dy d0 l 2x 9 60 cn 4 74 6x 77 ae af 4 68 1a 20 4v 5 2
+لين 6v9 oge bhg 39p 8i0
+مأي 44q g 2f e2m 4 l 3 b45 5fj a7t
+متع g3 1an 13j sv 7 1y l 17p 2bl 5n jb tv hj 2uu 25q um 3wk eu 2 3 1af l6 c5 5q 1 lz 81 t4 m8 7c oa 4k ny 8y g2 l7 c4 fi 4a4 ew j9 25e ut 1fm c 1qa i 1 12g cx km nc 69 9n 4n 1ss tx tl 17x 1jr f7 27 1ap ch 1gy 1d9 d7 48j 8k 4i
+متن h88 z47 4ae
+مثل 5d 1 34 1q l 14u 45 2l 9n hh 3 f0 c0 9v 5f nc 7 1z 1 j a 6n fv mg 4 66 l3 7 97 em nw 277 jb mq 3c 107 xl r9 es z ml 7 27j 3e 1 a a 7c go 2ww 22 5p qm 9g 54 8 x t7 1u6 6c k g 8m 9q i 2l 3x i 4 84 153 3 6q 9 r fv 5s iv fi 5 e 4e jl 4o 4f jg 6 4x yq 1m dp ay ey 8k yx 5v 8f 3m b 2z 7y fr ac c 12 lo 7s 1n 10v 5d 1oc dm kr 7 p iq a d3 1wt qe fy m 6w 8p 13 95 rc m1 c a 72 nz 3 46 ik 2q m3 d9 7z 2k bb 6 q ys es 2d 1p 9s es 3 ni 72 5q yl 41 e8 rv b 26 9e 9l 7 5 mg 5q r 1jg du 169
+مجد mqt t1s 78x m
+مجس x9k
+محص 6kc 8e
+محق 4hk 22w
+محل ovp
+محن 1fk2 3h4
+محو pal 2qr kih
+مخر qmb gx4
+مخض ui5
+مدد 4y 69h f b13 4v xg 67s 1d9 cp 1j9 5f 26n d md 3 1d 4 13c 15x 165 1uy vl 3 qd 3d9 aku lz 11p 3mi i9 1a1 z3
+مدن g9u 2g 3lc al 3ei 2q3 2z1 qp 6o7 3h 177 ka 1p 1f 3v3 1is bgl
+مرأ 1d1 38q lv 3b 285 6o 1wm po 5m7 1sw 4yr 46 od 4d bb 2dd 41s z 5u 4ei 2tl bu fb 6x 170 n 2ee 9uh 98 3p6 2 p uf rl lo 86 8 1di
+مرج 10by fhn 1cw f e 5a
+مرح sax cuc 6cf
+مرد 9hl ag2 d51 4x6 6jk
+مرر 3eq pk 9op 7y 3as ur g1 zy 1z 9h eb 2 7c 1ql 2bi 3cu 1e g3 19a 1k4 4et u5 2 1w2 1 q9 2y6 2ei jv 2rz 4sz 9p 35 4n 5rn
+مرض 34 3 2hy 1a 7e 5fq 10d 19v uq 6p3 1o2 k5 ddq 1uf 6p 177 4vl a2 gc 8cy 2r bg 69b 4r
+مري 22m 3h2 713 1ii 7jd ef 14e 36j 324 3 17g 34u 7v8 6m1 8p vt f5 2vh 82 73
+مزج 1ly7 2e u8
+مزق 16rd 2 62 2
+مزن 1hly
+مسح 8a2 29e u yw4
+مسخ 18eb
+مسد 1nzi
+مسس zx 24s ia m t2 ln bj yz 6x 3 iz 4oz yq 9 ek 2p4 a4 16j 4o wc 277 j 4u 12r 5x if 7s jq 17g 1um 16 qf 1lw 69 1oi 7i 13l q6 a3 271 cj 1wr 3dt 1o7 1gs 4 a8 1fz db hk 4y 1na b x 3uq 12t j8 jn h 2qg 4
+مسك 3er 27 6 l0 3pp 2pr 6l5 9zn a6 1ni 4ug 7cz yx 17b 3 hf 8 1mc qo 1i 2r2 69 5uv qw je r 2hm
+مسو 14gf
+مشج 1lxj
+مشي 6q dzv 36z axa mn 2cq rl 3g7 5 5 f7 4r db 2bh 2e7 d h5 3l7 8wo 26h 2a 6 3u
+مصر q8 ksg 1zo 10a or0
+مضغ x3l zj 2
+مضي hxf 8ez 3iu ej8 4ij
+مطر 99t 6oi 2 1w3 501 3j9 9u9 1 13r 2 2 s5 2 2 cdv
+مطو 1lw3
+معز ei4
+معن 1nxb
+معي 1euk
+مقت 7vv zy4 2xa 4 b0 82y
+مكث oz0 437 2v 1zs 6ms 11x amj
+مكر 5h7 1 4 8px 3 x 1xi 4 6c 1 1h2 9 1 4 2uz 6 5 2y8 xu mj 44 5 ly 1 3 3 rh 8o yr a56 1 1 1 8 6x 4ue e1 5 eh 4 3ab 9zb 1
+مكن clz 5 2d3 3e6 55a gt b 63u 3g 3dz hx 1jo 2va o3 bcq 3 7ms il
+مكو hvs
+ملأ 3rq 26z 935 mi 22 4u 5l 1s 52 1n 40 51i 2m 1p ll 5j r5 87 ky 5gk 4v2 3f 3i 2d6 13t m 23 s9 6o 2a 2k7 31g 8f fv fs 2u 3hp 2r3 1kq 3q1
+ملح 10c4 76y
+ملق eoe dk4
+ملك b cd w 19 vq 1j e 3l sg 8j kp qe 1b 5 4 j b g 2k 5v ma 9g 40 1 2 4 6w 1m 15 gx 3l h6 f w1 7j f2 1c 79 8t m q5 lt f2 3h hi h 10 1f 2b 7s 1o mt qq 3g 3 8 ib cj s 96 8x rk 6x 3c 1sk d4 1w ac 1a hx 21t p3 7o vm 91 1gp 63 2y 26 7u 1l bm b4 1v 4k z7 7 4d j c5 8h 1q f 6w 8n z n 125 5z 2i bn 1c 7 28 48 m6 bf z7 o8 u 7d s 18 zk rw 88 2s 4v g2 6n f4 1s 63 7o 3n 3m b g 6 1j 54 d t 2 1o5 36 1v5 uc wd s8 2d 15 1q 30 d gy 83 k 5h 76 6 vb 2y kc 66 26 5p 73 g 5y g8 9 cj 6b 5m r0 6g by ko 6o 9l t 1k 3y 1w b ka 6l pz 8c 1d 1gc m fg kn 1k 12y 3z d4 9z gi x 48 jx 57 32 ef at cx be 6 em 8u b3 c5 dc
+ملل 1n4 59 2j 2pu n 2 1f6 3k3 5a6 16f d 7p7 a 1sq 2b1 1hk 4ns b81
+ملو 74e 5 a3l 7yf 5ix 2wg 1p 299 f1j 5oc
+منع 1k6 8a8 55l 48s 4te 4h1 dr vf 1yk qn d79 696 1jx 11h 1y0 gl 2zd
+منن n5 3l0 v 2oo 26k 43a 3po 7ie 12z 5qr di 517 1tm zx 5h4 j1 264 31x 122 6 5 ot t 3yq 15e 1df lh
+مني z2 9s 6 9k 52d 1ho 1fa l z 2 o5b 4 5s7 d7p 51 qn bn 1hc 6 2iz 1
+مهد 30b 1vx ha 21f 4y1 318 9lr 5kg tp 9dp 4t8 3ch 3cu 5c7 2 mt
+مهل thp k8u 760 l3 1m7 2
+مهن 15g8 7tt 777 1o7
+موت 6f 5e 3 b1 9e ck kj a bz 2n 1j 4o 4z o8 is 4 cz 4 10 1 1m xq 2 b3 jd 5b 8r 8e j l 82 b b 9 5f b 7x jc 1d 7 ys fb vm c7 1u3 i 3p m1 cc g7 1m 2 7c 58 9e 49 b3 9n i2 b 18l ny 24y a h2 5x j9 2 ad qd 39f fe 6 jl jd 7x 9g mj ye 1pz 29 2x ab pa tx 6 q8 md 3f 8q 6t f a2 f 3y 16u ey 2n k7 1di 1vr 25 7j 2 6 23 6q 4j 4 i il 3k e4 1o xz 4 m0 5 5r 5e 85 5f f0 59 s 2 1eh 2 4a 3 7 hn o0 kp ai n3 mb 4j 3b 2 1k 61 1b z kq a8 4e ny 3q 20 1t 5g rc pm 1k 52 7x 1fs f 6g mr 1q0 8w eh kr
+موج kpk 1mg z 7vl 56c 3 5wk
+مور 1gdh 2 3xz
+مول 260 b4 8c a 143 dg n 18 v 5x 38 c8 1et z3 8b 7 2 1e p j 1k bz 3g 2u 2q xx 5 yy 4l8 33d 3l hk cd 1j 64 5h 1k 4q 6k 75 1z 1d 85 49 1gc b mp ql 52i af c5 y7 1w 2g 1ar 3fy vf 1om ww 2tb 1bs 13u j 7ws 4s k5 du 1u6 gd 7j m4 ao 6u r3 b0 5k 5z 1o gj 1ok 23 40 o d4 4 48
+موه 7u pa 1ck 60a 2a8 3b7 1ne 47 1yq 35a 14o h0 l 5 2dn 56 1z mf 7h c8 g9 kl 2cm 4q 1f 1qh z8 r8 os ao 1a5 3l t1 1i 1sb l3 1jb 9v i3 f5 6u 21d 2cs 1yy xn 1vu w 100 131 6 2t h7 44 2u2 4 9z md t4 q 3w 6r 45 hw
+ميد cex w e6u 5r6 8mz
+مير o3c
+ميز 750 ark qg0 bwb
+ميل 80w 1 18k 2 du 2
+نأي cus fy2 jdj
+نبأ dm l 3 ci gh oe lf m4 ot 18 17 13d 38 9m 1r 2w 88 5p p c 1w cn dz 9v ag 1g7 1e2 3u kv 4h 32 aq 48 6j ce dt ci d5 cv 2p aj b6 1r gp bl 25 17u 2o ng 1r 8y 14u 9 1h 15 zk 1l 31 22 az e 5n 4g 27 gp 3o dg 7z 13o mb 7p 6e 9z c 4n pk mg 98 t1 b 27x q6 td 8j ay 31 2v j e b h a 110 1v8 8t 1x6 aq fd bl mr 8v ow ss d9 80 18v 43 ga 2e w 2l 3y 3g u v 4i 17 14 1l v 3 2l o 2d 11 8b th 1dg d6 bw 3r 46 ph 1lb ql 6 10r 1ly 1n 17g 3m 4b 12f 5k 1c tf b2 88 12 49 81 q 6 b 4 3 2t n 1pa f3
+نبت pr 3ho 11f 1 8ml 1rw 53s 5c9 hc 33a 1qg 1qe 105 2g3 1jq 9 2w3 35l vl 6ru g 24p 35v 3 14z ax
+نبذ 1b4 g 5yl awu c9d 1o 1a4 76u 637 76h 4f1 37c
+نبز 1fo7
+نبط 8vl
+نبع svi h5q
+نتق h2z
+نثر 103j lxg of
+نجد 1nde
+نجس itv
+نجم duj 1qz azt 1j 6nj bke 7qs 1 js hi 4hh i6 fx
+نجو k5 l 8uw 3wz 9 8 2ci 3m 4y 3l i2 g8 2lh 14i 7 nd 4u 2o 4l 7 u5 7 3u ch 83 l4 1d fk de r9 w5 23e 89 24a 5q dr 5y 5w ix 1y hb z p 41 4 1dw 2nb 7p 5 7u 4 r9 13 lj 27 xx 3v 3q n cl 11i 3hg 5j 26 1gw na n0 1oj 79 3dr 17i 13 6 v 2 5 9 1g 5 i v1 xb 4 r4
+نحب 15ze
+نحت fuw ajx at1 7no
+نحر 1nxh
+نحس 1brb 57n ah
+نحل 7is jnl
+نخر 1meh
+نخل 4au 9kx l3 aa0 1u0 l3 1pr nm yy n 10n 2l3 336 6yd 7ok 14g 6u 7l 3bs 1vx
+ندد 84 22c ngh hcy 2s6 1s1
+ندم azt fb 9po d6t 2xp 5un 8hf
+ندو 2ds 2wc 22e 1 45g 3lo bx 8 1a n t 6tk 1k 7dq l6 2 5y 8k 6i 7p 1kz 2g 1b n 3qz 10l 17t 76 77 13 35 j7 4xc 46 9w ax 196 9l 127 1g 14w 6i 24i hg 1 yu v4 1ip 144 4u 1rl t 16w
+نذر 1z 3 1ko 1gi 1a6 2 ua 4ya nr 4 1xm df 1a kw k2 m2 s9 23 1h0 2n 2zc 3q zq b3 4d 4y 5z 2on 13o 2q h4 1z 2jm 2o h nu b q1 3l fw 1fm 8 wj 8v 273 2m dz 1h pp 92 3k 20 r ly c5 l0 5 13j 198 5 vo ri 31 4n x by 1a 5 7 5g 2q 8 2q 3 10 3 4 f2 dq 5 d7 18 fh 11 xx 7k v s2 3f jw 5 rt hu ng 3b 1k 4v 5 45 l2 mx hy b jx 2 1e 21 d j a 1b j i 3 9 8 c 36f 5 2j 2p n9 d je 4g 8i 5p 94 52 yy
+نزع 538 1m4 1sr 6no 91 ub 1rb 1a 3va 4by 341 1ja kc 2er 2up 2ms d3c ix 3ye 1gb
+نزغ hfb 3 74a 3x3 jhz 3
+نزف 18pd 8r8
+نزل 1d 3 6b l 9c 5f 17 hs 4 l 5 37 p 1m 2k g9 3 c6 23 3h 27 13 5p ha ee 17r 29 8 7 14 nv 52 2n 6y 3 46 eo a9 22 oe h 3 wc 6m 3 p rv 3n c6 5 1k 6o 4s 3 21 2 4r wp z v z 7 5 f 14 b 5o 3 2n 19 n w 8 71 12 ah 1a 6p w j 6d h 4 cp b ls 3u 8 u 11 3 3a 5u 1p 9 o0 9 f 58 e 7o 4i de 60 127 21 h8 78 d8 u4 7 9d b4 bx 5v fv 1a 40 7i 30 fg fr bw 12 1c0 h8 8r nv 3s 5b 20 38 5n l 34 fc 8r e a 2m 7 cd 1l 2b 4f 2l 6c 6 6p e bs 5h a 15u 48 z 3a 10 2 d 1 26 jf lr 1d jp 8p 8 an 8j a5 ap ci km 4h ka 39 7f 2h 20 1 4 lk 2 gu 5r 1r ca 22 l 54 17 2 1t 54 9a v1 3 q 1o 1k 2 le m6 t0 e4 54 2 9 1b h 3y 9v 4n 6g 70 5s 6c n 6f gc oh 1v xi ac 2s 2y b 2q jy eo 2d 72 bp 7 2h 7b 1c 6p 6n 83 4m tg 4d 6f s 2m 1n cs 17 5c a ce 5w fl 9j p cv eq 3k 2n 57 3 26 5b 7u 3t ev sk 1a vz 1p 5 19 1p 1s 1v 4e 4z 7 5y l0 up 7b 2u 1a a7 l1 17e 3 80 1d0 f
+نسأ izq nve
+نسب ypz 1mj 8rd
+نسخ 1fe fch gx2 gea
+نسر 1l6d
+نسف vsx 3 1z 2 q9h
+نسك 1rn 12i 33 bxw im1 e1 2
+نسل 2zv tx0 8j8 2ut
+نسو kf 23c ni k 1b 3r 19 3k 18 1ab et 83 1 1x1 13 i 20 1s 54 2d 1o t 6 w 5f 10 5y fv gs er c 1o pk 7a 5dj g4 6b 72m ap 1i4 9sv j gw 2dj e5 3kr v 5 b0 3b 1o 4dy 4hj 9a 2 2i1 m 1l9 2l
+نسي im ww 28p 12b 5ya s 2cl t bv 24i 2 r 1fr 2f8 2 4em 5kz eu 1u q 3 2x jc 1 cm iu bs 86 39 3 2qs 19f 3cu 242 5 2yk xj ha 497 2 43i 7s cb 2 4br
+نشأ cmh 18g hk 48 84r 29o 7ct 1vf 14 4i 2x 8k 4g4 r7 1 4pj 4ih 3ry 27 dl ai 1 2x 7 19 4 2r7 12v
+نشر s27 173 315 3lt c1 2c 46t 1y0 11s 54a cd r1 2o7 jr 2i8 w7 1gp c2 1 gl 2m
+نشز 45o 3yt 1hz 18q3 1
+نشط 1mdr 1
+نصب 2ya 23h 2iu 6 a ht 4 o 6t 3q s hr l4 ch lr 1k8 2db xq 4xj 2x1 33g s7 2ug 9id 4dn 1qb 1pf 19r 8jy 24u 1l c4
+نصت hgv x3q
+نصح f38 lq 29 5q 5 6m 3o8 2gm 4 16f f5t 4b hec
+نصر k3 72 cx ca 26 t 4 3m p 19 5t 2o 17k 4 s1 gi do 5i 4s f0 6 1t 4g 7k 4i 8v 63 1b 8b w 7i a g4 yi 3y bg 93 kk cn eh eg 2z lh aw 2d 4x 12g 3wg hp 3 1w 3 6g 6s 69 as 4v i 4 x 7i 5e 37 6e 2 id cl 9e 7 20b g3 kn 1gg 27m 1e2 gq 1s v6 6 2t1 19 6j 2b i5 w ae t 3 7g 4q 40 65 4a 5x 1kg 3u u5 2 kc 13d bx hf 7 6n 50 1o 1y g4 2 98 7d 133 pb 17t mx 3 62 cm 6q 1a2 jt 9f is iv c6 29 g 2b yh f5 ek 66 q 2 26 as 2 9i wj b1 ck 5y 65 sz ko 2b d 2 5 ju c 9 6 124 u9 7n 1or v4
+نصف 3nq 3z3 1f bi 2ci 1b3u 3g
+نصي mj3 ur9 6c7 1
+نضج 8g6
+نضخ 1hdc
+نضد mum t06 1mt
+نضر 1luz 4i v0
+نطح afq
+نطف qiv 327 3id zf 6 9f1 yq 2y5 5ev 52r 10 mq
+نطق wn4 g 1su 38v o2 6hw 2xq 3 2a2 22j g8 5lb
+نظر kv 1x 7x ju u9 so 13s 6 6 dt 18i 5u lf 22 1qg 24 3eu 6 uo s 5d an 9p i9 wi x 2 77 7 ix 95 4 59 1q 7m 1i 5l 6b 6 nb 5m r 4t 2ss 82 3n 4 ay 19 ch t az e 9 4 t7 rp 2 1cs 1e0 1m 4b 7 l9 2e k6 pr a1 ww 2gu o1 s9 2p9 rx qo 7p 4y e 1b k 2u 3o 6o q7 sj mc cx 3b tr 3 2 8o 2t fp 1hb i da b2 7i 1v 1 21 dc fo 7 uj au os 16w bc bb a7 13l 43 1a 2 wv fz 1e6 7e x1 2uz 7w ic 7c 9n 1n 6m 4s
+نعج 19cc 2 b 2
+نعس 6r2 auf
+نعق 2dm
+نعل v5g
+نعم n gp 2 1z 2 14v 2 g2 xs fd w8 jp 16o a ef im 14 3 1ex 5j 12 tv vh 35 44 5 1v 7j 1i qo gu 9f 20v 1b 9 3 h 1x 2pl r0 2 6z 1 lb 1rs 90 15w 1fo 1p6 d3 bi 2d q3 46 4l 8w 4u 2x k 43 10 b cf q 2t yg q6 19h m6 20c q 1t 9n 9v 2 47 24g 1l cs ap 6x l2 2 wg 1kj 3a pc 5x 4z c5 4u e3 3 17t at qm 9d 1s 2i ml 39 aw 1v hh a2 w2 my 5e mk 8 d9 bp pp 2 fe b3 in o1 4k 2j kb e8 8m 2rp 4j 2v cr ha jj 4k b9 4i 57 3o 8 c9 3d 7q 1a b3
+نغض sfz
+نفث 1o0d
+نفح wip
+نفخ 5ev 6yi 150 cne 41t 13 1lj 11b 1ue 3nx 32j 2uc 1dk vo f 5co 49i js 3 1k3
+نفد rke 2qy 4 axv 4bf
+نفذ 1h8w 5 2
+نفر 8nq 3 ad0 l 1m ka mv 3 7p4 d3 1z 15n 6up 7he 6o9 5sv uu ji
+نفس 2z fo 12 2 24 7 1e 8h 69 b 28 19 7x 3e p 6o 2 3u dj i2 cd bl 1m 3p 25 1g d i s 33 ki 4f 5c 4y 1b cp 23 t j dw 1 3q bx b3 6 6y 40 59 l 52 11 s 1o 44 43 p 7n 23 iq bs 75 f o c 7h 2l 8s 5 s 6d 1i e w 7w 3f 16l 24 17 2 91 1 5v ai 5d dv 8u 5 6t b 3h 1a 1a d5 7p cm 2m 3a 95 3x 6 db s 3m 2o 37 53 7q 2p 68 1cq 6b 2c 4g t 1d 1z 2c ob 8c al 1s 8j t 3s s s 51 7k 5u 29 13 cc 4l 16 2 4j 88 57 3v 6m 1n 1x jv 3w aq 4m us 1l d9 2a 1r 1l 1d 9j i i 2 g 6a 3r 33 i6 2n 9q 52 bw 9m 1l kn 6z 2i fg 80 9g 3 3 36 63 2v 8 43 2f ws ai 3v 6y 8e 3 16n 4g i 6v a7 mn 2u 1h 41 bg 1hm a7 6b 29 rp 1c 3x 6z dy 33 14g 9t 1u g2 6p 1f 7o q1 ep 6i 66 1d 2z 30 h 6o a8 7p 3o 6 4f 1i 3x 3a fy 5q l5 dw 58 5t 4c g4 4w mw v3 54 al c 59 1a 4s 6g 2i 13f 6e 3i 4d fp nk ia 2w 12t 3p ho 2y 4z 14 7z je 3h 13z 4s a0 d2 8 47 h ge bn 69 4 1i 46 5o 1ik 5a 2g 1f nn 55 l d 1s 1q 1 3e 1 7q 9i 33
+نفش wr1 r1u
+نفع 1dg bf kl zb 5 4f2 456 q1 xp 1cb 2hg 3ca fv kr 3k hg 1a1 1ep 1r 1k7 56w 5p s2 ju a 6m 2b ok 1qo gs k3 24 1kh 2dq qi 7e 14a 87 18a 2td ab 1y 1ku 21b 147 1qj ue 2ul rp lu
+نفق 19 2rm ce 3 3n qu 7f n 9 z v 1s e 16 2 15 5 6 v 8 ix 10f 4 b8 6z hp 14y 2r o c5 ee ua 1b 16 1h 1ou 1dx 4jr d9 6 78 4m 13 ou ag g d 4a 19 1 f 5 1 3g 23 6x 10 2d i k 1b 6 bw 1 4ri q9 1it 1pw mp 3v9 2yd 2oj ja 1v5 4y 50 6h ar 96 48 1 io ix jz 4fb 2dp 2h 1 2mv 8 13 c a 1c 1 tt cv f 3 n d3 d 2b d h l 6v 4w i 9 84
+نفل hhr 2 b9o 3xk
+نفي b1j
+نقب ani jkj lsc
+نقذ 64m rtv a56 4x 1rr
+نقر 8f4 159 1c1j 2
+نقص 25y e93 22x 4dc al 25g 76w b0b 8ap 5mx
+نقض b6 9pw ng 7hu 6u6 1l 2fk h w1b
+نقع 1nrk
+نقم 4sf 6q0 lj 6 48q 4l 321 6ev g2 eeg sm 4m5 2uo 4q 3r ax 9e9
+نكب yjh lrl
+نكث ghe 24b k 8w0 lr2 1x2 2
+نكح 3a0 c 5v 23 3z 1s 3u2 1l bu 2 38 g 1mm p9f 7 dv l fy 328 3it 1k 3z cli
+نكد fnk
+نكر 655 24 2a 5kz 4zz 2kg 2o md 2lk 1b4 18f 12q ci q6 2x 2id 58 2f8 116 r b8 kv kc 2vy 1xd 6l 12e x 23v en 3vr 18m 3dh qk 19p 1r4 ep
+نكس wnd 8u3 2x5
+نكص i2w geo
+نكف a9v a j
+نكل st 83o 27d 1adw y9
+نمل 6cg vdi 2 3
+نمم 1khb
+نهج bbw
+نهر 9f ni 1cc 1m5 fl 4z i5 5p 2 l1 tv sp 2w w bs ps 12b 155 19e ls 2y 2u m6 23q 6c 3wv 8m 6e js 16 9j 9l 23 77 1x0 1il a 3j ei g5 3v 9 sj 1h 5b 19a 7 4k pq mo 19 21p he 7f 47 2u r5 42 g7 2 se wj h9 br 4m 1q9 84 y8 k v9 aw rk 2 1tl g1 2 na t 1lb 2 7m 1bi mt o 19x jn um 4e 18 5 6 5 al 6n 1to mm 2 3a n9 rg f0 a9 52 z7 1d cg 2y px rd dq 1g 2v 6x
+نهي 2rp e 1p2 1ny 24 2a 1sv 21i 5e 1b8 77 2t 6k tq 13 cx 1u1 z 1qp 5m f ok 86 m od st 2l md 2i6 bf at 34w 143 384 pc nb 1j9 3hq 82 2r9 12f 1ex 1ii 3c3 58v 6a 1gs 6 c9 2 d8 l 3hc j 13k o
+نوأ 13dm
+نوب mr9 6n 25r fin q gl 1p7 2ko 39 ew 40 fq de 1io 1y 3h2 5f 2ym
+نور 5h 7 39 87 iu t q5 l6 3j l i1 9s 2r rv 7 5 8g 63 e5 33 3n 12a 5s 6k 81 iu q d 38 5 9x 57 aq e2 1gc ew fb f 7p 4o 4o 2b bd 5b t6 ax v3 gc 3p q1 aj 1h l 31 1l 13 1ch s5 119 88 8 1f f0 25 7z en ee 1c bo 16l w 10t 2l 2w 1ks 5l x aa 42 1u ck 7r 6e yp 2dh a8 fz x3 6 8 1b4 85 hl 5c mb t0 kw 4 q 1 2 3 30 4 82 rd 16t h sx e8 6 8 5g u4 t 1ce ds c or p be m9 eu 1d 45 pj xd 6h m m 2k 73 2s 1a 1n ii 52 fk 11 n g f g 8k bo 1s 1n 51 ua 1a4 al 79 5j 1w 19k 9z 4 pt 2o 2v cv 6m 1o q 5 17 1y 5z b5 4p 7j 11 f0 5 fq 14 9l 41 1l 9 18 zf 1s 7h 9z 1bb 5l 15 8d 2r 7z 44 1s 42
+نوس 2i 1k 38 1q 9k j1 78 h 31 cy e 8u p z 3y 3l u z t 1v 9y 38 g a 6y i 1p 17 2o e 5d 27 1k e9 3 6u 7u 3n 6e ch 2v 27 44 a7 22 9v 5x 47 3h h 5r 16 9g 1l p i7 2 7t 6o pt g 84 4 26 a2 25 i1 v 3g 9f 5v 8s 25 1n 3e p9 6 84 4r a7 83 97 81 41 19d ge cs 1fr bq b9 95 f3 hh aa k eb go 1gb 9 4j 4r x 20 t 9o 3 4q 1l dz 30 1o 24 98 ul 7t 5h j 9e 8l 3 16 2w 14 8y fa 42 3a 6k 6r 6y ct 46 s 27 2o wo 1w 58 42 1cs 8 at 9 1s 57 px b mm 2u y3 p0 hq ex l a o 2m 11 3u 2q w 68 3j 6u 35 16 1m 1c1 ul 46 fm mc bu km 2i do a1 km 2l b e3 97 21 v 88 b p y 1f 19 6y 1p 5z 16 5v 61 oi dy gt 5 3p 8a i x 5z 3x 8y 1g7 qe 4u 11p 3 o u 3 1d6 eu g4 ei 33 5x h4 n3 d5 19j 12l i 8 r6 jw p5 2p5 g ys 1t 5u 25 2 2 9 3
+نوش 17bz
+نوص 1978
+نوق fu3 20 6r2 5wc 8pd frg 6fh
+نوم 40m c4u 1us ia9 47x 4e9 1d7 a8n 1r1
+نون wtq
+نوي dtq
+نيل 1pg 49o 637 38x 6z 18r 2sg pq 3 d9m 6 8h8
+هأت 1im usj 5w3 15p
+هبط fv n 9p 71 e37 3z 7ax 9ko
+هبو 103i hbs
+هجد srf
+هجر 387 45n qp uf 79 u e 966 h 8 w k a5 16y 9l 6q9 sx 2zv 31w qd lo 11y 3p7 1wh l5 caq p dn 2ga 1 49
+هجع 1g4r
+هدد v1j
+هدم xkg
+هدهد 11r8
+هدي i i o 3i 6 5l 5r 3 4v 9k f6 cv 3 7j 1c 2o 13 4l 26 w 5x 2k 62 4 v 6h 6 s 27 79 b zy 5o 4h 3 dn 2k 60 oo 1 7i e 3v 2g 1e ei 1h0 e3 8d bj 8d 9r bv f1 4e 2i cj e gy 2b 8 3p 9f fp 1k 3p c 2y nj 9s 7u c 4 3 2f 17 1e k 2 y 5 2 w 2 z 4b 9t 41 88 30 3i 3q 10 7 2m cr e 7e 4 3 4e ma is 33 10 37 5 a0 3 1h 1i 3l 1z 1s 18i m 2f 4y 3e ma fe 3c cj a6 4j 5 3 8 3 3e z 4e m9 2 26c q3 4b ak 25 24 6d 53 3j 2 xg 2i 4 7u i 4 9i c3 2a 3k q 1e 5h 1r 1o 2n 22 2 qs 3t y 3 9v 28 3 4k do 1j 2 uc 4f 5s 1 6j 7n o 8x 15 ce b 3 1a 39 96 b7 dp 30 3e 3f 5 6f 6v 5e i3 yv 6b 38 jl po 2e mz 86 2w j 2d 6 7m 4i v 4c 2 9m 7r 2m 2y k 6 1p 5 5 4 3l 9n sk 9w 9t 3b e 7k 7x 3i 3u 6 j 37 11c 9b 2y 84 51 fh 76 iz a5 2y d0 ga 7n 30 2 a 3x 2 20 7e ie s 1f 2l 5o 5 i3 4 au ak hv 7 2c 3m p v 34 q 2i me 3p 1g a2 g a1 58 4w 2 2x 2b 33 8v 1v 2l b6 wk 25 1c4 13i 1c i 4q 5h 4i 2c o4 3i re 34 dw 8f hq or 97 3s 1m 3a
+هرب 1lba
+هرع ms4 m0f
+هزأ 4u 2 oh 2o4 6br 1ob k 13n 1z b 6ps i 2ih 39o vg f8 cd 2zv hd 24n 1g b 3rd cg 3u5 kh 35r 27q 183 1bt xz a3 k e2
+هزز uis 2lz 4i2 17t 95j
+هزل 1n3n
+هزم 3x9 15c3 7u1
+هشش v6v
+هشم to2 ncz
+هضم vwt 5b0
+هطع pwc r0h 435
+هلع 1kxp
+هلك 2t3 6q 3b4 414 fq 1u3 l 8g 9s 173 m1 1gx dr 4 70 4z v8 2 5y y6 1g2 2ox 14k 16i g9 22x c fd 1bz 4 12r 5b yr 2f 2i w p1 po r9 2sx az kk y1 6j j c 7s 5b c7 1pz 2it 11o 1up 1v6 sd bu ii 4g 4w 179 u2 a6 3ao 9p 4 3u 1cc 17z
+هلل 2em bb 7pm 44v d7h
+همد x4m
+همر 1gxj
+همز yoz lsa 3df
+همس vvn
+همم 6do dk 2nh 184 7zi x0 40q 2 n4v
+همن bbe 17iv
+هنأ 7j1 18w3 4cr 1g4
+هود r4 rc ca 2o 6dl 1sh 120 2u gh 2w3 156 13g 5mx 1d 28 12 db 4ur 5gf 3uw i8t
+هور k1x 1
+هون 16l 5y4 ms fd 13d os 3ti d9x 3c4 38 2sz gk 191 1fb 1u 42r ff 1j0 cx 4wg 1w1 6y l5 3s7 72 4v6
+هوي 14o ip ee 7ov 1l1 14 ct 41 1fg 84 o5 ic 2hr 849 ku 24 3kg 1pj gr 1t2 127 1qn 2u6 5 1hv 4sr 30a 1k8 1o t3 1w 1qe 9 2n 65 1a 5lw 1bg
+هيأ 5et 6yh gtu 2b
+هيت njn
+هيج 1a1i 7xs
+هيل 1li4
+هيم 11jq g0f
+وأد 1mmz
+وأل tuo
+وبر rda
+وبق trm ivp
+وبل 49i s 7 7t9 16nf vg au 1l6
+وتد 199m czs 103
+وتر yca gph 86u
+وتن 1kuv
+وثق bb gf 9h t 5t 2ud 1rz 1fs li 146 2s y8 e 4 ju 2 2c 18 10 zq 5cw 1ch 5p6 b 6q pq 1p g59 jx b 8xx 32u 5jf 1
+وثن xft 6ab 3n
+وجب xig
+وجد 198 8t 1ci 1t9 hw 3g 30t 4v 6g f 9b 3l o 17 29 4i 6m 4z 10 bz t ec 9b 1bh 9 3o 8u 2be hs 4w 9k 6 r2 5 mv 1od rk bq 5x p b i6 14q 2nc 4u 2g 6q 46i k 26 p 32 4a c6 5s 4g 5d 1v 2r 25 12 2v 3e 5 1d o yw su mu 2ky 46 4l 2 1ij v0 a ti 42 6 2k 2ec oz ol u 1bb 5 108 ly 3i4 l d 2b8 c ua 1zb 6c 3p 6g 17z 1b8 34 e 3i 7a 1xk 3 3
+وجس mpj 8sg kod
+وجف 1il9 3sx
+وجل hid 8ro 3 77m y5
+وجه 1iu 29 f8 7 8 1y m h 8 cq 1y0 li d2 bl gv 2 4 c 23w 2b 185 yt z 1r9 vb du 1 1mc 2x2 2oe q xf 1ng 12j v jj xw 134 8x os ys i2 18 2ek jx qx q2 te 1fr 28u ab uy 11a 38 m 1l g5 1e8 16 3gr e7 2i1 1zd it oy x7 3x 35j 1c 1g8 6 3t n2 5 8d bl o b9
+وحد pk 14l eq u8 4du 1j 4b 5 30 1jo zu 12o fi 10f 131 1x4 1ja 1ky 1r9 2ll e8 4m ch mj 6z 10l x om c3 iw v8 1xn 2jw 4h h7 ww g8 156 63 3xc 16i 1zz v6 5j 12 7i 2c me 2k 29 ak 5w s hg gz 1p rh 1x n0 uh 3v1 1c 3a 1tn 1sg 6 vs sg
+وحش 1mmq
+وحي 5ce 4si 3 6 293 d5 ek ls 3 6z 35 4a do 1r8 lf jx 5o 2s0 7f x0 a6 57 bg k 61 vk 4q 14m 29 hj fb 1dl 8v og gp e3 4c m3 vv 3g qh 3q 4 3d 8p bz 99 4z 6n 6u aw 172 6 2mi 1e 1my 1jv 1mf 1mx el 1xq v6 145 26 iu 1f 34 hp 8 8 ck 12p 2c2 1 i 4 4lc 2iu
+ودد 19g 59 26 2ts vd hm nu 1x4 g3 9z an 2mo 5o2 5et 310 52t 8r7 nz 1fx 6lf 5y8 dy o o 31 1he fs 9f 1v8
+ودع dv2 804 kfc h7q
+ودق zgs 5co
+ودي 91p p b7e 4oe vw 5bg 6e7 68 145 bnt 7x6 ud
+وذر 3ku 4b tf 2m9 2in 3ry bc a8 1a 3a 96 1dh 22 j7 6 tw 1w 2gi t4 24b 18s 23x 4x3 y1 zo 1k0 2vx 7p9 1xf 2jv 1s0 zt bg 2ua 17q eh 57 3 w 8 a8 4p 1q 6y 7s
+ورث 3jt 3mk gx 2d 4b 2ie 53c qf 80 3n jy 92v 48u 1 9w 76 54 1va 4v 12p 2 2sa 3v qg st p0 2u3 1pi 2wn mh 14f 114 8g 45r 5hk
+ورد n1o 3 1 ft 7f6 42 1wx 6 5rw d6g 1di
+ورق dao 1sx e85 2nw
+وري 170 4s 5ye nn 1b5 1qe c 2tf 19i 2i 7kx 9l 2ku j 1h6 2zj bh 3ot ns 7qa 30a 3e2 10o 1pf 21x 91 v9 28m 13h up 4m pf
+وزر cx9 6 1yj 1 1 bsz 5 8 1de 1 1 35r gn 4r 4cv 7eq 1 1 29f 1 1 4uu 22w 1 1 50x 1pn
+وزع 11ps r m7 9fo 2kl
+وزن epg 96 5 6 107 6w8 e 37s 26o 209 28l 276 6 2mw b2j 4pr 4 2 4 wa 4pr 116 8
+وسط 1z2 1ph 8ap 18k7 386
+وسع 1l7 1yc 3n 6l j 75 6d 4z dg zn 3gc 14 gm 3 1sl 24y 108 3w oz ni rm ezk 2n2 mv 6k 4x9 5qh sk 5k6 hd 34u 2
+وسق 1my5 3
+وسل b2h hfu
+وسم qdz u3x
+وسن 40k
+وسوس f2f gwk jx1 84v 3
+وشي vl
+وصب r0g hjb
+وصد tau u3r gu
+وصف dwu j5 91i s4 2u5 om 4he 12 qo 1mf y afb 2d 4ao
+وصل bi 8ny 387 267 7 8bf 48 26x 6 1o du6 78
+وصي 1t1 qj o 14z 3x1 1e 1 14 1 n 1 u 1 6 1xs 2la 29m 5u z h fud 91m 1g6 37y 41x 7 1zr 1z1 72s 2 ga 2
+وضع 583 4 5 sj 2a8 yv 1et h1 5ow 2b5 ajm 2tk iz 2md 1o 7sb 32b 1jr 288 d9 2fo d 2ox 15 3bc c3
+وضن 1hg4
+وطأ j02 18x 1 ls3 9dn 61x
+وطر 166x e
+وطن isc
+وعد kx 312 qi 5 ij 1u0 nx a 1rt da 3 o 12x 3ql 13d 6 c5 41 3c kj zl fn 3 1fr 2q 36 hx 1s 1 ao m6 q 2v vm 74 5v 9w 6e 2c1 6 1y 2n 9a 33 1 2 ar a9 nf 12u d m m8 2 fr 1a 9r cq 55 d dd 5 j9 27 6 47 hb 9 6v 1w 2 e 4 3j 4g ac 8j h1 22 c 1f mj ae cq c au 2o c xn dw e 1gn rc w bu mq 1 14p 5 lh 25 cb gs 5d 12y 6 d4 fx f7 12 2d 16y gc 5 m3 3h 8g av 86 7 et 1a3 ab mq 9w 4 6 e 2m 6i 5p in 6d d4 1j 1q p 3d a 27 7j qo qc 2kd mv i cv c 46 la v3
+وعظ sz 2ot p yl 22b 1l5 d2 2y 1x 2o7 5c0 cu 46c 18s vj 47b e9 756 am 1ui 5 3w8 27c axa 1me
+وعي o82 2 5 whv 2 7f 219
+وفد v0o
+وفر slg
+وفض 1l1c
+وفق 85c ew edi zdk
+وفي hg 2 202 138 4b ps 4z iy er 17 8g 15o bu 48 f1 1ds 14s 2u 255 sq w 1dc i lk nm e5 1qs 49 1v3 yh on 96 w3 a4 p ui ds 5s fv am 1fk 1q f4 a3 8o jr 6 4u5 ax 1pa a7 1yh 440 28o 27s c4 ba uf 2x 2x9 jf 7n 1m6 j 558 t9
+وقب 1o0a
+وقت 2q0 6kr 79o j 79 hl 8xo ajh 8z3 3zu 3tp 4l2 5r
+وقد 5g 3j 4ml 6q6 dcn adk 3m5 5jp bkr 2x1 vp
+وقذ afo
+وقر cu5 fjz 1ft b61 6mp g8 333 x1 51k
+وقع 97n 2sy 3ry iu 55 mo 40f 52a 3lx 42r 4hi 13 7b7 2tv 3l3 a2 11k 1 2 7v 33r 1 53 18l
+وقف cv3 16 u6a 1jk
+وقي 11 6i 1d 97 1i 8h y l2 ag th 1b g 19 4e 10 5 26 6 29 w 1 25 t 1 14 2n 9c e 5e 2p 3m 1t sk 15 17 2l p 9s q 66 2 b9 b5 4 cc 3 67 34 13 k 23 4 k 1y in 3l 42 2d 2z 1k 7 f 4k 16d uu n x qj 6 2k 3f q 1 16 az 4c 8a 76 4f ce 33 5 3 2n 1p 5j 39 ip 8w 8j 8 2g 18p n e2 57 f2 w ej 9e fl 5z 2s v c6 2a 9c 1n 2m b2 5r 62 1v fh 54 w9 k 41 2d 35 65 e8 dh 17b ca 17u fc 7v kn 5 b 1c yq 4b 5k 8s h f 8b db 3 j1 2it 18 dm 2f 3l 26 uc 6k g3 hu f5 2b n1 3f 50 83 ox 9i f5 iw 2w dh 27 5 e 2d 5 r 3 1l 5 v 21 5 2e 5 w pa 1fa 7o wk pu by f3 38 b6 57 1m2 qz fj 4k da 29 12 2w 1f 1h ai 14 4j 3w j 3 53 ak ln 1d8 7j 13 dd s 6y ue 1x 6m ds 38 15 37 1y m 9h 4w ah 8 1z b7 co zg 78 1 b5 1d 46 7 al nu a x 1l 1b d 2j 4o i7 aj 76 gd 9t 6v 8f 43 13f 1c 11 4j
+وكأ nnb 5vh 1o1 d5f 17w 3ky 3a6 wk 2m 1r 4jj
+وكد rhq
+وكز 12mb
+وكل 6dx hv 6 h 65 1rz 5 it bp kn dd 8w 2i7 ar 8s 1m 22w 1gd l2 4t z8 15y yy 5c 7 af 5w kc f2 cx ti p 2 1 zv e4 5 c 1 1dq oi c8 je 4w 1b 6j 7f8 4a 153 sh i1 1ep 19c 7l 5 lo 5 3xu 1 10 8r 1r2 1y cv 5nv mb rm 3w lp 11r
+ولج 53p 4 aa2 3a0 f4n 4 7hb 4 1eq uu 4 a6v u 4
+ولد 11e jy y9 lu dk 2 9 c 1 2 2 j 1b4 id wg 1ah 6 1h t 5 17 4 k 4 e8 2a k1 gs fe 4d j9 2l d 209 1kb hc 1u 81 4 347 1gx 6j 94 1ls 1fb sf 2d9 29t 2t dd i4 1d gm tx 8 4y 8 l db 23 h 6 1aa 2b9 17z rs 13o st 12w 1g6 c 9e 2 2 4 1sb k 1xp pi 3o8 vl s z 324 it 73 9b hb 6u g6 6f e 1fa 1j 7 16 a1 i1 1br 2 n4 2
+ولي s4 9o ei 4r 2n 8j 2c 1v 3 8 21 j h 8 cq iz tb 9g a is 5u 9c 1f 2d 2i dy w 1k a 7g ct 61 al 4l a4 109 7g fc j 38 50 7 8 h9 2 1l 1o 6n 23 3e f0 ws 5b w 2 3 2k d s cz q 5q 9u ec h5 5t 3o q9 39 f q my 8n 1f p2 6r pl l9 6 92 3 26 u 4t 2 2k 4 2 fs 9 o 14 1i 9j 7 1n ei c 2n 75 2f d l 7s dm 4o 2l h5 e3 4f gv 8q ez 1o o3 15e 7o ai 26 cu 1ui 6g 3b 7p nh 4z jz 5x 69 i 4r 7r 38 is 3m a br 7i gi 2v 15u en 2e 55 sx 2 xr kf 2m fk 1ln 6v 81 9s f1 44 xw 88 uc 4l f9 b3 g 9 c 3s 16 pb lt 1nq av f ln 193 w6 1b au 1a 7 3 at 13 3s 19 tj 4t 2 5c 3m 3 lm 1g 5o 6 4z h 5k 7g 2 t 1u 5 v6 36 em 21 46 72 t8 52 co bi 5b 41 1l 2 3h 8z 9q 2l aq 1a vy yf 6 2 2 2 mf pf 9f 4p
+وني vbc
+وهب 4ul 7 f3 8d5 c88 4i0 3x 97 7 q 1xo 60 3nu 4z ai 2wg 2hk 2jy cs 6p 17 a 1b 3b3 4
+وهج 1m9w
+وهن 6jg 3e 2nz 8dy cny 9oa 11q 2 9yr
+وهي 1kqq
+يأس ag7 bgu 2df 3l 6 9i ht 3ni azu 8cg 6z7 4 pp
+يبس daz ajf 19 7q9
+يتم 11i 1fr o8 3x 484 k 1i 1o r jv 1fq g 536 39d ab5 1ss ojn 3cp 1bu 38 4t 9 dy
+يدي sw 6f f 9e 17 1iq uy 7u 5b qq bo c8 9y 1hl 12v 9v 73 9x 1ie z 2m 2 b5 5 34 2c 6h b t 9j 4 5 h9 kh 148 1a 190 lb mi 3d ck on qo 8a a7 8e d2 6t 1j5 1r7 ya 9r r6 5i mt 2qv 1lw 117 cq br cs ge u1 sr nd hm b1 p2 6h f8 37 ue j0 oh 6o 1md 2e 21o 1s 8h 7r g3 9a 6x 2i 4x 1n 31 108 j 5o 211 4m 71 km 70 1ni 4g l3 3 61 1e 2 55 2bo ai 84 i 63 1 cp 7a 35 6s qg 2o 18l y4 6d 1f2
+يسر 2mq 6q y e8 1at 3is 25g 1sk k c2u 443 1xm xd 5l 2o9 2dt 3h5 238 2t 54 1g8 69o 2a2 j ve w 1t 1d ym 1mk 7d 1z 1n1 n 1j y7 cr 7l 1 bx 1 7 2s 4
+يقظ taj
+يقن 1l 1l0 8g5 1az 25j b6p 1rw a6p we 3h 3m kg 2lz h iw 4c 7xy 97 62 5b 20i dp 16g 368 t0 2s 22o 6
+يمم 4c1 3xy 2a8 5xc es7 2 cf 6s 6pj gi d9o
+يمن 3cd f 2eq 1r2 f2 1c 4m 2n 396 jk 5 n 4 bw 2 1og 118 3kb c 8 89c 3k 94 9e n 15 15f kx w 1gi fh bq 4c 2f2 16o 1s ay 2t 365 19z gp 1qy 15 1q 30 e7 zy qz 8n 1of 5cn 1j3 3 1u 3 q 6h 5 5u kh 11c ju 3x h3 61 3h 4a z qf 16l hc
+ينع dw9
+يوم c 2b gz 7o 8q 3f gi 4m 22 p4 19 42 b 1a 81 3x 5 44 bc 4k dl 3r 4z 3 48 ae b9 7g b 2z 5t 6h a0 dq 3q ak 95 3p 27 7c 2g 4h tx e aw fc fl eb 2y 8o 1h bh 9 1h 7y d9 ik 3a ap ce 74 5l 1f 2r p9 8 a2 h7 1l 64 bp 7v 7y ai 5 k 17 33 1ap 3 1s 37 uv 2 3q ee 7o p 30 29 3j u 5k f g1 b4 50 dt 6s 7u 7j 61 dw w 3e 4t 1g z 84 85 7z 31 4a 3k 62 b 1n 5 7 vi gw ye 6n 6b 4a c f 1p 8q 6 7 hm y g e1 8o 2 1c 1v 2e 77 5e 6r 9 dy 2k 27 3m 9r d1 3 d6 2m j3 5n 2 2 3c 1q 2 2 19 5 4 5 dm 1r di 1g cn 7 3 p 5v h hw fu 4 2r 4k 3g 4x 8n 3d 56 7w dh 8l 2e f 3 2c 94 9h h0 54 t 2j q c 4 9y 36 9n 77 r 2 6u 37 7 5e 5 xr 1b lk 9 8n 4 13 1x j p cc 53 4q 7s 8t e bo 4y n 3 fa 2g p 2y 3x 1d au b5 bu br 4r 4v n d8 qx e n 10 4 7r 3 t fr 8e 42 5z 54 6 7 89 k 4p 21 6w 50 28 27 7j 2 b 4 8 6 3v 19 w l 2 64 1d r 3 eu j n 25 x 8r 3h 5a hm u e6 77 o 35 37 z 4b 4 6x 1d 3w e f 23 5 h 2e 7o d 11 5v t 19e i 1i u 18 n 6 5 8 1k 2 8x n f 6n 4 bt k 1y 4v 4h bb o 65 41 a c 1b bz 1j 5y 1i fk 2b ff 9f 2 3 5d 9n r f5 2e i 38 2w 1h 2m e 1y 2n 3 e gf t 3b 53 1h o 5a p 7 3a 1y 2 5 28 b 2w 4 29 f c m 33 1e 33 59 9 6 2 r 2 m 34 3i 3t ao ew
+</script>
 <script>
 (function(){
 'use strict';
@@ -12903,17 +14584,63 @@ function search(text){
   const levels=q.includes('\u0670')?[...DAGGER,...LEVELS]:LEVELS;
   const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
   const whole=first(true),part=whole.n?scan(whole.level,q,false):first(false);
-  return suit({q,whole,part});
+  return suit({q,whole,part,root:rootFor(q,whole,part)});
 }
-const suit=w=>{w.asPart=w.part.n>0&&(st.part||!w.whole.n);return w};
-const pick=w=>w.asPart?w.part:w.whole;
+/* طريقة العد: المختارة إن كان لها نتيجة، وإلا أول طريقة لها نتيجة */
+const suit=w=>{w.as=[st.how,'whole','part','root'].find(k=>w[k]&&w[k].n)||'whole';return w};
+const pick=w=>w[w.as];
+
+/* جذور كلمات النص الإملائي: لكل سورة ومقطع رقم جذر كل كلمة، و0 لما لا جذر له. تُقرأ عند أول بحث */
+let table=null;
+function roots(){
+  if(table)return table;
+  const names=[''],sizes=[0],of=[];let next=0;
+  $('text-roots').textContent.split('\n').forEach(line=>{
+    const m=/^([ء-ي]{3,4}) (.+)$/.exec(line);if(!m)return;
+    const steps=m[2].split(' ');let at=-1;for(const d of steps)of[at+=parseInt(d,36)]=names.length;names.push(m[1]);sizes.push(steps.length);
+  });
+  const at=load('simple').map(s=>s.parts.map(p=>p.a?p.t.split(' ').map(()=>of[next++]||0):null));
+  /* البسملة الافتتاحية كلماتها كلمات أول الفاتحة */
+  for(const list of at)list[0]=list[0]||at[0][0];
+  return table={names,sizes,at};
+}
+const hamza=t=>t.replace(/[إآؤئء]/g,'أ').replace(/ى/g,'ي');
+/* الحروف المتفرقة «ر ح م» تعني الجذر نفسه. وفي غيرها تُؤخذ جذور الكلمات المطابقة من الأكثر إلى الأقل، إلا إذا كان أكثرها بلا جذر،
+   ويتقدم الجذر المكتوب بحروفه ما لم ترد الكلمة من جذر آخر أكثر منه: «وصل» جذر، أما «قيل» فمن «قول» */
+const isSpaced=q=>/^\S(?: \S){2,3}$/.test(q);
+function rootFor(q,whole,part){
+  const apart=isSpaced(bare(q)),t=apart?bare(q).replace(/ /g,''):bare(q);if(t.includes(' '))return null;
+  const {names,sizes,at}=roots(),r=whole.n?whole:part,sums=new Map(),ids=[];let rooted=0;
+  r.found.forEach((list,s)=>list.forEach((spots,i)=>{
+    if(!spots.length)return;
+    const mine=at[s][i],pairs=r.level.src==='simple'?null:align(load('simple')[s].parts[i].t.split(' '),load('uthmani')[s].parts[i].t.split(' '));
+    for(const [a,b] of spots){
+      const id=(pairs?pairs.filter(x=>x[2]<b&&x[3]>a).flatMap(x=>mine.slice(x[0],x[1])):mine.slice(a,b)).find(Boolean);
+      if(id){rooted++;sums.set(id,(sums.get(id)||0)+1)}
+    }
+  }));
+  const top=[...sums].sort((a,b)=>b[1]-a[1]);
+  if(whole.n?rooted*2>=r.n:top.length&&top[0][1]*2>r.n)ids.push(...top.slice(0,whole.n?4:1).map(x=>x[0]));
+  const own=names.indexOf(hamza(t)),near=ids.length||own>0?0:names.findIndex(x=>x&&loose(x)===loose(t));
+  if(own>0){if(!whole.n||apart)ids.length=0;if(ids.length&&top[0][1]>sizes[own])ids.push(own);else ids.unshift(own)}else if(near>0)ids.push(near);
+  const [id,...rest]=new Set(ids);if(!id)return null;
+  let n=0;const found=at.map(list=>list.map(words=>{const out=[];words.forEach((x,i)=>{if(x===id)out.push([i,i+1])});n+=out.length;return out}));
+  return {level:{src:'simple',key:bare,note:''},found,n,name:names[id],kin:rest.map(x=>names[x])};
+}
+const isRoot=x=>!!x.q&&x.as==='root';
+const missing=x=>x.q&&!isRoot(x)?'لم ترد':'لم يرد';
+const isPhrase=x=>x.q.includes(' ');
+/* ما يلزم توضيحه عن طريقة العد */
+const notes=x=>[x.as==='part'&&!x.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',
+  st.how==='root'&&!x.root?isPhrase(x)?'البحث بالجذر لكلمة واحدة لا لعبارة.':'لم يُعرف لها جذر واحد في المصدر.':'',
+  isRoot(x)&&st.how!=='root'&&!isPhrase(x)?'لم ترد كلمة بهذه الحروف، فعُرضت كلمات الجذر.':'',pick(x).level.note].filter(Boolean).join(' ');
 const result=()=>st.word&&pick(st.word);
 /* طرفا المقارنة: كل طرف حرف من LETTERS أو نتيجة بحث عن كلمة، وهما دائمًا من النوع نفسه */
 const main=()=>st.word||st.letter;
 const rival=()=>st.word?st.rivalWord:st.rivalLetter!==st.letter?st.rivalLetter:null;
-const label=x=>x.q?'«'+x.q+'»':nameOf(x);
+const label=x=>isRoot(x)?'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»':nameOf(x);
 
-const st={letter:LETTERS[1],word:null,rivalLetter:null,rivalWord:null,part:false,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
+const st={letter:LETTERS[1],word:null,rivalLetter:null,rivalWord:null,how:'whole',sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
 const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];
 const formsOf=l=>($('ham').checked?JOINED[l.c]:SPLIT[l.c])||l.c;
 const nameOf=l=>l.c==='ء'&&$('ham').checked?'الهمزة على السطر':l.name;
@@ -12972,9 +14699,8 @@ let wait=0;
 const ask=()=>{clearTimeout(wait);st.word=search($('word').value);refresh()};
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
 $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){$('word').blur();$('result').scrollIntoView()}};
-const mode=part=>{st.part=st.word.asPart=part;if(st.rivalWord)suit(st.rivalWord);refresh()};
-$('whole').onclick=()=>mode(false);
-$('part').onclick=()=>mode(true);
+const HOW=['whole','part','root'];
+for(const k of HOW)$(k).onclick=()=>{st.how=k;suit(st.word);if(st.rivalWord)suit(st.rivalWord);refresh()};
 /* المقارنة تغير الرسم وحده، فلا يعاد بناء الآيات ولا تتحرك الصفحة أثناء الكتابة */
 const compare=()=>{versus(chosen());numbers()};
 LETTERS.forEach(l=>{const o=el('option');o.value=l.c;$('withLetter').append(o)});
@@ -12998,7 +14724,7 @@ const PLACE=new Map([['makki','مكية'],['madani','مدنية']]);
 function address(){
   const q=new URLSearchParams(),put=(k,v)=>{if(v)q.set(k,v)},runs=[];
   for(const n of [...st.sel].sort((a,b)=>a-b)){const r=runs[runs.length-1];if(r&&r[1]===n-1)r[1]=n;else runs.push([n,n])}
-  if(st.word){put('word',st.word.q);put('match',st.part&&'part')}
+  if(st.word){put('word',st.word.q);put('match',st.how!=='whole'&&st.how)}
   else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
   const y=rival();put('with',y&&(y.q||y.c));
   put('surah',runs.map(([a,b])=>a===b?a:a+'-'+b).join('.'));
@@ -13022,7 +14748,7 @@ function follow(){
   st.sel=new Set();
   for(const run of get('surah').split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
     for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1]))st.sel.add(n)}
-  st.part=get('match')==='part';st.rate=get('show')==='share';
+  st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
   clearTimeout(later);
   $('word').value=clean(get('word'));st.word=search($('word').value);
   $('withWord').value=st.word?clean(get('with')):'';st.rivalWord=search($('withWord').value);
@@ -13047,7 +14773,7 @@ $('copy').onclick=async()=>{
 };
 
 const filtered=()=>st.sel.size||st.juz||st.place;
-const whoNow=()=>{const w=st.word;return w?(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»':({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
+const whoNow=()=>{const w=st.word;return w?isRoot(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»':({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
 const scopeName=()=>scopeText().replace('سورتين مختارتين','سورتان مختارتان');
 function scopeText(){
   const juz=st.juz?'الجزء '+st.juz:'';
@@ -13077,11 +14803,11 @@ function refresh(){
   const spelling=kind==='simple'?' بالرسم الإملائي':' بالرسم العثماني';
   if(total){
     $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
-    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?w.q.includes(' ')?'تظهر في ':'تمثل '+pct(total/all*100)+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)?'تظهر في ':(isRoot(w)?'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
   }else{
-    $('line1').textContent=who+(w?': لم ترد في ':': لم يرد في ')+scopeText().replace(' كله','');
+    $('line1').textContent=who+': '+missing(main())+' في '+scopeText().replace(' كله','');
     const out=w?r.n:0;
-    $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?'وردت في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
+    $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(isRoot(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
   }
   $('excel').disabled=!hits.length;
   wordBar(list);
@@ -13099,21 +14825,32 @@ function refresh(){
 
 /* خيارات البحث عن الكلمة والكلمات التي طابقته */
 function wordBar(list){
-  const w=st.word,r=result();$('words').hidden=!w||!w.part.n;if($('words').hidden)return;
-  const sum=x=>list.reduce((n,s)=>n+matches(s,x),0),phrase=w.q.includes(' ');
-  $('whole').textContent=(phrase?'عبارة كاملة: ':'كلمة كاملة: ')+fmt(sum(w.whole));
-  $('part').textContent=(phrase?'مع حروف متصلة: ':'جزء من كلمة: ')+fmt(sum(w.part));
-  $('whole').setAttribute('aria-pressed',!w.asPart);$('part').setAttribute('aria-pressed',w.asPart);
-  $('note').textContent=[w.asPart&&!w.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',r.level.note].filter(Boolean).join(' ');
-  const forms=new Map(),text=load(r.level.src);
+  const w=st.word;$('words').hidden=!w||!w.part.n&&!w.root;if($('words').hidden)return;
+  const phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name};
+  for(const k of HOW){const b=$(k),x=w[k];b.hidden=!x||k!=='root'&&isSpaced(w.q)&&!!w.root;if(b.hidden)continue;
+    b.textContent=names[k]+': '+fmt(list.reduce((n,s)=>n+matches(s,x),0));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
+  $('note').textContent=notes(w);
+  const kin=isRoot(w)?w.root.kin:[];
+  $('kin').hidden=!kin.length;
+  $('kin').replaceChildren(kin.length>1?'جذور أخرى لهذه الحروف: ':'جذر آخر لهذه الحروف: ',...kin.flatMap((name,i)=>{
+    const b=el('button','as-text',name);b.type='button';b.onclick=()=>{$('word').value=[...name].join(' ');ask()};return i?['، ',b]:[b]}),'.');
+  const top=formsNow(),more=top.length-12,show=all=>{
+    $('forms').textContent=(isRoot(w)?'كلمات الجذر: ':'الكلمات المطابقة: ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
+    if(all||more<=0)return $('forms').append('.');
+    const b=el('button','as-text',say(more,'كتابة أخرى','كتابتان أخريان','كتابات أخرى','كتابة أخرى'));b.type='button';b.onclick=()=>show(true);$('forms').append('، و',b,'.');
+  };
+  if(top.length>1||top.length&&top[0][0]!==w.q)show(false);else $('forms').textContent='';
+}
+/* كل كتابة من الكلمات المظللة وعدد مراتها، من الأكثر إلى الأقل */
+function formsNow(){
+  const forms=new Map(),text=load(result().level.src);
   for(const {s,i,at} of hits){const t=bare(text[s.n-1].parts[i].t).split(' ');for(const [a,b] of at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
-  const top=[...forms].sort((a,b)=>b[1]-a[1]),more=top.length-12;
-  $('forms').textContent=top.length>1||top.length&&top[0][0]!==w.q?'الكلمات المطابقة: '+top.slice(0,12).map(([f,n])=>f+' ('+fmt(n)+')').join('، ')+(more>0?'، و'+say(more,'كتابة أخرى','كتابتان أخريان','كتابات أخرى','كتابة أخرى'):'')+'.':'';
+  return [...forms].sort((a,b)=>b[1]-a[1]);
 }
 
 /* سطر المقارنة: اختيار الطرف الثاني ومجموع كل طرف */
 const sumUp=(x,list)=>{const n=list.reduce((k,s)=>k+countOf(s,x),0),v=list.reduce((k,s)=>k+versesOf(s,x),0);
-  return n?times(n)+(v?' في '+verses(v):' في البسملة'):x.q?'لم ترد':'لم يرد'};
+  return n?times(n)+(v?' في '+verses(v):' في البسملة'):missing(x)};
 function versus(list){
   const x=main(),y=rival();
   $('withLetter').hidden=!!st.word;$('withWord').hidden=!st.word;
@@ -13121,8 +14858,8 @@ function versus(list){
   $('withLetter').value=!st.word&&y?y.c:'';
   $('legend').hidden=!y;$('plot').classList.toggle('duo',!!y);
   $('legend').replaceChildren(...(y?[[x,'فوق الخط'],[y,'تحت الخط']]:[]).map(([z,where])=>{const li=el('li');
-    li.append(el('i'),el('span','',label(z)+(z.asPart?' جزءًا من كلمة، ':' ')+where+': '+sumUp(z,list)));return li}));
-  $('withNote').textContent=y&&y.q&&pick(y).n?[y.asPart&&!y.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',pick(y).level.note].filter(Boolean).map(t=>label(y)+': '+t).join(' '):'';
+    li.append(el('i'),el('span','',label(z)+(z.as==='part'?' جزءًا من كلمة، ':' ')+where+': '+sumUp(z,list)));return li}));
+  $('withNote').textContent=y&&y.q&&pick(y).n&&notes(y)?label(y)+': '+notes(y):'';
   $('swap').hidden=!y||!list.some(s=>countOf(s,y));
   if(y)$('swap').textContent='عرض آيات '+label(y);
   $('hint').textContent='اضغط على عمود لعرض آيات سورته وحدها. '+(y?'الأعداد بجانب أسماء السور، والآيات أدناه، تخص '+label(x)+' فقط.':'الأعداد كلها مكتوبة بجانب أسماء السور في القائمة.');
@@ -13170,8 +14907,8 @@ function chart(){
 const at=e=>{const r=$('svg').getBoundingClientRect(),i=Math.floor((geo.W-geo.R-(e.clientX-r.left))/geo.slot);return i>=0&&i<114?i:-1};
 $('svg').onpointermove=e=>{
   const i=at(e),tip=$('tip');tip.hidden=i<0;if(i<0)return;
-  const line=v=>v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):st.word?'لم ترد فيها':'لم يرد فيها';
-  const rows=!fits(surahs[i])?['خارج التصفية']:other?[label(main())+': '+line(vals[i]),label(rival())+': '+line(other[i])]:[line(vals[i])];
+  const line=(v,x)=>v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):missing(x)+' فيها';
+  const rows=!fits(surahs[i])?['خارج التصفية']:other?[label(main())+': '+line(vals[i],main()),label(rival())+': '+line(other[i],rival())]:[line(vals[i],main())];
   tip.replaceChildren(el('b','',(i+1)+'. '+NAMES[i]),...rows.flatMap(t=>[el('br'),t]));
   const c=geo.x(i),w=tip.offsetWidth;tip.style.left=Math.max(0,c>w+12?c-w-8:Math.min(c+geo.bw+8,geo.W-w))+'px';
 };
@@ -13230,15 +14967,17 @@ function excel(){
     if(w)row.push(wordSpots(h,r.level.src).map(([a,b])=>t.slice(a,b)).join('، '));row.push(t);return row});
   const seen=new Map();for(const h of hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,seen.get(s.n)||0,tables(s).verses,...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
-  const notice=$('text-'+kind).textContent.split('\n').filter(l=>l[0]==='#').join('\n');
+  const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?[['المطابقة',[w.asPart?'جزء من كلمة':'كلمة كاملة',r.level.note].filter(Boolean).join('. ')]]:[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
-    ...y?[['المقارنة مع',label(y)+(y.asPart?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
+    ...w?[['المطابقة',[isRoot(w)?'كل كلمات الجذر «'+w.root.name+'»':w.as==='part'?'جزء من كلمة':'كلمة كاملة',r.level.note].filter(Boolean).join('. ')]]:[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
+    ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ['البسملة في أوائل السور',$('bas').checked?'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى'],
-    ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]]];
+    ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
+    ...w&&[w,y].some(x=>x&&isRoot(x))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
   return workbook([
     ['الآيات',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['الآية',10,PLAIN],['عدد المرات',13,PLAIN],...w?[['الكلمات المطابقة',24,AYA]]:[],['نص الآية',100,AYA]],rows,true)],
-    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],['عدد المرات',13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],['عدد الآيات التي '+(w?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
+    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],['عدد المرات',13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],['عدد الآيات التي '+(w&&!isRoot(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
+    ...w&&isRoot(w)?[['الكلمات',sheet([['الكلمة',24,AYA],['عدد المرات',13,PLAIN]],formsNow(),true)]]:[],
     ['عن النتيجة',sheet([['',26,HEAD],['',90,LONG]],facts,false)]]);
 }
 $('excel').onclick=()=>{

@@ -1,0 +1,54 @@
+// Gives every word of the Tanzil simple text its root from the Quranic Arabic Corpus, which follows the Uthmani spelling.
+// The words of the two must agree letter for letter in every verse, apart from the cases listed here, or the build stops.
+const ARABIC = Object.fromEntries([...`'>&<}AbptvjHxd*rzs$SDTZEgfqklmnhwYy{`].map((c, i) => [c, 'ءأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيا'[i]]));
+const arabic = t => [...t].map(c => ARABIC[c] || '').join('');
+// In the roots themselves the corpus writes the hamza as A: Alh is أله
+const rootName = r => arabic(r).replace(/ا/g, 'أ');
+// Letters that are written alike in both spellings: no alif, waw, yaa or hamza
+const frame = t => t.replace(/ة/g, 'ت').replace(/[^ب-غف-هت]/g, '');
+const letters = t => t.replace(/\p{M}|ـ/gu, '');
+// Two words here, one word in the Uthmani text: the call يا, and four other phrases
+const joinsNext = (w, i) => /^و?يا$/.test(w[i]) || w[i] === 'ها' && w[i + 1] === 'أنتم' || w[i] === 'وأن' && w[i + 1] === 'لو' || w[i] === 'ابن' && w[i - 1] === 'يا';
+// Words whose fixed letters do differ between the spellings
+const DIFFER = new Map([['الليل', 'اليل'], ['والليل', 'واليل'], ['بالليل', 'باليل'], ['وبالليل', 'وباليل'], ['ويبسط', 'ويبصط'], ['بسطة', 'بصطة'], ['ننجي', 'نجى'],
+  ['اللاتي', 'التى'], ['واللاتي', 'والتى'], ['اللائي', 'الى'], ['واللائي', 'والى'], ['واللذان', 'والذان'], ['اللذين', 'الذين'], ['وأن لو', 'وألو']]);
+
+export function rootLines(corpus, simple) {
+  const verses = new Map();
+  for (const line of corpus.split('\n')) {
+    const m = /^\((\d+):(\d+):(\d+):\d+\)\t([^\t]*)\t[^\t]*\t(.+)$/.exec(line);
+    if (!m) continue;
+    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [] };
+    word.text += arabic(m[4]);
+    for (const [, r] of m[5].matchAll(/ROOT:([^|]+)/g)) word.roots.push(rootName(r));
+  }
+  const places = new Map();
+  let serial = 0, tags = 0, seen = 0;
+  for (const line of simple.split('\n')) {
+    const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line);
+    if (!m) continue;
+    const key = m[1] + ':' + m[2], opening = m[2] === '1' && m[1] !== '1' && m[1] !== '9';
+    const mine = m[3].split(' ').slice(opening ? 4 : 0).map(letters), words = verses.get(key);
+    if (!words) throw new Error(key + ': missing from the corpus');
+    let i = 0;
+    for (const { text, roots } of words) {
+      let end = i + 1;
+      while (joinsNext(mine, end - 1)) end++;
+      // The corpus keeps بعد and ما as one word in three verses
+      if (text === 'بعدما' && mine[i] === 'بعد') end++;
+      if (text === 'إلياسين' && mine[i] === 'إل') end++;
+      const here = mine.slice(i, end), a = frame(here.join('')), b = frame(text);
+      if (a !== b && DIFFER.get(here.join(' ')) !== text) throw new Error(`${key}: ${here.join(' ')} is not ${text}`);
+      const at = text === 'بعدما' ? i : end - roots.length;
+      if (roots.length > 1 && roots.length >= here.length) throw new Error(`${key}: ${text} has too many roots`);
+      roots.forEach((r, k) => { (places.get(r) || places.set(r, []).get(r)).push(serial + at + k); tags++; });
+      i = end;
+    }
+    if (i !== mine.length) throw new Error(`${key}: ${mine.length} words here, ${i} in the corpus`);
+    serial += mine.length; seen++;
+  }
+  if (seen !== 6236 || verses.size !== 6236) throw new Error('expected 6236 verses in both files');
+  // One line for each root: the serial number of each of its words, as the difference from the one before, in base 36
+  const lines = [...places].sort(([a], [b]) => a < b ? -1 : 1).map(([r, list]) => r + ' ' + list.map((n, k) => (n - (k ? list[k - 1] : -1)).toString(36)).join(' '));
+  return { lines, tags, words: serial };
+}

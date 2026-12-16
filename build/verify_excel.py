@@ -3,6 +3,10 @@ Every verse must be the exact source text, counts must add up, and letter counts
 import os, re, sys, zipfile
 from openpyxl import load_workbook
 here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+sys.dont_write_bytecode = True
+import verify_roots
+UTHMANI, ROOTS = verify_roots.load()
 sys.stdout.reconfigure(encoding='utf-8')
 MEDINAN = {2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 76, 98, 99, 110} | set(range(57, 67))
 def read(kind):
@@ -21,9 +25,10 @@ def recount(surah, name, facts):
     """The compared letter or word in one whole surah, without the opening basmala."""
     source = read('simple' if name[0] == '«' or facts['الرسم'] == 'الإملائي' else 'uthmani')[0]
     texts = [t for (a, b), t in source.items() if a == surah and b != 'البسملة']
-    if name[0] != '«':
+    if name[0] != '«' and not name.startswith('الجذر'):
         c = LETTER[name]; forms = {'ا': 'اأإآ', 'و': 'وؤ'}.get(c, c) if facts['الهمزة'].startswith('مضمومة') else c
         return sum(t.count(x) for t in texts for x in forms)
+    if name.startswith('الجذر'): return sum(x[0] == surah for x in ROOTS[re.search('«(.+)»', name)[1]])
     q, n = name.strip('«»').split(), 0
     for t in texts:
         w = [re.sub('[^ء-غف-ي]', '', x) for x in t.split()]
@@ -38,7 +43,9 @@ for path in sys.argv[1:]:
     source, notice = read('simple' if facts['الرسم'] == 'الإملائي' else 'uthmani')
     rows, surahs = list(verses.iter_rows(min_row=2, values_only=True)), list(per.iter_rows(min_row=2, values_only=True))
     total, count = sum(r[3] for r in rows), sum(1 for r in rows if r[2] != 'البسملة')
-    numbers = [int(x.replace(',', '')) for x in re.findall(r'[\d,]*\d', re.sub('«.*?»', '', facts['النتيجة']))]
+    said = re.sub('«.*?»', '', facts['النتيجة'])
+    for one, n in (('مرة واحدة', '1'), ('مرتان', '2'), ('آية واحدة', '1'), ('آيتين', '2')): said = said.replace(one, n)
+    numbers = [int(x.replace(',', '')) for x in re.findall(r'[\d,]*\d', said)]
     checks = {
         'text is verbatim': all(source[r[0], r[2]] == r[-1] for r in rows),
         'no verse twice, in order': [(r[0], 0 if r[2] == 'البسملة' else r[2]) for r in rows] == sorted({(r[0], 0 if r[2] == 'البسملة' else r[2]) for r in rows}),
@@ -51,6 +58,17 @@ for path in sys.argv[1:]:
     if len(rows[0]) == 6:
         checks['matched words are in the verse'] = all(len(r[4].split('، ')) == r[3] and all(w in r[5] for w in r[4].split('، ')) for r in rows)
     if len(surahs[0]) == 10: checks['second side recount'] = all(recount(s[0], per['I1'].value[4:], facts) == s[8] and abs(s[9] - s[8] / s[4]) < 1e-12 for s in surahs)
+    root = re.match('الجذر «(.+?)»', facts['النتيجة'])
+    if root:
+        places = {}
+        for a, b, w in sorted(ROOTS[root[1]]): places.setdefault((a, b), []).append(w)
+        mine = [r for r in rows if r[2] != 'البسملة']
+        checks['root recount'] = all(len(places[r[0], r[2]]) == r[3] for r in mine)
+        if len(surahs) == 114 and 'ضمن' not in facts['النطاق'] and 'الجزء' not in facts['النطاق']: checks['root total'] = {(r[0], r[2]) for r in mine} == set(places)
+        if facts['الرسم'] == 'العثماني': checks['root words'] = all(r[4] == '، '.join(UTHMANI[r[0], r[2]].split(' ')[w - 1] for w in places[r[0], r[2]]) for r in mine)
+        words = list(wb['الكلمات'].iter_rows(min_row=2, values_only=True))
+        checks['word sheet adds up'] = sum(w[1] for w in words) == total and len({w[0] for w in words}) == len(words)
+    if root or 'الجذر' in facts.get('المقارنة مع', ''): checks['root notice'] = 'Kais Dukes' in facts['مصدر الجذور'] and 'http://corpus.quran.com' in facts['مصدر الجذور']
     m = re.match('حرف الباء', facts['النتيجة'])
     if m: checks['letter recount'] = all(r[-1].count('ب') == r[3] for r in rows) and (len(surahs) < 114 or count == sum(1 for k, t in source.items() if k[1] != 'البسملة' and 'ب' in t))
     if facts['النتيجة'].startswith('حرف الألف') and facts['الهمزة'].startswith('مفصولة'): checks['letter recount'] = all(sum(r[-1].count(c) for c in 'اٱ') == r[3] for r in rows) and total == sum(t.count('ا') + t.count('ٱ') for t in source.values())
