@@ -54,7 +54,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 - The page moved to its own address: <https://quran.hamzasoftware.com/>.
 - The verses are shown in a Quran font that is part of the page, so they look the same everywhere, even offline.
-- Every push is checked: the numbers the page shows are compared with independent counts.
+- Every push is checked: the numbers the page shows are compared with independent counts, and a version that fails is not published.
 
 ## Screenshots
 
@@ -69,7 +69,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Page:** one HTML file with plain JavaScript and CSS, no libraries and no network requests. The texts, the roots and the font are inside it.
 - **Build:** Node.js, no packages.
 - **Checks:** Python 3 scripts that count straight from the texts, and a Node.js script that compares them with the page in headless Chrome or Edge.
-- **CI and hosting:** GitHub Actions runs the checks on every push. The page is served by GitHub Pages.
+- **CI and hosting:** GitHub Actions runs the checks on every push, and publishes the page on GitHub Pages only after they pass.
 
 ## Project layout
 
@@ -105,7 +105,7 @@ One command opens the page in a hidden browser and compares what it shows with i
 node build/check.mjs
 ```
 
-GitHub runs it on every push. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
+GitHub runs it on every push, and a push to `main` is published only if it passes, a few minutes later. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
 
 The Python scripts behind it count straight from the texts, without using the page's code:
 

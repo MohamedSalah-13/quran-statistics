@@ -1,8 +1,14 @@
-# Counts the letters, words and roots again on every push, and fails if the page shows anything else
+# Counts the letters, words and roots again on every push, and fails if the page shows anything else.
+# The page is published from main only after this check passes, so a wrong number never reaches the readers
 name: Check the numbers
 on: [push, pull_request]
 permissions:
   contents: read
+# One run at a time for each branch, so an older version is never published over a newer one.
+# When several pushes wait, GitHub keeps only the newest of them
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -10,3 +16,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node build/check.mjs
+
+  # Needs "GitHub Actions" as the source in the Pages settings of the repository. To publish an earlier version again, run its workflow again
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5
