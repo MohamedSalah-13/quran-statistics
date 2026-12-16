@@ -1,0 +1,12 @@
+# Counts the letters, words and roots again on every push, and fails if the page shows anything else
+name: Check the numbers
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: node build/check.mjs

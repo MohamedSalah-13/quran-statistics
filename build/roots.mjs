@@ -12,17 +12,21 @@ const joinsNext = (w, i) => /^و?يا$/.test(w[i]) || w[i] === 'ها' && w[i + 1
 // Words whose fixed letters do differ between the spellings
 const DIFFER = new Map([['الليل', 'اليل'], ['والليل', 'واليل'], ['بالليل', 'باليل'], ['وبالليل', 'وباليل'], ['ويبسط', 'ويبصط'], ['بسطة', 'بصطة'], ['ننجي', 'نجى'],
   ['اللاتي', 'التى'], ['واللاتي', 'والتى'], ['اللائي', 'الى'], ['واللائي', 'والى'], ['واللذان', 'والذان'], ['اللذين', 'الذين'], ['وأن لو', 'وألو']]);
+// Nouns without a root that work as particles. The other nouns without a root are mostly names, such as موسى
+const TOOL_NOUNS = new Set(['أيها', 'أيتها', 'أى', 'ذو', 'ذا', 'كأين', 'كم', 'رب', 'هيهات']);
 
 export function rootLines(corpus, simple) {
   const verses = new Map();
   for (const line of corpus.split('\n')) {
-    const m = /^\((\d+):(\d+):(\d+):\d+\)\t([^\t]*)\t[^\t]*\t(.+)$/.exec(line);
+    const m = /^\((\d+):(\d+):(\d+):\d+\)\t([^\t]*)\t([^\t]*)\t(.+)$/.exec(line);
     if (!m) continue;
-    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [] };
+    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [], noun: false };
     word.text += arabic(m[4]);
-    for (const [, r] of m[5].matchAll(/ROOT:([^|]+)/g)) word.roots.push(rootName(r));
+    for (const [, r] of m[6].matchAll(/ROOT:([^|]+)/g)) word.roots.push(rootName(r));
+    const lemma = /LEM:([^|]+)/.exec(m[6]);
+    if (/^(PN|N|ADJ)$/.test(m[5]) && !(lemma && TOOL_NOUNS.has(arabic(lemma[1])))) word.noun = true;
   }
-  const places = new Map();
+  const places = new Map(), forms = new Map();
   let serial = 0, tags = 0, seen = 0;
   for (const line of simple.split('\n')) {
     const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line);
@@ -31,7 +35,7 @@ export function rootLines(corpus, simple) {
     const mine = m[3].split(' ').slice(opening ? 4 : 0).map(letters), words = verses.get(key);
     if (!words) throw new Error(key + ': missing from the corpus');
     let i = 0;
-    for (const { text, roots } of words) {
+    for (const { text, roots, noun } of words) {
       let end = i + 1;
       while (joinsNext(mine, end - 1)) end++;
       // The corpus keeps بعد and ما as one word in three verses
@@ -42,6 +46,12 @@ export function rootLines(corpus, simple) {
       const at = text === 'بعدما' ? i : end - roots.length;
       if (roots.length > 1 && roots.length >= here.length) throw new Error(`${key}: ${text} has too many roots`);
       roots.forEach((r, k) => { (places.get(r) || places.set(r, []).get(r)).push(serial + at + k); tags++; });
+      // A word counts as a particle or pronoun when it has no root and is not a name; a called name is the last of its group
+      here.forEach((form, k) => {
+        const rooted = i + k >= at && i + k < at + roots.length, name = noun && !roots.length && (k === here.length - 1 || text === 'إلياسين');
+        const f = forms.get(form) || forms.set(form, [0, 0]).get(form);
+        f[0]++; f[1] += rooted || name ? 1 : 0;
+      });
       i = end;
     }
     if (i !== mine.length) throw new Error(`${key}: ${mine.length} words here, ${i} in the corpus`);
@@ -50,5 +60,7 @@ export function rootLines(corpus, simple) {
   if (seen !== 6236 || verses.size !== 6236) throw new Error('expected 6236 verses in both files');
   // One line for each root: the serial number of each of its words, as the difference from the one before, in base 36
   const lines = [...places].sort(([a], [b]) => a < b ? -1 : 1).map(([r, list]) => r + ' ' + list.map((n, k) => (n - (k ? list[k - 1] : -1)).toString(36)).join(' '));
-  return { lines, tags, words: serial };
+  // Spellings that are particles or pronouns in most of their places
+  const tools = [...forms].filter(([, [all, real]]) => real * 2 < all).map(x => x[0]).sort();
+  return { lines, tags, words: serial, tools };
 }

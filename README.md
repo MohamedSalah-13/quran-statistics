@@ -2,6 +2,8 @@
 
 [العربية](README.ar.md)
 
+[![Check the numbers](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml/badge.svg)](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml)
+
 An interactive Arabic web page for letter and word statistics of the Holy Quran. Pick a letter, or search for a word or its root, to see every verse that contains it, with the match shaded.
 
 **Open the page: <https://mohamedsalah-13.github.io/quran-statistics/>**
@@ -13,6 +15,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Letters:** how often each letter occurs, and the verses it occurs in.
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
+- **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
 - **Filters:** by surah, by juz, and by Meccan or Medinan surahs. Filters combine.
 - **Two spellings:** the simple (imlaei) text and the Uthmani text. A word typed in everyday spelling is found in both.
 - **Chart:** distribution over the 114 surahs, as a count or as a share of the surah.
@@ -29,6 +32,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | `build/template.html` | The page's markup, styles and code |
 | `build/build.mjs` | Puts the two texts and the roots inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
+| `build/check.mjs` | Compares the page with the independent counts |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
 
@@ -42,7 +46,15 @@ node build/build.mjs
 
 ## Check the numbers
 
-The Python scripts count straight from the texts, without using the page's code:
+One command opens the page in a hidden browser and compares what it shows with independent counts (Python 3 and Chrome or Edge needed):
+
+```
+node build/check.mjs
+```
+
+GitHub runs it on every push. It also fails if a source text was changed, or if `index.html` was not rebuilt.
+
+The Python scripts behind it count straight from the texts, without using the page's code:
 
 ```
 python -I build/verify_counts.py source-text/quran-simple.txt
@@ -50,6 +62,7 @@ python -I build/verify_counts.py source-text/quran-uthmani.txt
 python -I build/verify_filters.py
 python -I build/verify_words.py "رحمة" "رب العالمين"
 python -I build/verify_roots.py رحم قول
+python -I build/verify_top.py 12
 ```
 
 `build/verify_source.py` compares a text with a second online source, so it needs a connection. `build/verify_excel.py file.xlsx` checks a downloaded Excel file and needs the `openpyxl` package.
@@ -64,3 +77,7 @@ python -I build/verify_roots.py رحم قول
 The Quran text is from the [Tanzil Project](https://tanzil.net), version 1.1, copied without changes under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Tanzil does not allow the text to be changed, and asks that the source be named with a link to tanzil.net.
 
 The roots are from the [Quranic Arabic Corpus](http://corpus.quran.com), morphology version 0.4, Copyright (C) 2011 Kais Dukes, under the GNU General Public License. The file `source-text/quranic-corpus-morphology-0.4.txt` is a verbatim copy: its terms, written at its top, do not allow changing it, and ask that the source be named with a link to corpus.quran.com. It gives a root to 49,968 of the 77,800 words of the simple text. The rest are particles, pronouns and many proper names.
+
+## License
+
+Copyright (C) 2026 MohamedSalah-13. The code is free software under the [GNU General Public License](LICENSE), version 3 or later. The files in `source-text/` are not part of it: the Quran texts and the corpus keep the terms described above.

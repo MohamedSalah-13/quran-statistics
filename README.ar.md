@@ -4,6 +4,8 @@
 
 [English](README.md)
 
+[![Check the numbers](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml/badge.svg)](https://github.com/MohamedSalah-13/quran-statistics/actions/workflows/check.yml)
+
 صفحة ويب تفاعلية لإحصاء حروف القرآن الكريم وكلماته. اختر حرفًا، أو ابحث عن كلمة أو جذرها، لترى كل آية ورد فيها مع تظليل المطابق.
 
 **افتح الصفحة: <https://mohamedsalah-13.github.io/quran-statistics/>**
@@ -15,6 +17,7 @@
 - **الحروف:** عدد مرات ورود كل حرف والآيات التي ورد فيها.
 - **الكلمات والعبارات:** كلمة كاملة أو جزء من كلمة، مع قائمة بالكتابات المطابقة.
 - **الجذور:** اكتب جذرًا مثل «رحم»، أو أي كلمة منه، لترى كل كلمات الجذر وعدد مرات كل منها.
+- **الأكثر ورودًا:** أكثر 50 جذرًا أو كلمة في القرآن كله أو في سورة أو جزء أو في المكي أو المدني، والضغط على أي منها يعرض آياته.
 - **التصفية:** بالسورة، وبالجزء، وبالمكي والمدني، ويمكن الجمع بينها.
 - **رسمان:** الإملائي والعثماني. تكتب الكلمة بالإملاء المعتاد فتظهر في الرسمين.
 - **الرسم البياني:** التوزيع على السور الـ114، بالعدد أو بالنسبة من السورة.
@@ -31,6 +34,7 @@
 | `build/template.html` | محتوى الصفحة وتنسيقها وبرمجتها |
 | `build/build.mjs` | يضع النصين والجذور داخل القالب |
 | `build/roots.mjs` | يربط كل كلمة في النص الإملائي بجذرها، ويتوقف إذا اختلف المصدران |
+| `build/check.mjs` | يقارن الصفحة بالأعداد المستقلة |
 | `build/verify_*.py` | فحوص مستقلة للنصين وللأعداد |
 | `source-text/` | نصا Tanzil وملف Quranic Arabic Corpus دون تغيير |
 
@@ -48,7 +52,19 @@ node build/build.mjs
 
 ## التحقق من الأرقام
 
-تعد ملفات Python من النص مباشرة دون استخدام برمجة الصفحة:
+أمر واحد يفتح الصفحة في متصفح مخفي ويقارن ما تعرضه بأعداد محسوبة بطريقة مستقلة (يحتاج إلى Python 3 وإلى Chrome أو Edge):
+
+</div>
+
+```
+node build/check.mjs
+```
+
+<div dir="rtl">
+
+يشغله GitHub عند كل رفع. ويفشل أيضًا إذا تغير أحد النصوص المصدرية، أو إذا لم يُعد بناء `index.html`.
+
+وتعد ملفات Python التي يعتمد عليها من النص مباشرة دون استخدام برمجة الصفحة:
 
 </div>
 
@@ -58,6 +74,7 @@ python -I build/verify_counts.py source-text/quran-uthmani.txt
 python -I build/verify_filters.py
 python -I build/verify_words.py "رحمة" "رب العالمين"
 python -I build/verify_roots.py رحم قول
+python -I build/verify_top.py 12
 ```
 
 <div dir="rtl">
@@ -74,5 +91,9 @@ python -I build/verify_roots.py رحم قول
 نص القرآن الكريم من [مشروع تنزيل (Tanzil)](https://tanzil.net)، النسخة 1.1، منقول دون تغيير بترخيص [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). لا يسمح المشروع بتغيير النص، ويطلب ذكر المصدر مع رابط إلى tanzil.net.
 
 الجذور من [Quranic Arabic Corpus](http://corpus.quran.com)، التحليل الصرفي الإصدار 0.4، حقوقه لـ Kais Dukes عام 2011، برخصة GNU GPL. الملف `source-text/quranic-corpus-morphology-0.4.txt` نسخة مطابقة للأصل: شروطه المكتوبة في أوله لا تسمح بتغييره، وتطلب ذكر المصدر مع رابط إلى corpus.quran.com. يعطي الملف جذرًا لـ 49,968 كلمة من 77,800 في النص الإملائي، والباقي حروف وضمائر وكثير من الأعلام.
+
+## الرخصة
+
+حقوق النشر 2026 MohamedSalah-13. الكود برنامج حر برخصة [GNU GPL](LICENSE)، الإصدار 3 أو أحدث. ولا تشمل الرخصة ملفات `source-text/`، فنصا القرآن الكريم وملف الجذور على شروطها المذكورة أعلاه.
 
 </div>

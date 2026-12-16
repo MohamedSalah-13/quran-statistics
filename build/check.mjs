@@ -1,0 +1,140 @@
+// Compares the numbers the page shows with independent counts by the Python scripts: node build/check.mjs
+// Needs Python 3 and Chrome, Chromium or Edge. Set BROWSER or PYTHON to a path if they are not found.
+// GitHub runs it on every push, see .github/workflows/check.yml
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import http from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
+const results = [];
+const compare = (what, got, expected) => {
+  const ok = String(got) === String(expected);
+  results.push(ok);
+  console.log(`${ok ? 'ok    ' : 'FAILED'} ${what}${ok ? '' : `: the page has ${got}, expected ${expected}`}`);
+};
+
+// 1. The sources are the files as published, and the page was built from them
+const SOURCES = {
+  'quran-simple.txt': 'f3268cfe7a400add8a8024fe23368d66f58cc8baa51773fe94e323625c66344b',
+  'quran-uthmani.txt': 'bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8',
+  'quranic-corpus-morphology-0.4.txt': '910b721a8f04f4334ac5d4c62b19e858f5d720c525bb975f2e750ea2c6bb532d',
+};
+for (const [name, sum] of Object.entries(SOURCES)) compare('source ' + name, createHash('sha256').update(readFileSync(join(root, 'source-text', name))).digest('hex'), sum);
+let built = 'up to date';
+try { execFileSync(process.execPath, [join(root, 'build/build.mjs'), '--check'], { stdio: 'pipe' }); } catch (e) { built = String(e.stderr).match(/Error: (.*)/)?.[1] || String(e); }
+compare('index.html', built, 'up to date');
+
+// 2. The same numbers, counted by Python from the sources alone
+const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'build', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
+const expected = new Map();
+for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
+for (const line of python('verify_top.py')) expected.set('most frequent, ' + line.split(':')[0], line.split(': ')[1]);
+const [, perSurah, places] = python('verify_roots.py')[0].match(/surah counts (\d+) \| places (\d+)/);
+expected.set('roots, count in each surah', perSurah).set('roots, shaded words in the Uthmani text', places);
+for (const line of python('verify_words.py', ...WORDS)) {
+  const m = /^(.+): exact whole (\S+) part (\S+) #(\d+)/.exec(line);
+  if (m) expected.set(`word ${m[1]}`, m.slice(2).join(' '));
+}
+
+// 3. What the page shows. This runs inside the page; T holds the page's own functions
+async function inside(T, WORDS) {
+  const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, number = t => +t.replace(/[^\d]/g, '');
+  const keys = [...document.querySelectorAll('.key')], places = [...document.querySelectorAll('[data-place]')];
+  const go = hash => new Promise(done => { const was = location.href; addEventListener('hashchange', () => done(), { once: true }); location.hash = hash; if (location.href === was) done(); });
+  const verses = () => { const t = $('line1').textContent, m = t.match(/في ([\d,]+) آي/); return m ? number(m[1]) : /آية واحدة/.test(t) ? 1 : /آيتين/.test(t) ? 2 : 0; };
+  const basmala = on => { if ($('bas').checked !== on) $('bas').click(); };
+  for (const kind of ['simple', 'uthmani']) for (const bas of [false, true]) {
+    $(kind).click(); basmala(bas); let h = 0;
+    for (let j = 0; j <= 30; j++) {
+      $('juz').value = j; $('juz').onchange();
+      for (const p of places) { p.click(); for (const x of [...keys.map(k => number(k.title)), verses()]) h = mix(h, x); }
+      places[0].click();
+    }
+    out[`letters, ${kind}${bas ? '+basmala' : ''}`] = h;
+  }
+  basmala(false); $('simple').click(); $('all').click();
+
+  for (const q of WORDS) {
+    const w = T.search(q), real = (found, s, i) => found[s][i].length * (i || s === 0 || s === 8 ? 1 : 0);
+    const sum = r => { let n = 0, v = 0; r.found.forEach((list, s) => list.forEach((x, i) => { const k = real(r.found, s, i); n += k; v += k > 0; })); return n + '/' + v; };
+    let h = 0; w.whole.found.forEach((list, s) => { h = mix(h, list.reduce((n, x, i) => n + real(w.whole.found, s, i), 0)); });
+    out['word ' + q] = [sum(w.whole), sum(w.part), h].join(' ');
+  }
+
+  const names = T.roots().names.slice(1).sort(), spaced = name => [...name].join(' ');
+  let h = 0, g = 0; $('uthmani').click();
+  for (const name of names) {
+    const r = T.search(spaced(name)).root, per = []; let v = 0;
+    T.surahs().forEach((s, k) => { let n = 0; s.parts.forEach((p, i) => {
+      const at = r.found[k][i]; if (!p.a || !at.length) return;
+      n += at.length; v++;
+      for (const [a, b] of T.wordSpots({ s, p, i, at }, r.level.src)) for (const x of [s.n, p.a, a, b]) g = mix(g, x);
+    }); per.push(n); });
+    for (const x of [...per, v]) h = mix(h, x);
+  }
+  out['roots, count in each surah'] = h; out['roots, shaded words in the Uthmani text'] = g;
+
+  const all = T.surahs(), st = T.st;
+  for (const [name, kind, tools] of [['roots', 'root', false], ['words', 'word', false], ['with-particles', 'word', true]]) for (const bas of [false, true]) {
+    $('bas').checked = bas; let h = 0;
+    const add = () => { for (const [w, n] of T.ranking(kind, tools, T.chosen()).slice(0, 50)) for (const x of [...[...w].map(c => c.charCodeAt(0)), n]) h = mix(h, x); };
+    add();
+    for (const s of all) { st.sel = new Set([s.n]); add(); } st.sel = new Set();
+    for (let j = 1; j <= 30; j++) { st.juz = j; add(); } st.juz = 0;
+    for (const p of ['مكية', 'مدنية']) { st.place = p; add(); } st.place = '';
+    out[`most frequent, ${name}${bas ? '+basmala' : ''}`] = h;
+  }
+
+  // Every button of the list must open a result with the number written on it
+  let wrong = '';
+  for (const [scope, id] of [['', 'topRoot'], ['', 'topWord'], ['surah=12', 'topRoot'], ['juz=30&basmala=1', 'topWord']]) {
+    await go('x=1'); await go(scope);
+    if ($(id).getAttribute('aria-pressed') !== 'true') $(id).click();
+    if ($('topAll').textContent !== 'عرض أقل') $('topAll').click();
+    const list = [...document.querySelectorAll('.rank')].map(b => b.dataset.name);
+    if (list.length !== 50) wrong ||= `${list.length} buttons in ${id} ${scope}`;
+    for (const name of list) {
+      const b = [...document.querySelectorAll('.rank')].find(b => b.dataset.name === name), n = number(b.querySelector('small').textContent); b.click();
+      const t = $('line1').textContent.split(': ').pop(), got = /^مرة واحدة/.test(t) ? 1 : /^مرتان/.test(t) ? 2 : number(t.split(' في ')[0]);
+      if (got !== n || document.querySelector('.rank[aria-pressed=true]')?.dataset.name !== name) wrong ||= `${name} ${n} opens ${$('line1').textContent}`;
+    }
+  }
+  out['buttons of the most frequent list'] = wrong || 'all open the number they show';
+  return out;
+}
+expected.set('buttons of the most frequent list', 'all open the number they show');
+
+const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
+if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
+const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,ranking,chosen,surahs:()=>surahs};' + end)
+  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r;try{r=await (${inside})(T,${JSON.stringify(WORDS)})}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
+const browser = [process.env.BROWSER, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
+if (!browser) throw new Error('no browser found, set BROWSER to its path');
+
+const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
+const shown = await new Promise((done, fail) => {
+  const server = http.createServer((q, r) => {
+    if (q.method !== 'POST') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(served); }
+    let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => { r.end(); stop(); done(JSON.parse(body)); });
+  }).listen(0, '127.0.0.1', () => {
+    child = spawn(browser, ['--headless=new', '--disable-gpu', '--no-first-run', '--window-size=1280,900', ...process.env.CI ? ['--no-sandbox'] : [], '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+    child.on('error', e => { stop(); fail(e); });
+  });
+  let child;
+  const limit = setTimeout(() => { stop(); fail(new Error('the page gave no answer in 8 minutes')); }, 480000);
+  const stop = () => { clearTimeout(limit); child?.kill(); server.close(); server.closeAllConnections(); };
+});
+// The browser may still hold its folder for a moment
+try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }
+
+if (shown.error) throw new Error(shown.error);
+for (const [what, value] of expected) compare(what, shown[what], value);
+const failed = results.filter(ok => !ok).length;
+console.log(failed ? `${failed} of ${results.length} checks failed` : `all ${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

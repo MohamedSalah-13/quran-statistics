@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!-- Copyright (C) 2026 MohamedSalah-13. The code of this page is free software under the GNU General Public License,
+     version 3 or later (https://www.gnu.org/licenses/gpl-3.0.html), and comes with no warranty.
+     Source: https://github.com/MohamedSalah-13/quran-statistics
+     The Quran texts and the roots keep their own terms, written above each of them below. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -53,6 +57,26 @@ button{cursor:pointer}
 .key[aria-pressed=true] span{background:var(--gold)}
 .key[aria-pressed=true] b{color:var(--gold)}
 
+/* الأكثر ورودًا: كل زر كلمة أو جذر، والخط تحته يمثل عدده من الأعلى */
+.tops{border-top:1px solid #ffffff26;margin-top:14px;padding-top:14px}
+.tops header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.tops h2{font-size:18px;line-height:1.5;margin:0}
+.tops .btn{background:none;border-color:#ffffff3d;color:var(--night-ink);min-height:36px;padding-block:4px}
+.tops .btn:hover{border-color:var(--gold)}
+.tops .btn[aria-pressed=true]{background:#ffffff1f;border-color:var(--gold);color:var(--gold)}
+.tops label{display:flex;gap:8px;align-items:center;color:var(--night-muted);cursor:pointer}
+.tops label input{width:16px;height:16px;accent-color:var(--gold)}
+.tops .as-text{color:var(--night-ink);margin-inline-start:auto;min-height:36px}
+.ranks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;list-style:none;margin:8px 0 0;padding:0}
+.rank{display:grid;justify-items:center;width:100%;padding:2px 4px 8px;border:0;border-radius:6px;background:none;color:var(--night-ink)}
+.rank b{font:400 24px/1.6 var(--mushaf);max-width:100%;overflow-wrap:anywhere}
+.rank small{font-size:14px;line-height:1.4;color:var(--night-muted)}
+.rank i{height:3px;min-width:2px;margin-top:5px;border-radius:2px;background:var(--gold-dim)}
+.rank:hover{background:#ffffff14}
+.rank:hover i,.rank[aria-pressed=true] i{background:var(--gold)}
+.rank[aria-pressed=true]{background:#ffffff1f}
+.rank[aria-pressed=true] b{color:var(--gold)}
+
 .cols{display:grid;grid-template-columns:264px minmax(0,1fr);gap:40px;padding-block:28px 48px}
 
 /* السور */
@@ -90,8 +114,8 @@ button{cursor:pointer}
 #link{margin:16px 0 0}
 .result p{margin:4px 0 0;color:var(--muted);max-width:60ch}
 
-.words{margin-top:16px}
-.words p{margin:10px 0 0;max-width:75ch}
+.words{display:grid;gap:10px;margin-top:16px}
+.words p{margin:0;max-width:75ch}
 .words p:empty{display:none}
 #note,#kin{color:var(--muted)}
 .as-text{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
@@ -155,6 +179,13 @@ a{color:inherit}
   .key{--h:24px;padding:4px 0 0}
   .key span{width:18px}
   .key b{font-size:24px}
+  .tops{margin-top:10px;padding-top:12px}
+  .tops h2{flex-basis:100%;font-size:17px}
+  .tops .btn,.tops .as-text{min-height:40px}
+  .tops label{order:1;flex-basis:100%;min-height:36px}
+  .ranks{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .rank{padding-inline:2px}
+  .rank b{font-size:20px}
   .cols{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:16px}
   .side{position:static;max-height:none;min-height:0}
   .side h2{display:none}
@@ -188,6 +219,13 @@ a{color:inherit}
     <form class="ask" id="ask" role="search"><input id="word" type="search" placeholder="كلمة أو عبارة، مثل: رحمة" aria-label="ابحث عن كلمة أو عبارة في القرآن الكريم" autocomplete="off" enterkeyhint="search"><button type="submit">ابحث</button></form>
   </div>
   <div class="keys" id="keys" role="group" aria-label="الحروف"></div>
+  <section class="tops" id="tops" aria-labelledby="topsTitle">
+    <header><h2 id="topsTitle"></h2>
+      <div class="seg"><button class="btn" id="topRoot" type="button">الجذور</button><button class="btn" id="topWord" type="button">الكلمات</button></div>
+      <label id="toolsBox"><input type="checkbox" id="tools">مع الأدوات والضمائر، مثل «من» و«هو»</label>
+      <button class="as-text" id="topAll" type="button"></button></header>
+    <ol class="ranks" id="ranks"></ol>
+  </section>
 </div></div>
 
 <div class="wrap cols">
@@ -216,7 +254,7 @@ a{color:inherit}
     <input class="find" id="link" type="text" dir="ltr" readonly hidden aria-label="رابط هذه النتيجة، انسخه من هنا">
 
     <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
-      <div class="seg" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button></div>
+      <div class="seg" id="ways" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button></div>
       <p id="note"></p>
       <p id="kin" hidden></p>
       <p id="forms"></p>
@@ -264,6 +302,12 @@ a{color:inherit}
     <li>ينطبق هذا على كل كلمة تبدأ بـ«ال» ودخلت عليها اللام، فكلمة «للآخرة» لا تُعد من «الآخرة». راعِ ذلك عند مقارنة كلمتين.</li>
     <li>إذا لم ترد الكلمة كما كتبتها، يتجاهل البحث الفرق بين أ إ آ ا، وبين ى ي، وبين ة ه، ويخبرك بذلك.</li>
   </ul>
+  <h2>قائمة الأكثر ورودًا</h2>
+  <ul>
+    <li>تتبع القائمة السور والأجزاء المختارة. والضغط على جذر أو كلمة يعرض آياتها.</li>
+    <li>تُعد كل كتابة وحدها، مثل «الله» و«والله» و«لله». لجمعها كلها انظر قائمة الجذور.</li>
+    <li>لا تظهر الأدوات والضمائر مثل «من» و«هو» إلا إذا فعّلت خيارها. وتمييزها من مصدر الجذور نفسه.</li>
+  </ul>
   <h2>كيف يعمل البحث بالجذر</h2>
   <ul>
     <li>اكتب الجذر نفسه مثل «رحم»، أو أي كلمة منه مثل «رحمة»، ثم اختر «الجذر» تحت النتيجة. وإذا كتبته مفرقًا «ر ح م» ظهر الجذر مباشرة.</li>
@@ -273,7 +317,8 @@ a{color:inherit}
     <li>رد الكلمة إلى جذرها اجتهاد لغوي، فقد تختلف بعض الأعداد عن المعاجم المطبوعة.</li>
   </ul>
   <p>نص القرآن الكريم من <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، بنسختيه الإملائية والعثمانية 1.1، منقول دون تغيير بترخيص <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0</a>.</p>
-  <p>جذور الكلمات من <a href="http://corpus.quran.com">Quranic Arabic Corpus</a>، الإصدار 0.4، حقوقه لـ Kais Dukes عام 2011، برخصة <a href="https://www.gnu.org/licenses/gpl.html">GNU GPL</a>. أُخذ منه جذر كل كلمة فقط.</p>
+  <p>جذور الكلمات من <a href="http://corpus.quran.com">Quranic Arabic Corpus</a>، الإصدار 0.4، حقوقه لـ Kais Dukes عام 2011، برخصة <a href="https://www.gnu.org/licenses/gpl.html">GNU GPL</a>. أُخذ منه جذر كل كلمة، وتمييز الأدوات والضمائر.</p>
+  <p>كود الصفحة منشور على <a href="https://github.com/MohamedSalah-13/quran-statistics">GitHub</a> برخصة <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL</a>، الإصدار 3 أو أحدث.</p>
 </div></footer>
 
 <script type="text/plain" id="text-simple">/*SIMPLE_TEXT*/</script>
@@ -393,15 +438,16 @@ const pick=w=>w[w.as];
 let table=null;
 function roots(){
   if(table)return table;
-  const names=[''],sizes=[0],of=[];let next=0;
+  const names=[''],sizes=[0],of=[];let next=0,tools=new Set();
   $('text-roots').textContent.split('\n').forEach(line=>{
+    if(line[0]==='*')tools=new Set(line.slice(2).split(' '));
     const m=/^([ء-ي]{3,4}) (.+)$/.exec(line);if(!m)return;
     const steps=m[2].split(' ');let at=-1;for(const d of steps)of[at+=parseInt(d,36)]=names.length;names.push(m[1]);sizes.push(steps.length);
   });
   const at=load('simple').map(s=>s.parts.map(p=>p.a?p.t.split(' ').map(()=>of[next++]||0):null));
   /* البسملة الافتتاحية كلماتها كلمات أول الفاتحة */
   for(const list of at)list[0]=list[0]||at[0][0];
-  return table={names,sizes,at};
+  return table={names,sizes,at,tools};
 }
 const hamza=t=>t.replace(/[إآؤئء]/g,'أ').replace(/ى/g,'ي');
 /* الحروف المتفرقة «ر ح م» تعني الجذر نفسه. وفي غيرها تُؤخذ جذور الكلمات المطابقة من الأكثر إلى الأقل، إلا إذا كان أكثرها بلا جذر،
@@ -602,13 +648,14 @@ function refresh(){
   const spelling=kind==='simple'?' بالرسم الإملائي':' بالرسم العثماني';
   if(total){
     $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
-    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)?'تظهر في ':(isRoot(w)?'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(isRoot(w)?'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
   }else{
     $('line1').textContent=who+': '+missing(main())+' في '+scopeText().replace(' كله','');
     const out=w?r.n:0;
     $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(isRoot(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
   }
   $('excel').disabled=!hits.length;
+  topList(list);
   wordBar(list);
   versus(list);
   items.forEach((it,i)=>{it.box.checked=st.sel.has(i+1)});
@@ -622,12 +669,56 @@ function refresh(){
   if($('result').getBoundingClientRect().top<0)$('result').scrollIntoView();
 }
 
+/* الأكثر ورودًا في النطاق المختار. الكلمة بكتابتها الكاملة، فعددها هنا هو عددها في «كلمة كاملة» */
+const tops={kind:matchMedia('(max-width:860px)').matches?'':'root',all:false},FEW=10,MANY=50;
+let forms=null;
+function spellings(){
+  if(forms)return forms;
+  const names=[],ids=new Map();
+  const at=load('simple').map(s=>s.parts.map(p=>bare(p.t).split(' ').map(f=>{if(!ids.has(f))ids.set(f,names.push(f)-1);return ids.get(f)})));
+  return forms={names,at};
+}
+function ranking(kind,tools,list){
+  const {names,at}=kind==='root'?roots():spellings(),sums=new Uint32Array(names.length),out=[];
+  for(const s of list)s.parts.forEach((p,i)=>{if(counted(p))for(const id of at[s.n-1][i])sums[id]++});
+  sums.forEach((n,id)=>{const name=names[id];if(n&&name&&(kind==='root'||tools||!roots().tools.has(name)))out.push([name,n])});
+  return out.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
+}
+function topList(list){
+  const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
+  $('tops').hidden=!list.length;
+  $('topsTitle').textContent='الأكثر ورودًا في '+scopeText();
+  $('topRoot').setAttribute('aria-pressed',root);$('topWord').setAttribute('aria-pressed',kind==='word');
+  $('toolsBox').hidden=kind!=='word';
+  const full=kind?ranking(kind,$('tools').checked,list):[],most=Math.min(MANY,full.length);
+  $('topAll').hidden=most<=FEW;$('topAll').textContent=all?'عرض أقل':'عرض '+(most<MANY?'الكل ('+most+')':'أول '+MANY);
+  $('ranks').replaceChildren(...full.slice(0,all?MANY:FEW).map(([name,n])=>{
+    const li=el('li'),b=el('button','rank'),bar=el('i');b.type='button';b.dataset.name=name;
+    b.setAttribute('aria-pressed',!!w&&(root?isRoot(w)&&w.root.name===name:w.as==='whole'&&bare(w.q)===name));
+    b.setAttribute('aria-label',(root?'الجذر ':'كلمة ')+name+'، '+times(n));
+    bar.style.width=n/full[0][1]*100+'%';b.append(el('b','',name),el('small','num',fmt(n)),bar);li.append(b);
+    b.onclick=()=>{
+      if(!root)st.how='whole';
+      $('word').value=root?[...name].join(' '):name;ask();
+      if($('result').getBoundingClientRect().top>innerHeight*.6)$('result').scrollIntoView();
+    };
+    return li;
+  }));
+  if(held)[...$('ranks').querySelectorAll('button')].find(b=>b.dataset.name===held)?.focus({preventScroll:true});
+}
+/* الضغط على النوع المفتوح يغلق القائمة */
+for(const [id,kind] of [['topRoot','root'],['topWord','word']])$(id).onclick=()=>{tops.kind=tops.kind===kind?'':kind;tops.all=false;topList(chosen())};
+$('tools').onchange=()=>topList(chosen());
+$('topAll').onclick=()=>{tops.all=!tops.all;topList(chosen())};
+
 /* خيارات البحث عن الكلمة والكلمات التي طابقته */
 function wordBar(list){
   const w=st.word;$('words').hidden=!w||!w.part.n&&!w.root;if($('words').hidden)return;
   const phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name};
-  for(const k of HOW){const b=$(k),x=w[k];b.hidden=!x||k!=='root'&&isSpaced(w.q)&&!!w.root;if(b.hidden)continue;
+  for(const k of HOW){const b=$(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+fmt(list.reduce((n,s)=>n+matches(s,x),0));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
+  /* «ر ح م» لا تُعد إلا جذرًا */
+  $('ways').hidden=isRoot(w)&&isSpaced(w.q);
   $('note').textContent=notes(w);
   const kin=isRoot(w)?w.root.kin:[];
   $('kin').hidden=!kin.length;

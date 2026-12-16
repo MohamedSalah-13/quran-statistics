@@ -17,20 +17,21 @@ def rows(kind):
         juz = max(i for i, s in enumerate(START, 1) if s <= (a, b))
         if b == 1 and a not in (1, 9): yield a, 0, juz, ' '.join(w[:4]); w = w[4:]
         yield a, b, juz, ' '.join(w)
-out = []
-for kind in ('simple', 'uthmani'):
-    data = []
-    for a, b, j, t in rows(kind):
-        if kind == 'uthmani': t = KEEP.sub('#', t).replace('ى', 'ي').replace('#', 'ى').replace('ٱ', 'ا').replace('ٔ', 'ء')
-        data.append((b, j, a in MEDINAN, [sum(t.count(x) for x in FORMS.get(c, c)) for c in ORDER], re.sub('[^ء-ي ]', '', t).split().count('الله')))
-    for bas in (False, True):
-        h = 0; show = []
-        for juz in range(31):
-            for place in (None, False, True):
-                d = [r for r in data if (r[0] or bas) and juz in (0, r[1]) and place in (None, r[2])]
-                tot = [sum(r[3][i] for r in d) for i in range(31)]
-                verses = sum(1 for r in d if r[0] and r[3][1]); word = sum(r[4] for r in d) if kind == 'simple' else 0
-                for x in tot + [verses]: h = (h * 31 + x) % 1000000007
-                if juz in (0, 1, 30): show.append('%d%s ب %d/%d%s' % (juz, {None: '', False: ' makki', True: ' madani'}[place], tot[1], verses, ' الله %d' % word if kind == 'simple' else ''))
-        out.append('%s%s: %d | %s' % (kind, '+basmala' if bas else '', h, ' | '.join(show)))
-sys.stdout.buffer.write('\n'.join(out).encode('utf-8'))
+if __name__ == '__main__':
+    out = []
+    for kind in ('simple', 'uthmani'):
+        data = []
+        for a, b, j, t in rows(kind):
+            if kind == 'uthmani': t = KEEP.sub('#', t).replace('ى', 'ي').replace('#', 'ى').replace('ٱ', 'ا').replace('ٔ', 'ء')
+            data.append((b, j, a in MEDINAN, [sum(t.count(x) for x in FORMS.get(c, c)) for c in ORDER], re.sub('[^ء-ي ]', '', t).split().count('الله')))
+        for bas in (False, True):
+            h = 0; show = []
+            for juz in range(31):
+                for place in (None, False, True):
+                    d = [r for r in data if (r[0] or bas) and juz in (0, r[1]) and place in (None, r[2])]
+                    tot = [sum(r[3][i] for r in d) for i in range(31)]
+                    verses = sum(1 for r in d if r[0] and r[3][1]); word = sum(r[4] for r in d) if kind == 'simple' else 0
+                    for x in tot + [verses]: h = (h * 31 + x) % 1000000007
+                    if juz in (0, 1, 30): show.append('%d%s ب %d/%d%s' % (juz, {None: '', False: ' makki', True: ' madani'}[place], tot[1], verses, ' الله %d' % word if kind == 'simple' else ''))
+            out.append('%s%s: %d | %s' % (kind, '+basmala' if bas else '', h, ' | '.join(show)))
+    sys.stdout.buffer.write('\n'.join(out).encode('utf-8'))
