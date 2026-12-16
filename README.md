@@ -17,6 +17,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Chart:** distribution over the 114 surahs, as a count or as a share of the surah.
 - **Excel file:** download every verse of the result, with the count for each surah.
 - **Links:** the address keeps the letter or word, the filters and the spelling, so a copied link opens the same result.
+- **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 
 ## Project layout
