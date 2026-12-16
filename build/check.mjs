@@ -46,15 +46,16 @@ for (const line of python('verify_words.py', ...WORDS)) {
   if (m) expected.set(`word ${m[1]}`, m.slice(2).join(' '));
 }
 
-// 3. What the page shows. This runs inside the page; T holds the page's own functions
-async function inside(T, WORDS) {
+// 3. What the page shows. This runs inside the page; T holds the page's own functions.
+// step() tells the check what the page is doing, so a page that stops answering says where it stopped
+async function inside(T, WORDS, step) {
   const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, number = t => +t.replace(/[^\d]/g, '');
   const keys = [...document.querySelectorAll('.key')], places = [...document.querySelectorAll('[data-place]')];
   const go = hash => new Promise(done => { const was = location.href; addEventListener('hashchange', () => done(), { once: true }); location.hash = hash; if (location.href === was) done(); });
   const verses = () => { const t = $('line1').textContent, m = t.match(/في ([\d,]+) آي/); return m ? number(m[1]) : /آية واحدة/.test(t) ? 1 : /آيتين/.test(t) ? 2 : 0; };
   const basmala = on => { if ($('bas').checked !== on) $('bas').click(); };
   for (const kind of ['simple', 'uthmani']) for (const bas of [false, true]) {
-    $(kind).click(); basmala(bas); let h = 0;
+    step(`letters, ${kind}${bas ? '+basmala' : ''}`); $(kind).click(); basmala(bas); let h = 0;
     for (let j = 0; j <= 30; j++) {
       $('juz').value = j; $('juz').onchange();
       for (const p of places) { p.click(); for (const x of [...keys.map(k => number(k.title)), verses()]) h = mix(h, x); }
@@ -65,12 +66,14 @@ async function inside(T, WORDS) {
   basmala(false); $('simple').click(); $('all').click();
 
   for (const q of WORDS) {
+    step('word ' + q);
     const w = T.search(q), real = (found, s, i) => found[s][i].length * (i || s === 0 || s === 8 ? 1 : 0);
     const sum = r => { let n = 0, v = 0; r.found.forEach((list, s) => list.forEach((x, i) => { const k = real(r.found, s, i); n += k; v += k > 0; })); return n + '/' + v; };
     let h = 0; w.whole.found.forEach((list, s) => { h = mix(h, list.reduce((n, x, i) => n + real(w.whole.found, s, i), 0)); });
     out['word ' + q] = [sum(w.whole), sum(w.part), h].join(' ');
   }
 
+  step('roots');
   const names = T.roots().names.slice(1).sort(), spaced = name => [...name].join(' ');
   let h = 0, g = 0; $('uthmani').click();
   for (const name of names) {
@@ -85,7 +88,7 @@ async function inside(T, WORDS) {
   out['roots, count in each surah'] = h; out['roots, shaded words in the Uthmani text'] = g;
 
   for (const kind of ['simple', 'uthmani']) {
-    $(kind).click(); let h = 0;
+    step('root of every pressed word, ' + kind); $(kind).click(); let h = 0;
     const names = T.roots().names, forms = T.spellings().names;
     T.surahs().forEach(s => s.parts.forEach((p, i) => p.t.split(' ').forEach((_, w) => {
       for (const { root, form } of T.meaning({ s, i }, w)) for (const c of names[root] + ' ' + forms[form]) h = mix(h, c.charCodeAt(0));
@@ -97,7 +100,7 @@ async function inside(T, WORDS) {
 
   const all = T.surahs(), st = T.st;
   for (const [name, kind, tools] of [['roots', 'root', false], ['words', 'word', false], ['with-particles', 'word', true]]) for (const bas of [false, true]) {
-    $('bas').checked = bas; let h = 0;
+    step(`most frequent, ${name}${bas ? '+basmala' : ''}`); $('bas').checked = bas; let h = 0;
     const add = () => { for (const [w, n] of T.ranking(kind, tools, T.chosen()).slice(0, 50)) for (const x of [...[...w].map(c => c.charCodeAt(0)), n]) h = mix(h, x); };
     add();
     for (const s of all) { st.sel = new Set([s.n]); add(); } st.sel = new Set();
@@ -109,6 +112,7 @@ async function inside(T, WORDS) {
   // Every button of the list must open a result with the number written on it
   let wrong = '';
   for (const [scope, id] of [['', 'topRoot'], ['', 'topWord'], ['surah=12', 'topRoot'], ['juz=30&basmala=1', 'topWord']]) {
+    step(`buttons of the most frequent list, ${id} ${scope || 'whole Quran'}`);
     await go('x=1'); await go(scope);
     if ($(id).getAttribute('aria-pressed') !== 'true') $(id).click();
     if ($('topAll').textContent !== 'عرض أقل') $('topAll').click();
@@ -134,6 +138,7 @@ async function inside(T, WORDS) {
   };
   const title = () => document.querySelector('.peek h4')?.textContent;
   for (const scope of ['surah=2&text=uthmani', 'surah=2', 'word=الله&surah=2-4', 'letter=ت&juz=30&basmala=1']) {
+    step('pressing words, ' + scope);
     await go('x=2'); await go(scope);
     for (const p of document.querySelectorAll('.aya p')) p.firstChild.data.split(' ').forEach((_, w) => {
       const word = press(p, w); pressed++;
@@ -147,6 +152,7 @@ async function inside(T, WORDS) {
       press(p, k % p.firstChild.data.split(' ').length);
       const ways = [...document.querySelectorAll('.peek .way')].filter(x => x.querySelector('.btn')), way = ways[k % ways.length];
       const n = shownTimes(way.querySelector('small').textContent), name = way.querySelector('b').textContent;
+      step(`pressing words, ${scope}: open ${name} and go back`);
       way.querySelector('.btn').click();
       const got = shownTimes($('line1').textContent.split(': ').pop());
       if (got !== n || !$('line1').textContent.startsWith(name)) missed ||= `${name} ${n} in ${scope} opens ${$('line1').textContent}`;
@@ -159,6 +165,7 @@ async function inside(T, WORDS) {
   const face = [...document.fonts].map(f => f.family + ' ' + f.status).join(), mark = /\p{M}/u;
   if (!/^"?Scheherazade New"? loaded$/.test(face)) loose = 'font: ' + face;
   for (const c of 'جحخمعهقلر') for (const kind of ['simple', 'uthmani']) {
+    step(`shading of the letter ${c}, ${kind}`);
     await go('x=3'); await go(`letter=${c}&surah=2&text=${kind}`);
     for (const p of document.querySelectorAll('.aya p')) {
       const t = p.firstChild.data, em = parseFloat(getComputedStyle(p).fontSize), boxes = [...p.querySelectorAll('.wash')].map(e => e.getBoundingClientRect()), r = document.createRange(); let n = 0;
@@ -191,6 +198,7 @@ async function inside(T, WORDS) {
   const group = row => { const g = [row]; for (let e = row; !e.matches('.edge');) g.unshift(e = e.previousElementSibling); for (let e = row; !e.matches('.edge');) g.push(e = e.nextElementSibling); return g; };
   const toggle = row => row.querySelector('button').click();
   for (const scope of ['word=رحمة&text=uthmani', 'letter=ض&surah=2', 'letter=ق&juz=30&basmala=1&text=uthmani', 'surah=108-114']) {
+    step('verses around a verse, ' + scope);
     await go('x=4'); await go(scope);
     const text = source(/uthmani/.test(scope) ? 'uthmani' : 'simple'), rows = [...document.querySelectorAll('.aya')], count = $('line1').textContent;
     let name = '';
@@ -226,6 +234,7 @@ async function inside(T, WORDS) {
     const all = [...document.querySelectorAll('.aya')], last = all[all.length - 2], address = location.hash; toggle(all[1]); toggle(last);
     const near = group(last).find(e => e.matches('.near')), was = [...document.querySelectorAll('.aya')].map(read).join('\n');
     scrollTo(0, near.getBoundingClientRect().top + scrollY - 300); const y = scrollY;
+    step(`verses around a verse, ${scope}: follow a word near ${read(last)} and go back`);
     press(near.querySelector('p'), 0); document.querySelector('.peek .btn').click();
     await new Promise(done => { addEventListener('hashchange', () => setTimeout(done, 150), { once: true }); history.back(); });
     if (location.hash !== address || [...document.querySelectorAll('.aya')].map(read).join('\n') !== was || Math.abs(scrollY - y) > 2) astray ||= `back to the verses around ${read(last)} in ${scope}: ${scrollY} instead of ${y}`;
@@ -248,20 +257,37 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
 const served = page.replace(end, () => '\nwindow.T={st,search,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
-  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r;try{r=await (${inside})(T,${JSON.stringify(WORDS)})}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
+  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{r=await (${inside})(T,${JSON.stringify(WORDS)},step)}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
+// The steps the page reported, in order, with the time each one started
+const steps = [], started = Date.now();
+const seconds = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
+const whereItStopped = () => {
+  if (!steps.length) return 'It never started its checks: the page did not load, or its code failed before the first step.';
+  const [last] = steps.slice(-1), before = steps.slice(-6, -1);
+  return [`It stopped at: ${last.what}, ${seconds(Date.now() - last.at)} after that step began.`,
+    ...before.length ? ['The steps before it, with the time each took:', ...before.map((s, i) => `  ${s.what}: ${seconds((before[i + 1] || last).at - s.at)}`)] : []].join('\n');
+};
+const MINUTES = 8;
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
 const shown = await new Promise((done, fail) => {
   const server = http.createServer((q, r) => {
     if (q.method !== 'POST') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(served); }
-    let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => { r.end(); stop(); done(JSON.parse(body)); });
+    let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => {
+      r.end();
+      if (q.url !== '/step') { stop(); return done(JSON.parse(body)); }
+      // The reports may arrive out of order, so they are kept in the order the page sent them
+      const [n, what] = JSON.parse(body); steps.push({ n, what, at: Date.now() }); steps.sort((a, b) => a.n - b.n);
+    });
   }).listen(0, '127.0.0.1', () => {
     child = spawn(browser, [...flags, '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
     child.on('error', e => { stop(); fail(e); });
+    // A browser that closes by itself will never answer, so there is no need to wait for the limit
+    child.on('exit', (code, signal) => { if (!over) { stop(); fail(new Error(`the browser closed by itself (${signal || 'code ' + code}) after ${seconds(Date.now() - started)}.\n${whereItStopped()}`)); } });
   });
-  let child;
-  const limit = setTimeout(() => { stop(); fail(new Error('the page gave no answer in 8 minutes')); }, 480000);
-  const stop = () => { clearTimeout(limit); child?.kill(); server.close(); server.closeAllConnections(); };
+  let child, over = false;
+  const limit = setTimeout(() => { stop(); fail(new Error(`the page gave no answer in ${MINUTES} minutes.\n${whereItStopped()}`)); }, MINUTES * 60000);
+  const stop = () => { over = true; clearTimeout(limit); child?.kill(); server.close(); server.closeAllConnections(); };
 });
 // The browser may still hold its folder for a moment
 try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }
