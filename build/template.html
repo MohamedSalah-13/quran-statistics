@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حروف القرآن الكريم وكلماته</title>
 <meta name="description" content="اختر حرفًا أو ابحث عن كلمة لترى كل آية وردت فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<!-- لا تضف canonical ولا og:url: بعض التطبيقات تشارك ذلك العنوان بدل الرابط الحالي، فيضيع ما اختاره المستخدم -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="حروف القرآن الكريم وكلماته">
+<meta property="og:description" content="اختر حرفًا أو ابحث عن كلمة لترى كل آية وردت فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<meta name="twitter:card" content="summary">
 <style>
 :root{
   --page:#f3f5fa; --surface:#fff; --ink:#1b2140; --muted:#565e7c; --line:#d6dcea;
@@ -77,7 +83,9 @@ button{cursor:pointer}
 .result{display:flex;gap:22px;align-items:center;scroll-margin-top:16px}
 .initial{font:400 84px/1.35 var(--mushaf);color:var(--mark-ink);background:var(--mark);min-width:112px;padding-inline:16px;text-align:center;border-radius:6px}
 .result h2{font-size:28px;line-height:1.4;margin:0}
-.result .seg{margin-inline-start:auto;flex:none}
+.acts{margin-inline-start:auto;flex:none;display:grid;gap:8px;justify-items:end}
+#copy{min-width:112px}
+#link{margin:16px 0 0}
 .result p{margin:4px 0 0;color:var(--muted);max-width:60ch}
 
 .words{margin-top:16px}
@@ -145,8 +153,10 @@ a{color:inherit}
   .list label{padding-block:10px}
   .rules label{padding-block:8px}
   .result{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px}
-  .result .seg{grid-column:1/-1;margin:0}
-  .result .seg .btn{flex:1}
+  .acts{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap}
+  .acts .seg{flex:1 1 200px}
+  .acts .seg .btn{flex:1;padding-inline:8px}
+  #copy{min-width:104px;padding-inline:8px}
   .initial{font-size:56px;min-width:76px;padding-inline:8px}
   .result h2{font-size:21px}
   .plot svg{height:170px}
@@ -187,8 +197,10 @@ a{color:inherit}
     <section class="result" id="result">
       <div class="initial" id="initial" aria-hidden="true"></div>
       <div aria-live="polite"><h2 id="line1"></h2><p id="line2"></p></div>
-      <div class="seg" role="group" aria-label="رسم النص"><button class="btn" id="simple" type="button">الرسم الإملائي</button><button class="btn" id="uthmani" type="button">الرسم العثماني</button></div>
+      <div class="acts"><div class="seg" role="group" aria-label="رسم النص"><button class="btn" id="simple" type="button">الرسم الإملائي</button><button class="btn" id="uthmani" type="button">الرسم العثماني</button></div>
+        <button class="btn" id="copy" type="button" title="رابط يفتح هذه النتيجة كما تراها الآن"><span id="copyText" aria-live="polite">نسخ الرابط</span></button></div>
     </section>
+    <input class="find" id="link" type="text" dir="ltr" readonly hidden aria-label="رابط هذه النتيجة، انسخه من هنا">
 
     <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
       <div class="seg" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button></div>
@@ -407,6 +419,55 @@ $('byCount').onclick=()=>{st.rate=false;numbers()};
 $('byRate').onclick=()=>{st.rate=true;numbers()};
 $('more').onclick=()=>{const from=st.shown;st.shown+=PAGE;ayat(from)};
 
+/* رابط النتيجة: يُكتب فيه ما يختلف عن الوضع الافتراضي فقط، وبعد علامة # فلا يصل ما يبحث عنه المستخدم إلى الخادم */
+const SITE='https://mohamedsalah-13.github.io/quran-statistics/';
+const PLACE=new Map([['makki','مكية'],['madani','مدنية']]);
+function address(){
+  const q=new URLSearchParams(),put=(k,v)=>{if(v)q.set(k,v)},runs=[];
+  for(const n of [...st.sel].sort((a,b)=>a-b)){const r=runs[runs.length-1];if(r&&r[1]===n-1)r[1]=n;else runs.push([n,n])}
+  if(st.word){put('word',st.word.q);put('match',st.part&&'part')}
+  else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
+  put('surah',runs.map(([a,b])=>a===b?a:a+'-'+b).join('.'));
+  put('juz',st.juz);
+  put('place',[...PLACE.keys()].find(k=>PLACE.get(k)===st.place));
+  put('text',kind==='uthmani'&&kind);
+  put('hamza',!$('ham').checked&&'apart');
+  put('basmala',$('bas').checked&&'1');
+  put('show',st.rate&&'share');
+  return q.toString();
+}
+/* يضبط الصفحة على ما في الرابط، ويتجاهل أي قيمة غير صحيحة فيه */
+function follow(){
+  const q=new URLSearchParams(location.hash.slice(1)),get=k=>q.get(k)||'';
+  clearTimeout(wait);
+  kind=get('text')==='uthmani'?'uthmani':'simple';surahs=load(kind);
+  $('ham').checked=get('hamza')!=='apart';$('bas').checked=get('basmala')==='1';
+  st.letter=LETTERS.find(l=>l.c===get('letter'))||LETTERS[1];
+  st.juz=/^([1-9]|[12]\d|30)$/.test(get('juz'))?+get('juz'):0;
+  st.place=PLACE.get(get('place'))||'';
+  st.sel=new Set();
+  for(const run of get('surah').split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
+    for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1]))st.sel.add(n)}
+  st.part=get('match')==='part';st.rate=get('show')==='share';
+  $('word').value=clean(get('word'));st.word=search($('word').value);
+  refresh();
+}
+function keep(){
+  $('link').hidden=true;
+  const a=address();if(a===location.hash.slice(1))return;
+  /* سفاري يرفض التغيير إذا تكرر كثيرًا في ثوانٍ، ولا يضر ذلك لأن زر النسخ لا يعتمد على شريط العنوان */
+  try{history.replaceState(null,'',a?'#'+a:location.pathname+location.search)}catch{}
+}
+addEventListener('hashchange',follow);
+let said=0;
+$('copy').onclick=async()=>{
+  const a=address(),url=(location.protocol==='file:'?SITE:location.origin+location.pathname)+(a?'#'+a:'');
+  try{
+    await navigator.clipboard.writeText(url);
+    $('copyText').textContent='تم النسخ';clearTimeout(said);said=setTimeout(()=>{$('copyText').textContent='نسخ الرابط'},2000);
+  }catch{const l=$('link');l.value=url;l.hidden=false;l.focus();l.select()}
+};
+
 const filtered=()=>st.sel.size||st.juz||st.place;
 function scopeText(){
   const juz=st.juz?'الجزء '+st.juz:'';
@@ -447,7 +508,7 @@ function refresh(){
   $('all').setAttribute('aria-pressed',!filtered());
   $('juz').value=st.juz;
   places.forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===st.place));
-  $('openText').textContent='النطاق: '+(filtered()?scopeText():'القرآن كله');
+  $('openText').textContent='النطاق: '+(filtered()?scopeText().replace('سورتين مختارتين','سورتان مختارتان'):'القرآن كله');
   sift();
   numbers();
   st.shown=PAGE;ayat(0);
@@ -478,7 +539,7 @@ function numbers(){
   $('byRate').textContent=st.word?'النسبة من كلمات السورة':'النسبة من حروف السورة';
   $('distTitle').textContent='توزيع '+(st.word?'«'+st.word.q+'»':nameOf(st.letter))+' على السور';
   $('dist').hidden=!vals.some(v=>v.n);$('tip').hidden=true;
-  chart();
+  chart();keep();
 }
 let geo={};
 function chart(){
@@ -576,7 +637,7 @@ function ayat(from){
   const left=hits.length-st.shown;
   $('more').hidden=left<=0;$('more').textContent='عرض المزيد (بقي '+fmt(Math.max(left,0))+')';
 }
-refresh();
+follow();
 })();
 </script>
 </body>

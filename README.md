@@ -15,6 +15,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Filters:** by surah, by juz, and by Meccan or Medinan surahs. Filters combine.
 - **Two spellings:** the simple (imlaei) text and the Uthmani text. A word typed in everyday spelling is found in both.
 - **Chart:** distribution over the 114 surahs, as a count or as a share of the surah.
+- **Links:** the address keeps the letter or word, the filters and the spelling, so a copied link opens the same result.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 
 ## Project layout
