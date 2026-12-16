@@ -39,11 +39,13 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Phone app:** install the page on a phone or a computer, with its own icon. After it is opened once it works without a connection, and with one it shows the latest version.
 - **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
+- **Notes and ideas:** the address at the foot of the page, quran@hamzasoftware.com, opens your own mail program with a subject and the link of the result on screen, which you can remove before sending. A button copies the address. The page itself sends nothing.
 
 ## What's New
 
 **New**
 
+- An address for notes and ideas at the foot of the page. It opens your mail program with the link of the result you are looking at.
 - Install the page as an app that works without a connection, and a preview picture when its link is sent.
 - Context around a verse: open the verses before and after any verse of the result, and widen it five verses at a time.
 - Press any word in a verse to see its root and its counts, then open all of its verses.
@@ -55,6 +57,11 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - The page moved to its own address: <https://quran.hamzasoftware.com/>.
 - The verses are shown in a Quran font that is part of the page, so they look the same everywhere, even offline.
 - Every push is checked: the numbers the page shows are compared with independent counts, and a version that fails is not published.
+- When the check stops because the page gives no answer, it now says at which step, and it fails at once if the browser closes by itself.
+
+**Fixed**
+
+- The «السياق» (context) button no longer runs into a short count such as «مرتان».
 
 ## Screenshots
 
@@ -63,12 +70,14 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | <img src="docs/screenshots/ar/02-root.png" alt="A root search with its words and chart" width="400"><br>Root search and its chart | <img src="docs/screenshots/ar/03-compare.png" alt="Two words compared on one chart" width="400"><br>Two words on one chart |
 | <img src="docs/screenshots/ar/04-verses.png" alt="Verses with the match shaded, Uthmani text" width="400"><br>Shaded verses, Uthmani text | <img src="docs/screenshots/ar/05-press-word.png" alt="The window shown when a word is pressed" width="400"><br>Pressing a word shows its root |
 | <img src="docs/screenshots/ar/06-context.png" alt="The verses before and after a verse" width="400"><br>Context around a verse | <img src="docs/screenshots/ar/07-top-words.png" alt="The most frequent words of a surah" width="400"><br>Most frequent words of a surah |
+| <img src="docs/screenshots/ar/08-install-notes.png" alt="The foot of the page: installing it as an app, and the address for notes" width="400"><br>Installing the app, and the address for notes | |
 
 ## Tech Stack
 
-- **Page:** one HTML file with plain JavaScript and CSS, no libraries and no network requests. The texts, the roots and the font are inside it.
+- **Page:** one HTML file with plain JavaScript and CSS, no libraries. The texts, the roots and the font are inside it, so it needs nothing else to work.
+- **Installed app:** a web app manifest and a small service worker, `sw.js`, that keeps the last copy of the page so it opens without a connection. With a connection the page always comes from the site.
 - **Build:** Node.js, no packages.
-- **Checks:** Python 3 scripts that count straight from the texts, and a Node.js script that compares them with the page in headless Chrome or Edge.
+- **Checks:** Python 3 scripts that count straight from the texts, and Node.js scripts that compare them with the page in headless Chrome or Edge and open the installed page with the site down, changed, silent and failing.
 - **CI and hosting:** GitHub Actions runs the checks on every push, and publishes the page on GitHub Pages only after they pass.
 
 ## Project layout
@@ -84,6 +93,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
 | `build/check.mjs` | Compares the page with the independent counts |
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
+| `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
 | `source-font/` | The font of the verses and its licence, unchanged |
@@ -106,6 +116,8 @@ node build/check.mjs
 ```
 
 GitHub runs it on every push, and a push to `main` is published only if it passes, a few minutes later. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
+
+If the page in the browser stops answering, the check names the step it stopped at, how long it had been there and the steps before it. If the browser closes by itself, the check fails at once instead of waiting.
 
 The Python scripts behind it count straight from the texts, without using the page's code:
 
