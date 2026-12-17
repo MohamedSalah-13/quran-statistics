@@ -52,14 +52,14 @@ function excel(){
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
   const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما وسمه مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':x.as==='part'?'جزء من كلمة':'كلمة كاملة',MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
-    ...sides.flatMap(([x,,of],i)=>x.tense?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
+    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
+    ...sides.flatMap(([x,,of],i)=>shapesNow(x,i?'2':'')?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد','تُعد الآية مرة واحدة إذا وردت فيها الكلمتان في موضعين مختلفين، بأي ترتيب']]:[],
     ['البسملة في أوائل السور',$('bas').checked?d?'معروضة إذا وردت فيها الكلمتان، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى'],
     ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
-    ...w&&[w,y,d&&d.two[1]].some(x=>x&&isRoot(x))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
+    ...w&&[w,y,d&&d.two[1]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
   return workbook([
     ['الآيات',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['الآية',10,PLAIN],...w?sides.flatMap(([,,of])=>[['عدد المرات'+of,of?18:13,PLAIN],['الكلمات المطابقة'+of,24,AYA]]):[['عدد المرات',13,PLAIN]],['نص الآية',100,AYA]],rows,true)],
     ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?'عدد الآيات التي فيها الكلمتان':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!isRoot(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],

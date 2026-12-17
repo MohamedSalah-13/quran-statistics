@@ -80,12 +80,13 @@ function search(text,how=st.how,mode='auto',tense=st.tense){
   return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part)},how,tense);
 }
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
-// صيغة الفعل للجذر وحده، وتُترك إذا لم يرد منه فعل بها.
+// يُترك النوع إذا لم ترد به الكلمة، أو كانت كل مواضعها من نوع واحد فلا يُعرض اختيار.
 function suit(w,how=st.how,tense=st.tense){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
   else w.as=[how,'whole','part','root'].find(k=>w[k]&&w[k].n)||'whole';
-  w.tense=w.as==='root'&&tense&&verbsOf(w.root,tense).n?tense:'';
+  const r=w[w.as];
+  w.tense=tense&&r.n&&(isRoot(w)||sortable(w))&&only(r,tense).n?tense:'';
   return w;
 }
-const pick=w=>w.as==='root'&&w.tense?verbsOf(w.root,w.tense):w[w.as];
+const pick=w=>w.tense?only(w[w.as],w.tense):w[w.as];

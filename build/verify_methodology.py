@@ -5,7 +5,7 @@ import os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_filters as filters, verify_roots, verify_verbs
+import verify_classes, verify_filters as filters, verify_roots, verify_verbs
 sys.stdout.reconfigure(encoding='utf-8')
 
 def figures():
@@ -34,6 +34,14 @@ def figures():
     pair = lambda rows: [len(rows), verses([r['at'] for r in rows])]
     commanded = [w for w in corpus.values() if any('IMPF' in x[2] for x in w) and any('l:IMPV+' in x[2] for x in w)]
 
+    classed = verify_classes.load()
+    classes = verify_classes.totals(classed)
+    parts = [(tag, lemma, name, verify_classes.plain(word)) for held in classed.values() for word, stems_ in held for tag, lemma, name, _ in stems_]
+    of = lambda lemmas, *tags: [sum(lemma in lemmas.split() and tag == t for tag, lemma, _, _ in parts) for t in tags]
+    split = lambda tag: [sum(t == tag and name == x for t, _, name, _ in parts) for x in ('حرف', 'اسم')]
+    # In three places the corpus writes the conditional إن in another way
+    IF = '<in <iyn <im~aA <il~am'
+
     return {
         'السور': [len({s for s, _ in simple})],
         'الآيات': [len(simple)],
@@ -61,6 +69,25 @@ def figures():
         'من ماضي «علم»: عَلِمَ ثم عَلَّمَ': [sum(r['lemma'] == x for r in knows['PERF']) for x in ('Ealima', 'Eal~ama')],
         'مضارع «علم» ثم آياته': pair(knows['IMPF']),
         'أمر «علم» ثم آياته': pair(knows['IMPV']),
+        'اسم فقط': [classes['اسم']],
+        'فعل فقط': [classes['فعل']],
+        'حرف فقط': [classes['حرف']],
+        'اسم وحرف معًا': [classes['اسم + حرف']],
+        'اسم وفعل معًا': [classes['اسم + فعل']],
+        'حروف مقطعة': [classes['حروف مقطعة']],
+        'مجموع الأقسام': [sum(classes.values())],
+        '«مَنْ» الموصولة ثم الشرطية ثم الاستفهامية': of('man', 'REL', 'COND', 'INTG'),
+        '«مَا» الموصولة ثم الاستفهامية ثم الشرطية': of('maA', 'REL', 'INTG', 'COND'),
+        '«مَا» النافية ثم الكافة ثم المصدرية ثم الزائدة في الإعراب': of('maA', 'NEG', 'PREV', 'SUB', 'SUP'),
+        '«إِنْ» الشرطية ثم النافية ثم المخففة': of(IF, 'COND') + of('<in', 'NEG', 'CERT'),
+        'أدوات الشرط: الحروف ثم الأسماء': split('COND'),
+        'أدوات الاستفهام: الحروف ثم الأسماء': split('INTG'),
+        '«إِذَا» الفجائية': of('<i*aA <i*aA2', 'SUR'),
+        '«إِذًا»': [sum(lemma == '<i*FA' for _, lemma, _, _ in parts)],
+        '«لَمَّا» بمعنى حين': of('lam~aA', 'T'),
+        '«مَا» المصدرية': of('maA', 'SUB'),
+        '«رُبَّ» في «رُبَمَا»': [sum(word == 'ربما' and tag == 'N' for tag, _, _, word in parts)],
+        'اسم الفعل، مثل «هَاؤُمُ» و«هَيْهَاتَ» و«أُفٍّ»': [sum(word in ('هاؤم', 'هيهات', 'أف') for _, _, _, word in parts)],
         '«الله» دون البسملات ثم معها': [words.count('الله'), words.count('الله') + sum(strip(t).split().count('الله') for t in openings)],
         '«رحمة» بالدقيقة ثم بالمرنة': [words.count('رحمة'), sum(flexible(w) == 'رحمه' for w in words)],
         '«رحمة» ثم كل كلمات الجذر «رحم»': [words.count('رحمة'), len(roots['رحم'])],

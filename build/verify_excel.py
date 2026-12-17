@@ -6,19 +6,28 @@ from urllib.parse import parse_qs, urlsplit
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_pairs, verify_roots, verify_verbs
+import verify_classes, verify_pairs, verify_roots
 UTHMANI, ROOTS = verify_roots.load()
-VERB_ROWS = verify_verbs.load()
-VERBS = {'الفعل من ': 'all', 'الفعل الماضي من ': 'past', 'الفعل المضارع من ': 'present', 'فعل الأمر من ': 'command'}
+CLASSES, JOINED = verify_classes.load(), verify_pairs.uthmani_words()
+SORTS = {'الاسم من ': 'noun', 'الحرف من ': 'particle', 'الفعل من ': 'all', 'الفعل الماضي من ': 'past', 'الفعل المضارع من ': 'present', 'فعل الأمر من ': 'command'}
 def root_term(name):
-    """root, all, past, present or command, for a name such as: الفعل الماضي من الجذر «علم»"""
+    """root, or a sort of verify_classes.py, for a name such as: الفعل الماضي من الجذر «علم»"""
     m = re.match('(.*?)الجذر «', name)
-    return m and (VERBS.get(m[1]) if m[1] else 'root')
+    return m and (SORTS.get(m[1]) if m[1] else 'root')
+# A sort after the word itself, such as: «ما» حرفًا
+AFTER = {'اسمًا': 'noun', 'فعلًا ماضيًا': 'past', 'فعلًا مضارعًا': 'present', 'فعل أمر': 'command', 'فعلًا': 'all', 'حرفًا': 'particle'}
+def word_sort(name):
+    m = re.match('(?:كلمة )?«[^»]+» (%s)' % '|'.join(AFTER), name)
+    return m and AFTER[m[1]]
+def sorted_word(name):
+    """For every verse, how many words of this spelling are of the sort."""
+    found = verify_classes.find(re.search('«(.+?)»', name)[1], CLASSES, JOINED)
+    return {p: n for p, x in found.items() if (n := sum(verify_classes.is_a(held, word_sort(name)) for held in x))}
 def root_places(name):
-    """Every (surah, verse, word of the Uthmani verse) of a root, or of its verbs."""
+    """Every (surah, verse, word of the Uthmani verse) of a root, or of its words of one sort."""
     root, term = re.search('«(.+?)»', name)[1], root_term(name)
     if term == 'root': return ROOTS[root]
-    return {(*r['at'][:2], r['uthmani'][0] + 1) for r in VERB_ROWS if r['root'] == root and r['tense'] in verify_pairs.VERBS[term]}
+    return {(s, a, w) for s, a, w in ROOTS[root] if any(verify_classes.is_a(CLASSES[s, a][k][1], term) for k in JOINED[s, a][w - 1])}
 sys.stdout.reconfigure(encoding='utf-8')
 MEDINAN = {2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 76, 98, 99, 110} | set(range(57, 67))
 def read(kind):
@@ -41,6 +50,7 @@ def recount(surah, name, facts):
         c = LETTER[name]; forms = {'ا': 'اأإآ', 'و': 'وؤ'}.get(c, c) if facts['الهمزة'].startswith('مضمومة') else c
         return sum(t.count(x) for t in texts for x in forms)
     if root_term(name): return sum(x[0] == surah for x in root_places(name))
+    if word_sort(name): return sum(n for (s, _), n in sorted_word(name).items() if s == surah)
     q, n = name.strip('«»').split(), 0
     for t in texts:
         w = [re.sub('[^ء-غف-ي]', '', x) for x in t.split()]
@@ -53,7 +63,7 @@ def pair_checks(wb, facts, rows, surahs):
     if len(sides) == 1: sides *= 2
     for k in sides:
         name = k[len('المطابقة، '):]
-        terms.append((root_term(name) + ':' if root_term(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1])
+        terms.append((root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1])
     chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
     bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []
     for s, a, j, words in verify_pairs.load():
@@ -65,7 +75,7 @@ def pair_checks(wb, facts, rows, surahs):
         'headers name the terms': [c.value for c in wb['الآيات'][1]][3:7] == [h + k[len('المطابقة'):] for k in sides for h in ('عدد المرات', 'الكلمات المطابقة')],
     }
     for i, t in enumerate(terms, 1):
-        if ':' in t and not t.startswith('part:'):
+        if ':' in t and t[0] != 'w' and not t.startswith('part:'):
             words = list(wb['الكلمات %d' % i].iter_rows(min_row=2, values_only=True))
             checks['word sheet %d adds up' % i] = sum(w[1] for w in words) == sum(r[2 * i + 1] for r in rows)
     return checks
@@ -114,7 +124,14 @@ for path in sys.argv[1:]:
         if facts['الرسم'] == 'العثماني': checks['root words'] = all(r[4] == '، '.join(UTHMANI[r[0], r[2]].split(' ')[w - 1] for w in places[r[0], r[2]]) for r in mine)
         words = list(wb['الكلمات'].iter_rows(min_row=2, values_only=True))
         checks['word sheet adds up'] = sum(w[1] for w in words) == total and len({w[0] for w in words}) == len(words)
-        if root != 'root': checks['forms add up'] = sum(int(x) for x in re.findall(r'\((\d+)\)', facts['الأوزان'].replace(',', ''))) == total and facts['المطابقة'].startswith(facts['النتيجة'].split(':')[0])
+        if root in ('all', 'past', 'present', 'command'): checks['forms add up'] = sum(int(x) for x in re.findall(r'\((\d+)\)', facts['الأوزان'].replace(',', ''))) == total
+        if root != 'root': checks['the rule is named'] = facts['المطابقة'].startswith(facts['النتيجة'].split(':')[0])
+    sort = None if pair else word_sort(facts['النتيجة'])
+    if sort:
+        want = sorted_word(facts['النتيجة'])
+        checks['sorted words recount'] = {(r[0], r[2]): r[3] for r in rows} == want and len(surahs) == 114
+        checks['the sort is named'] = facts['النتيجة'].split('» ')[1].split(':')[0] in facts['المطابقة'] and 'Kais Dukes' in facts['مصدر الجذور']
+        if sort in ('all', 'past', 'present', 'command'): checks['forms add up'] = sum(int(x) for x in re.findall(r'\((\d+)\)', facts['الأوزان'].replace(',', ''))) == total
     if root or 'الجذر' in facts.get('المقارنة مع', '') or pair and 'الجذر' in facts['النتيجة']: checks['root notice'] = 'Kais Dukes' in facts['مصدر الجذور'] and 'http://corpus.quran.com' in facts['مصدر الجذور']
     m = re.match('حرف الباء', facts['النتيجة'])
     if m: checks['letter recount'] = all(r[-1].count('ب') == r[3] for r in rows) and (len(surahs) < 114 or count == sum(1 for k, t in source.items() if k[1] != 'البسملة' and 'ب' in t))

@@ -28,7 +28,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
 - **Spelling controls** — Choose automatic, exact simple, exact Uthmani, flexible simple, partial vowel or full vowel matching independently for each term, including comparisons. Links and Excel exports retain the selections.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
-- **Verbs of a root:** keep only the verbs of a root, or only the past, the present or the imperative, with the count of each verb form. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
+- **Word type and verb tense:** keep only the nouns, the verbs or the particles of a word or a root, or only the past, the present or the imperative, with the count of each verb form. «ما», for one, is a noun 774 times and a particle 239 times. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root with how often it occurs. Then open all of its verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
@@ -68,6 +68,7 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 
 Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release checks and lists the proposed priorities for phases 3 and 4.
 
+- Choose the nouns, the verbs or the particles among the places of a word such as «ما» or a root such as «علم».
 - Press any word to see its type, and the tense, form and voice of a verb.
 - Find the verbs of a root such as «علم» in the past, the present or the imperative, and see their forms.
 - Explore scope totals, surah profiles, comparisons, and rare words and roots.
@@ -127,7 +128,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `src/export/excel.js` | Browser workbook generation |
 | `build/check_overview.mjs` and `build/verify_overview.py` | Check surah and juz summaries, vowels, dialogs and saved results |
 | `build/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
-| `build/check_verbs.mjs` | Checks the verbs of every root, their buttons and their links on the page |
+| `build/check_verbs.mjs` | Checks the verbs of every root, and the buttons and links for word types and tenses on the page |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
 | `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb into the page. `src/core/morphology.js` reads it |
@@ -139,6 +140,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
 | `build/verify_kinds.py` | Reads the type of every word and the form of its verb from the corpus file, and the name its card shows, to compare the page with |
+| `build/verify_classes.py` | Sorts the words into nouns, verbs and particles from the corpus file, by the rule written in the methodology, to compare the page with |
 | `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, to compare the page with |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
@@ -161,7 +163,7 @@ One command opens the page in a hidden browser and compares what it shows with i
 node build/check.mjs
 ```
 
-For the full check, install openpyxl in the Python environment used by the checker. It captures 13 workbooks from the download button and verifies them in a temporary directory.
+For the full check, install openpyxl in the Python environment used by the checker. It captures 17 workbooks from the download button and verifies them in a temporary directory.
 
 ```
 python -m pip install openpyxl==3.1.5

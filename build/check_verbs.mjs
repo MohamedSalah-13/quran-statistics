@@ -1,9 +1,9 @@
 // The verbs of a root on the page: every root with every tense, then the buttons, the links, the comparison and the saved results
 export async function checkVerbs(T, step) {
-  const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, tenses = ['all', 'past', 'present', 'command'];
+  const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, tenses = ['all', 'past', 'present', 'command'], sorts = ['noun', ...tenses, 'particle'];
   const go = hash => { history.replaceState(null, '', '#' + hash); T.follow(); };
   const assert = (test, what) => { if (!test) throw new Error(`${what} | ${decodeURIComponent(location.hash)} | ${$('line1').textContent} | ${$('note').textContent}`); };
-  const key = (tense, end = '') => document.querySelector(`#verbs${end} [data-tense="${tense}"]`);
+  const key = (tense, end = '') => document.querySelector(`#sorts${end} [data-tense="${tense}"]`);
   const number = t => /آية واحدة|مرة واحدة/.test(t) ? 1 : /آيتان|آيتين|مرتان/.test(t) ? 2 : +(t.match(/[\d,]+/)?.[0] ?? '0').replace(/,/g, '');
   const line = () => $('line1').textContent, hash = () => decodeURIComponent(location.hash);
 
@@ -19,19 +19,20 @@ export async function checkVerbs(T, step) {
   out['verbs of every root in each surah'] = h;
 
   // Every button opens the number written on it, alone and beside another word, under a filter and in the other text
-  for (const [start, end] of [['word=ع+ل+م', ''], ['word=رحمة&match=root', ''], ['word=الله&and=علم&andmatch=root', '2'], ['word=قول&match=root&and=الله', '']])
-    for (const scope of ['', '&surah=2&text=uthmani', '&juz=30&basmala=1']) for (const tense of [...tenses, '']) {
+  for (const [start, end] of [['word=ع+ل+م', ''], ['word=رحمة&match=root', ''], ['word=الله&and=علم&andmatch=root', '2'], ['word=قول&match=root&and=الله', ''],
+    ['word=ما', ''], ['word=علم&match=part', ''], ['word=مما&mode=uthmani', ''], ['word=الله&and=ما', '2'], ['word=من&and=قول&andmatch=root', '']])
+    for (const scope of ['', '&surah=2&text=uthmani', '&juz=30&basmala=1']) for (const tense of [...sorts, '']) {
       step(`verb buttons, ${start}${scope} ${tense}`);
       go(start + scope);
-      const b = key(tense, end), n = number(b.textContent.split(': ')[1]);
-      if (b.disabled) continue;
+      const b = key(tense, end); assert(!$('sorts' + end).hidden, 'no buttons'); if (b.hidden) continue;
+      const n = number(b.textContent.split(': ')[1]);
       b.click();
       const t = line().split(': ').pop(), got = /معًا/.test(line()) ? number(line().split(' معًا ')[1] ?? '') : number(t);
-      assert(/^لا آية|لم يرد/.test(line()) || /لم يرد/.test(t) ? n === 0 : got === n, `${b.textContent} opens another number`);
+      assert(/^لا آية|لم [يت]رد/.test(line()) ? n === 0 : got === n, `${b.textContent} opens another number`);
       assert(key(tense, end).getAttribute('aria-pressed') === 'true', 'the pressed button ' + tense);
       const shown = line(), link = hash(); go('x=1'); go(link.slice(1));
       assert(line() === shown && hash() === link, 'the link of ' + shown);
-      assert(!tense || hash().includes((end ? 'andverb=' : 'verb=') + tense), 'the tense is in the link');
+      assert(!tense || hash().includes((end ? 'and' : '') + (tenses.includes(tense) ? 'verb=' : 'type=') + tense), 'the tense is in the link');
       assert(!/undefined/.test($('words').textContent), 'a form without a name');
     }
 
@@ -42,7 +43,7 @@ export async function checkVerbs(T, step) {
   go('word=ق+ش+ع+ر&verb=present'); assert($('shapes').textContent.includes('افعللّ'), 'a root of four letters');
   go('word=ر+ح+م&verb=wrong'); assert(T.st.tense === '' && !hash().includes('verb') && key('').getAttribute('aria-pressed') === 'true', 'a wrong tense in the link');
   // A root without such a verb shows all its words, and says so
-  go('word=أ+ر+ض&verb=past'); assert($('verbs').hidden && $('note').textContent.includes('لم يرد الفعل الماضي من هذا الجذر') && T.st.word.tense === '', 'a root without verbs');
+  go('word=أ+ر+ض&verb=past'); assert($('sorts').hidden && $('note').textContent.includes('لم يرد الفعل الماضي من هذا الجذر') && T.st.word.tense === '', 'a root without verbs');
   // The tense goes with a new way of matching, a result of the lists, and an empty search
   go('word=علم&match=root&verb=past'); $('root').click(); assert(T.st.tense === '' && number(line().split(': ')[1]) === 854, 'back to the root');
   go('word=علم&match=root&verb=past&with=قول');
@@ -61,6 +62,19 @@ export async function checkVerbs(T, step) {
     assert(T.st.word.tense === '' && T.st.rivalWord.tense === '' && !link.includes('verb='), 'the compared word after ' + what);
     go('x=1'); go(link.slice(1)); assert(line() + $('legend').textContent === shown, 'the link after ' + what);
   }
+  step('nouns and particles of a word');
+  go('word=ما&type=particle'); assert(line() === 'كلمة «ما» حرفًا: 239 مرة في 232 آية', 'the particles of ما');
+  go('word=ع+ل+م&type=noun'); assert(line().startsWith('الاسم من الجذر «علم»: 429 مرة') && $('shapes').textContent === '', 'the nouns of علم');
+  go('word=علم&verb=past'); assert(line().startsWith('كلمة «علم» فعلًا ماضيًا: 12 مرة') && /المجرد \(\d+\)، فعّل \(\d+\)/.test($('shapes').textContent), 'the past of one spelling ' + $('shapes').textContent);
+  // A word of one sort has nothing to choose, and a link that names that sort changes nothing. One that names another says so
+  go('word=الرحمن&type=noun'); assert($('sorts').hidden && T.st.word.tense === '' && $('note').textContent === '' && !line().includes('اسمًا'), 'a word of one sort');
+  go('word=الرحمن&verb=past'); assert(T.st.word.tense === '' && $('note').textContent.includes('لم ترد فعلًا ماضيًا'), 'a word without verbs');
+  go('word=ما&verb=noun&type=past'); assert(T.st.tense === '' && !/verb|type/.test(hash()), 'sorts under the wrong name');
+  go('word=قال+الله&type=noun'); assert($('sorts').hidden && T.st.word.tense === '' && $('note').textContent === '', 'a phrase has no sort');
+  // The choice belongs to its word: another word starts with all its places, and the same word keeps it
+  go('word=ما&type=particle&and=من&andtype=noun'); $('ask').requestSubmit(); assert(T.st.word.tense === 'particle' && T.st.also.tense === 'noun', 'the same words again');
+  $('also').value = 'إلا'; $('also').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); assert(T.st.tense2 === '' && T.st.tense === 'particle', 'another second word');
+  $('word').value = 'من'; $('ask').requestSubmit(); assert(T.st.tense === '' && !hash().includes('type='), 'another word');
   // Favourites keep the tense
   go('word=ع+ل+م&verb=command'); $('favorite').click();
   assert(T.readLibrary().favorites[0].hash.includes('verb=command') && T.readLibrary().favorites[0].title.includes('فعل الأمر'), 'a saved verb');

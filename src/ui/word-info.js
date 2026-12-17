@@ -35,16 +35,16 @@ function peek(p,x,y){
   shut.type='button';shut.setAttribute('aria-label','إغلاق');shut.onclick=unpeek;box.append(el('h4','',found.text),shut,el('p','sort','نوعها: '+kindText(hit,found.i)+'.'));
   /* صف للجذر، وصف لأفعاله بصيغة الكلمة إن كانت فعلًا، وصف للكلمة نفسها */
   const way=(root,at,id,name,tense='')=>{
-    const {tag,name:verb}=TENSES.get(tense)||{},all=occurs(at,id,surahs,q=>q.a||$('bas').checked,tag),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
+    const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,id,surahs,q=>q.a||$('bas').checked,tag),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
     text.append(el('b','',(tense?verb+' من ':'')+(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted,tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
     b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(root,name,tense);$('result').scrollIntoView()};
-    const here=w&&!st.duo&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
+    const here=w&&!st.duo&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };
   for(const {root,form,tense} of meaning(hit,found.i)){
     if(root)way(true,r.at,root,r.names[root]);
     else box.append(el('p','',r.tools.has(f.names[form])?'من الأدوات والضمائر، فلا جذر لها.':'ليس لها جذر في المصدر.'));
-    if(tense)way(true,r.at,root,r.names[root],[...TENSES].find(([,t])=>t.tag===tense)[0]);
+    if(tense)way(true,r.at,root,r.names[root],[...SORTS].find(([,t])=>t.tag===tense)[0]);
     way(false,f.at,form,f.names[form]);
   }
   const o=p.getBoundingClientRect(),a=$('ayat').getBoundingClientRect(),q=found.boxes,left=Math.min(...q.map(b=>b.left)),right=Math.max(...q.map(b=>b.right)),top=Math.min(...q.map(b=>b.top)),bottom=Math.max(...q.map(b=>b.bottom));

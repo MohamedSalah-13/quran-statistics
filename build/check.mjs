@@ -38,9 +38,9 @@ compare('index.html', built, 'up to date');
 // 2. The same numbers, counted by Python from the sources alone
 const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'build', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
-// Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, a part of a word after part:
+// Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم',
-  'past:أمن+past:عمل', 'root:علم+all:علم', 'الله+command:قول'];
+  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول'];
 const expected = new Map();
 const overview = JSON.parse(python('verify_overview.py')[0]);
 expected.set('scopes and verse lengths', 580);
@@ -67,6 +67,7 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=الله&with=الرحيم&withmode=exact&surah=2', 'word=صلوة&mode=uthmani&text=uthmani',
   'word=رحمه&mode=flexible', 'word=مُلْك&mode=marked', 'word=مَلِكِ&mode=vocalized',
   'word=ع+ل+م&verb=past&text=uthmani', 'word=ع+ل+م&verb=present&with=ق+و+ل&text=uthmani', 'word=الله&and=ق+و+ل&andverb=command',
+  'word=ع+ل+م&type=noun&text=uthmani', 'word=ما&type=particle&with=من', 'word=علم&verb=past', 'word=ما&type=noun&and=ما&andtype=particle&juz=2',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -81,21 +82,27 @@ for (const line of python('verify_pairs.py', ...PAIRS)) expected.set('together, 
 expected.set('together, every pair of the most frequent roots', python('verify_pairs.py')[0].match(/: (\d+)/)[1]);
 
 // The rules written for the readers, and the verbs that the page does not show yet. A change here needs a new version in METHODOLOGY.ar.md
-compare('tables of the methodology', python('verify_methodology.py').join(), '39 rows right');
+compare('tables of the methodology', python('verify_methodology.py').join(), '58 rows right');
 const [verbs, knows, verbPlaces, verbRoots] = python('verify_verbs.py');
 compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 IMPF 8330 IMPV 1876 PASS 1140');
 compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
 compare('known verbs and their words in both texts', verbPlaces, 'known verbs: 11 of 11 right | places 889833571');
+// Nouns, verbs and particles: of every word and every root, then of these words, as verify_classes.py reads them
+const SORTED = ['ما', 'وما', 'من', 'ومن', 'إن', 'إلا', 'علم', 'خلق', 'قبل', 'كيف', 'أين', 'لما', 'إذا', 'أم', 'نعم', 'هل', 'مع', 'أنى', 'الله', 'part:علم', 'part:ما', 'part:حب', 'part:من', 'uthmani:ما', 'uthmani:مما', 'uthmani:يأيها', 'uthmani:صلوة'];
+const [everyClass, ...rest] = python('verify_classes.py').reverse();
+compare('words of each class', rest[rest.length - 1], '77800 words | اسم 41107 | فعل 19352 | حرف 17051 | اسم + حرف 256 | حروف مقطعة 30 | اسم + فعل 4');
+expected.set('class of every word', everyClass.match(/word (\d+)/)[1]).set('nouns and particles of every root', everyClass.match(/root (\d+)/)[1]);
+for (const line of python('verify_classes.py', ...SORTED)) expected.set('sorted, ' + line.split(': ')[0], line.split(': ')[1]);
 // What the page itself reads from its index of word types
 const [everyKind, ...kindNames] = python('verify_kinds.py');
 for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
-compare('words of a known type', kindNames[2], 'known words: 16 of 16 right | wider names: 51');
+compare('words of a known type', kindNames[2], 'known words: 18 of 18 right | wider names: 56');
 expected.set('type of every word', everyKind).set('page, verbs of the root علم', knows).set('page, place of every verb', verbPlaces.match(/places (\d+)/)[1])
   .set('verbs of every root in each surah', verbRoots.match(/\d+/)[0]).set('verb buttons, links and saved results', 'ok');
 
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
 // step() tells the check what the page is doing, so a page that stops answering says where it stopped
-async function inside(T, WORDS, PAIRS, step) {
+async function inside(T, WORDS, PAIRS, SORTED, step) {
   const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, number = t => +t.replace(/[^\d]/g, '');
   const keys = [...document.querySelectorAll('.key')], places = [...document.querySelectorAll('[data-place]')];
   const go = hash => new Promise(done => { const was = location.href; addEventListener('hashchange', () => done(), { once: true }); location.hash = hash; if (location.href === was) done(); });
@@ -121,7 +128,7 @@ async function inside(T, WORDS, PAIRS, step) {
   }
 
   // Two terms in one verse: the link, every filter, and the colour under each word of each verse
-  const link = pair => pair.split('+').map((t, k) => { const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how); return `${k ? 'and' : 'word'}=${text}${how ? `&${k ? 'andmatch' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? 'andverb' : 'verb'}=${how}` : ''}`; }).join('&');
+  const link = pair => pair.split('+').map((t, k) => { const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how), word = /^w(noun|particle)$/.exec(how), sort = word ? word[1] : how; return `${k ? 'and' : 'word'}=${text}${how && !word ? `&${k ? 'andmatch' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? 'and' : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}`; }).join('&');
   const colours = () => {
     while (!$('more').hidden) $('more').click();
     let h = 0, name = '';
@@ -222,6 +229,24 @@ async function inside(T, WORDS, PAIRS, step) {
   $('simple').click();
 
   {
+    step('nouns, verbs and particles'); {
+      const { kinds, at } = T.morphology(), order = ['noun', 'verb', 'particle', 'letters'], names = { noun: 'اسم', verb: 'فعل', particle: 'حرف', letters: 'حروف مقطعة' }; let h = 0, g = 0;
+      at.forEach(list => list.forEach(words => words.forEach(id => {
+        for (const c of [...new Set(kinds[id].sorts)].sort((a, b) => names[a] < names[b] ? -1 : 1)) h = mix(h, order.indexOf(c) + 1);
+        h = mix(h, 0);
+      })));
+      const perSurah = r => { let v = 0; const per = T.surahs().map((s, k) => s.parts.reduce((n, p, i) => { const x = p.a ? r.found[k][i].length : 0; v += x > 0; return n + x; }, 0)); return [...per, v]; };
+      for (const name of T.roots().names.slice(1).sort()) { const { root } = T.search([...name].join(' ')); for (const sort of ['noun', 'particle']) for (const n of perSurah(T.only(root, sort))) g = mix(g, n); }
+      out['class of every word'] = h; out['nouns and particles of every root'] = g;
+      for (const term of SORTED) {
+        const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(term), w = T.search(text, 'whole', how === 'uthmani' ? how : 'exact', ''), shown = []; let f = 0;
+        for (const sort of ['noun', 'all', 'past', 'present', 'command', 'particle']) {
+          const per = perSurah(T.only(how === 'part' ? w.part : w.whole, sort)); for (const n of per) f = mix(f, n);
+          shown.push(`${sort} ${per.slice(0, -1).reduce((a, b) => a + b)}`);
+        }
+        out['sorted, ' + term] = `${shown.join(' ')} | ${f}`;
+      }
+    }
     step('word types and verbs');
     const { kinds, at } = T.morphology(), roots = T.roots(), tenses = ['PERF', 'IMPF', 'IMPV'];
     const written = kinds.map(({ tags, verb: v }) => tags.map(t => t !== 'V' ? t : ['V', v.tense, v.form !== 'I' && v.form, v.passive && 'PASS'].filter(Boolean).join(' ')).join('+'));
@@ -434,12 +459,12 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,kindText,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,kindText,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
     Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step));
-    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},step));
+    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(SORTED)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
