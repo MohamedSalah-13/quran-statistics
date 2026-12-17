@@ -83,6 +83,8 @@ const [verbs, knows, verbPlaces] = python('verify_verbs.py');
 compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 IMPF 8330 IMPV 1876 PASS 1140');
 compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
 compare('known verbs and their words in both texts', verbPlaces, 'known verbs: 11 of 11 right | places 889833571');
+// What the page itself reads from its index of word types
+expected.set('type of every word', python('verify_kinds.py')[0]).set('page, verbs of the root علم', knows).set('page, place of every verb', verbPlaces.match(/places (\d+)/)[1]);
 
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
 // step() tells the check what the page is doing, so a page that stops answering says where it stopped
@@ -209,6 +211,25 @@ async function inside(T, WORDS, PAIRS, step) {
     out['root of every pressed word, ' + kind] = h;
   }
   $('simple').click();
+
+  {
+    step('word types and verbs');
+    const { kinds, at } = T.morphology(), roots = T.roots(), tenses = ['PERF', 'IMPF', 'IMPV'];
+    const written = kinds.map(({ tags, verb: v }) => tags.map(t => t !== 'V' ? t : ['V', v.tense, v.form !== 'I' && v.form, v.passive && 'PASS'].filter(Boolean).join(' ')).join('+'));
+    const knows = Object.fromEntries(tenses.map(t => [t, [0, 0]])); let h = 0, n = 0, places = 0;
+    T.load('simple').forEach((s, k) => s.parts.forEach((p, i) => {
+      const seen = new Set();
+      at[k][i].forEach((id, w) => {
+        n++; for (const c of written[id]) h = mix(h, c.charCodeAt(0)); h = mix(h, 0);
+        const v = kinds[id].verb; if (!p.a || !v) return;
+        const pair = T.links(k, i).find(x => x[0] <= w && w < x[1]);
+        for (const x of [s.n, p.a, w, pair[2], tenses.indexOf(v.tense), +v.passive]) places = mix(places, x);
+        if (roots.names[roots.at[k][i][w]] === 'علم') { knows[v.tense][0]++; if (!seen.has(v.tense)) knows[v.tense][1]++; seen.add(v.tense); }
+      });
+    }));
+    out['type of every word'] = `${n} words, types ${h}`; out['page, place of every verb'] = places;
+    out['page, verbs of the root علم'] = 'علم: ' + tenses.map(t => `${t} ${knows[t].join(' in ')} verses`).join(' | ');
+  }
 
   const all = T.surahs(), st = T.st;
   for (const [name, kind, tools] of [['roots', 'root', false], ['words', 'word', false], ['with-particles', 'word', true]]) for (const bas of [false, true]) {
@@ -403,7 +424,7 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');

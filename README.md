@@ -126,6 +126,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
+| `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb into the page. `src/core/morphology.js` reads it, and nothing on the page shows it yet |
 | `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
 | `images/` | The icons and the preview picture of the link. Drawn by `build/images.mjs` |
 | `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
@@ -133,6 +134,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
+| `build/verify_kinds.py` | Reads the type of every word and the form of its verb from the corpus file, to compare the page with |
 | `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, ahead of the search by word type |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
@@ -179,6 +181,7 @@ python -I build/verify_pairs.py الصلاة root:زكو
 python -I build/verify_top.py 12
 python -I build/verify_press.py 20:94
 python -I build/verify_verbs.py علم
+python -I build/verify_kinds.py 20:94
 python -I build/verify_methodology.py
 ```
 

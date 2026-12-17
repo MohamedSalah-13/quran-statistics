@@ -128,6 +128,7 @@
 | `build/check_search.mjs` | فحص المطابقة والأرقام والروابط وتصدير الملفات من الصفحة |
 | `build/build.mjs` | يضع النصين والجذور والخط داخل القالب |
 | `build/roots.mjs` | يربط كل كلمة في النص الإملائي بجذرها، ويتوقف إذا اختلف المصدران |
+| `build/morphology.mjs` | يضغط نوع كل كلمة وصيغة كل فعل داخل الصفحة. تقرؤه `src/core/morphology.js`، ولا تعرضه الواجهة بعد |
 | `manifest.webmanifest` و`sw.js` | اسم التطبيق المثبت وأيقوناته، والنسخة التي يحفظها ليفتح دون إنترنت |
 | `images/` | الأيقونات وصورة معاينة الرابط، ويرسمها `build/images.mjs` |
 | `build/images.mjs` | يرسم الأيقونات وصورة المعاينة. شغّله بعد تعديله فقط |
@@ -135,6 +136,7 @@
 | `build/check_app.mjs` | يفتح الصفحة والموقع يعمل، ومتوقف، ومتغير، وبطيء، ومعطل. ويشغله `check.mjs` |
 | `build/browser.mjs` | يجد Chrome أو Edge للفحص وللصور، ويذكر أين توقفت الصفحة إذا لم تُجب |
 | `build/verify_methodology.py` | يعيد حساب كل رقم في جداول المنهجية |
+| `build/verify_kinds.py` | يستخرج نوع كل كلمة وصيغة فعلها من ملف التحليل، وتُقارن به الصفحة |
 | `build/verify_verbs.py` | يعد الأفعال بالجذر والصيغة من ملف التحليل، تمهيدًا للبحث الصرفي |
 | `build/verify_*.py` | فحوص مستقلة للنصين وللأعداد |
 | `source-text/` | نصا Tanzil وملف Quranic Arabic Corpus دون تغيير |
@@ -195,6 +197,7 @@ python -I build/verify_pairs.py الصلاة root:زكو
 python -I build/verify_top.py 12
 python -I build/verify_press.py 20:94
 python -I build/verify_verbs.py علم
+python -I build/verify_kinds.py 20:94
 python -I build/verify_methodology.py
 ```
 

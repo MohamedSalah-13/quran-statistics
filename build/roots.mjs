@@ -15,27 +15,33 @@ const DIFFER = new Map([['الليل', 'اليل'], ['والليل', 'واليل
 // Nouns without a root that work as particles. The other nouns without a root are mostly names, such as موسى
 const TOOL_NOUNS = new Set(['أيها', 'أيتها', 'أى', 'ذو', 'ذا', 'كأين', 'كم', 'رب', 'هيهات']);
 
+// The type of a word is the tag of its stem, and for a verb its tense, its form after the first and its voice: V PERF IV PASS
+const kindOf = (tag, about) => tag !== 'V' ? tag : ['V', ...about.filter(x => /^(PERF|IMPF|IMPV)$/.test(x)), ...about.filter(x => /^\([IVX]+\)$/.test(x)).map(x => x.slice(1, -1)), ...about.filter(x => x === 'PASS')].join(' ');
+
 export function rootLines(corpus, simple) {
   const verses = new Map();
   for (const line of corpus.split('\n')) {
     const m = /^\((\d+):(\d+):(\d+):\d+\)\t([^\t]*)\t([^\t]*)\t(.+)$/.exec(line);
     if (!m) continue;
-    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [], noun: false };
+    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [], kinds: [], called: false, noun: false };
     word.text += arabic(m[4]);
     for (const [, r] of m[6].matchAll(/ROOT:([^|]+)/g)) word.roots.push(rootName(r));
+    const about = m[6].split('|');
+    if (about.includes('STEM')) word.kinds.push(kindOf(m[5], about));
+    else if (m[5] === 'VOC' && about.includes('PREFIX')) word.called = true;
     const lemma = /LEM:([^|]+)/.exec(m[6]);
     if (/^(PN|N|ADJ)$/.test(m[5]) && !(lemma && TOOL_NOUNS.has(arabic(lemma[1])))) word.noun = true;
   }
-  const places = new Map(), forms = new Map();
+  const places = new Map(), forms = new Map(), spelled = [], types = [];
   let serial = 0, tags = 0, seen = 0;
   for (const line of simple.split('\n')) {
     const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line);
     if (!m) continue;
     const key = m[1] + ':' + m[2], opening = m[2] === '1' && m[1] !== '1' && m[1] !== '9';
-    const mine = m[3].split(' ').slice(opening ? 4 : 0).map(letters), words = verses.get(key);
+    const written = m[3].split(' ').slice(opening ? 4 : 0), mine = written.map(letters), words = verses.get(key);
     if (!words) throw new Error(key + ': missing from the corpus');
     let i = 0;
-    for (const { text, roots, noun } of words) {
+    for (const { text, roots, kinds, called, noun } of words) {
       let end = i + 1;
       while (joinsNext(mine, end - 1)) end++;
       // The corpus keeps بعد and ما as one word in three verses
@@ -52,6 +58,10 @@ export function rootLines(corpus, simple) {
         const f = forms.get(form) || forms.set(form, [0, 0]).get(form);
         f[0]++; f[1] += rooted || name ? 1 : 0;
       });
+      // One word may join several stems, such as مما. When it is several words here, each takes its own: the call يا, then the stems
+      const parts = called ? ['VOC', ...kinds] : kinds, each = here.length === 1 ? [kinds.join('+')] : text === 'إلياسين' ? here.map(() => kinds[0]) : parts;
+      if (each.length !== here.length || !kinds.length) throw new Error(`${key}: no type for each word of ${here.join(' ')}`);
+      spelled.push(...written.slice(i, end)); types.push(...each);
       i = end;
     }
     if (i !== mine.length) throw new Error(`${key}: ${mine.length} words here, ${i} in the corpus`);
@@ -62,5 +72,5 @@ export function rootLines(corpus, simple) {
   const lines = [...places].sort(([a], [b]) => a < b ? -1 : 1).map(([r, list]) => r + ' ' + list.map((n, k) => (n - (k ? list[k - 1] : -1)).toString(36)).join(' '));
   // Spellings that are particles or pronouns in most of their places
   const tools = [...forms].filter(([, [all, real]]) => real * 2 < all).map(x => x[0]).sort();
-  return { lines, tags, words: serial, tools };
+  return { lines, tags, words: serial, tools, spelled, types };
 }
