@@ -26,7 +26,7 @@ function showSummary(list){
     ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
 }
 const viewTitles={profile:'إحصائيات السورة',compare:'مقارنة السور',rare:'الكلمات والجذور الفريدة',
-  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟'};
+  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟',term:''};
 const surahChoices=NAMES.map((name,i)=>[i+1,(i+1)+' · '+name]);
 function validSurah(value){
   const n=Number(digits(String(value)));
@@ -41,7 +41,7 @@ function openView(type,a,b){
   viewer.dataset.panel=type;
   $('shareView').hidden=true;
   bodyView.replaceChildren();
-  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting};
+  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting,term:showTerm};
   display[type](a,b);
   if(!viewer.open)viewer.showModal();
   viewer.scrollTop=0;
@@ -52,11 +52,15 @@ function restoreView(params){
   const a=validSurah(params.get('profile')),pair=(params.get('compare')||'').split('.').map(validSurah);
   if(a)openView('profile',a);
   else if(pair.length===2&&pair.every(Boolean)&&pair[0]!==pair[1])openView('compare',...pair);
+  else if(params.get('page')==='1'&&st.word&&!st.duo&&termOf(st.word)){const {root,name}=termOf(st.word);openTerm(root,name)}
   else if(viewer.open)viewer.close();
 }
 function shareStats(a,b){
   const query=new URLSearchParams();
   if(b)query.set('compare',a+'.'+b);else query.set('profile',a);
+  shareLink(query);
+}
+function shareLink(query){
   if(kind==='uthmani')query.set('text',kind);
   if($('bas').checked)query.set('basmala','1');
   if(!$('ham').checked)query.set('hamza','apart');
@@ -73,14 +77,14 @@ function shareStats(a,b){
     }
   };
 }
-function goToResult(numbers,term,root=false){
+function goToResult(numbers,term,root=false,tense='',mode='auto'){
   viewer.close();
   if(numbers){
     st.sel=new Set(numbers);st.juz=0;st.place='';$('find').value='';
   }
   if(term){
     st.rivalWord=null;$('withWord').value='';$('withMode').value='auto';
-    st.how=root?'root':'whole';visit(root,term);rememberSearch();
+    st.how=root?'root':'whole';visit(root,term,tense,mode);rememberSearch();
   }else refresh();
   $('result').scrollIntoView();
 }
@@ -92,7 +96,7 @@ function chips(rows,click){
   const grid=el('div','chips');
   for(const [name,value] of rows){
     const b=action('',()=>click(name),'chip');
-    b.append(el('span','',name),el('b','num',value));
+    b.append(el('span','',name),el('b','num',typeof value==='number'?fmt(value):value));
     grid.append(b);
   }
   return grid;
@@ -146,6 +150,7 @@ function listVocabulary(area,entries,visitItem){
   const search=el('input','find'),count=el('p','hint'),page=el('div'),more=action('عرض المزيد',()=>draw(false));
   search.type='search';search.placeholder='ابحث في القائمة';search.setAttribute('aria-label',search.placeholder);
   count.setAttribute('role','status');
+  search.hidden=count.hidden=entries.length<=12;
   let rows,offset;
   function draw(reset){
     if(reset){

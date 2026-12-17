@@ -38,6 +38,7 @@ function peek(p,x,y){
     const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,id,surahs,q=>q.a||$('bas').checked,tag),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
     text.append(el('b','',(tense?verb+' من ':'')+(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted,tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
     b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(root,name,tense);$('result').scrollIntoView()};
+    if(!tense){const page=el('button','as-text',root?'صفحة الجذر':'صفحة الكلمة');page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
     const here=w&&!st.duo&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };

@@ -40,14 +40,14 @@ const SORTS=new Map([
 const NOUNS=new Set('N PN ADJ PRON DEM REL T LOC IMPN'.split(' '));
 const kindAt=(s,i,w)=>{const {kinds,at}=morphology();return kinds[at[s][i][w]]};
 const verbAt=(s,i,w)=>kindAt(s,i,w).verb;
+const isSort=(kind,t)=>{const {sort,tag}=SORTS.get(t);return kind.sorts.includes(sort)&&(!tag||kind.verb.tense===tag)};
 /* نتيجة البحث مقصورة على نوع أو صيغة. الكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما. تُحفظ مع النتيجة فلا تُحسب مرة أخرى */
 function only(r,tense){
   const saved=r.sorts||={};if(saved[tense])return saved[tense];
-  const {sort,tag}=SORTS.get(tense);let n=0;
-  const fits=(s,i,w)=>{const k=kindAt(s,i,w);return k.sorts.includes(sort)&&(!tag||k.verb.tense===tag)};
+  let n=0;
   const found=r.found.map((list,s)=>list.map((spots,i)=>{
     if(!spots.length)return spots;
-    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(fits(s,i,w))return true;return false});
+    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(isSort(kindAt(s,i,w),tense))return true;return false});
     n+=out.length;return out;
   }));
   return saved[tense]={level:r.level,name:r.name,kin:r.kin,found,n};

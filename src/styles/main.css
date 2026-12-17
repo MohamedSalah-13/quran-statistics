@@ -187,6 +187,7 @@ main{background:var(--page);isolation:isolate}
 .peek .way{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 .peek b{display:block;font-weight:600}
 .peek small{display:block;font-size:14px;line-height:1.5;color:var(--night-muted)}
+.peek .as-text{color:var(--night-ink);font-size:14px;min-height:32px}
 .peek .btn{flex:none;background:none;border-color:#ffffff3d;color:var(--night-ink)}
 .peek .btn:hover{border-color:var(--gold)}
 .wash,.tint{position:absolute;pointer-events:none}

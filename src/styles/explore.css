@@ -55,6 +55,7 @@ body:has(#viewer[open]){overflow:hidden}
 .numbers th:first-child{width:42%}
 .savedRow .as-text{flex:1;overflow-wrap:anywhere}
 #ayat .aya p,.sample{font-size:var(--verse-size,27px)}
+.sample mark{background:var(--mark);color:var(--mark-ink);border-radius:4px}
 .sample{font-family:var(--mushaf);line-height:2.15;margin:8px 0;padding:14px 16px;background:var(--surface);border-radius:8px}
 @media(max-width:860px){
   .fold{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0;background:none;border:0;color:var(--gold)}

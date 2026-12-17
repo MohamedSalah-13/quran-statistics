@@ -28,6 +28,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
 - **Spelling controls** — Choose automatic, exact simple, exact Uthmani, flexible simple, partial vowel or full vowel matching independently for each term, including comparisons. Links and Excel exports retain the selections.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
+- **A page for every root and every word:** its types, spellings and vowelled forms, its first and last verse, and its spread over the surahs, Makki and Madani, with a link to share, such as [the root علم](https://quran.hamzasoftware.com/#word=ع+ل+م&page=1).
 - **How was this number counted?** A button under every result shows its own rules: the unit, the matching, the vowel marks, the scope, the basmala, what the share is taken of, and the source with its version.
 - **Word type and verb tense:** keep only the nouns, the verbs or the particles of a word or a root, or only the past, the present or the imperative, with the count of each verb form. «ما», for one, is a noun 774 times and a particle 239 times. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
@@ -131,6 +132,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
 | `build/check_verbs.mjs` | Checks the verbs of every root, and the buttons and links for word types and tenses on the page |
 | `build/check_explain.mjs` and `build/verify_explain.py` | The window that explains a result: its counts, what they are shares of, and its rules |
+| `build/check_term.mjs` and `build/verify_term.py` | The page of every root and every word, its buttons and its links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
 | `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb into the page. `src/core/morphology.js` reads it |
