@@ -1,0 +1,89 @@
+"""Works out every number in the tables of METHODOLOGY.ar.md again from the source files, without the page's code.
+A row with a number that is not known here fails too, so a number cannot be added to the tables without a count behind it.
+Usage: python -I build/verify_methodology.py"""
+import os, re, sys
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+sys.dont_write_bytecode = True
+import verify_filters as filters, verify_roots, verify_verbs
+sys.stdout.reconfigure(encoding='utf-8')
+
+def figures():
+    texts = {kind: {(s, a): t for s, a, _, t in filters.rows(kind)} for kind in ('simple', 'uthmani')}
+    simple, uthmani = ({k: t for k, t in texts[kind].items() if k[1]} for kind in texts)
+    openings = [t for (_, a), t in texts['simple'].items() if not a]
+    strip = lambda t: re.sub('[^ء-غف-ي ]', '', t.replace('ٱ', 'ا').replace('ٔ', 'ء'))
+    letters = lambda t: len(strip(t).replace(' ', ''))
+    words = [w for t in simple.values() for w in strip(t).split()]
+    marked = [w for t in simple.values() for w in t.split()]
+    count = lambda texts_, chars: sum(strip(t).count(c) for t in texts_.values() for c in chars)
+    flexible = lambda w: w.translate(str.maketrans('أإآؤئىة', 'اااوييه'))
+    both = [t for t in simple.values() if {'الصلاة', 'الزكاة'} <= set(strip(t).split())]
+
+    _, roots = verify_roots.load()
+    tagged = sum(map(len, roots.values()))
+    verses = lambda places: len({p[:2] for p in places})
+    corpus = verify_verbs.corpus()
+    segments = [x for w in corpus.values() for x in w]
+    stems = [about for _, _, about in segments if 'STEM' in about]
+    nouns = [about for _, tag, about in segments if tag == 'N' and 'STEM' in about]
+    number, gender = {'MS', 'MD', 'MP', 'FS', 'FD', 'FP', 'P', 'D', 'S'}, {'M', 'F'}
+    verbs = verify_verbs.load()
+    knows = {t: [r for r in verbs if r['root'] == 'علم' and r['tense'] == t] for t in verify_verbs.TENSES}
+    tense = lambda t: sum(r['tense'] == t for r in verbs)
+    pair = lambda rows: [len(rows), verses([r['at'] for r in rows])]
+    commanded = [w for w in corpus.values() if any('IMPF' in x[2] for x in w) and any('l:IMPV+' in x[2] for x in w)]
+
+    return {
+        'السور': [len({s for s, _ in simple})],
+        'الآيات': [len(simple)],
+        'كلمات الإملائي': [len(words)],
+        'كلمات العثماني': [sum(len(t.split()) for t in uthmani.values())],
+        'عناوين الكلمات في التحليل': [len(corpus)],
+        'المقاطع الصرفية': [len(segments)],
+        'آيات يختلف فيها عدد كلمات الرسمين': [sum(len(simple[k].split()) != len(uthmani[k].split()) for k in simple)],
+        'الكتابات المختلفة': [len(set(words))],
+        'كلمات لها جذر': [tagged],
+        'كلمات بلا جذر': [len(words) - tagged],
+        'الجذور المختلفة': [len(roots)],
+        'حروف الإملائي': [sum(map(letters, simple.values()))],
+        'حروف العثماني': [sum(map(letters, uthmani.values()))],
+        'البسملات الافتتاحية': [len(openings)],
+        'كلمات البسملات الافتتاحية ثم حروفها': [sum(len(t.split()) for t in openings), sum(map(letters, openings))],
+        'كل الأفعال ثم آياتها': pair(verbs),
+        'الماضي': [tense('PERF')],
+        'المضارع': [tense('IMPF')],
+        'الأمر': [tense('IMPV')],
+        'المبني للمجهول': [sum(r['passive'] for r in verbs)],
+        'المضارع بعد لام الأمر': [len(commanded)],
+        'كل كلمات الجذر «علم» ثم آياتها': [len(roots['علم']), verses(roots['علم'])],
+        'ماضي «علم» ثم آياته': pair(knows['PERF']),
+        'من ماضي «علم»: عَلِمَ ثم عَلَّمَ': [sum(r['lemma'] == x for r in knows['PERF']) for x in ('Ealima', 'Eal~ama')],
+        'مضارع «علم» ثم آياته': pair(knows['IMPF']),
+        'أمر «علم» ثم آياته': pair(knows['IMPV']),
+        '«الله» دون البسملات ثم معها': [words.count('الله'), words.count('الله') + sum(strip(t).split().count('الله') for t in openings)],
+        '«رحمة» بالدقيقة ثم بالمرنة': [words.count('رحمة'), sum(flexible(w) == 'رحمه' for w in words)],
+        '«رحمة» ثم كل كلمات الجذر «رحم»': [words.count('رحمة'), len(roots['رحم'])],
+        '«ملك» دون حركات ثم «مُلْك» بالحركات': [words.count('ملك'), sum(bool(re.fullmatch('م[\u064f\u0651]+ل\u0652ك[\u064b-\u0652]*', w)) for w in marked)],
+        '«الآخرة» كاملة ثم جزءًا من كلمة': [words.count('الآخرة'), sum('الآخرة' in w for w in words)],
+        'مواضع «الصلاة» ثم آيات اجتماعها مع «الزكاة»': [words.count('الصلاة'), len(both)],
+        'الألف مع ضم الهمزة ثم مع فصلها': [count(simple, 'اأإآ'), count(simple, 'ا')],
+        'الألف في الإملائي ثم العثماني': [count(simple, 'اأإآ'), count(uthmani, 'اأإآ')],
+        'همزات العثماني: المستقلة ثم العلامة الفوقية': [sum(t.count(c) for t in uthmani.values()) for c in 'ءٔ'],
+        'حروف الفاتحة 4 بالإملائي ثم العثماني': [letters(simple[1, 4]), letters(uthmani[1, 4])],
+        'كلمات طه 94 بالإملائي ثم العثماني': [len(simple[20, 94].split()), len(uthmani[20, 94].split())],
+        'أسماء موسومة بالتذكير أو التأنيث دون عدد، من كل الأسماء': [sum(bool(gender & set(x)) and not number & set(x) for x in nouns), len(nouns)],
+        'جذوع بلا مدخل معجمي، من كل الجذوع': [sum(not any(y.startswith('LEM:') for y in x) for x in stems), len(stems)],
+    }
+
+if __name__ == '__main__':
+    known, seen, wrong = figures(), set(), []
+    for line in open(os.path.join(here, '..', 'METHODOLOGY.ar.md'), encoding='utf-8'):
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        # Dates and version numbers are not counts
+        if line[0] != '|' or len(cells) < 2 or not re.match(r'\d', cells[1]) or re.search(r'\d{4}$', cells[1]) and ',' not in cells[1]: continue
+        name, shown = cells[0], [int(x.replace(',', '')) for x in re.findall(r'\d[\d,]*', cells[1])]
+        seen.add(name)
+        if known.get(name) != shown: wrong.append('%s: the document has %s, the sources give %s' % (name, shown, known.get(name)))
+    wrong += ['%s: not in the document' % name for name in known if name not in seen]
+    print('; '.join(wrong) or '%d rows right' % len(seen))
