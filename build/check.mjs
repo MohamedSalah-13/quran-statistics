@@ -12,6 +12,7 @@ import { browser, flags, watch } from './browser.mjs';
 import { checkOverview, checkViews } from './check_overview.mjs';
 import { checkSearch } from './check_search.mjs';
 import { checkVerbs } from './check_verbs.mjs';
+import { checkExplain } from './check_explain.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
@@ -93,6 +94,14 @@ const [everyClass, ...rest] = python('verify_classes.py').reverse();
 compare('words of each class', rest[rest.length - 1], '77800 words | اسم 41107 | فعل 19352 | حرف 17051 | اسم + حرف 256 | حروف مقطعة 30 | اسم + فعل 4');
 expected.set('class of every word', everyClass.match(/word (\d+)/)[1]).set('nouns and particles of every root', everyClass.match(/root (\d+)/)[1]);
 for (const line of python('verify_classes.py', ...SORTED)) expected.set('sorted, ' + line.split(': ')[0], line.split(': ')[1]);
+// The numbers in the window that explains a result, for these links
+const EXPLAINED = ['', 'letter=ا', 'letter=ا&text=uthmani&hamza=apart&juz=30&basmala=1', 'letter=ء&text=uthmani', 'letter=ء&hamza=apart&surah=2-4.7', 'letter=ض&surah=1',
+  'word=الله', 'word=الله&basmala=1', 'word=الله&text=uthmani&surah=58', 'word=كتاب&match=part&juz=1', 'word=رب العالمين&basmala=1', 'word=بسم الله الرحمن الرحيم&basmala=1&surah=2', 'word=ما&type=particle&juz=2', 'word=من&type=noun&place=makki',
+  'word=ر ح م&basmala=1', 'word=ع م ل&verb=past&place=madani', 'word=علم&verb=past', 'word=الصلاة&and=الزكاة', 'word=الله&and=ق و ل&andverb=command&juz=3', 'word=الله&and=الرحيم&basmala=1'];
+const [rulesVersion, ...behind] = python('verify_explain.py', ...EXPLAINED);
+for (const line of behind) { const [link, numbers] = line.split(' => '); expected.set('explained, ' + link.trim(), numbers); }
+expected.set('explained shares', 'the same as the line of the result').set('rules in the explanation', 'each result names its own')
+  .set('version of the methodology on the page', rulesVersion + ' https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md');
 // What the page itself reads from its index of word types
 const [everyKind, ...kindNames] = python('verify_kinds.py');
 for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
@@ -463,7 +472,7 @@ const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrar
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
-    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step));
+    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step));
     Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(SORTED)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 

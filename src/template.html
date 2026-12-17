@@ -98,6 +98,7 @@
         <div class="take"><button class="btn" id="excel" type="button" title="كل آيات هذه النتيجة وأعداد السور">تنزيل ملف Excel</button><button class="btn" id="copy" type="button" title="رابط يفتح هذه النتيجة كما تراها الآن"><span id="copyText" aria-live="polite">نسخ الرابط</span></button></div></div>
     </section>
     <div class="bookmarks">
+      <button type="button" id="counting" class="as-text" data-view="counting">كيف حُسب هذا الرقم؟</button>
       <button type="button" id="favorite" class="as-text" aria-pressed="false"></button>
       <button type="button" class="as-text" data-view="saved">المفضلة والسجل</button>
       <span id="storageNotice" role="status"></span>
@@ -161,6 +162,7 @@
   </ul>
   <h2>كيف تُحسب الأرقام</h2>
   <ul>
+    <li>زر «كيف حُسب هذا الرقم؟» تحت النتيجة يشرح قواعدها هي: وحدة العد، والمطابقة، والنطاق، والبسملة، وما نُسب إليه العدد، والمصدر.</li>
     <li>الأعداد تختلف بين الرسمين. مجموع الحروف دون البسملات الافتتاحية 330,709 في الإملائي و326,159 في العثماني.</li>
     <li>الحرف المشدد يُحسب حرفًا واحدًا، والحركات والتنوين لا تُحسب.</li>
     <li>الحروف الصغيرة لا تُحسب: الألف الخنجرية في «الرَّحْمَٰن»، والواو والياء الصغيرتان بعد الهاء في العثماني. لذلك يقل عدد الألف كثيرًا في العثماني.</li>
@@ -267,6 +269,7 @@
 /*include ui/verses.js*/
 /*include ui/install.js*/
 /*include ui/explore.js*/
+/*include ui/explain.js*/
 /*include ui/library.js*/
 /*include ui/reading.js*/
 follow();

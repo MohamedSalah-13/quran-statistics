@@ -34,6 +34,11 @@ body:has(#viewer[open]){overflow:hidden}
 #viewBody .as-text{text-align:start}
 #viewBody details,.savedRow{padding-block:8px;border-bottom:1px solid var(--line)}
 #viewBody summary{cursor:pointer;padding:5px 0}
+.facts{margin:14px 0 0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 16px;padding-block:10px;border-bottom:1px solid var(--line)}
+.facts dt{font-size:15px;line-height:1.7}
+.facts dd{font-size:16px;font-weight:400;line-height:1.7}
+.facts p{margin:0}
 .viewControls{margin:12px 0}
 .viewControls:first-child{margin-top:0}
 .viewControls select{min-width:0;max-width:100%;flex:1}
@@ -83,6 +88,7 @@ body:has(#viewer[open]){overflow:hidden}
   .viewControls #compareRate{flex-basis:100%}
   .numbers td,.numbers th{padding:8px;font-size:14px}
   .chip{flex-wrap:wrap;padding:5px 8px}
+  .facts div{grid-template-columns:minmax(0,1fr)}
   #backTop{font-size:0;min-width:44px}
   #backTop::after{content:'↑';font-size:19px}
 }

@@ -39,6 +39,10 @@ const kinds = kindLines(spelled, types), kindPlace = page.split('/*KINDS*/');
 if (types.length !== 77800 || types.filter(x => x.startsWith('V ')).length !== 19356) throw new Error('morphology: expected 19356 verbs in 77800 words');
 if (kindPlace.length !== 2) throw new Error('morphology: placeholder must occur exactly once');
 page = kindPlace.join('#  From the Quranic Arabic Corpus, morphology version 0.4. Its copyright notice is above the roots, and covers these lines too.\n#  The type of each word of the simple text: a sign for each type, the type of each spelling, and the places that differ from it.\n' + kinds.lines.join('\n') + '\n');
+// The page names the version of its counting rules, read from the document itself
+const version = readFileSync(at('METHODOLOGY.ar.md'), 'utf8').match(/^\*\*الإصدار (\d+\.\d+)\*\*/m)?.[1], rules = page.split('/*METHODOLOGY_VERSION*/');
+if (!version || rules.length !== 2) throw new Error('methodology: version or placeholder not found');
+page = rules.join(version);
 // The publisher's own font file. Its licence reserves the name, so it must not be converted or cut down
 const font = readFileSync(at('source-font/ScheherazadeNew-Regular.woff2')), face = page.split('/*QURAN_FONT*/');
 if (font.toString('latin1', 0, 4) !== 'wOF2') throw new Error('font: not a WOFF2 file');

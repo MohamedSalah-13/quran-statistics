@@ -26,7 +26,7 @@ function showSummary(list){
     ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
 }
 const viewTitles={profile:'إحصائيات السورة',compare:'مقارنة السور',rare:'الكلمات والجذور الفريدة',
-  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور'};
+  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟'};
 const surahChoices=NAMES.map((name,i)=>[i+1,(i+1)+' · '+name]);
 function validSurah(value){
   const n=Number(digits(String(value)));
@@ -41,7 +41,7 @@ function openView(type,a,b){
   viewer.dataset.panel=type;
   $('shareView').hidden=true;
   bodyView.replaceChildren();
-  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution};
+  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting};
   display[type](a,b);
   if(!viewer.open)viewer.showModal();
   viewer.scrollTop=0;

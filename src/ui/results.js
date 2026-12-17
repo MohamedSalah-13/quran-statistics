@@ -16,6 +16,7 @@ function refresh(){
     allV+=tables(s).verses;all+=sizeNow(s);total+=countNow(s);
     s.parts.forEach((p,i)=>{if(!counted(p)||d&&!d.found[s.n-1][i])return;const at=r?r.found[s.n-1][i]:null,to=d&&pick(st.also).found[s.n-1][i],n=r?at.length:inText(p.k,forms);if(n){hits.push({s,p,i,n,at,to});if(p.a)hitV++}});
   }
+  st.sum={total,all,verses:hitV,allVerses:allV};
   const per=LETTERS.map(l=>{const f=formsOf(l);let n=0;for(const s of list)n+=count(s,f);return n}),top=Math.max(...per);
   keys.forEach((b,i)=>{
     b.setAttribute('aria-pressed',!st.word&&LETTERS[i]===st.letter);

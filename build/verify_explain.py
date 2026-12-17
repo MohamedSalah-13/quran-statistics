@@ -1,0 +1,54 @@
+"""The numbers behind a result, for the window that explains it, counted from the source files without the page's code.
+Usage: python -I build/verify_explain.py "word=الله&juz=30" "letter=ا&text=uthmani" ...
+For each link: the count of its whole, the verses of theirs, the part of the count in the opening basmalas, and the surahs of the scope.
+Two words together count verses, and a phrase is more than one word, so neither has a share of the words. The first line is the version in METHODOLOGY.ar.md."""
+import os, re, sys
+from urllib.parse import parse_qs
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+sys.dont_write_bytecode = True
+import verify_filters as filters, verify_pairs as pairs
+sys.stdout.reconfigure(encoding='utf-8')
+APART = {'ء': 'ءأإآؤئ'}
+
+def scope(q):
+    """Whether a verse, or a basmala, given as (surah, verse, juz), is in the scope of the link."""
+    runs = [[int(x) for x in r.split('-')] for r in q['surah'].split('.')] if 'surah' in q else [[1, 114]]
+    return lambda s, j: (any(r[0] <= s <= r[-1] for r in runs) and ('juz' not in q or j == int(q['juz']))
+                         and ('place' not in q or (s in filters.MEDINAN) == (q['place'] == 'madani')))
+
+def term(q, name, how):
+    """The term as verify_pairs.py reads it."""
+    sort, text = q.get(how + 'verb') or q.get(how + 'type'), q[name]
+    assert not (sort and q.get(how + 'match') == 'part'), 'a part of a word with a sort is not read here'
+    root = q.get(how + 'match') == 'root' or re.fullmatch(r'\S( \S){2,3}', text)
+    if root: return (sort or 'root') + ':' + text.replace(' ', '')
+    return ('w%s:' % sort if sort else 'part:' if q.get(how + 'match') == 'part' else '') + text
+
+def answer(link, verses):
+    q = {k: v[0] for k, v in parse_qs(link).items()}
+    inside, basmala, text = scope(q), q.get('basmala') == '1', q.get('text', 'simple')
+    if 'word' in q:
+        rows = [r for r in verses if inside(r[0], r[2])]
+        if 'and' in q:
+            a, b = term(q, 'word', ''), term(q, 'and', 'and')
+            found = [(r[1], 1 if pairs.together(a, b, r[3]) else 0, 0) for r in rows]
+        else: found = [(r[1], len(pairs.spots(term(q, 'word', ''), r[3])), len(r[3])) for r in rows]
+    else:
+        letter, found, rows = q.get('letter', 'ب'), [], []
+        forms = (APART if q.get('hamza') == 'apart' else filters.FORMS).get(letter, letter)
+        for s, a, j, t in filters.rows(text):
+            if not inside(s, j): continue
+            if text == 'uthmani': t = filters.KEEP.sub('#', t).replace('ى', 'ي').replace('#', 'ى').replace('ٱ', 'ا').replace('ٔ', 'ء')
+            rows.append((s,)); found.append((a, sum(t.count(x) for x in forms), len(re.findall('[ء-غف-ي]', t))))
+    mine = [x for x in found if x[0] or basmala]
+    hits = '%d of %d' % (sum(bool(n) for a, n, _ in mine if a), sum(1 for x in mine if x[0]))
+    surahs = len({r[0] for r in rows})
+    if 'and' in q: return 'verses %s | surahs %d' % (hits, surahs)
+    shares = '' if ' ' in re.sub(r'^.*:', '', term(q, 'word', '') if 'word' in q else '') else 'count %d of %d | ' % (sum(n for _, n, _ in mine), sum(x[2] for x in mine))
+    return shares + 'verses %s | basmala %d | surahs %d' % (hits, sum(n for a, n, _ in mine if not a), surahs)
+
+if __name__ == '__main__':
+    with open(os.path.join(here, '..', 'METHODOLOGY.ar.md'), encoding='utf-8') as f: print(re.search(r'^\*\*الإصدار ([\d.]+)\*\*', f.read(), re.M)[1])
+    verses = pairs.load()
+    for link in sys.argv[1:]: print(link + ' => ' + answer(link, verses))

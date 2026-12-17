@@ -329,6 +329,11 @@ body:has(#viewer[open]){overflow:hidden}
 #viewBody .as-text{text-align:start}
 #viewBody details,.savedRow{padding-block:8px;border-bottom:1px solid var(--line)}
 #viewBody summary{cursor:pointer;padding:5px 0}
+.facts{margin:14px 0 0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 16px;padding-block:10px;border-bottom:1px solid var(--line)}
+.facts dt{font-size:15px;line-height:1.7}
+.facts dd{font-size:16px;font-weight:400;line-height:1.7}
+.facts p{margin:0}
 .viewControls{margin:12px 0}
 .viewControls:first-child{margin-top:0}
 .viewControls select{min-width:0;max-width:100%;flex:1}
@@ -378,6 +383,7 @@ body:has(#viewer[open]){overflow:hidden}
   .viewControls #compareRate{flex-basis:100%}
   .numbers td,.numbers th{padding:8px;font-size:14px}
   .chip{flex-wrap:wrap;padding:5px 8px}
+  .facts div{grid-template-columns:minmax(0,1fr)}
   #backTop{font-size:0;min-width:44px}
   #backTop::after{content:'↑';font-size:19px}
 }
@@ -448,6 +454,7 @@ body:has(#viewer[open]){overflow:hidden}
         <div class="take"><button class="btn" id="excel" type="button" title="كل آيات هذه النتيجة وأعداد السور">تنزيل ملف Excel</button><button class="btn" id="copy" type="button" title="رابط يفتح هذه النتيجة كما تراها الآن"><span id="copyText" aria-live="polite">نسخ الرابط</span></button></div></div>
     </section>
     <div class="bookmarks">
+      <button type="button" id="counting" class="as-text" data-view="counting">كيف حُسب هذا الرقم؟</button>
       <button type="button" id="favorite" class="as-text" aria-pressed="false"></button>
       <button type="button" class="as-text" data-view="saved">المفضلة والسجل</button>
       <span id="storageNotice" role="status"></span>
@@ -511,6 +518,7 @@ body:has(#viewer[open]){overflow:hidden}
   </ul>
   <h2>كيف تُحسب الأرقام</h2>
   <ul>
+    <li>زر «كيف حُسب هذا الرقم؟» تحت النتيجة يشرح قواعدها هي: وحدة العد، والمطابقة، والنطاق، والبسملة، وما نُسب إليه العدد، والمصدر.</li>
     <li>الأعداد تختلف بين الرسمين. مجموع الحروف دون البسملات الافتتاحية 330,709 في الإملائي و326,159 في العثماني.</li>
     <li>الحرف المشدد يُحسب حرفًا واحدًا، والحركات والتنوين لا تُحسب.</li>
     <li>الحروف الصغيرة لا تُحسب: الألف الخنجرية في «الرَّحْمَٰن»، والواو والياء الصغيرتان بعد الهاء في العثماني. لذلك يقل عدد الألف كثيرًا في العثماني.</li>
@@ -15203,10 +15211,14 @@ function together(x,y){
 /* طرفا المقارنة: كل طرف حرف من LETTERS أو نتيجة بحث عن كلمة، وهما دائمًا من النوع نفسه */
 const main=()=>st.duo||st.word||st.letter;
 const rival=()=>st.duo?null:st.word?st.rivalWord:st.rivalLetter!==st.letter?st.rivalLetter:null;
+/* قواعد يذكرها ملف Excel ونافذة «كيف حُسب هذا الرقم؟» بنصها */
+const PAIR_RULE='تُعد الآية مرة واحدة إذا وردت فيها الكلمتان في موضعين مختلفين، بأي ترتيب';
+const hamzaRule=()=>$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها';
+const basmalaRule=()=>$('bas').checked?st.duo?'معروضة إذا وردت فيها الكلمتان، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى';
 const asWhat=x=>x.tense?' '+SORTS.get(x.tense).as:'';
 const label=x=>x.two?x.two.map(label).join(' و')+' معًا':isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
 
-const st={letter:LETTERS[1],word:null,also:null,duo:null,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
+const st={letter:LETTERS[1],word:null,also:null,duo:null,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sum:null,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
 const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];
 const formsOf=l=>($('ham').checked?JOINED[l.c]:SPLIT[l.c])||l.c;
 const nameOf=l=>l.c==='ء'&&$('ham').checked?'الهمزة على السطر':l.name;
@@ -15476,6 +15488,7 @@ function refresh(){
     allV+=tables(s).verses;all+=sizeNow(s);total+=countNow(s);
     s.parts.forEach((p,i)=>{if(!counted(p)||d&&!d.found[s.n-1][i])return;const at=r?r.found[s.n-1][i]:null,to=d&&pick(st.also).found[s.n-1][i],n=r?at.length:inText(p.k,forms);if(n){hits.push({s,p,i,n,at,to});if(p.a)hitV++}});
   }
+  st.sum={total,all,verses:hitV,allVerses:allV};
   const per=LETTERS.map(l=>{const f=formsOf(l);let n=0;for(const s of list)n+=count(s,f);return n}),top=Math.max(...per);
   keys.forEach((b,i)=>{
     b.setAttribute('aria-pressed',!st.word&&LETTERS[i]===st.letter);
@@ -15755,12 +15768,12 @@ function excel(){
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
   const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
+    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
     ...sides.flatMap(([x,,of],i)=>shapesNow(x,i?'2':'')?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
-    ...d?[['طريقة العد','تُعد الآية مرة واحدة إذا وردت فيها الكلمتان في موضعين مختلفين، بأي ترتيب']]:[],
-    ['البسملة في أوائل السور',$('bas').checked?d?'معروضة إذا وردت فيها الكلمتان، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى'],
+    ...d?[['طريقة العد',PAIR_RULE]]:[],
+    ['البسملة في أوائل السور',basmalaRule()],
     ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
     ...w&&[w,y,d&&d.two[1]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
   return workbook([
@@ -16008,7 +16021,7 @@ function showSummary(list){
     ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
 }
 const viewTitles={profile:'إحصائيات السورة',compare:'مقارنة السور',rare:'الكلمات والجذور الفريدة',
-  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور'};
+  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟'};
 const surahChoices=NAMES.map((name,i)=>[i+1,(i+1)+' · '+name]);
 function validSurah(value){
   const n=Number(digits(String(value)));
@@ -16023,7 +16036,7 @@ function openView(type,a,b){
   viewer.dataset.panel=type;
   $('shareView').hidden=true;
   bodyView.replaceChildren();
-  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution};
+  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting};
   display[type](a,b);
   if(!viewer.open)viewer.showModal();
   viewer.scrollTop=0;
@@ -16208,6 +16221,54 @@ function showComparison(a,b){
     unit.onchange=rule.onchange=rate.onchange=renderList;renderList();
   }
   left.onchange=right.onchange=render;render();
+}
+/* «كيف حُسب هذا الرقم؟»: قواعد النتيجة المعروضة. العدد والمقام هما ما عرضته refresh، فلا يختلف الشرح عن النتيجة */
+const RULES={version:'1.3',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
+const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية.':
+  isRoot(x)?'كل كلمة ينسبها المصدر إلى الجذر «'+x.root.name+'»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي.':
+  isPhrase(x)?x.as==='part'?'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة، ولو اتصلت بأولها أو آخرها حروف أخرى.':'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة.':
+  x.as==='part'?'كل كلمة تحتوي على «'+x.q+'». تُعد الكلمة مرة واحدة ولو تكرر فيها هذا الجزء.':
+  'كل كلمة تطابق «'+x.q+'» من أولها إلى آخرها. لا تدخل الكلمة إذا اتصل بها حرف آخر، مثل الواو أو الباء أو الضمير.';
+const ONLY={noun:'الأسماء وحدها',all:'الأفعال وحدها',past:'الأفعال الماضية وحدها',present:'الأفعال المضارعة وحدها',command:'أفعال الأمر وحدها',particle:'الحروف وحدها'};
+const sortRule=x=>ONLY[x.tense]+'، حسب أصل الكلمة دون ما اتصل به. '+(SORTS.get(x.tense).sort==='verb'?'وسمها المصدر أفعالًا'+(SORTS.get(x.tense).tag?'، والمقصود صيغة الفعل لا زمن المعنى.':'.'):'التقسيم من وسوم المصدر ومن قاعدة في المنهجية لم يراجعها متخصص بعد.');
+/* الكتابة التي وُجدت بها الكلمة فعلًا، ولا تكفي تسمية «تلقائية» لمعرفتها */
+function spellingRule(x){
+  const {level,n}=pick(x),mode=MODES.get(x.mode)+'. ';
+  if(!n)return mode+(x.mode==='auto'?'جُرّب الرسم الإملائي ثم العثماني ثم المطابقة المرنة، ولم ترد.':'لم ترد بهذه الكتابة.');
+  if(level.key===loose||level.key===spoken)return mode+level.note;
+  return mode+'طابقت حروفها النص '+(level.src==='simple'?'الإملائي':'العثماني')+' كما كُتبت'+(level.key===exact?'، ومعها الألف الخنجرية.':'.');
+}
+const vowelRule=x=>({marked:'تُلزم الحركات المكتوبة فقط.',vocalized:'يلزم تطابق كل الحركات، حتى في آخر الكلمة.'})[pick(x).level.marks]||'لا أثر له. الكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها.';
+const part=(n,of,unit)=>fmt(n)+' من '+unit(of)+'، أي '+(n&&n/of<5e-5?'أقل من 0.01%':pct(n/of*100))+'.';
+/* كل صف: العنوان، ثم أسطره */
+function explain(){
+  const list=chosen(),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
+  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...!x.q?[]:isRoot(x)?[['الكتابة والتشكيل','لا أثر لهما، فالجذر من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
+  if(d){
+    rows.push(['وحدة العد','الآية، لا عدد المرات. '+PAIR_RULE+'.']);
+    for(const x of d.two)rows.push([label(x),...about(x).map(([name,text])=>name+': '+text)]);
+  }else rows.push(['وحدة العد',!w?'الحرف المكتوب.':phrase?'موضع العبارة.':'الكلمة، وهي ما بين مسافتين في النص الإملائي.'],...about(main()));
+  const names=st.sel.size>1&&st.sel.size<=10?' ('+list.map(s=>s.name).join('، ')+')':'';
+  rows.push(['النطاق',scopeName()+names+': '+say(list.length,'سورة واحدة','سورتان','سور','سورة')+'، و'+ayahs(allVerses)+'.',
+    ...st.juz?['تُعد آيات الجزء وحدها، ولو وقع جزء من السورة خارجه.']:[],...st.place?['مكان النزول على التقسيم المشهور: 86 سورة مكية و28 مدنية.']:[]]);
+  rows.push(['الرسم',(kind==='simple'?'الإملائي. ':'العثماني. ')+(w?'هو للعرض فقط، ولا يتغير العدد بتبديله.':'يتبع عدد الحروف الرسم المعروض، فقد يختلف في الرسم '+(kind==='simple'?'العثماني.':'الإملائي.'))]);
+  if(!w&&(JOINED[st.letter.c]||SPLIT[st.letter.c]))rows.push(['الهمزة',hamzaRule()+'.']);
+  const bas=hits.reduce((n,h)=>n+(h.p.a?0:h.n),0);
+  rows.push(['البسملة',$('bas').checked?basmalaRule()+'.'+(d?'':bas?' منها في هذا العدد: '+fmt(bas)+'.':' لم تُضف شيئًا إلى هذا العدد.'):'غير محتسبة في أوائل السور. أما بسملة الفاتحة فآية منها، وتُعد مع آياتها.']);
+  if(total&&allVerses)rows.push(['النسبة',...d||phrase?[]:[w?'من الكلمات: '+part(total,all,n=>say(n,'كلمة واحدة','كلمتين','كلمات','كلمة'))+' المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر.':
+    'من الحروف: '+part(total,all,n=>say(n,'حرف واحد','حرفين','أحرف','حرفًا'))+' المقام كل حروف النطاق بالرسم نفسه.'],'من الآيات: '+part(inVerses,allVerses,verses)]);
+  if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!isRoot(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
+  const terms=[w,w&&y,d&&d.two[1]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
+  rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
+    ...terms.some(x=>isRoot(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
+  return rows;
+}
+function showCounting(){
+  const box=el('dl','facts'),add=(name,...lines)=>{const row=el('div'),dd=el('dd');dd.append(...lines);row.append(el('dt','',name),dd);box.append(row)};
+  for(const [name,...lines] of explain())add(name,...lines.map(t=>el('p','',t)));
+  const link=el('a','','منهجية العد، الإصدار '+RULES.version);link.href=RULES.url;
+  add('القواعد كاملة',link);
+  bodyView.append(el('p','headline',$('line1').textContent),box);
 }
 // نخزن روابط النتائج المحلية فقط. يبقى التطبيق صالحًا إذا منع المتصفح التخزين.
 const storageKey='quran.statistics.v1';
