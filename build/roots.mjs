@@ -15,8 +15,14 @@ const DIFFER = new Map([['الليل', 'اليل'], ['والليل', 'واليل
 // Nouns without a root that work as particles. The other nouns without a root are mostly names, such as موسى
 const TOOL_NOUNS = new Set(['أيها', 'أيتها', 'أى', 'ذو', 'ذا', 'كأين', 'كم', 'رب', 'هيهات']);
 
-// The type of a word is the tag of its stem, and for a verb its tense, its form after the first and its voice: V PERF IV PASS
-const kindOf = (tag, about) => tag !== 'V' ? tag : ['V', ...about.filter(x => /^(PERF|IMPF|IMPV)$/.test(x)), ...about.filter(x => /^\([IVX]+\)$/.test(x)).map(x => x.slice(1, -1)), ...about.filter(x => x === 'PASS')].join(' ');
+// Conditionals and questions hold nouns and particles together, so the lemma tells them apart: these are the particles. مع is a noun,
+// though five places tag it as a preposition. The rule is in METHODOLOGY.ar.md, and build/verify_classes.py applies it on its own
+const PARTICLES = { COND: ['<in', '<iyn', '<im~aA', '<il~am', 'law', 'lawolaA^', '>am~aA'], INTG: ['hal'] };
+const isNoun = (tag, lemma) => tag in PARTICLES ? !PARTICLES[tag].includes(lemma) : tag === 'P' && /^maE/.test(lemma);
+
+// The type of a word is the tag of its stem, and for a verb its tense, its form after the first and its voice: V PERF IV PASS.
+// :N marks a noun whose tag does not say so
+const kindOf = (tag, about, lemma) => tag !== 'V' ? tag + (isNoun(tag, lemma) ? ':N' : '') : ['V', ...about.filter(x => /^(PERF|IMPF|IMPV)$/.test(x)), ...about.filter(x => /^\([IVX]+\)$/.test(x)).map(x => x.slice(1, -1)), ...about.filter(x => x === 'PASS')].join(' ');
 
 export function rootLines(corpus, simple) {
   const verses = new Map();
@@ -26,10 +32,9 @@ export function rootLines(corpus, simple) {
     const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [], kinds: [], called: false, noun: false };
     word.text += arabic(m[4]);
     for (const [, r] of m[6].matchAll(/ROOT:([^|]+)/g)) word.roots.push(rootName(r));
-    const about = m[6].split('|');
-    if (about.includes('STEM')) word.kinds.push(kindOf(m[5], about));
+    const about = m[6].split('|'), lemma = /LEM:([^|]+)/.exec(m[6]);
+    if (about.includes('STEM')) word.kinds.push(kindOf(m[5], about, lemma ? lemma[1] : ''));
     else if (m[5] === 'VOC' && about.includes('PREFIX')) word.called = true;
-    const lemma = /LEM:([^|]+)/.exec(m[6]);
     if (/^(PN|N|ADJ)$/.test(m[5]) && !(lemma && TOOL_NOUNS.has(arabic(lemma[1])))) word.noun = true;
   }
   const places = new Map(), forms = new Map(), spelled = [], types = [];

@@ -1,7 +1,8 @@
 /* طرفا المقارنة: كل طرف حرف من LETTERS أو نتيجة بحث عن كلمة، وهما دائمًا من النوع نفسه */
 const main=()=>st.duo||st.word||st.letter;
 const rival=()=>st.duo?null:st.word?st.rivalWord:st.rivalLetter!==st.letter?st.rivalLetter:null;
-const label=x=>x.two?x.two.map(label).join(' و')+' معًا':isRoot(x)?(x.tense?TENSES.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»':nameOf(x);
+const asWhat=x=>x.tense?' '+SORTS.get(x.tense).as:'';
+const label=x=>x.two?x.two.map(label).join(' و')+' معًا':isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
 
 const st={letter:LETTERS[1],word:null,also:null,duo:null,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
 const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];

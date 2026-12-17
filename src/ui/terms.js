@@ -12,11 +12,10 @@ function termBar(list,w,end){
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
   id('ways').hidden=isRoot(w)&&isSpaced(w.q)||!w.part.n&&!w.root;
-  const has=isRoot(w)&&verbsOf(w.root,'all').n;id('verbs').hidden=!has;
-  if(has)for(const b of verbKeys[end?1:0]){
-    const t=b.dataset.tense,n=total('root',t);
-    b.textContent=(t?TENSES.get(t).button:'كل كلماته')+': '+(d?ayahs(n):fmt(n));
-    b.disabled=!!t&&!verbsOf(w.root,t).n;b.setAttribute('aria-pressed',w.tense===t);
+  const some=sortable(w);id('sorts').hidden=!some;
+  if(some)for(const b of sortKeys[end?1:0]){
+    const t=b.dataset.tense;b.hidden=!!t&&!only(w[w.as],t).n;if(b.hidden)continue;
+    const n=total(w.as,t);b.textContent=(t?SORTS.get(t).button:'الكل')+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',w.tense===t);
   }
   id('shapes').textContent=shapesNow(w,end);
   const note=id('note');
@@ -35,7 +34,7 @@ function termBar(list,w,end){
   id('kin').replaceChildren(kin.length>1?'جذور أخرى لهذه الحروف: ':'جذر آخر لهذه الحروف: ',...kin.flatMap((name,i)=>{
     const b=el('button','as-text',name);b.type='button';b.onclick=()=>{$(end?'also':'word').value=[...name].join(' ');(end?add:ask)()};return i?['، ',b]:[b]}),'.');
   const top=formsNow(w,end),more=top.length-12,show=all=>{
-    id('forms').textContent=(isRoot(w)?w.tense?'كتابات الفعل':'كلمات الجذر':'الكلمات المطابقة')+(d?' في هذه الآيات: ':': ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
+    id('forms').textContent=(isRoot(w)?w.tense?'كتابات '+{noun:'الاسم',verb:'الفعل',particle:'الحرف'}[SORTS.get(w.tense).sort]:'كلمات الجذر':'الكلمات المطابقة')+(d?' في هذه الآيات: ':': ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
     if(all||more<=0)return id('forms').append('.');
     const b=el('button','as-text',say(more,'كتابة أخرى','كتابتان أخريان','كتابات أخرى','كتابة أخرى'));b.type='button';b.onclick=()=>show(true);id('forms').append('، و',b,'.');
   };
@@ -49,9 +48,11 @@ function formsNow(w,end){
 }
 /* أوزان الأفعال المعروضة، فلا يختلط «عَلِمَ» و«عَلَّمَ» وكتابتهما واحدة. والمبني للمجهول داخل في العدد */
 function shapesNow(w,end){
-  if(!isRoot(w)||!w.tense)return '';
+  if(!w.tense||SORTS.get(w.tense).sort!=='verb')return '';
   const shapes=new Map();let passive=0;
-  for(const h of hits)for(const [a] of end?h.to:h.at){const v=verbAt(h.s.n-1,h.i,a),name=shapeOf(v.form,w.root.name);shapes.set(name,(shapes.get(name)||0)+1);passive+=v.passive}
+  for(const h of hits)for(const [a,b] of inSimple(end?h.to:h.at,pick(w).level.src,h.s.n-1,h.i)){
+    let k=a;while(k<b-1&&!verbAt(h.s.n-1,h.i,k))k++;
+    const v=verbAt(h.s.n-1,h.i,k),name=shapeOf(v.form,roots().names[roots().at[h.s.n-1][h.i][k]]);shapes.set(name,(shapes.get(name)||0)+1);passive+=v.passive}
   if(!shapes.size)return '';
   return 'أوزان الفعل: '+[...shapes].sort((a,b)=>b[1]-a[1]).map(([name,n])=>name+' ('+fmt(n)+')').join('، ')+'.'+(passive?' المبني للمجهول منها: '+fmt(passive)+'.':'');
 }

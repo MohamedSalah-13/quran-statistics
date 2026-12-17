@@ -1,6 +1,7 @@
 """Verses that contain two terms together, counted from the source files without the page's code.
 A term is a whole word or phrase, a part of a word after "part:", a root after "root:", or the verbs of a root
-after "all:", "past:", "present:" or "command:".
+after "all:", "past:", "present:" or "command:", or its nouns or particles after "noun:" or "particle:". The same with a w in front, such as
+"wnoun:", takes a whole word of that spelling in place of a root.
 The two terms must stand in different words, so one word never counts for both.
 Usage: python -I build/verify_pairs.py "الصلاة" "root:زكو"     the verses of one pair
        python -I build/verify_pairs.py "الصلاة+root:زكو" ...    for each pair: verses in the whole Quran, then checksums over
@@ -12,22 +13,22 @@ from itertools import combinations
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_filters as filters, verify_press, verify_roots, verify_verbs
+import verify_filters as filters, verify_press, verify_roots, verify_verbs, verify_classes
 sys.stdout.reconfigure(encoding='utf-8')
 MANY = 60
-VERBS = {'all': verify_verbs.TENSES, 'past': ('PERF',), 'present': ('IMPF',), 'command': ('IMPV',)}
 
 def load():
-    """Every verse as (surah, verse or 0 for the opening basmala, juz, roots, spellings and tenses of its simple words)."""
-    shown = verify_press.load()
-    for r in verify_verbs.load(): shown[r['at'][:2]][0][r['simple'][0]][0].append(r['tense'])
+    """Every verse as (surah, verse or 0 for the opening basmala, juz, simple words). A word is [[root, spelling, its stems]]."""
+    shown, classes = verify_press.load(), verify_classes.load()
+    for (s, a), both in shown.items():
+        for w, (_, held) in zip(both[0], classes[(s, a) if a else (1, 1)]): w[0].append(held)
     return [(s, a, j, shown[s, a][0]) for s, a, j, _ in filters.rows('simple')]
 
 def spots(term, words):
     """Where the term stands in one verse: the numbers of the words of each match."""
     kind, _, text = term.rpartition(':')
     if kind == 'root': return [{i} for i, w in enumerate(words) if w[0][0] == text]
-    if kind in VERBS: return [{i} for i, w in enumerate(words) if w[0][0] == text and w[0][2:] and w[0][2] in VERBS[kind]]
+    if kind.lstrip('w') in verify_classes.SORTS: return [{i} for i, w in enumerate(words) if w[0][kind[0] == 'w'] == text and verify_classes.is_a(w[0][2], kind.lstrip('w'))]
     if kind == 'part': return [{i} for i, w in enumerate(words) if text in w[0][1]]
     q = text.split()
     return [set(range(i, i + len(q))) for i in range(len(words) - len(q) + 1) if [w[0][1] for w in words[i:i + len(q)]] == q]

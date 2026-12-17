@@ -5,10 +5,12 @@ function address(){
   const q=new URLSearchParams(),put=(k,v)=>{if(v)q.set(k,v)},runs=[];
   for(const n of [...st.sel].sort((a,b)=>a-b)){const r=runs[runs.length-1];if(r&&r[1]===n-1)r[1]=n;else runs.push([n,n])}
   const putMode=(name,w)=>{if(w&&w.mode!=='auto')put(name,w.mode)};
+  /* verb للفعل وصيغه، وtype للاسم والحرف */
+  const putSort=(which,t)=>{if(t)put(which+(SORTS.get(t).sort==='verb'?'verb':'type'),t)};
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
-    put('verb',[st.word,st.rivalWord].some(w=>w&&isRoot(w))&&st.tense);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);put('andverb',isRoot(st.also)&&st.tense2)}
+    putSort('',st.tense);
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2)}
   }
   else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
   const y=rival();put('with',y&&(y.q||y.c));if(y&&y.q)putMode('withmode',y);
@@ -35,7 +37,8 @@ function follow(){
   for(const run of digits(get('surah')).split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
     for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1]))st.sel.add(n)}
   st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
-  st.tense=TENSES.has(get('verb'))?get('verb'):'';
+  const sortOf=which=>['verb','type'].map(k=>[k,get(which+k)]).find(([k,t])=>SORTS.has(t)&&(SORTS.get(t).sort==='verb')===(k==='verb'))?.[1]||'';
+  st.tense=sortOf('');
   clearTimeout(later);
   const restore=(field,select,text,mode,how,tense)=>{
     $(field).value=clean(text);
@@ -46,7 +49,7 @@ function follow(){
   single();
   if(st.word){
     if(HOW.includes(get('andmatch')))st.how2=get('andmatch');
-    if(TENSES.has(get('andverb')))st.tense2=get('andverb');
+    st.tense2=sortOf('and');
     st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
   }
   st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);

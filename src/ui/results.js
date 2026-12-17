@@ -1,5 +1,5 @@
 const filtered=()=>st.sel.size||st.juz||st.place;
-const whoNow=()=>{const w=st.word;return st.duo?label(st.duo):w?isRoot(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»':({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
+const whoNow=()=>{const w=st.word;return st.duo?label(st.duo):w?isRoot(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»'+asWhat(w):({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
 const scopeName=()=>scopeText().replace('سورتين مختارتين','سورتان مختارتان');
 function scopeText(){
   const juz=st.juz?'الجزء '+st.juz:'';

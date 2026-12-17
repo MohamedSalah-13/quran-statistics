@@ -31,23 +31,25 @@ let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
 const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';$('also').value='';$('mode2').value='auto'};
-const ask=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
+const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
+/* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
+const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
 $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
 const HOW=['whole','part','root'];
-/* المقارنة تتبع طريقة الكلمة الأولى وصيغة فعلها */
+/* المقارنة تتبع طريقة الكلمة الأولى والنوع المختار لها */
 const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suit(w)};
 const allWords=()=>{st.tense='';rematch()};
 for(const k of HOW)$(k).onclick=()=>{st.how=k;allWords();refresh()};
 for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';suit(st.also,k,'');refresh()};
-/* أزرار الفعل تحت البحث بالجذر، وأولها يعيد كل كلماته */
-const verbKeys=['','2'].map(end=>['',...TENSES.keys()].map(t=>{
+/* أزرار نوع الكلمة وصيغة الفعل، وأولها يعيد كل النتيجة */
+const sortKeys=['','2'].map(end=>['',...SORTS.keys()].map(t=>{
   const b=el('button','btn');b.type='button';b.dataset.tense=t;
   b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t)}else{st.tense=t;rematch()}refresh()};
-  $('verbs'+end).append(b);return b;
+  $('sorts'+end).append(b);return b;
 }));
 /* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها */
-const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;st.also=search(box.value,st.how2,$('mode2').value,st.tense2);refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
+const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q)st.tense2='';st.also=search(box.value,st.how2,$('mode2').value,st.tense2);refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
 $('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
 $('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
 $('alone').onclick=()=>{single();add();$('also').focus({preventScroll:true})};

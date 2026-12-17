@@ -111,7 +111,7 @@ button{cursor:pointer}
 .spelling{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--muted)}
 .spelling select{color:var(--ink);max-width:100%}
 .words .seg .btn{min-width:0;overflow-wrap:anywhere}
-.verbs{display:flex;flex-wrap:wrap;gap:6px}
+.sorts{display:flex;flex-wrap:wrap;gap:6px}
 .words p{margin:0;max-width:75ch}
 .words p:empty{display:none}
 #note,#kin,#shapes,#note2,#kin2,#shapes2{color:var(--muted)}

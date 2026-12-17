@@ -1,5 +1,5 @@
-/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه. يُقرأ عند أول بحث بالجذر أو ضغط على كلمة.
-   kinds: الأنواع، ولكل منها وسومه وفعله إن وُجد. at: لكل سورة ومقطع رقم نوع كل كلمة */
+/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه. يُقرأ عند أول بحث أو ضغط على كلمة.
+   kinds: الأنواع، ولكل منها وسومه وأقسامه (اسم أو فعل أو حرف) وفعله إن وُجد. at: لكل سورة ومقطع رقم نوع كل كلمة */
 let wordKinds=null;
 function morphology(){
   if(wordKinds)return wordKinds;
@@ -13,7 +13,9 @@ function morphology(){
       /* «V PERF IV PASS» فعل ماضٍ على الوزن الرابع مبني للمجهول. وقد تجمع الكلمة جذعين مثل «مما»: P+REL */
       const stems=rest.split('+').map(x=>x.split(' ')),v=stems.find(x=>x[0]==='V');
       signs.set(line[0],kinds.length);
-      kinds.push({tags:stems.map(x=>x[0]),verb:v?{tense:v[1],form:v[2]&&v[2]!=='PASS'?v[2]:'I',passive:v[v.length-1]==='PASS'}:null});
+      /* «:N» اسم لا يدل عليه وسمه، مثل «كيف» ووسمها استفهام. وللحروف المقطعة قسم وحدها */
+      const tags=stems.map(x=>x[0].replace(':N','')),sorts=stems.map(([x])=>x==='V'?'verb':x==='INL'?'letters':x.endsWith(':N')||NOUNS.has(x)?'noun':'particle');
+      kinds.push({tags,sorts,verb:v?{tense:v[1],form:v[2]&&v[2]!=='PASS'?v[2]:'I',passive:v[v.length-1]==='PASS'}:null});
     }
   });
   const kindOf=w=>{
@@ -25,23 +27,33 @@ function morphology(){
   for(const list of at)list[0]=list[0]||at[0][0];
   return wordKinds={kinds,at};
 }
-/* اختيارات الفعل بأسمائها في الرابط. الصيغة صرفية كما وسمها المصدر، لا زمن المعنى */
-const TENSES=new Map([
-  ['all',{tag:'',name:'الفعل',button:'أفعاله'}],
-  ['past',{tag:'PERF',name:'الفعل الماضي',button:'الماضي'}],
-  ['present',{tag:'IMPF',name:'الفعل المضارع',button:'المضارع'}],
-  ['command',{tag:'IMPV',name:'فعل الأمر',button:'الأمر'}]
+/* اختيارات نوع الكلمة وصيغة الفعل بأسمائها في الرابط. الصيغة صرفية كما وسمها المصدر، لا زمن المعنى.
+   name مع الجذر: «الفعل الماضي من الجذر»، وas مع الكلمة: «علم» فعلًا ماضيًا */
+const SORTS=new Map([
+  ['noun',{sort:'noun',name:'الاسم',as:'اسمًا',button:'الأسماء'}],
+  ['all',{sort:'verb',name:'الفعل',as:'فعلًا',button:'الأفعال'}],
+  ['past',{sort:'verb',tag:'PERF',name:'الفعل الماضي',as:'فعلًا ماضيًا',button:'الماضي'}],
+  ['present',{sort:'verb',tag:'IMPF',name:'الفعل المضارع',as:'فعلًا مضارعًا',button:'المضارع'}],
+  ['command',{sort:'verb',tag:'IMPV',name:'فعل الأمر',as:'فعل أمر',button:'الأمر'}],
+  ['particle',{sort:'particle',name:'الحرف',as:'حرفًا',button:'الحروف'}]
 ]);
-const verbAt=(s,i,w)=>{const {kinds,at}=morphology();return kinds[at[s][i][w]].verb};
-/* نتيجة الجذر مقصورة على أفعاله أو على صيغة منها. تُحفظ مع الجذر فلا تُحسب مرة أخرى */
-function verbsOf(root,tense){
-  const saved=root.verbs||={};if(saved[tense])return saved[tense];
-  const {tag}=TENSES.get(tense);let n=0;
-  const found=root.found.map((list,s)=>list.map((spots,i)=>{
-    const out=spots.filter(([a])=>{const v=verbAt(s,i,a);return v&&(!tag||v.tense===tag)});n+=out.length;return out;
+const NOUNS=new Set('N PN ADJ PRON DEM REL T LOC IMPN'.split(' '));
+const kindAt=(s,i,w)=>{const {kinds,at}=morphology();return kinds[at[s][i][w]]};
+const verbAt=(s,i,w)=>kindAt(s,i,w).verb;
+/* نتيجة البحث مقصورة على نوع أو صيغة. الكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما. تُحفظ مع النتيجة فلا تُحسب مرة أخرى */
+function only(r,tense){
+  const saved=r.sorts||={};if(saved[tense])return saved[tense];
+  const {sort,tag}=SORTS.get(tense);let n=0;
+  const fits=(s,i,w)=>{const k=kindAt(s,i,w);return k.sorts.includes(sort)&&(!tag||k.verb.tense===tag)};
+  const found=r.found.map((list,s)=>list.map((spots,i)=>{
+    if(!spots.length)return spots;
+    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(fits(s,i,w))return true;return false});
+    n+=out.length;return out;
   }));
-  return saved[tense]={level:root.level,name:root.name,kin:root.kin,found,n};
+  return saved[tense]={level:r.level,name:r.name,kin:r.kin,found,n};
 }
+/* هل يفيد اختيار النوع؟ للجذر الذي منه أفعال، ولكل كلمة تتوزع مواضعها على أكثر من نوع أو صيغة */
+const sortable=w=>{const r=w[w.as];return (isRoot(w)||!isPhrase(w))&&r.n>0&&(isRoot(w)&&only(r,'all').n>0||[...SORTS.keys()].some(t=>{const {n}=only(r,t);return n&&n<r.n}))};
 /* أسماء الأوزان بأرقام المصدر. للرباعي أسماء أخرى: «وسوس» فعلل، و«اقشعر» افعللّ مع أن رقمه رقم أفعل */
 const SHAPES={I:'المجرد',II:'فعّل',III:'فاعل',IV:'أفعل',V:'تفعّل',VI:'تفاعل',VII:'انفعل',VIII:'افتعل',IX:'افعلّ',X:'استفعل',XII:'افعللّ'};
 const shapeOf=(form,root)=>root.length===4?{I:'فعلل',IV:'افعللّ'}[form]:SHAPES[form];
@@ -53,7 +65,7 @@ const KINDS={
   INTG:'أداة استفهام',NEG:'حرف نفي',PREV:'ما الكافة',PRO:'حرف نهي',RES:'أداة حصر',RET:'حرف إضراب',SUP:'حرف زائد في الإعراب',SUR:'حرف فجاءة',VOC:'حرف نداء'
 };
 /* كلمات لا يناسبها وسمها في المصدر، مثل «الذين» أداة شرط، فيُذكر لها اسم أعم يصح في الحالين */
-const BROAD={'SUR إذا':'حرف','VOC ها':'حرف','IMPN مساس':'اسم','COND الذين':'اسم','COND والذين':'اسم','COND واللاتي':'اسم','REL أولاء':'اسم','REL هؤلاء':'اسم','CERT إلا':'أداة'};
+const BROAD={'SUR إذا':'حرف','VOC ها':'حرف','IMPN مساس':'اسم','COND الذين':'اسم','COND والذين':'اسم','COND واللاتي':'اسم','REL أولاء':'اسم','REL هؤلاء':'اسم','CERT إلا':'أداة','P مع':'ظرف مكان','P معكم':'ظرف مكان','P معهم':'ظرف مكان'};
 const verbName=({tense,form,passive},root)=>({PERF:'فعل ماضٍ',IMPF:'فعل مضارع',IMPV:'فعل أمر'})[tense]+(passive?' مبني للمجهول':'')+(form==='I'&&root.length===3?'، ثلاثي مجرد':'، من وزن '+shapeOf(form,root));
 /* نوع كلمة من النص الإملائي: w رقمها في المقطع i من السورة s */
 function kindName(s,i,w){
