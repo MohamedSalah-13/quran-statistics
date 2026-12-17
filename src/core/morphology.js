@@ -1,0 +1,27 @@
+/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل وبابه وبناؤه. لا تستخدمه الواجهة بعد، ويُقرأ عند أول حاجة إليه.
+   kinds: الأنواع، ولكل منها وسومه وفعله إن وُجد. at: لكل سورة ومقطع رقم نوع كل كلمة */
+let wordKinds=null;
+function morphology(){
+  if(wordKinds)return wordKinds;
+  const kinds=[],signs=new Map(),usual=new Map(),others=new Map();let order='',next=0,serial=0;
+  $('text-kinds').textContent.split('\n').forEach(line=>{
+    if(line[0]==='#'||line[1]!==' ')return;
+    const rest=line.slice(2);
+    if(line[0]==='=')order=rest;
+    else if(line[0]==='+'){let at=-1;for(const x of rest.split(' '))others.set(at+=parseInt(x.slice(1),36),signs.get(x[0]))}
+    else{
+      /* «V PERF IV PASS» فعل ماضٍ من الباب الرابع مبني للمجهول. وقد تجمع الكلمة جذعين مثل «مما»: P+REL */
+      const stems=rest.split('+').map(x=>x.split(' ')),v=stems.find(x=>x[0]==='V');
+      signs.set(line[0],kinds.length);
+      kinds.push({tags:stems.map(x=>x[0]),verb:v?{tense:v[1],form:v[2]&&v[2]!=='PASS'?v[2]:'I',passive:v[v.length-1]==='PASS'}:null});
+    }
+  });
+  const kindOf=w=>{
+    if(!usual.has(w))usual.set(w,signs.get(order[next++]));
+    const own=others.get(serial++);return own===undefined?usual.get(w):own;
+  };
+  const at=load('simple').map(s=>s.parts.map(p=>p.a?p.t.split(' ').map(kindOf):null));
+  /* البسملة الافتتاحية كلماتها كلمات أول الفاتحة */
+  for(const list of at)list[0]=list[0]||at[0][0];
+  return wordKinds={kinds,at};
+}

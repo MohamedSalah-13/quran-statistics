@@ -47,40 +47,43 @@ def corpus():
         words[s, a, w].append((''.join(LETTERS.get(c, '') for c in form), tag, about.split('|')))
     return words
 
-def load():
-    """One row for each verb: its address, root, lemma, tense, form, voice, and the number of its word in the two texts."""
+def blocks():
+    """Every word address: the address, its segments, and the words that each text writes for it, as (first, words of the verse, how many)."""
     words, texts = corpus(), {}
     for kind in ('simple', 'uthmani'):
         texts[kind] = {(s, a): t.split(' ') for s, a, _, t in filters.rows(kind) if a}
     verses = defaultdict(list)
     for s, a, w in sorted(words): verses[s, a].append(w)
-    out = []
     for at, list_ in verses.items():
         simple, uthmani = texts['simple'][at], texts['uthmani'][at]
         bare = [re.sub('[^ء-غف-ي]', '', x) for x in simple]
         i = j = 0
         for w in list_:
-            # How many words each text writes for this one address
             odd = verify_top.ODD.get((*at, w))
             n = len(odd) if odd else 2 if bare[i] in ('يا', 'ويا') or bare[i:i + 2] == ['ها', 'أنتم'] else 1
             m = 2 if verify_roots.SPLIT.get(at) == w else 1
-            segments = words[(*at, w)]
-            verbs = [x for x in segments if x[1] == 'V']
-            # The rules the counting rests on: one verb in a word, on one word of each text, with a root, a lemma and one tense
-            assert len(verbs) < 2, (at, w, 'two verbs')
-            for _, _, about in verbs:
-                found = {k: [x.split(':', 1)[1] for x in about if x.startswith(k + ':')] for k in ('ROOT', 'LEM')}
-                tense = [t for t in TENSES if t in about]
-                assert n == m == 1 and len(tense) == len(found['ROOT']) == len(found['LEM']) == 1, (at, w, about)
-                whole = frame(''.join(x[0] for x in segments))
-                for text, k in ((simple, i), (uthmani, j)):
-                    assert frame(text[k]) == whole or text is simple and (*at, w) in DIFFER, (at, w, text[k], whole)
-                out.append({'at': (*at, w), 'root': ''.join(verify_roots.NAMES[c] for c in found['ROOT'][0]), 'lemma': found['LEM'][0], 'tense': tense[0],
-                            'form': next((x for x in about if re.fullmatch(r'\([IVX]+\)', x)), '(I)'), 'passive': 'PASS' in about,
-                            'before': sum('PREFIX' in x[2] for x in segments), 'after': sum('SUFFIX' in x[2] for x in segments),
-                            'simple': (i, simple[i]), 'uthmani': (j, uthmani[j])})
+            yield (*at, w), words[(*at, w)], (i, simple, n), (j, uthmani, m)
             i += n; j += m
         assert i == len(simple) and j == len(uthmani), at
+
+def load():
+    """One row for each verb: its address, root, lemma, tense, form, voice, and the number of its word in the two texts."""
+    out = []
+    for at, segments, (i, simple, n), (j, uthmani, m) in blocks():
+        verbs = [x for x in segments if x[1] == 'V']
+        # The rules the counting rests on: one verb in a word, on one word of each text, with a root, a lemma and one tense
+        assert len(verbs) < 2, (at, 'two verbs')
+        for _, _, about in verbs:
+            found = {k: [x.split(':', 1)[1] for x in about if x.startswith(k + ':')] for k in ('ROOT', 'LEM')}
+            tense = [t for t in TENSES if t in about]
+            assert n == m == 1 and len(tense) == len(found['ROOT']) == len(found['LEM']) == 1, (at, about)
+            whole = frame(''.join(x[0] for x in segments))
+            for text, k in ((simple, i), (uthmani, j)):
+                assert frame(text[k]) == whole or text is simple and at in DIFFER, (at, text[k], whole)
+            out.append({'at': at, 'root': ''.join(verify_roots.NAMES[c] for c in found['ROOT'][0]), 'lemma': found['LEM'][0], 'tense': tense[0],
+                        'form': next((x for x in about if re.fullmatch(r'\([IVX]+\)', x)), '(I)'), 'passive': 'PASS' in about,
+                        'before': sum('PREFIX' in x[2] for x in segments), 'after': sum('SUFFIX' in x[2] for x in segments),
+                        'simple': (i, simple[i]), 'uthmani': (j, uthmani[j])})
     return out
 
 def total(rows):
