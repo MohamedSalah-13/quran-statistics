@@ -8,6 +8,7 @@ sys.path.insert(0, here)
 sys.dont_write_bytecode = True
 import verify_pairs, verify_roots, verify_verbs
 UTHMANI, ROOTS = verify_roots.load()
+VERB_ROWS = verify_verbs.load()
 VERBS = {'الفعل من ': 'all', 'الفعل الماضي من ': 'past', 'الفعل المضارع من ': 'present', 'فعل الأمر من ': 'command'}
 def root_term(name):
     """root, all, past, present or command, for a name such as: الفعل الماضي من الجذر «علم»"""
@@ -17,7 +18,7 @@ def root_places(name):
     """Every (surah, verse, word of the Uthmani verse) of a root, or of its verbs."""
     root, term = re.search('«(.+?)»', name)[1], root_term(name)
     if term == 'root': return ROOTS[root]
-    return {(*r['at'][:2], r['uthmani'][0] + 1) for r in verify_verbs.load() if r['root'] == root and r['tense'] in verify_pairs.VERBS[term]}
+    return {(*r['at'][:2], r['uthmani'][0] + 1) for r in VERB_ROWS if r['root'] == root and r['tense'] in verify_pairs.VERBS[term]}
 sys.stdout.reconfigure(encoding='utf-8')
 MEDINAN = {2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 76, 98, 99, 110} | set(range(57, 67))
 def read(kind):
