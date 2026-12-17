@@ -30,7 +30,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
 - **Verbs of a root:** keep only the verbs of a root, or only the past, the present or the imperative, with the count of each verb form. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
-- **Press a word:** press any word in a verse to see its root and how often it occurs, then open all of its verses. The browser's back button returns to the same verse.
+- **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root with how often it occurs. Then open all of its verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Copy and share a verse:** copy any verse of the result with its surah and number, or open WhatsApp with it ready to send.
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
@@ -68,6 +68,7 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 
 Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release checks and lists the proposed priorities for phases 3 and 4.
 
+- Press any word to see its type, and the tense, form and voice of a verb.
 - Find the verbs of a root such as «علم» in the past, the present or the imperative, and see their forms.
 - Explore scope totals, surah profiles, comparisons, and rare words and roots.
 - Search with partial or full vowel marks, save results, and adjust the theme and verse size.
@@ -137,7 +138,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
-| `build/verify_kinds.py` | Reads the type of every word and the form of its verb from the corpus file, to compare the page with |
+| `build/verify_kinds.py` | Reads the type of every word and the form of its verb from the corpus file, and the name its card shows, to compare the page with |
 | `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, to compare the page with |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |

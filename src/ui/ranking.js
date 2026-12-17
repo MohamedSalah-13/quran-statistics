@@ -13,8 +13,8 @@ function ranking(kind,tools,list){
   sums.forEach((n,id)=>{const name=names[id];if(n&&name&&(kind==='root'||tools||!roots().tools.has(name)))out.push([name,n])});
   return out.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
 }
-/* يعرض آيات جذر أو كلمة كاملة */
-const visit=(root,name)=>{single();$('mode').value='auto';if(!root)st.how='whole';allWords();$('word').value=root?[...name].join(' '):name;ask()};
+/* يعرض آيات جذر أو أفعاله بصيغة، أو كلمة كاملة */
+const visit=(root,name,tense='')=>{single();$('mode').value='auto';if(!root)st.how='whole';st.tense=tense;rematch();$('word').value=root?[...name].join(' '):name;ask()};
 function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;

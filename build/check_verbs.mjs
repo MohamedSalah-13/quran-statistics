@@ -64,7 +64,23 @@ export async function checkVerbs(T, step) {
   // Favourites keep the tense
   go('word=ع+ل+م&verb=command'); $('favorite').click();
   assert(T.readLibrary().favorites[0].hash.includes('verb=command') && T.readLibrary().favorites[0].title.includes('فعل الأمر'), 'a saved verb');
-  $('favorite').click(); go('');
+  $('favorite').click();
+  // The card of a pressed word names its type, and opens the verbs of its root in its tense
+  step('verbs from the card of a word');
+  const tap = (n, text) => {
+    const p = [...document.querySelectorAll('.aya p')][n], words = p.firstChild.data.split(' '), k = words.indexOf(text), from = words.slice(0, k).join(' ').length + (k ? 1 : 0), r = document.createRange();
+    r.setStart(p.firstChild, from); r.setEnd(p.firstChild, from + text.length); p.scrollIntoView({ block: 'center' });
+    const q = r.getBoundingClientRect(); p.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }));
+    return { sort: document.querySelector('.peek .sort').textContent, ways: [...document.querySelectorAll('.peek .way')] };
+  };
+  go('word=ع+ل+م&surah=2'); const first = document.querySelector('.aya p').firstChild.data.split(' ').find(w => /^يَعْلَمُونَ$|^تَعْلَمُونَ$|^يَعْلَمُ/.test(w));
+  let card = tap(0, first);
+  assert(card.sort === 'نوعها: فعل مضارع، ثلاثي مجرد.', card.sort); assert(card.ways.length === 3 && !card.ways[0].querySelector('.btn'), 'the root on the screen');
+  const promised = number(card.ways[1].querySelectorAll('small')[0].textContent); card.ways[1].querySelector('.btn').click();
+  assert(line().startsWith('الفعل المضارع من الجذر «علم»') && number(line().split(': ')[1]) === promised && T.st.tense === 'present' && hash().includes('verb=present'), 'the verbs opened from the card');
+  card = tap(0, first); assert(!card.ways[1].querySelector('.btn') && card.ways[0].querySelector('.btn'), 'the verbs on the screen');
+  card.ways[0].querySelector('.btn').click(); assert(T.st.tense === '' && line().startsWith('الجذر «علم»'), 'the root opened from the card');
+  go('');
   out['verb buttons, links and saved results'] = 'ok';
   return out;
 }

@@ -213,6 +213,7 @@ main{background:var(--page);isolation:isolate}
 .peek .shut{position:absolute;inset-inline-end:6px;top:8px;width:36px;height:36px;border:0;border-radius:6px;background:none;color:var(--night-muted);font-size:22px;line-height:1}
 .peek .shut:hover{background:#ffffff1f;color:var(--night-ink)}
 .peek p{margin:6px 0 0;color:var(--night-muted);font-size:15px}
+.peek .sort{margin:0;color:var(--night-ink)}
 .peek .way{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 .peek b{display:block;font-weight:600}
 .peek small{display:block;font-size:14px;line-height:1.5;color:var(--night-muted)}
@@ -492,7 +493,7 @@ body:has(#viewer[open]){overflow:hidden}
       <p class="hint" id="hint"></p>
     </section>
 
-    <p class="hint" id="tapHint">اضغط على أي كلمة في الآيات لعرض جذرها.</p>
+    <p class="hint" id="tapHint">اضغط على أي كلمة في الآيات لعرض نوعها وجذرها.</p>
     <ul class="legend" id="marks" aria-label="ألوان التظليل" hidden></ul>
     <section id="ayat" aria-label="الآيات"></section>
     <p class="unseen" id="copied" role="status"></p>
@@ -553,7 +554,8 @@ body:has(#viewer[open]){overflow:hidden}
   <ul>
     <li>اكتب الجذر نفسه مثل «رحم»، أو أي كلمة منه مثل «رحمة»، ثم اختر «الجذر» تحت النتيجة. وإذا كتبته مفرقًا «ر ح م» ظهر الجذر مباشرة.</li>
     <li>تُعد كل كلمات الجذر مهما اتصل بها، مثل «الرحمن» و«برحمته» و«يرحمكم». وتُظلل الكلمة كاملة.</li>
-    <li>اضغط على أي كلمة داخل آية لعرض جذرها، ثم على «عرض آياته» للانتقال إليه. زر الرجوع في المتصفح يعيدك إلى الآية التي كنت عندها.</li>
+    <li>اضغط على أي كلمة داخل آية لعرض نوعها وجذرها، ثم على «عرض آياته» للانتقال إليه. زر الرجوع في المتصفح يعيدك إلى الآية التي كنت عندها.</li>
+    <li>النوع لأصل الكلمة كما وسمه المصدر، دون ما اتصل بها: «بِهِ» ضمير، و«وَلَا» حرف نفي. وإذا كانت فعلًا ذُكرت صيغته ووزنه، ومعها صف يفتح أفعال الجذر بالصيغة نفسها.</li>
     <li>تحت نتيجة الجذر أزرار لأفعاله: كلها، أو الماضي أو المضارع أو الأمر. هذه صيغ صرفية كما وسمها المصدر، لا أزمنة المعنى: الماضي بعد «إذا» يُعد ماضيًا، والمضارع بعد لام الأمر مثل «فَلْيَعْبُدُوا» يُعد مضارعًا. واسم الفاعل واسم المفعول والمصدر أسماء، فلا تدخل.</li>
     <li>يُذكر تحت الأفعال وزن كل منها، لأن كتابتها قد تتشابه: «عَلِمَ» من المجرد و«عَلَّمَ» على وزن فعّل. والمبني للمجهول داخل في العدد.</li>
     <li>تُكتب الجذور بأصلها: «قال» من «قول»، و«الدنيا» من «دنو»، والهمزة فيها دائمًا «أ» كما في «شيأ».</li>
@@ -15097,7 +15099,7 @@ function rootFor(q,whole,part){
 const isRoot=x=>!!x.q&&x.as==='root';
 const missing=x=>x.q&&!isRoot(x)?'لم ترد':'لم يرد';
 const isPhrase=x=>x.q.includes(' ');
-/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه. يُقرأ عند أول بحث بالجذر.
+/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه. يُقرأ عند أول بحث بالجذر أو ضغط على كلمة.
    kinds: الأنواع، ولكل منها وسومه وفعله إن وُجد. at: لكل سورة ومقطع رقم نوع كل كلمة */
 let wordKinds=null;
 function morphology(){
@@ -15144,6 +15146,23 @@ function verbsOf(root,tense){
 /* أسماء الأوزان بأرقام المصدر. للرباعي أسماء أخرى: «وسوس» فعلل، و«اقشعر» افعللّ مع أن رقمه رقم أفعل */
 const SHAPES={I:'المجرد',II:'فعّل',III:'فاعل',IV:'أفعل',V:'تفعّل',VI:'تفاعل',VII:'انفعل',VIII:'افتعل',IX:'افعلّ',X:'استفعل',XII:'افعللّ'};
 const shapeOf=(form,root)=>root.length===4?{I:'فعلل',IV:'افعللّ'}[form]:SHAPES[form];
+/* أسماء الأنواع بوسوم المصدر. النوع لأصل الكلمة دون ما اتصل بها، فكلمة «به» ضمير */
+const KINDS={
+  N:'اسم',PN:'اسم علم',ADJ:'صفة',IMPN:'اسم فعل أمر',PRON:'ضمير',DEM:'اسم إشارة',REL:'اسم موصول',T:'ظرف زمان',LOC:'ظرف مكان',
+  P:'حرف جر',CONJ:'حرف عطف',SUB:'حرف مصدري',ACC:'حرف ناسخ',AMD:'حرف استدراك',ANS:'حرف جواب',AVR:'حرف ردع',CERT:'حرف تحقيق',
+  COND:'أداة شرط',EXH:'حرف تحضيض',EXL:'حرف تفصيل',EXP:'أداة استثناء',FUT:'حرف استقبال',INC:'حرف ابتداء أو استفتاح',INL:'حروف مقطعة',INT:'حرف تفسير',
+  INTG:'أداة استفهام',NEG:'حرف نفي',PREV:'ما الكافة',PRO:'حرف نهي',RES:'أداة حصر',RET:'حرف إضراب',SUP:'حرف زائد في الإعراب',SUR:'حرف فجاءة',VOC:'حرف نداء'
+};
+/* كلمات لا يناسبها وسمها في المصدر، مثل «الذين» أداة شرط، فيُذكر لها اسم أعم يصح في الحالين */
+const BROAD={'SUR إذا':'حرف','VOC ها':'حرف','IMPN مساس':'اسم','COND الذين':'اسم','COND والذين':'اسم','COND واللاتي':'اسم','REL أولاء':'اسم','REL هؤلاء':'اسم','CERT إلا':'أداة'};
+const verbName=({tense,form,passive},root)=>({PERF:'فعل ماضٍ',IMPF:'فعل مضارع',IMPV:'فعل أمر'})[tense]+(passive?' مبني للمجهول':'')+(form==='I'&&root.length===3?'، ثلاثي مجرد':'، من وزن '+shapeOf(form,root));
+/* نوع كلمة من النص الإملائي: w رقمها في المقطع i من السورة s */
+function kindName(s,i,w){
+  const {kinds,at}=morphology(),{tags,verb}=kinds[at[s][i][w]],text=load('simple')[s].parts[i].t.split(' ')[w];
+  /* «إذًا» بالتنوين ليست «إذا» الفجائية */
+  const key=bare(text),name=tag=>tag==='V'?verbName(verb,roots().names[roots().at[s][i][w]]):(tag!=='SUR'||text.includes('ً'))&&BROAD[tag+' '+key.replace(/^[فو](?=إذا$)/,'')]||KINDS[tag];
+  return tags.map(name).join(' + ');
+}
 /* ما يلزم توضيحه عن طريقة العد */
 const notes=(x,how=st.how,tense=st.tense)=>[x.mode==='auto'&&x.as==='part'&&!x.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',
   how==='root'&&!x.root?isPhrase(x)?'البحث بالجذر لكلمة واحدة لا لعبارة.':'لم يُعرف لها جذر واحد في المصدر.':'',
@@ -15500,8 +15519,8 @@ function ranking(kind,tools,list){
   sums.forEach((n,id)=>{const name=names[id];if(n&&name&&(kind==='root'||tools||!roots().tools.has(name)))out.push([name,n])});
   return out.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
 }
-/* يعرض آيات جذر أو كلمة كاملة */
-const visit=(root,name)=>{single();$('mode').value='auto';if(!root)st.how='whole';allWords();$('word').value=root?[...name].join(' '):name;ask()};
+/* يعرض آيات جذر أو أفعاله بصيغة، أو كلمة كاملة */
+const visit=(root,name,tense='')=>{single();$('mode').value='auto';if(!root)st.how='whole';st.tense=tense;rematch();$('word').value=root?[...name].join(' '):name;ask()};
 function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
@@ -15799,31 +15818,38 @@ function wordAt(p,x,y){
   });
   return best;
 }
-/* ما يقابل الكلمة في النص الإملائي: رقم الجذر ورقم الكتابة. «يبنؤم» وحدها فيها جذران */
-function meaning({s,i},w){
-  const mine=load('simple')[s.n-1].parts[i].t.split(' '),ids=roots().at[s.n-1][i],forms=spellings().at[s.n-1][i];
-  const [from,to]=kind==='simple'?[w,w+1]:align(mine,s.parts[i].t.split(' ')).find(g=>g[2]<=w&&g[3]>w);
-  const all=mine.map((_,k)=>k).slice(from,to),rooted=all.filter(k=>ids[k]);
-  return (rooted.length?rooted:all.slice(-1)).map(k=>({root:ids[k],form:forms[k]}));
+/* أرقام الكلمات التي تقابلها في النص الإملائي، فكلمة «يَٰٓأَيُّهَا» في العثماني كلمتان فيه */
+function covers({s,i},w){
+  if(kind==='simple')return [w];
+  const words=load('simple')[s.n-1].parts[i].t.split(' '),[from,to]=align(words,s.parts[i].t.split(' ')).find(g=>g[2]<=w&&g[3]>w);
+  return words.map((_,k)=>k).slice(from,to);
 }
-const occurs=(at,id,list,ok)=>{let n=0;for(const s of list)s.parts.forEach((p,i)=>{if(ok(p))for(const x of at[s.n-1][i])if(x===id)n++});return n};
+/* رقم الجذر ورقم الكتابة، وصيغة الفعل إن كانت فعلًا. «يبنؤم» وحدها فيها جذران */
+function meaning(hit,w){
+  const s=hit.s.n-1,ids=roots().at[s][hit.i],forms=spellings().at[s][hit.i],all=covers(hit,w),rooted=all.filter(k=>ids[k]);
+  return (rooted.length?rooted:all.slice(-1)).map(k=>({root:ids[k],form:forms[k],tense:verbAt(s,hit.i,k)?.tense}));
+}
+const kindText=(hit,w)=>covers(hit,w).map(k=>kindName(hit.s.n-1,hit.i,k)).join(' + ');
+const occurs=(at,id,list,ok,tense)=>{let n=0;for(const s of list)s.parts.forEach((p,i)=>{if(ok(p))at[s.n-1][i].forEach((x,k)=>{if(x===id&&(!tense||verbAt(s.n-1,i,k)?.tense===tense))n++})});return n};
 let open=null;
 function unpeek(){if(!open)return;open.box.remove();open.mark.remove();open=null}
 function peek(p,x,y){
   const found=wordAt(p,x,y),same=open&&found&&open.p===p&&open.i===found.i;unpeek();if(!found||same)return;
   const hit=hitOf.get(p),box=el('div','peek'),shut=el('button','shut','×'),r=roots(),f=spellings(),list=chosen();
   box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','الكلمة '+found.text);
-  shut.type='button';shut.setAttribute('aria-label','إغلاق');shut.onclick=unpeek;box.append(el('h4','',found.text),shut);
-  const way=(root,at,id,name)=>{
-    const all=occurs(at,id,surahs,q=>q.a||$('bas').checked),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
-    text.append(el('b','',(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
-    b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(root,name);$('result').scrollIntoView()};
-    const here=w&&!st.duo&&(root?isRoot(w)&&!w.tense&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
+  shut.type='button';shut.setAttribute('aria-label','إغلاق');shut.onclick=unpeek;box.append(el('h4','',found.text),shut,el('p','sort','نوعها: '+kindText(hit,found.i)+'.'));
+  /* صف للجذر، وصف لأفعاله بصيغة الكلمة إن كانت فعلًا، وصف للكلمة نفسها */
+  const way=(root,at,id,name,tense='')=>{
+    const {tag,name:verb}=TENSES.get(tense)||{},all=occurs(at,id,surahs,q=>q.a||$('bas').checked,tag),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
+    text.append(el('b','',(tense?verb+' من ':'')+(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted,tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
+    b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(root,name,tense);$('result').scrollIntoView()};
+    const here=w&&!st.duo&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };
-  for(const {root,form} of meaning(hit,found.i)){
+  for(const {root,form,tense} of meaning(hit,found.i)){
     if(root)way(true,r.at,root,r.names[root]);
     else box.append(el('p','',r.tools.has(f.names[form])?'من الأدوات والضمائر، فلا جذر لها.':'ليس لها جذر في المصدر.'));
+    if(tense)way(true,r.at,root,r.names[root],[...TENSES].find(([,t])=>t.tag===tense)[0]);
     way(false,f.at,form,f.names[form]);
   }
   const o=p.getBoundingClientRect(),a=$('ayat').getBoundingClientRect(),q=found.boxes,left=Math.min(...q.map(b=>b.left)),right=Math.max(...q.map(b=>b.right)),top=Math.min(...q.map(b=>b.top)),bottom=Math.max(...q.map(b=>b.bottom));
