@@ -1,0 +1,62 @@
+// The verbs of a root on the page: every root with every tense, then the buttons, the links, the comparison and the saved results
+export async function checkVerbs(T, step) {
+  const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, tenses = ['all', 'past', 'present', 'command'];
+  const go = hash => { history.replaceState(null, '', '#' + hash); T.follow(); };
+  const assert = (test, what) => { if (!test) throw new Error(`${what} | ${decodeURIComponent(location.hash)} | ${$('line1').textContent} | ${$('note').textContent}`); };
+  const key = (tense, end = '') => document.querySelector(`#verbs${end} [data-tense="${tense}"]`);
+  const number = t => /آية واحدة|مرة واحدة/.test(t) ? 1 : /آيتان|آيتين|مرتان/.test(t) ? 2 : +(t.match(/[\d,]+/)?.[0] ?? '0').replace(/,/g, '');
+  const line = () => $('line1').textContent, hash = () => decodeURIComponent(location.hash);
+
+  step('verbs of every root'); let h = 0;
+  for (const name of T.roots().names.slice(1).sort()) {
+    const w = T.search([...name].join(' '));
+    for (const tense of tenses) {
+      const found = T.suit(w, 'whole', tense).tense === tense ? T.pick(w).found : null; let v = 0;
+      T.surahs().forEach((s, k) => { let n = 0; if (found) s.parts.forEach((p, i) => { if (p.a && found[k][i].length) { n += found[k][i].length; v++; } }); h = mix(h, n); });
+      h = mix(h, v);
+    }
+  }
+  out['verbs of every root in each surah'] = h;
+
+  // Every button opens the number written on it, alone and beside another word, under a filter and in the other text
+  for (const [start, end] of [['word=ع+ل+م', ''], ['word=رحمة&match=root', ''], ['word=الله&and=علم&andmatch=root', '2'], ['word=قول&match=root&and=الله', '']])
+    for (const scope of ['', '&surah=2&text=uthmani', '&juz=30&basmala=1']) for (const tense of [...tenses, '']) {
+      step(`verb buttons, ${start}${scope} ${tense}`);
+      go(start + scope);
+      const b = key(tense, end), n = number(b.textContent.split(': ')[1]);
+      if (b.disabled) continue;
+      b.click();
+      const t = line().split(': ').pop(), got = /معًا/.test(line()) ? number(line().split(' معًا ')[1] ?? '') : number(t);
+      assert(/^لا آية|لم يرد/.test(line()) || /لم يرد/.test(t) ? n === 0 : got === n, `${b.textContent} opens another number`);
+      assert(key(tense, end).getAttribute('aria-pressed') === 'true', 'the pressed button ' + tense);
+      const shown = line(), link = hash(); go('x=1'); go(link.slice(1));
+      assert(line() === shown && hash() === link, 'the link of ' + shown);
+      assert(!tense || hash().includes((end ? 'andverb=' : 'verb=') + tense), 'the tense is in the link');
+      assert(!/undefined/.test($('words').textContent), 'a form without a name');
+    }
+
+  step('verbs, words of one spelling and other rules');
+  go('word=ع+ل+م&verb=past');
+  assert(line() === 'الفعل الماضي من الجذر «علم»: 60 مرة في 57 آية', 'the past of علم');
+  assert($('shapes').textContent === 'أوزان الفعل: المجرد (35)، فعّل (25). المبني للمجهول منها: 3.', $('shapes').textContent);
+  go('word=ق+ش+ع+ر&verb=present'); assert($('shapes').textContent.includes('افعللّ'), 'a root of four letters');
+  go('word=ر+ح+م&verb=wrong'); assert(T.st.tense === '' && !hash().includes('verb') && key('').getAttribute('aria-pressed') === 'true', 'a wrong tense in the link');
+  // A root without such a verb shows all its words, and says so
+  go('word=أ+ر+ض&verb=past'); assert($('verbs').hidden && $('note').textContent.includes('لم يرد الفعل الماضي من هذا الجذر') && T.st.word.tense === '', 'a root without verbs');
+  // The tense goes with a new way of matching, a result of the lists, and an empty search
+  go('word=علم&match=root&verb=past'); $('root').click(); assert(T.st.tense === '' && number(line().split(': ')[1]) === 854, 'back to the root');
+  go('word=علم&match=root&verb=past&with=قول');
+  assert(T.st.rivalWord.tense === 'past' && $('legend').textContent.includes('الفعل الماضي من الجذر «قول»'), 'the compared word follows the tense');
+  $('swap').click(); assert(line().startsWith('الفعل الماضي من الجذر «قول»') && hash().includes('verb=past'), 'swapping verbs');
+  if ($('topRoot').getAttribute('aria-pressed') !== 'true') $('topRoot').click();
+  document.querySelector('.rank[data-name=كون]').click();
+  const shown = line() + $('legend').textContent, link = hash(); assert(!link.includes('verb=') && T.st.rivalWord.tense === '', 'a root of the list has all its words');
+  go('x=1'); go(link.slice(1)); assert(line() + $('legend').textContent === shown, 'its link');
+  go('word=ع+ل+م&verb=past'); $('word').value = ''; $('ask').requestSubmit(); assert(T.st.tense === '' && hash() === '', 'an empty search');
+  // Favourites keep the tense
+  go('word=ع+ل+م&verb=command'); $('favorite').click();
+  assert(T.readLibrary().favorites[0].hash.includes('verb=command') && T.readLibrary().favorites[0].title.includes('فعل الأمر'), 'a saved verb');
+  $('favorite').click(); go('');
+  out['verb buttons, links and saved results'] = 'ok';
+  return out;
+}

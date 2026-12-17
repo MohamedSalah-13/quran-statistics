@@ -7,13 +7,20 @@ function wordBar(list){
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
   const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name};
-  const total=k=>{const as={...w,as:k},x=d&&together(...end?[d.two[0],as]:[as,d.two[1]]);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,w[k])),0)};
+  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&together(...end?[d.two[0],as]:[as,d.two[1]]);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
   id('ways').hidden=isRoot(w)&&isSpaced(w.q)||!w.part.n&&!w.root;
+  const has=isRoot(w)&&verbsOf(w.root,'all').n;id('verbs').hidden=!has;
+  if(has)for(const b of verbKeys[end?1:0]){
+    const t=b.dataset.tense,n=total('root',t);
+    b.textContent=(t?TENSES.get(t).button:'كل كلماته')+': '+(d?ayahs(n):fmt(n));
+    b.disabled=!!t&&!verbsOf(w.root,t).n;b.setAttribute('aria-pressed',w.tense===t);
+  }
+  id('shapes').textContent=shapesNow(w,end);
   const note=id('note');
-  note.textContent=notes(w,end?st.how2:st.how);
+  note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense);
   if(w.alternative&&w.as==='whole'){
     const other={...w,whole:w.alternative};
     const candidate=d?together(...end?[d.two[0],other]:[other,d.two[1]]):other;
@@ -28,7 +35,7 @@ function termBar(list,w,end){
   id('kin').replaceChildren(kin.length>1?'جذور أخرى لهذه الحروف: ':'جذر آخر لهذه الحروف: ',...kin.flatMap((name,i)=>{
     const b=el('button','as-text',name);b.type='button';b.onclick=()=>{$(end?'also':'word').value=[...name].join(' ');(end?add:ask)()};return i?['، ',b]:[b]}),'.');
   const top=formsNow(w,end),more=top.length-12,show=all=>{
-    id('forms').textContent=(isRoot(w)?'كلمات الجذر':'الكلمات المطابقة')+(d?' في هذه الآيات: ':': ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
+    id('forms').textContent=(isRoot(w)?w.tense?'كتابات الفعل':'كلمات الجذر':'الكلمات المطابقة')+(d?' في هذه الآيات: ':': ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
     if(all||more<=0)return id('forms').append('.');
     const b=el('button','as-text',say(more,'كتابة أخرى','كتابتان أخريان','كتابات أخرى','كتابة أخرى'));b.type='button';b.onclick=()=>show(true);id('forms').append('، و',b,'.');
   };
@@ -39,4 +46,12 @@ function formsNow(w,end){
   const forms=new Map(),text=load(pick(w).level.src);
   for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of end?h.to:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
   return [...forms].sort((a,b)=>b[1]-a[1]);
+}
+/* أوزان الأفعال المعروضة، فلا يختلط «عَلِمَ» و«عَلَّمَ» وكتابتهما واحدة. والمبني للمجهول داخل في العدد */
+function shapesNow(w,end){
+  if(!isRoot(w)||!w.tense)return '';
+  const shapes=new Map();let passive=0;
+  for(const h of hits)for(const [a] of end?h.to:h.at){const v=verbAt(h.s.n-1,h.i,a),name=shapeOf(v.form,w.root.name);shapes.set(name,(shapes.get(name)||0)+1);passive+=v.passive}
+  if(!shapes.size)return '';
+  return 'أوزان الفعل: '+[...shapes].sort((a,b)=>b[1]-a[1]).map(([name,n])=>name+' ('+fmt(n)+')').join('، ')+'.'+(passive?' المبني للمجهول منها: '+fmt(passive)+'.':'');
 }

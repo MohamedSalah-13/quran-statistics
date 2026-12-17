@@ -66,7 +66,7 @@ function scan(level,q,whole){
   }));
   return {level,found,n};
 }
-function search(text,how=st.how,mode='auto'){
+function search(text,how=st.how,mode='auto',tense=st.tense){
   const q=clean(text);if(!q)return null;
   const levels=levelsFor(q,mode);
   const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
@@ -77,13 +77,15 @@ function search(text,how=st.how,mode='auto'){
     const other=scan(FLEX,q,true);
     if(other.n&&other.n!==whole.n)alternative=other;
   }
-  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part)},how);
+  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part)},how,tense);
 }
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
-function suit(w,how=st.how){
+// صيغة الفعل للجذر وحده، وتُترك إذا لم يرد منه فعل بها.
+function suit(w,how=st.how,tense=st.tense){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
   else w.as=[how,'whole','part','root'].find(k=>w[k]&&w[k].n)||'whole';
+  w.tense=w.as==='root'&&tense&&verbsOf(w.root,tense).n?tense:'';
   return w;
 }
-const pick=w=>w[w.as];
+const pick=w=>w.as==='root'&&w.tense?verbsOf(w.root,w.tense):w[w.as];
