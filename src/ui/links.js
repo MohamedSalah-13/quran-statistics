@@ -49,11 +49,13 @@ function follow(){
   st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
   refresh();
+  restoreView(q);
 }
 /* عند الانتقال من كلمة في آية يُحفظ مكانها، ليعود إليه زر الرجوع في المتصفح */
 let trail=null;
 function keep(){
   $('link').hidden=true;
+  syncLibrary();
   const a=address(),url=a?'#'+a:location.pathname+location.search,from=trail;trail=null;if(a===location.hash.slice(1))return;
   /* سفاري يرفض التغيير إذا تكرر كثيرًا في ثوانٍ، ولا يضر ذلك لأن زر النسخ لا يعتمد على شريط العنوان */
   try{if(from){history.replaceState(from,'');history.pushState(null,'',url)}else history.replaceState(null,'',url)}catch{}

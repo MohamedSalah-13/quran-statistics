@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, flags, watch } from './browser.mjs';
+import { checkOverview, checkViews } from './check_overview.mjs';
 import { checkSearch } from './check_search.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
@@ -39,6 +40,12 @@ const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال',
 // Two terms in one verse, as verify_pairs.py reads them: a root after root:, a part of a word after part:
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم'];
 const expected = new Map();
+const overview = JSON.parse(python('verify_overview.py')[0]);
+expected.set('scopes and verse lengths', 580);
+expected.set('partial and full vowel searches', 18);
+expected.set('profiles and comparisons', 'ok');
+expected.set('saved searches and history', 'ok');
+expected.set('chart table and reading preferences', 'ok');
 const spellings = JSON.parse(python('verify_spellings.py')[0]);
 expected.set('ambiguous spellings', 45);
 expected.set('spelling controls and links', 'ok');
@@ -56,7 +63,7 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=رحمة&mode=exact', 'word=ر+ح+م&text=uthmani', 'word=الصلاة&and=الزكاة',
   'word=الصلاة&and=الزكاة&andmatch=root', 'letter=ب&surah=1',
   'word=الله&with=الرحيم&withmode=exact&surah=2', 'word=صلوة&mode=uthmani&text=uthmani',
-  'word=رحمه&mode=flexible',
+  'word=رحمه&mode=flexible', 'word=مُلْك&mode=marked', 'word=مَلِكِ&mode=vocalized',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -389,9 +396,11 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
+    step('overview counts and vowel marks');
+    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step));
     Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 

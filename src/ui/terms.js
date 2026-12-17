@@ -37,6 +37,6 @@ function termBar(list,w,end){
 /* كل كتابة من الكلمات المظللة وعدد مراتها، من الأكثر إلى الأقل */
 function formsNow(w,end){
   const forms=new Map(),text=load(pick(w).level.src);
-  for(const h of hits){const t=bare(text[h.s.n-1].parts[h.i].t).split(' ');for(const [a,b] of end?h.to:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
+  for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of end?h.to:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
   return [...forms].sort((a,b)=>b[1]-a[1]);
 }

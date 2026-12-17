@@ -33,14 +33,14 @@ let soon=0;
 const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';$('also').value='';$('mode2').value='auto'};
 const ask=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();$('mode').value='auto'}refresh()};
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
-$('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){$('word').blur();$('result').scrollIntoView()}};
+$('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
 const HOW=['whole','part','root'];
 for(const k of HOW)$(k).onclick=()=>{st.how=k;suit(st.word);if(st.rivalWord)suit(st.rivalWord);refresh()};
 for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;suit(st.also,k);refresh()};
 /* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها */
 const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;st.also=search(box.value,st.how2,$('mode2').value);refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
 $('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
-$('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){$('also').blur();$('result').scrollIntoView()}}};
+$('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
 $('alone').onclick=()=>{single();add();$('also').focus({preventScroll:true})};
 /* المقارنة تغير الرسم وحده، فلا يعاد بناء الآيات ولا تتحرك الصفحة أثناء الكتابة */
 const compare=()=>{versus(chosen());numbers()};
@@ -54,7 +54,7 @@ for(const [id,change] of [['mode',ask],['mode2',add],['withMode',face]]){
   select.onchange=change;
 }
 $('withWord').oninput=()=>{clearTimeout(later);later=setTimeout(face,250)};
-$('withWord').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();face();$('withWord').blur()}};
+$('withWord').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();face();rememberSearch();$('withWord').blur()}};
 $('swap').onclick=()=>{
   if(st.word){[st.word,st.rivalWord]=[suit(st.rivalWord),suit(st.word)];$('word').value=st.word.q;$('withWord').value=st.rivalWord.q;$('mode').value=st.word.mode;$('withMode').value=st.rivalWord.mode}
   else [st.letter,st.rivalLetter]=[st.rivalLetter,st.letter];

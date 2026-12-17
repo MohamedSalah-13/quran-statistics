@@ -30,6 +30,7 @@
 <style>
 /*include styles/main.css*/
 /*include styles/mobile.css*/
+/*include styles/explore.css*/
 </style>
 </head>
 <body>
@@ -40,6 +41,15 @@
     <button class="as-text" id="install" type="button">ثبّت الصفحة كتطبيق</button></div>
     <form class="ask" id="ask" role="search"><input id="word" type="search" placeholder="كلمة أو عبارة، مثل: رحمة" aria-label="ابحث عن كلمة أو عبارة في القرآن الكريم" autocomplete="off" enterkeyhint="search"><button type="submit">ابحث</button></form>
   </div>
+  <nav class="tools" aria-label="الاستكشاف والقراءة">
+    <button type="button" data-view="profile">إحصائيات السورة</button>
+    <button type="button" data-view="compare">مقارنة السور</button>
+    <button type="button" data-view="rare">الكلمات والجذور الفريدة</button>
+    <button type="button" data-view="saved">المفضلة والسجل</button>
+    <button type="button" data-view="reading">إعدادات القراءة</button>
+  </nav>
+  <button type="button" class="fold" id="fold" aria-controls="letterPanel" aria-expanded="true">الحروف والأكثر ورودًا</button>
+  <div id="letterPanel">
   <div class="keys" id="keys" role="group" aria-label="الحروف"></div>
   <section class="tops" id="tops" aria-labelledby="topsTitle">
     <header><h2 id="topsTitle"></h2>
@@ -48,8 +58,22 @@
       <button class="as-text" id="topAll" type="button"></button></header>
     <ol class="ranks" id="ranks"></ol>
   </section>
+  </div>
 </div></div>
 
+<section class="overview" aria-labelledby="summaryTitle">
+  <div class="wrap summary">
+    <h2 id="summaryTitle"></h2>
+    <dl id="totals"></dl>
+  </div>
+</section>
+<dialog id="viewer" aria-labelledby="viewTitle">
+  <header class="viewHead"><h2 id="viewTitle"></h2>
+    <button class="as-text" type="button" id="shareView">نسخ الرابط</button>
+    <button class="btn" type="button" id="closeView" aria-label="إغلاق" autofocus>إغلاق</button>
+  </header>
+  <div id="viewBody"></div>
+</dialog>
 <div class="wrap cols">
   <aside class="side" id="side" aria-label="اختيار السور وقواعد العد">
     <h2>السور</h2>
@@ -73,6 +97,11 @@
       <div class="acts"><div class="seg" role="group" aria-label="رسم النص"><button class="btn" id="simple" type="button">الرسم الإملائي</button><button class="btn" id="uthmani" type="button">الرسم العثماني</button></div>
         <div class="take"><button class="btn" id="excel" type="button" title="كل آيات هذه النتيجة وأعداد السور">تنزيل ملف Excel</button><button class="btn" id="copy" type="button" title="رابط يفتح هذه النتيجة كما تراها الآن"><span id="copyText" aria-live="polite">نسخ الرابط</span></button></div></div>
     </section>
+    <div class="bookmarks">
+      <button type="button" id="favorite" class="as-text" aria-pressed="false"></button>
+      <button type="button" class="as-text" data-view="saved">المفضلة والسجل</button>
+      <span id="storageNotice" role="status"></span>
+    </div>
     <input class="find" id="link" type="text" dir="ltr" readonly hidden aria-label="رابط هذه النتيجة، انسخه من هنا">
 
     <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
@@ -102,7 +131,11 @@
         <button class="btn" id="swap" type="button" hidden></button></div>
       <ul class="legend" id="legend" aria-live="polite" hidden></ul>
       <p id="withNote"></p>
-      <div class="plot" id="plot"><svg id="svg" role="img"></svg><div class="tip" id="tip" hidden></div></div>
+      <div id="scrollPlot"><div class="plot" id="plot"><svg id="svg" role="img"></svg><div class="tip" id="tip" hidden></div></div></div>
+      <div class="chartTools"><button class="btn" type="button" data-view="distribution">جدول السور</button>
+        <button class="btn" type="button" id="zoom" aria-pressed="false">تكبير الرسم</button>
+        <button class="btn" type="button" data-view="reading">حجم الخط والمظهر</button>
+      </div>
       <p class="hint" id="hint"></p>
     </section>
 
@@ -114,7 +147,14 @@
   </main>
 </div>
 
+<button type="button" id="backTop" class="btn" hidden>↑ أعلى الصفحة</button>
 <footer><div class="wrap">
+  <h2>الإحصائيات والاستكشاف</h2>
+  <ul>
+    <li>يتبع الملخص والكلمات والجذور الفريدة نطاق التصفية. إحصائيات السورة والمقارنة تعرض السور كاملة. يتبع عدد الحروف الرسم المعروض، وتُعدّ الكلمات بتقسيم الإملائي دون التشكيل مع الأدوات والضمائر. يُستبعد ما لا جذر له من عدد الجذور.</li>
+    <li>«مرة واحدة» تعني ورود الكلمة أو الجذر مرة في النطاق. «حصرية» تعني أنها لم ترد خارجه حتى لو تكررت فيه. تشمل المقارنة كتابات الكلمات المشتركة وما تنفرد به كل سورة عن الأخرى.</li>
+    <li>تُحفظ المفضلة وآخر 30 بحثًا وإعدادات القراءة في هذا المتصفح فقط. يمكنك إيقاف السجل ومسحه من «المفضلة والسجل».</li>
+  </ul>
   <h2>كيف تُحسب الأرقام</h2>
   <ul>
     <li>الأعداد تختلف بين الرسمين. مجموع الحروف دون البسملات الافتتاحية 330,709 في الإملائي و326,159 في العثماني.</li>
@@ -133,7 +173,8 @@
   <h2>كيف يعمل البحث عن كلمة</h2>
   <ul>
     <li>اكتب الكلمة بالإملاء المعتاد، مثل «الصلاة»، حتى مع عرض الرسم العثماني. لذلك لا يتغير العدد عند تبديل الرسم.</li>
-    <li>لا يلزم التشكيل. والكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها، مثل «مَلِك» و«مُلْك».</li>
+    <li>في الوضع التلقائي لا يلزم التشكيل. والكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها، مثل «مَلِك» و«مُلْك».</li>
+    <li>اختر «بالحركات المكتوبة» لمطابقة الحركات التي تكتبها فقط، مثل «مَلِك» و«مُلْك». أو اختر «بالتشكيل الكامل» لمطابقة الفتحة والضمة والكسرة والتنوين والشدة والسكون بالضبط، بما في ذلك آخر الكلمة. يبدأ البحث بالإملائي ثم يجرّب العثماني عند غياب المطابقة. البحث بالجذر يشمل كل مشتقاته.</li>
     <li>«كلمة كاملة» لا تشمل ما اتصل به حرف، مثل «والكتاب» عند البحث عن «الكتاب». أما «جزء من كلمة» فتشمله.</li>
     <li>«لِلَّه» تُكتب بلا ألف، فلا تظهر عند البحث عن «الله». ابحث عن «لله» جزءًا من كلمة لتشمل الصورتين، مع كلمات قليلة أخرى مثل «اللهم».</li>
     <li>ينطبق هذا على كل كلمة تبدأ بـ«ال» ودخلت عليها اللام، فكلمة «للآخرة» لا تُعد من «الآخرة». راعِ ذلك عند مقارنة كلمتين.</li>
@@ -194,6 +235,7 @@
 /*include core/roots.js*/
 /*include core/pairs.js*/
 /*include core/statistics.js*/
+/*include core/overview.js*/
 
 /*include ui/controls.js*/
 
@@ -213,6 +255,9 @@
 /*include ui/word-info.js*/
 /*include ui/verses.js*/
 /*include ui/install.js*/
+/*include ui/explore.js*/
+/*include ui/library.js*/
+/*include ui/reading.js*/
 follow();
 })();
 </script>

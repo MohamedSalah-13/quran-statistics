@@ -81,7 +81,8 @@ for path in sys.argv[1:]:
     }
     # Check recorded modes against the link. Read rows in order, even if both terms have the same label.
     query = parse_qs(urlsplit(facts['رابط النتيجة']).fragment)
-    modes = {'exact': 'دقيقة بالإملائي', 'uthmani': 'دقيقة بالعثماني', 'flexible': 'مرنة بالإملائي'}
+    modes = {'exact': 'دقيقة بالإملائي', 'uthmani': 'دقيقة بالعثماني', 'flexible': 'مرنة بالإملائي',
+             'marked': 'بالحركات المكتوبة', 'vocalized': 'بالتشكيل الكامل'}
     match_rows = [v for k, v in about.iter_rows(values_only=True) if k and k.startswith('المطابقة')]
     for i, key in enumerate(('mode', 'andmode')):
         if key in query:

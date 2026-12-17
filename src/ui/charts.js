@@ -63,5 +63,7 @@ $('svg').onpointermove=e=>{
   const c=geo.x(i),w=tip.offsetWidth;tip.style.left=Math.max(0,c>w+12?c-w-8:Math.min(c+geo.bw+8,geo.W-w))+'px';
 };
 $('svg').onpointerleave=()=>{$('tip').hidden=true};
-$('svg').onclick=e=>{const i=at(e);if(i<0||!fits(surahs[i]))return;const only=st.sel.size===1&&st.sel.has(i+1);st.sel=new Set(only?[]:[i+1]);refresh();const l=$('list');l.scrollTop+=items[i].li.getBoundingClientRect().top-l.getBoundingClientRect().top};
+$('svg').onclick=e=>selectColumn(at(e));
+function selectColumn(i){
+  if(i<0||!fits(surahs[i]))return;const only=st.sel.size===1&&st.sel.has(i+1);st.sel=new Set(only?[]:[i+1]);refresh();const l=$('list');l.scrollTop+=items[i].li.getBoundingClientRect().top-l.getBoundingClientRect().top};
 new ResizeObserver(chart).observe($('plot'));

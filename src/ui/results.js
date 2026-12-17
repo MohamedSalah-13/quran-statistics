@@ -37,6 +37,8 @@ function refresh(){
     $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(isRoot(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
   }
   $('excel').disabled=!hits.length;
+  updateLetterPanel();
+  showSummary(list);
   topList(list);
   wordBar(list);
   versus(list);

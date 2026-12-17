@@ -8,7 +8,9 @@ const MODES=new Map([
   ['auto','تلقائية'],
   ['exact','دقيقة بالإملائي'],
   ['uthmani','دقيقة بالعثماني'],
-  ['flexible','مرنة بالإملائي']
+  ['flexible','مرنة بالإملائي'],
+  ['marked','بالحركات المكتوبة'],
+  ['vocalized','بالتشكيل الكامل']
 ]);
 const SIMPLE={src:'simple',key:bare,note:''};
 const UTHMANI={src:'uthmani',key:bare,note:'المطابقة في النص العثماني.'};
@@ -18,6 +20,10 @@ function levelsFor(q,mode){
   const dagger=q.includes('\u0670');
   const simple=dagger?{...SIMPLE,key:exact}:SIMPLE;
   const uthmani=dagger?{...UTHMANI,key:exact}:UTHMANI;
+  if(mode==='marked'||mode==='vocalized'){
+    const rule=mode==='marked'?'تُلزم الحركات المكتوبة فقط.':'يلزم تطابق كل الحركات، حتى في آخر الكلمة.';
+    return [simple,uthmani].map(level=>({...level,marks:mode,note:rule+' '+level.note}));
+  }
   if(mode==='exact')return [simple];
   if(mode==='uthmani')return [uthmani];
   if(mode==='flexible')return [FLEX];
@@ -27,13 +33,33 @@ const clean=t=>t.normalize('NFC').replace(/ی/g,'ي').replace(/ک/g,'ك').replac
 function lines({src,key}){
   return key[src]||(key[src]=load(src).map(s=>s.parts.map(p=>' '+key(p.t)+' ')));
 }
+// تقارن الحركات على الحرف نفسه بعد توحيد ترتيب الشدّة والحركة.
+// تتضمن المواضع فراغات الكلمات، وتستبعد علامات الوقف والزخارف مثل مفتاح البحث.
+function vowelsByLetter(text,key){
+  const marks=[];
+  for(const c of text.normalize('NFC')){
+    if(VOWELS.test(c)){
+      if(marks.length)marks[marks.length-1]+=c;
+    }else if(key(c))marks.push('');
+  }
+  return marks;
+}
+function sameVowels(pattern,actual,at,full){
+  return pattern.every((v,i)=>full?v===actual[at+i]:[...v].every(c=>actual[at+i]?.includes(c)));
+}
 /* لكل سورة ولكل مقطع منها: مواضع المطابقة بأرقام الكلمات [من، إلى] */
 function scan(level,q,whole){
   const k=level.key(q),len=k.split(' ').length,pat=whole?' '+k+' ':k;let n=0;
-  const found=lines(level).map(list=>list.map(line=>{
+  const marks=level.marks&&vowelsByLetter(q,level.key);
+  const found=lines(level).map((list,s)=>list.map((line,index)=>{
+    let actual;
     const out=[];let i=line.indexOf(pat),from=0,w=-1;
     for(;i>=0;i=line.indexOf(pat,i+1)){
       const at=whole?i+1:i;for(;from<at;from++)if(line[from]===' ')w++;
+      if(marks){
+        actual??=vowelsByLetter(load(level.src)[s].parts[index].t,level.key);
+        if(!sameVowels(marks,actual,at-1,level.marks==='vocalized'))continue;
+      }
       if(!out.length||out[out.length-1][0]!==w)out.push([w,w+len]);
     }
     n+=out.length;return out;

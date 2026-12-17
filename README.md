@@ -44,11 +44,22 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 - **Notes and ideas:** the address at the foot of the page, quran@hamzasoftware.com, opens your own mail program with a subject and the link of the result on screen, which you can remove before sending. A button copies the address. The page itself sends nothing.
 
+## Statistics and comparison
+
+- The overview follows the active filters and opening basmala rule. Letter totals use the displayed script. Words are counted using the simple text, including particles and pronouns, with vowel marks removed.
+- Open any surah for verse lengths, averages, frequent opening and closing words, letter counts and exclusive words. For example, see [Al-Fatihah](https://quran.hamzasoftware.com/#profile=1).
+- Compare two full surahs independently of the active juz. Browse shared words and roots or those found in just one of the two. Switch between counts and rates per thousand words. Try [surahs 112 and 113](https://quran.hamzasoftware.com/#compare=112.113).
+- Find words or roots occurring once or twice in the selected scope. For a subset, the exclusive filter shows terms that never occur outside it, even if repeated inside it.
+- On smaller screens, collapse the letter panel, enlarge the chart or sort the distribution table. Reading preferences control font size and theme.
+- Favorites keep the search with its filters. The last 30 distinct searches with results are stored in this browser. Pause or clear the history or remove individual entries. If browser storage is unavailable, changes last for the current page only.
+
 ## Choosing a spelling
 
 Automatic search tries whole words in the simple text and then the Uthmani text before folding letters. For example, «صلوة» finds two occurrences in 24:58. A separate button shows the flexible match «صَلُّوهُ» in 69:31. Switching the displayed script leaves the search unchanged.
 
 Exact modes restrict searches to one script and keep a zero whole-word result until you choose a partial or root search. Vowel marks are ignored, and a typed dagger alif is respected in exact modes. Flexible matching groups «أ إ آ ا», «ؤ و», «ئ ى ي» and «ة ه» even when an exact spelling exists. For example, searching for «رحمة» gives 34 exact matches and 35 flexible matches including «رحمه».
+
+Use «بالحركات المكتوبة» to require only the marks you type, for example «مَلِك» versus «مُلْك». Use «بالتشكيل الكامل» to require all vowel marks, tanwin, shadda and sukun, including word endings. Pause marks are ignored. These modes leave root searches unchanged.
 
 The surah filter and numeric surah and juz link parameters accept digits such as ١١٤, ۱۱۴ and 114.
 
@@ -103,6 +114,7 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 | `src/core/` | Text loading, alignment, spelling, roots and counts |
 | `src/ui/` | Filters, search controls, links, charts and verses |
 | `src/export/excel.js` | Browser workbook generation |
+| `build/check_overview.mjs` and `build/verify_overview.py` | Check surah and juz summaries, vowels, dialogs and saved results |
 | `build/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
@@ -133,7 +145,7 @@ One command opens the page in a hidden browser and compares what it shows with i
 node build/check.mjs
 ```
 
-For the full check, install openpyxl in the Python environment used by the checker. It captures eight workbooks from the download button and verifies them in a temporary directory.
+For the full check, install openpyxl in the Python environment used by the checker. It captures ten workbooks from the download button and verifies them in a temporary directory.
 
 ```
 python -m pip install openpyxl==3.1.5

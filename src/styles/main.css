@@ -11,12 +11,13 @@
   --mushaf:"Scheherazade New","Traditional Arabic","Sakkal Majalla","Noto Naskh Arabic","Geeza Pro",serif;
   color-scheme:light dark;
 }
-@media (prefers-color-scheme:dark){:root{
+:root[data-theme="dark"]{color-scheme:dark;
   --page:#0f1731; --surface:#16203f; --ink:#eef0f8; --muted:#a6afcc; --line:#2b3862;
   --night:#0a1024; --gold-dim:#57534f;
   --mark:#5d4812; --mark-ink:#ffdc85; --bar:#6f8fe0; --bar-off:#324070; --bar2:#d9793a; --bar2-off:#593a2c; --pick:#22305c; --blend:darken;
   --mark2:#1f4a80; --mark2-ink:#b4d7ff;
-}}
+}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--ui)}
