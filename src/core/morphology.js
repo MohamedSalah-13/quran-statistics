@@ -1,4 +1,4 @@
-/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل وبابه وبناؤه. لا تستخدمه الواجهة بعد، ويُقرأ عند أول حاجة إليه.
+/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه. يُقرأ عند أول بحث بالجذر.
    kinds: الأنواع، ولكل منها وسومه وفعله إن وُجد. at: لكل سورة ومقطع رقم نوع كل كلمة */
 let wordKinds=null;
 function morphology(){
@@ -10,7 +10,7 @@ function morphology(){
     if(line[0]==='=')order=rest;
     else if(line[0]==='+'){let at=-1;for(const x of rest.split(' '))others.set(at+=parseInt(x.slice(1),36),signs.get(x[0]))}
     else{
-      /* «V PERF IV PASS» فعل ماضٍ من الباب الرابع مبني للمجهول. وقد تجمع الكلمة جذعين مثل «مما»: P+REL */
+      /* «V PERF IV PASS» فعل ماضٍ على الوزن الرابع مبني للمجهول. وقد تجمع الكلمة جذعين مثل «مما»: P+REL */
       const stems=rest.split('+').map(x=>x.split(' ')),v=stems.find(x=>x[0]==='V');
       signs.set(line[0],kinds.length);
       kinds.push({tags:stems.map(x=>x[0]),verb:v?{tense:v[1],form:v[2]&&v[2]!=='PASS'?v[2]:'I',passive:v[v.length-1]==='PASS'}:null});
@@ -25,3 +25,23 @@ function morphology(){
   for(const list of at)list[0]=list[0]||at[0][0];
   return wordKinds={kinds,at};
 }
+/* اختيارات الفعل بأسمائها في الرابط. الصيغة صرفية كما وسمها المصدر، لا زمن المعنى */
+const TENSES=new Map([
+  ['all',{tag:'',name:'الفعل',button:'أفعاله'}],
+  ['past',{tag:'PERF',name:'الفعل الماضي',button:'الماضي'}],
+  ['present',{tag:'IMPF',name:'الفعل المضارع',button:'المضارع'}],
+  ['command',{tag:'IMPV',name:'فعل الأمر',button:'الأمر'}]
+]);
+const verbAt=(s,i,w)=>{const {kinds,at}=morphology();return kinds[at[s][i][w]].verb};
+/* نتيجة الجذر مقصورة على أفعاله أو على صيغة منها. تُحفظ مع الجذر فلا تُحسب مرة أخرى */
+function verbsOf(root,tense){
+  const saved=root.verbs||={};if(saved[tense])return saved[tense];
+  const {tag}=TENSES.get(tense);let n=0;
+  const found=root.found.map((list,s)=>list.map((spots,i)=>{
+    const out=spots.filter(([a])=>{const v=verbAt(s,i,a);return v&&(!tag||v.tense===tag)});n+=out.length;return out;
+  }));
+  return saved[tense]={level:root.level,name:root.name,kin:root.kin,found,n};
+}
+/* أسماء الأوزان بأرقام المصدر. للرباعي أسماء أخرى: «وسوس» فعلل، و«اقشعر» افعللّ مع أن رقمه رقم أفعل */
+const SHAPES={I:'المجرد',II:'فعّل',III:'فاعل',IV:'أفعل',V:'تفعّل',VI:'تفاعل',VII:'انفعل',VIII:'افتعل',IX:'افعلّ',X:'استفعل',XII:'افعللّ'};
+const shapeOf=(form,root)=>root.length===4?{I:'فعلل',IV:'افعللّ'}[form]:SHAPES[form];

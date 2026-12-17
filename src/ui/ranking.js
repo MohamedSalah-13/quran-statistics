@@ -14,7 +14,7 @@ function ranking(kind,tools,list){
   return out.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
 }
 /* يعرض آيات جذر أو كلمة كاملة */
-const visit=(root,name)=>{single();$('mode').value='auto';if(!root)st.how='whole';$('word').value=root?[...name].join(' '):name;ask()};
+const visit=(root,name)=>{single();$('mode').value='auto';if(!root)st.how='whole';allWords();$('word').value=root?[...name].join(' '):name;ask()};
 function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
@@ -25,7 +25,7 @@ function topList(list){
   $('topAll').hidden=most<=FEW;$('topAll').textContent=all?'عرض أقل':'عرض '+(most<MANY?'الكل ('+most+')':'أول '+MANY);
   $('ranks').replaceChildren(...full.slice(0,all?MANY:FEW).map(([name,n])=>{
     const li=el('li'),b=el('button','rank'),bar=el('i');b.type='button';b.dataset.name=name;
-    b.setAttribute('aria-pressed',!!w&&!st.duo&&(root?isRoot(w)&&w.root.name===name:w.as==='whole'&&bare(w.q)===name));
+    b.setAttribute('aria-pressed',!!w&&!st.duo&&(root?isRoot(w)&&!w.tense&&w.root.name===name:w.as==='whole'&&bare(w.q)===name));
     b.setAttribute('aria-label',(root?'الجذر ':'كلمة ')+name+'، '+times(n));
     bar.style.width=n/full[0][1]*100+'%';b.append(el('b','',name),el('small','num',fmt(n)),bar);li.append(b);
     b.onclick=()=>{

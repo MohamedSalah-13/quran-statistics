@@ -30,7 +30,7 @@ function refresh(){
   if(d)tellPair(list,hitV,allV,spelling);
   else if(total){
     $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
-    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(isRoot(w)?'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(isRoot(w)?w.tense?'مواضعه تمثل ':'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
   }else{
     $('line1').textContent=who+': '+missing(main())+' في '+scopeText().replace(' كله','');
     const out=w?r.n:0;

@@ -52,7 +52,8 @@ function excel(){
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
   const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?'كل كلمات الجذر «'+x.root.name+'»':x.as==='part'?'جزء من كلمة':'كلمة كاملة',MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
+    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما وسمه مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':x.as==='part'?'جزء من كلمة':'كلمة كاملة',MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها']],
+    ...sides.flatMap(([x,,of],i)=>x.tense?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد','تُعد الآية مرة واحدة إذا وردت فيها الكلمتان في موضعين مختلفين، بأي ترتيب']]:[],

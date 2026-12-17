@@ -2,7 +2,7 @@
 const keys=LETTERS.map((l,i)=>{
   if(i===28)$('keys').append(el('i','gap'));
   const b=el('button','key');b.type='button';b.append(el('span'),el('b','',l.c));
-  b.onclick=()=>{clearTimeout(wait);st.letter=l;st.word=null;$('mode').value='auto';$('word').value='';single();refresh()};$('keys').append(b);return b;
+  b.onclick=()=>{clearTimeout(wait);st.letter=l;st.word=null;allWords();$('mode').value='auto';$('word').value='';single();refresh()};$('keys').append(b);return b;
 });
 /* قائمة السور */
 const digits=t=>t.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
@@ -30,15 +30,24 @@ for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
-const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';$('also').value='';$('mode2').value='auto'};
-const ask=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();$('mode').value='auto'}refresh()};
+const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';$('also').value='';$('mode2').value='auto'};
+const ask=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
 $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
 const HOW=['whole','part','root'];
-for(const k of HOW)$(k).onclick=()=>{st.how=k;suit(st.word);if(st.rivalWord)suit(st.rivalWord);refresh()};
-for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;suit(st.also,k);refresh()};
+/* المقارنة تتبع طريقة الكلمة الأولى وصيغة فعلها */
+const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suit(w)};
+const allWords=()=>{st.tense='';rematch()};
+for(const k of HOW)$(k).onclick=()=>{st.how=k;allWords();refresh()};
+for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';suit(st.also,k,'');refresh()};
+/* أزرار الفعل تحت البحث بالجذر، وأولها يعيد كل كلماته */
+const verbKeys=['','2'].map(end=>['',...TENSES.keys()].map(t=>{
+  const b=el('button','btn');b.type='button';b.dataset.tense=t;
+  b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t)}else{st.tense=t;rematch()}refresh()};
+  $('verbs'+end).append(b);return b;
+}));
 /* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها */
-const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;st.also=search(box.value,st.how2,$('mode2').value);refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
+const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;st.also=search(box.value,st.how2,$('mode2').value,st.tense2);refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
 $('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
 $('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
 $('alone').onclick=()=>{single();add();$('also').focus({preventScroll:true})};

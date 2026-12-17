@@ -111,9 +111,10 @@ button{cursor:pointer}
 .spelling{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--muted)}
 .spelling select{color:var(--ink);max-width:100%}
 .words .seg .btn{min-width:0;overflow-wrap:anywhere}
+.verbs{display:flex;flex-wrap:wrap;gap:6px}
 .words p{margin:0;max-width:75ch}
 .words p:empty{display:none}
-#note,#kin,#note2,#kin2{color:var(--muted)}
+#note,#kin,#shapes,#note2,#kin2,#shapes2{color:var(--muted)}
 /* كلمتان في آية واحدة: لكل كلمة لون، وتحت الثانية خط حتى لا يعتمد التمييز على اللون وحده */
 .hue{padding:0 .3em;border-radius:4px;background:var(--mark);color:var(--mark-ink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hue.two{margin-inline-start:.12em;background:var(--mark2);color:var(--mark2-ink);border-bottom:3px solid}

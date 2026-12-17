@@ -32,7 +32,7 @@ function peek(p,x,y){
     const all=occurs(at,id,surahs,q=>q.a||$('bas').checked),row=el('div','way'),text=el('div'),b=el('button','btn',root?'عرض آياته':'عرض آياتها'),w=st.word;
     text.append(el('b','',(root?'الجذر «':'كلمة «')+name+'»'),...filtered()?[el('small','',times(occurs(at,id,list,counted))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
     b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(root,name);$('result').scrollIntoView()};
-    const here=w&&!st.duo&&(root?isRoot(w)&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
+    const here=w&&!st.duo&&(root?isRoot(w)&&!w.tense&&w.root.name===name:w.as==='whole'&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };
   for(const {root,form} of meaning(hit,found.i)){

@@ -48,7 +48,7 @@ function syncLibrary(){
   }
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('.key,.rank,#ways button,#ways2 button,#swap,#alone,.peek .way button'))rememberSearch();
+  if(e.target.closest('.key,.rank,#ways button,#ways2 button,.verbs button,#swap,#alone,.peek .way button'))rememberSearch();
 });
 document.addEventListener('change',e=>{
   if(e.target.matches('#mode,#mode2,#withMode,#withLetter'))rememberSearch();

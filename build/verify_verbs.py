@@ -114,4 +114,14 @@ if __name__ == '__main__':
     h = 0
     for r in rows:
         for x in (*r['at'][:2], r['simple'][0], r['uthmani'][0], TENSES.index(r['tense']), int(r['passive'])): h = (h * 31 + x) % 1000000007
+    # Every root with all its verbs, then with each tense: the count in each surah and the number of verses
+    by, g = defaultdict(list), 0
+    for r in rows: by[r['root']].append(r)
+    _, roots = verify_roots.load()
+    for name in sorted(roots):
+        for tense in ('', *TENSES):
+            mine = [r['at'] for r in by[name] if tense in ('', r['tense'])]
+            per = Counter(s for s, _, _ in mine)
+            for x in [per[s] for s in range(1, 115)] + [len({p[:2] for p in mine})]: g = (g * 31 + x) % 1000000007
     print('known verbs: %d of %d right | places %d' % (right, len(CASES), h))
+    print('roots and tenses', g)

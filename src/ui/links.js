@@ -7,7 +7,8 @@ function address(){
   const putMode=(name,w)=>{if(w&&w.mode!=='auto')put(name,w.mode)};
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also)}
+    put('verb',[st.word,st.rivalWord].some(w=>w&&isRoot(w))&&st.tense);
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);put('andverb',isRoot(st.also)&&st.tense2)}
   }
   else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
   const y=rival();put('with',y&&(y.q||y.c));if(y&&y.q)putMode('withmode',y);
@@ -34,19 +35,21 @@ function follow(){
   for(const run of digits(get('surah')).split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
     for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1]))st.sel.add(n)}
   st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
+  st.tense=TENSES.has(get('verb'))?get('verb'):'';
   clearTimeout(later);
-  const restore=(field,select,text,mode,how)=>{
+  const restore=(field,select,text,mode,how,tense)=>{
     $(field).value=clean(text);
     $(select).value=$(field).value&&MODES.has(mode)?mode:'auto';
-    return search($(field).value,how,$(select).value);
+    return search($(field).value,how,$(select).value,tense);
   };
-  st.word=restore('word','mode',get('word'),get('mode'),st.how);
+  st.word=restore('word','mode',get('word'),get('mode'),st.how,st.tense);
   single();
   if(st.word){
     if(HOW.includes(get('andmatch')))st.how2=get('andmatch');
-    st.also=restore('also','mode2',get('and'),get('andmode'),st.how2);
+    if(TENSES.has(get('andverb')))st.tense2=get('andverb');
+    st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
   }
-  st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how);
+  st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
   refresh();
   restoreView(q);
