@@ -10,7 +10,7 @@ An interactive Arabic web page for letter, word and root statistics of the Holy 
 ![Node.js](https://img.shields.io/badge/Node.js-build-5FA04E?logo=nodedotjs&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 
-**English** | [العربية](README.ar.md)
+**English** | [العربية](README.ar.md) | [Project roadmap (Arabic)](ROADMAP.md) | [Counting methodology (Arabic)](METHODOLOGY.ar.md)
 
 <img src="docs/screenshots/ar/01-home.png" alt="The page: letter bars, the most frequent roots and the count of the letter ب" width="800">
 
@@ -26,7 +26,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 - **Letters:** how often each letter occurs, and the verses it occurs in.
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
-- **Spelling controls** — Choose automatic, exact simple, exact Uthmani or flexible simple matching independently for each term, including comparisons. Links and Excel exports retain the selections.
+- **Spelling controls** — Choose automatic, exact simple, exact Uthmani, flexible simple, partial vowel or full vowel matching independently for each term, including comparisons. Links and Excel exports retain the selections.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Press a word:** press any word in a verse to see its root and how often it occurs, then open all of its verses. The browser's back button returns to the same verse.
@@ -65,7 +65,13 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 
 ## What's New
 
-**New**
+Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release checks and lists the proposed priorities for phases 3 and 4.
+
+- Explore scope totals, surah profiles, comparisons, and rare words and roots.
+- Search with partial or full vowel marks, save results, and adjust the theme and verse size.
+- Automated checks cover ambiguous spellings, surah and juz statistics, and Excel exports before deployment.
+
+**Earlier features**
 
 - Copy a verse with its surah and number, or send it on WhatsApp.
 - Search for two words together, or a word with a root, and see the verses that contain both.
@@ -108,6 +114,8 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 
 | Path | Contents |
 |---|---|
+| `METHODOLOGY.ar.md` | The counting rules with a version number, and why two counts may differ, in Arabic. The check works out the numbers in its tables again |
+| `ROADMAP.md` | Milestones, completed work, remaining tasks and proposed improvements in Arabic |
 | `index.html` | The finished page. It is generated, so do not edit it by hand |
 | `src/template.html` | Page markup and ordered source includes |
 | `src/styles/` | Page and mobile styles |
@@ -124,6 +132,8 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 | `build/check.mjs` | Compares the page with the independent counts |
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
+| `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
+| `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, ahead of the search by word type |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
 | `source-font/` | The font of the verses and its licence, unchanged |
@@ -168,6 +178,8 @@ python -I build/verify_roots.py رحم قول
 python -I build/verify_pairs.py الصلاة root:زكو
 python -I build/verify_top.py 12
 python -I build/verify_press.py 20:94
+python -I build/verify_verbs.py علم
+python -I build/verify_methodology.py
 ```
 
 `build/verify_source.py` compares a text with a second online source, so it needs a connection. `build/verify_excel.py file.xlsx` checks a downloaded Excel file and needs the `openpyxl` package.

@@ -77,6 +77,13 @@ for (const line of python('verify_words.py', ...WORDS)) {
 for (const line of python('verify_pairs.py', ...PAIRS)) expected.set('together, ' + line.split(': ')[0], line.split(': ')[1]);
 expected.set('together, every pair of the most frequent roots', python('verify_pairs.py')[0].match(/: (\d+)/)[1]);
 
+// The rules written for the readers, and the verbs that the page does not show yet. A change here needs a new version in METHODOLOGY.ar.md
+compare('tables of the methodology', python('verify_methodology.py').join(), '39 rows right');
+const [verbs, knows, verbPlaces] = python('verify_verbs.py');
+compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 IMPF 8330 IMPV 1876 PASS 1140');
+compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
+compare('known verbs and their words in both texts', verbPlaces, 'known verbs: 11 of 11 right | places 889833571');
+
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
 // step() tells the check what the page is doing, so a page that stops answering says where it stopped
 async function inside(T, WORDS, PAIRS, step) {
