@@ -53,6 +53,14 @@ export async function checkVerbs(T, step) {
   const shown = line() + $('legend').textContent, link = hash(); assert(!link.includes('verb=') && T.st.rivalWord.tense === '', 'a root of the list has all its words');
   go('x=1'); go(link.slice(1)); assert(line() + $('legend').textContent === shown, 'its link');
   go('word=ع+ل+م&verb=past'); $('word').value = ''; $('ask').requestSubmit(); assert(T.st.tense === '' && hash() === '', 'an empty search');
+  // Emptying the search, or pressing a letter, gives the compared word all its words again, as the link of the next search says
+  for (const [what, leave] of [['an empty search', () => { $('word').value = ''; $('ask').requestSubmit(); }], ['a letter', () => document.querySelector('#keys .key').click()]]) {
+    go('word=علم&match=root&verb=past&with=قول'); leave();
+    $('word').value = 'علم'; $('ask').requestSubmit();
+    const shown = line() + $('legend').textContent, link = hash();
+    assert(T.st.word.tense === '' && T.st.rivalWord.tense === '' && !link.includes('verb='), 'the compared word after ' + what);
+    go('x=1'); go(link.slice(1)); assert(line() + $('legend').textContent === shown, 'the link after ' + what);
+  }
   // Favourites keep the tense
   go('word=ع+ل+م&verb=command'); $('favorite').click();
   assert(T.readLibrary().favorites[0].hash.includes('verb=command') && T.readLibrary().favorites[0].title.includes('فعل الأمر'), 'a saved verb');

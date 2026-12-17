@@ -14,7 +14,7 @@ function ranking(kind,tools,list){
   return out.sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
 }
 /* يعرض آيات جذر أو كلمة كاملة */
-const visit=(root,name)=>{single();$('mode').value='auto';st.tense='';if(!root)st.how='whole';if(st.rivalWord)suit(st.rivalWord);$('word').value=root?[...name].join(' '):name;ask()};
+const visit=(root,name)=>{single();$('mode').value='auto';if(!root)st.how='whole';allWords();$('word').value=root?[...name].join(' '):name;ask()};
 function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
