@@ -87,7 +87,10 @@ compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 I
 compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
 compare('known verbs and their words in both texts', verbPlaces, 'known verbs: 11 of 11 right | places 889833571');
 // What the page itself reads from its index of word types
-expected.set('type of every word', python('verify_kinds.py')[0]).set('page, verbs of the root علم', knows).set('page, place of every verb', verbPlaces.match(/places (\d+)/)[1])
+const [everyKind, ...kindNames] = python('verify_kinds.py');
+for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
+compare('words of a known type', kindNames[2], 'known words: 16 of 16 right | wider names: 51');
+expected.set('type of every word', everyKind).set('page, verbs of the root علم', knows).set('page, place of every verb', verbPlaces.match(/places (\d+)/)[1])
   .set('verbs of every root in each surah', verbRoots.match(/\d+/)[0]).set('verb buttons, links and saved results', 'ok');
 
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
@@ -207,12 +210,14 @@ async function inside(T, WORDS, PAIRS, step) {
 
   for (const kind of ['simple', 'uthmani']) {
     step('root of every pressed word, ' + kind); $(kind).click(); let h = 0;
-    const names = T.roots().names, forms = T.spellings().names;
+    const names = T.roots().names, forms = T.spellings().names; let g = 0;
     T.surahs().forEach(s => s.parts.forEach((p, i) => p.t.split(' ').forEach((_, w) => {
+      for (const c of T.kindText({ s, i }, w)) g = mix(g, c.charCodeAt(0));
+      g = mix(g, 0);
       for (const { root, form } of T.meaning({ s, i }, w)) for (const c of names[root] + ' ' + forms[form]) h = mix(h, c.charCodeAt(0));
       h = mix(h, 0);
     })));
-    out['root of every pressed word, ' + kind] = h;
+    out['root of every pressed word, ' + kind] = h; out['type shown for every word, ' + kind] = g;
   }
   $('simple').click();
 
@@ -358,8 +363,9 @@ async function inside(T, WORDS, PAIRS, step) {
       fits(before, after);
       if (k % 5 === 0) for (const e of group(row).filter(e => e.matches('.near'))) {
         const word = press(e.querySelector('p'), 0), s = T.surahs().find(s => 'سورة ' + s.name === name), window = [...document.querySelectorAll('.peek .way b')].map(b => b.textContent).join();
-        const right = T.meaning({ s, i: list.indexOf(read(e)) }, 0).flatMap(({ root, form }) => [...root ? [`الجذر «${T.roots().names[root]}»`] : [], `كلمة «${T.spellings().names[form]}»`]).join();
-        if (title() !== word || window !== right) astray ||= `${word} near ${read(row)} shows ${title()} ${window}`;
+        const right = T.meaning({ s, i: list.indexOf(read(e)) }, 0).flatMap(({ root, form, tense }) => [...root ? [`الجذر «${T.roots().names[root]}»`] : [], ...tense ? [`${{ PERF: 'الفعل الماضي', IMPF: 'الفعل المضارع', IMPV: 'فعل الأمر' }[tense]} من الجذر «${T.roots().names[root]}»`] : [], `كلمة «${T.spellings().names[form]}»`]).join();
+        const sort = document.querySelector('.peek .sort').textContent;
+        if (title() !== word || window !== right || sort !== `نوعها: ${T.kindText({ s, i: list.indexOf(read(e)) }, 0)}.`) astray ||= `${word} near ${read(row)} shows ${title()} ${window}`;
       }
       scrollTo(0, row.getBoundingClientRect().top + scrollY - 300); const y = row.getBoundingClientRect().top;
       toggle(row);
@@ -428,7 +434,7 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,kindText,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
