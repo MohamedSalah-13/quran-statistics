@@ -2,6 +2,7 @@
 Every verse must be the exact source text, counts must add up, and letter counts are redone from the text."""
 import os, re, sys, zipfile
 from openpyxl import load_workbook
+from urllib.parse import parse_qs, urlsplit
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
@@ -78,6 +79,15 @@ for path in sys.argv[1:]:
         'makki or madani': all((s[2] == 'مدنية') == (s[0] in MEDINAN) for s in surahs),
         'copyright notice': facts['مصدر نص القرآن الكريم'] == notice,
     }
+    # Check recorded modes against the link. Read rows in order, even if both terms have the same label.
+    query = parse_qs(urlsplit(facts['رابط النتيجة']).fragment)
+    modes = {'exact': 'دقيقة بالإملائي', 'uthmani': 'دقيقة بالعثماني', 'flexible': 'مرنة بالإملائي'}
+    match_rows = [v for k, v in about.iter_rows(values_only=True) if k and k.startswith('المطابقة')]
+    for i, key in enumerate(('mode', 'andmode')):
+        if key in query:
+            checks[key + ' in workbook'] = modes[query[key][0]] in match_rows[i]
+    if 'withmode' in query:
+        checks['comparison mode'] = facts.get('مطابقة كتابة المقارنة') == modes[query['withmode'][0]]
     if pair: checks.update(pair_checks(wb, facts, rows, surahs))
     if len(rows[0]) == 6:
         checks['matched words are in the verse'] = all(len(r[4].split('، ')) == r[3] and all(w in r[5] for w in r[4].split('، ')) for r in rows)

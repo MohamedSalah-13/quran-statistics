@@ -1,0 +1,68 @@
+const filtered=()=>st.sel.size||st.juz||st.place;
+const whoNow=()=>{const w=st.word;return st.duo?label(st.duo):w?isRoot(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»':({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
+const scopeName=()=>scopeText().replace('سورتين مختارتين','سورتان مختارتان');
+function scopeText(){
+  const juz=st.juz?'الجزء '+st.juz:'';
+  if(st.sel.size)return (st.sel.size===1?'سورة '+surahs[[...st.sel][0]-1].name:say(st.sel.size,'','سورتين مختارتين','سور مختارة','سورة مختارة'))+(juz?' ضمن '+juz:'');
+  if(st.place)return 'السور ال'+st.place+(juz?' ضمن '+juz:'');
+  return juz||'القرآن الكريم كله';
+}
+
+let hits=[];
+function refresh(){
+  const forms=formsOf(st.letter),list=chosen(),r=result(),d=st.duo=st.word&&st.also?together(st.word,st.also):null;
+  hits=[];let total=0,all=0,allV=0,hitV=0;
+  for(const s of list){
+    allV+=tables(s).verses;all+=sizeNow(s);total+=countNow(s);
+    s.parts.forEach((p,i)=>{if(!counted(p)||d&&!d.found[s.n-1][i])return;const at=r?r.found[s.n-1][i]:null,to=d&&pick(st.also).found[s.n-1][i],n=r?at.length:inText(p.k,forms);if(n){hits.push({s,p,i,n,at,to});if(p.a)hitV++}});
+  }
+  const per=LETTERS.map(l=>{const f=formsOf(l);let n=0;for(const s of list)n+=count(s,f);return n}),top=Math.max(...per);
+  keys.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',!st.word&&LETTERS[i]===st.letter);
+    b.setAttribute('aria-label',nameOf(LETTERS[i])+'، '+(per[i]?times(per[i]):'لم يرد'));
+    b.title=nameOf(LETTERS[i])+': '+fmt(per[i]);
+    b.firstChild.style.height=(top?per[i]/top*100:0)+'%';
+  });
+  $('initial').textContent=st.letter.c;$('initial').hidden=!!st.word;
+  for(const id of ['simple','uthmani'])$(id).setAttribute('aria-pressed',id===kind);
+  const w=st.word,who=whoNow();
+  const spelling=kind==='simple'?' بالرسم الإملائي':' بالرسم العثماني';
+  if(d)tellPair(list,hitV,allV,spelling);
+  else if(total){
+    $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(isRoot(w)?'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+  }else{
+    $('line1').textContent=who+': '+missing(main())+' في '+scopeText().replace(' كله','');
+    const out=w?r.n:0;
+    $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(isRoot(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
+  }
+  $('excel').disabled=!hits.length;
+  topList(list);
+  wordBar(list);
+  versus(list);
+  items.forEach((it,i)=>{it.box.checked=st.sel.has(i+1)});
+  $('all').setAttribute('aria-pressed',!filtered());
+  $('juz').value=st.juz;
+  places.forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===st.place));
+  $('openText').textContent='النطاق: '+(filtered()?scopeName():'القرآن كله');
+  sift();
+  numbers();
+  st.shown=PAGE;ayat(0);
+  if($('result').getBoundingClientRect().top<0&&document.activeElement!==$('also'))$('result').scrollIntoView();
+}
+const hue=(x,two)=>el('span',two?'hue two':'hue',label(x));
+/* سطرا النتيجة لكلمتين معًا. البسملة في أوائل السور ليست آية، فتُذكر وحدها إذا كان احتسابها مفعّلًا */
+function tellPair(list,n,of,spelling){
+  const d=st.duo,[x,y]=d.two,bas=hits.length-n,both=[hue(x),' و',hue(y,true),' معًا'],part=bas===1?'البسملة':'البسملة أول '+say(bas,'','سورتين','سور','سورة');
+  if(hits.length){
+    $('line1').replaceChildren(...both,' في '+(n?verses(n)+(bas?'، وفي '+part:''):part));
+    $('line2').textContent='في '+scopeText()+spelling+(!filtered()||!d.n?'':n?'، من '+verses(d.n)+' في القرآن كله':'، وفي القرآن كله '+ayahs(d.n))+'.'+(n?' نسبتها من الآيات '+pct(n/of*100)+'.':'');
+    return;
+  }
+  const lost=d.two.find(z=>!pick(z).n);
+  $('line1').replaceChildren('لا آية فيها ',...both,' في '+scopeText().replace(' كله',''));
+  $('line2').textContent=!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':
+    lost?label(lost)+' '+missing(lost)+' في القرآن الكريم. تأكد من كتابتها، أو جرّب جزءًا منها.':
+    d.n?'في القرآن كله '+ayahs(d.n)+' فيها الاثنتان. وسّع التصفية من القائمة، أو اختر القرآن كله.':
+    'وردت كل منهما، لكن ليس في آية واحدة.'+(d.two.every(z=>isRoot(z)||isPhrase(z))?'':' جرّب الجذر أو جزءًا من الكلمة.');
+}

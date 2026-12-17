@@ -15,7 +15,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - run: node build/check.mjs
+      - name: Install the Excel verifier in an isolated Python environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/excel"
+          "$RUNNER_TEMP/excel/bin/python" -m pip install openpyxl==3.1.5
+          echo "PYTHON=$RUNNER_TEMP/excel/bin/python" >> "$GITHUB_ENV"
+      - run: node build/check.mjs --excel
 
   # Needs "GitHub Actions" as the source in the Pages settings of the repository. To publish an earlier version again, run its workflow again
   publish:

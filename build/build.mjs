@@ -3,7 +3,18 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { rootLines } from './roots.mjs';
 const at = p => new URL('../' + p, import.meta.url);
-let page = readFileSync(at('build/template.html'), 'utf8');
+// Keep the source files readable and ship one offline page. Includes are in
+// dependency order inside the template's private scope. Never expand corpus text.
+const source = name => readFileSync(at('src/' + name), 'utf8');
+const included = new Set();
+let page = source('template.html').replace(/^\/\*include ([a-z0-9/-]+\.(?:css|js))\*\/$/gm, (_, name) => {
+  if (included.has(name)) throw new Error('duplicate include: ' + name);
+  included.add(name);
+  const body = source(name);
+  if (/<\/(script|style)\b/i.test(body)) throw new Error('unexpected closing tag in ' + name);
+  return body.replace(/\n$/, '');
+});
+if (page.includes('/*include ')) throw new Error('invalid source include');
 for (const kind of ['simple', 'uthmani']) {
   const text = readFileSync(at(`source-text/quran-${kind}.txt`), 'utf8');
   if (/<\/script|<!--/i.test(text)) throw new Error(`${kind}: the text would break out of its script tag`);

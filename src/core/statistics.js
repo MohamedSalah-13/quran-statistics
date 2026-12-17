@@ -1,0 +1,31 @@
+/* طرفا المقارنة: كل طرف حرف من LETTERS أو نتيجة بحث عن كلمة، وهما دائمًا من النوع نفسه */
+const main=()=>st.duo||st.word||st.letter;
+const rival=()=>st.duo?null:st.word?st.rivalWord:st.rivalLetter!==st.letter?st.rivalLetter:null;
+const label=x=>x.two?x.two.map(label).join(' و')+' معًا':isRoot(x)?'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»':nameOf(x);
+
+const st={letter:LETTERS[1],word:null,also:null,duo:null,how2:'whole',rivalLetter:null,rivalWord:null,how:'whole',sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
+const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];
+const formsOf=l=>($('ham').checked?JOINED[l.c]:SPLIT[l.c])||l.c;
+const nameOf=l=>l.c==='ء'&&$('ham').checked?'الهمزة على السطر':l.name;
+/* أعداد حروف السورة، أو ما يقع منها في الجزء المختار */
+const cut=new Map();
+function tables(s){
+  if(!st.juz)return s;
+  const id=kind+st.juz+'/'+s.n;
+  if(!cut.has(id)){const c={aya:new Uint32Array(SPAN),bas:new Uint32Array(SPAN),verses:0};
+    for(const p of s.parts)if(inJuz(p)){tally(p.k,p.a?c.aya:c.bas);if(p.a)c.verses++}cut.set(id,c)}
+  return cut.get(id);
+}
+const count=(s,forms)=>{const t=tables(s);let n=0;for(const f of forms){const i=f.charCodeAt(0)-BASE;n+=t.aya[i]+($('bas').checked?t.bas[i]:0)}return n};
+const size=s=>{const t=tables(s);let n=0;for(let i=0;i<SPAN;i++)n+=t.aya[i]+($('bas').checked?t.bas[i]:0);return n};
+const fits=s=>(!st.place||(st.place==='مدنية')===MADANI.has(s.n))&&(!st.juz||s.parts.some(inJuz));
+const chosen=()=>surahs.filter(s=>fits(s)&&(!st.sel.size||st.sel.has(s.n)));
+const counted=p=>(p.a||$('bas').checked)&&inJuz(p);
+const matches=(s,r)=>r.found[s.n-1].reduce((n,x,i)=>n+(counted(s.parts[i])?x.length:0),0);
+const wordCount=s=>load('simple')[s.n-1].parts.reduce((n,p)=>n+(counted(p)?p.t.split(' ').length:0),0);
+/* العدد والمجموع لما هو معروض الآن: حرف أو كلمة. وللكلمتين معًا يُعد عدد الآيات لا عدد المرات */
+const countOf=(s,x)=>x.two?s.parts.filter((p,i)=>p.a&&inJuz(p)&&x.found[s.n-1][i]).length:x.q?matches(s,pick(x)):count(s,formsOf(x));
+const versesOf=(s,x)=>{const f=x.q?null:formsOf(x);return s.parts.filter((p,i)=>p.a&&inJuz(p)&&(f?inText(p.k,f):pick(x).found[s.n-1][i].length)).length};
+const countNow=s=>countOf(s,main());
+const sizeNow=s=>st.duo?tables(s).verses:st.word?wordCount(s):size(s);
+const inText=(k,forms)=>{let n=0;for(const ch of k)if(forms.includes(ch))n++;return n};

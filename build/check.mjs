@@ -3,12 +3,13 @@
 // GitHub runs it on every push, see .github/workflows/check.yml
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, flags, watch } from './browser.mjs';
+import { checkSearch } from './check_search.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
@@ -38,6 +39,25 @@ const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال',
 // Two terms in one verse, as verify_pairs.py reads them: a root after root:, a part of a word after part:
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم'];
 const expected = new Map();
+const spellings = JSON.parse(python('verify_spellings.py')[0]);
+expected.set('ambiguous spellings', 45);
+expected.set('spelling controls and links', 'ok');
+expected.set('Arabic and Persian digits', 'ok');
+for (const kind of ['simple', 'uthmani']) {
+  const lines = python('verify_counts.py', join(root, 'source-text', 'quran-' + kind + '.txt'));
+  if (lines.length !== 4) throw new Error('missing letter checks for ' + kind);
+  for (const line of lines) {
+    const [, key, hash] = line.match(/^([^:]+): (\d+) total/);
+    expected.set(kind + ' ' + key, hash);
+  }
+}
+// Keep the ordinary check dependency-free. CI always requests the workbook checks.
+const workbooks = process.argv.includes('--excel') ? [
+  'word=رحمة&mode=exact', 'word=ر+ح+م&text=uthmani', 'word=الصلاة&and=الزكاة',
+  'word=الصلاة&and=الزكاة&andmatch=root', 'letter=ب&surah=1',
+  'word=الله&with=الرحيم&withmode=exact&surah=2', 'word=صلوة&mode=uthmani&text=uthmani',
+  'word=رحمه&mode=flexible',
+] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_top.py')) expected.set('most frequent, ' + line.split(':')[0], line.split(': ')[1]);
@@ -369,8 +389,11 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,search,together,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
-  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{r=await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},step)}catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
+const served = page.replace(end, () => '\nwindow.T={st,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,ranking,chosen,surahs:()=>surahs};' + end)
+  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
+    r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
+    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},step));
+  }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
 const shown = await new Promise((done, fail) => {
@@ -395,6 +418,22 @@ try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay
 
 if (shown.error) throw new Error(shown.error);
 for (const [what, value] of expected) compare(what, shown[what], value);
+if (workbooks.length) {
+  compare('Excel downloads', shown.books.length, workbooks.length);
+  const folder = mkdtempSync(join(tmpdir(), 'quran-excel-'));
+  try {
+    const paths = shown.books.map((data, i) => {
+      const path = join(folder, 'case-' + (i + 1) + '.xlsx');
+      writeFileSync(path, Buffer.from(data, 'base64'));
+      return path;
+    });
+    const reports = python('verify_excel.py', ...paths);
+    for (const line of reports) console.log(line);
+    compare('verified Excel files', reports.filter(line => line.endsWith(' | ok')).length, workbooks.length);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
 const failed = results.filter(ok => !ok).length;
 console.log(failed ? `${failed} of ${results.length} checks failed` : `all ${results.length} checks passed`);
 process.exit(failed ? 1 : 0);

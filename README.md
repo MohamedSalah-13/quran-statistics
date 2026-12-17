@@ -26,6 +26,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 - **Letters:** how often each letter occurs, and the verses it occurs in.
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
+- **Spelling controls** — Choose automatic, exact simple, exact Uthmani or flexible simple matching independently for each term, including comparisons. Links and Excel exports retain the selections.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Press a word:** press any word in a verse to see its root and how often it occurs, then open all of its verses. The browser's back button returns to the same verse.
@@ -42,6 +43,14 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Comparison:** put a second letter or word on the same chart, one above the line and one below it, on one scale. The two need not meet in any verse.
 - **Counting rules:** join or separate hamza forms, and count or skip the basmala at the start of surahs. All rules are written at the foot of the page.
 - **Notes and ideas:** the address at the foot of the page, quran@hamzasoftware.com, opens your own mail program with a subject and the link of the result on screen, which you can remove before sending. A button copies the address. The page itself sends nothing.
+
+## Choosing a spelling
+
+Automatic search tries whole words in the simple text and then the Uthmani text before folding letters. For example, «صلوة» finds two occurrences in 24:58. A separate button shows the flexible match «صَلُّوهُ» in 69:31. Switching the displayed script leaves the search unchanged.
+
+Exact modes restrict searches to one script and keep a zero whole-word result until you choose a partial or root search. Vowel marks are ignored, and a typed dagger alif is respected in exact modes. Flexible matching groups «أ إ آ ا», «ؤ و», «ئ ى ي» and «ة ه» even when an exact spelling exists. For example, searching for «رحمة» gives 34 exact matches and 35 flexible matches including «رحمه».
+
+The surah filter and numeric surah and juz link parameters accept digits such as ١١٤, ۱۱۴ and 114.
 
 ## What's New
 
@@ -89,7 +98,12 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 | Path | Contents |
 |---|---|
 | `index.html` | The finished page. It is generated, so do not edit it by hand |
-| `build/template.html` | The page's markup, styles and code |
+| `src/template.html` | Page markup and ordered source includes |
+| `src/styles/` | Page and mobile styles |
+| `src/core/` | Text loading, alignment, spelling, roots and counts |
+| `src/ui/` | Filters, search controls, links, charts and verses |
+| `src/export/excel.js` | Browser workbook generation |
+| `build/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
 | `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
@@ -105,7 +119,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 
 ## Build
 
-Edit `build/template.html`, then run (Node.js, no packages needed):
+Edit the files under `src/` and run the build with Node.js. It inlines the sources in template order and produces one offline HTML file without additional packages.
 
 ```
 node build/build.mjs
@@ -119,7 +133,14 @@ One command opens the page in a hidden browser and compares what it shows with i
 node build/check.mjs
 ```
 
-GitHub runs it on every push, and a push to `main` is published only if it passes, a few minutes later. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
+For the full check, install openpyxl in the Python environment used by the checker. It captures eight workbooks from the download button and verifies them in a temporary directory.
+
+```
+python -m pip install openpyxl==3.1.5
+node build/check.mjs --excel
+```
+
+GitHub runs the full check on every push, and a push to `main` is published only if it passes, a few minutes later. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
 
 If the page in the browser stops answering, the check names the step it stopped at, how long it had been there and the steps before it. If the browser closes by itself, the check fails at once instead of waiting.
 
@@ -129,6 +150,7 @@ The Python scripts behind it count straight from the texts, without using the pa
 python -I build/verify_counts.py source-text/quran-simple.txt
 python -I build/verify_counts.py source-text/quran-uthmani.txt
 python -I build/verify_filters.py
+python -I build/verify_spellings.py
 python -I build/verify_words.py "رحمة" "رب العالمين"
 python -I build/verify_roots.py رحم قول
 python -I build/verify_pairs.py الصلاة root:زكو
