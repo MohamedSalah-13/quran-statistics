@@ -5,7 +5,7 @@ import os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_classes, verify_filters as filters, verify_roots, verify_verbs
+import verify_classes, verify_filters as filters, verify_lemmas, verify_roots, verify_verbs
 sys.stdout.reconfigure(encoding='utf-8')
 
 def figures():
@@ -41,6 +41,9 @@ def figures():
     split = lambda tag: [sum(t == tag and name == x for t, _, name, _ in parts) for x in ('حرف', 'اسم')]
     # In three places the corpus writes the conditional إن in another way
     IF = '<in <iyn <im~aA <il~am'
+    named = verify_lemmas.load()
+    held, per = [h for (_, a), ws in named.items() if a for _, h in ws], verify_lemmas.counts(named)
+    times = lambda *names: [sum(per[n][:-1]) for n in names]
 
     return {
         'السور': [len({s for s, _ in simple})],
@@ -54,6 +57,12 @@ def figures():
         'كلمات لها جذر': [tagged],
         'كلمات بلا جذر': [len(words) - tagged],
         'الجذور المختلفة': [len(roots)],
+        'المداخل المختلفة': [len(per)],
+        'كلمات لها مدخل ثم كلمات لها مدخلان': [sum(bool(h) for h in held), sum(len(h) == 2 for h in held)],
+        'كلمات بلا مدخل': [sum(not h for h in held)],
+        'المدخل «مُلْك» ثم «مَلَك» ثم «مَلِك»': times('مُلْك', 'مَلَك', 'مَلِك'),
+        'المدخل «صَٰلِح» ثم «صَٰلِح٢»': times('صَٰلِح', 'صَٰلِح٢'),
+        '«كتاب» كاملة ثم المدخل «كِتَٰب» ثم الجذر «كتب»': [words.count('كتاب'), *times('كِتَٰب'), len(roots['كتب'])],
         'حروف الإملائي': [sum(map(letters, simple.values()))],
         'حروف العثماني': [sum(map(letters, uthmani.values()))],
         'البسملات الافتتاحية': [len(openings)],

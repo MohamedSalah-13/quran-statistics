@@ -1,5 +1,5 @@
 const filtered=()=>st.sel.size||st.juz||st.place;
-const whoNow=()=>{const w=st.word;return st.duo?label(st.duo):w?isRoot(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»'+asWhat(w):({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
+const whoNow=()=>{const w=st.word;return st.duo?label(st.duo):w?analysed(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»'+asWhat(w):({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
 const scopeName=()=>scopeText().replace('سورتين مختارتين','سورتان مختارتان');
 function scopeText(){
   const juz=st.juz?'الجزء '+st.juz:'';
@@ -39,11 +39,11 @@ function refresh(){
   if(d)tellPair(list,hitV,allV,spelling);
   else if(total){
     $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
-    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(isRoot(w)?w.tense?'مواضعه تمثل ':'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(analysed(w)?w.tense?'مواضعه تمثل ':'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
   }else{
     $('line1').textContent=who+': '+missing(main())+' في '+scopeText().replace(' كله','');
     const out=w?r.n:0;
-    $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(isRoot(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
+    $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(analysed(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
   }
   $('excel').disabled=!hits.length;
   offerTerm();
@@ -81,5 +81,5 @@ function tellPair(list,n,of,spelling){
     d.n?'في القرآن كله '+ayahs(d.n)+(d.bound||!pair?' تحقق ذلك':' فيها الاثنتان')+'. وسّع التصفية من القائمة، أو اختر القرآن كله.':
     d.bound&&loose.n?'تجمعهما '+ayahs(loose.n)+' في القرآن كله، لكن ليس مع '+limit+'. '+(d.order&&d.gap>=0?'غيّر الترتيب أو زد المسافة.':d.order?'غيّر الترتيب.':'زد المسافة.'):
     !pair?'لا آية تحقق هذه الشروط معًا. احذف شرطًا أو غيّر طريقة مطابقة كلمة.':
-    'وردت كل منهما، لكن ليس في آية واحدة.'+(d.terms.every(t=>isRoot(t.x)||isPhrase(t.x))?'':' جرّب الجذر أو جزءًا من الكلمة.');
+    'وردت كل منهما، لكن ليس في آية واحدة.'+(d.terms.every(t=>analysed(t.x)||isPhrase(t.x))?'':' جرّب الجذر أو جزءًا من الكلمة.');
 }

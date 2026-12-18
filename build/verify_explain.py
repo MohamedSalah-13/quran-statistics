@@ -7,7 +7,7 @@ from urllib.parse import parse_qs
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_filters as filters, verify_pairs as pairs
+import verify_filters as filters, verify_lemmas, verify_pairs as pairs
 sys.stdout.reconfigure(encoding='utf-8')
 APART = {'ء': 'ءأإآؤئ'}
 
@@ -21,6 +21,8 @@ def term(q, name, how):
     """The term as verify_pairs.py reads it."""
     sort, text = q.get(how + 'verb') or q.get(how + 'type'), q[name]
     assert not (sort and q.get(how + 'match') == 'part'), 'a part of a word with a sort is not read here'
+    # A lemma is the one that the page chooses for the written word
+    if q.get(how + 'match') == 'lemma': return 'lemma%s:%s' % ('.' + sort if sort else '', verify_lemmas.lemma_of(text))
     root = q.get(how + 'match') == 'root' or re.fullmatch(r'\S( \S){2,3}', text)
     if root: return (sort or 'root') + ':' + text.replace(' ', '')
     return ('w%s:' % sort if sort else 'part:' if q.get(how + 'match') == 'part' else '') + text

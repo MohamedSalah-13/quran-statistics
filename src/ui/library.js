@@ -18,7 +18,7 @@ function persist(){
 function entry(){
   const y=rival();
   return {hash:address(),title:whoNow()+(y?' مع '+label(y):'')+' · '+scopeName()+
-    (st.word&&!isRoot(st.word)?' · '+MODES.get(st.word.mode):'')};
+    (st.word&&!analysed(st.word)?' · '+MODES.get(st.word.mode):'')};
 }
 function saveFavorite(){
   const row=entry(),index=library.favorites.findIndex(x=>x.hash===row.hash);

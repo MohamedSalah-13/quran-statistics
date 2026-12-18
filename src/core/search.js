@@ -29,7 +29,12 @@ function levelsFor(q,mode){
   if(mode==='flexible')return [FLEX];
   return [...(dagger?[simple,uthmani]:[]),SIMPLE,UTHMANI,FLEX,SPOKEN];
 }
-const clean=t=>t.normalize('NFC').replace(/ی/g,'ي').replace(/ک/g,'ك').replace(/[^\u0621-\u065f\u0670\u0671\u06d6-\u06ed]+/g,' ').split(' ').filter(w=>bare(w)).join(' ');
+/* الرقم ٢ ملتصقًا بآخر الكلمة يدل على المدخل الثاني من مدخلين بحروف واحدة وحركات واحدة، مثل «صَٰلِح٢» علمًا */
+const clean=t=>{
+  const n=t.normalize('NFC').replace(/ی/g,'ي').replace(/ک/g,'ك'),second=/[\u0621-\u065f\u0670\u0671\u06d6-\u06ed][2٢۲]\s*$/.test(n);
+  const q=n.replace(/[^\u0621-\u065f\u0670\u0671\u06d6-\u06ed]+/g,' ').split(' ').filter(w=>bare(w)).join(' ');
+  return q&&second?q+'٢':q;
+};
 function lines({src,key}){
   return key[src]||(key[src]=load(src).map(s=>s.parts.map(p=>' '+key(p.t)+' ')));
 }
@@ -77,14 +82,14 @@ function search(text,how=st.how,mode='auto',tense=st.tense){
     const other=scan(FLEX,q,true);
     if(other.n&&other.n!==whole.n)alternative=other;
   }
-  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part)},how,tense);
+  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part),lemma:lemmaFor(q,whole,part)},how,tense);
 }
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
 // يُترك النوع إذا لم ترد به الكلمة، أو كانت كل مواضعها من نوع واحد فلا يُعرض اختيار.
 function suit(w,how=st.how,tense=st.tense){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
-  else w.as=[how,'whole','part','root'].find(k=>w[k]&&w[k].n)||'whole';
+  else w.as=[how,'whole','part','root','lemma'].find(k=>w[k]&&w[k].n)||'whole';
   const r=w[w.as];
   w.tense=tense&&r.n&&(isRoot(w)||sortable(w))&&only(r,tense).n?tense:'';
   return w;

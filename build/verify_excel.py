@@ -19,6 +19,10 @@ AFTER = {'اسمًا': 'noun', 'فعلًا ماضيًا': 'past', 'فعلًا م
 def word_sort(name):
     m = re.match('(?:كلمة )?«[^»]+» (%s)' % '|'.join(AFTER), name)
     return m and AFTER[m[1]]
+def lemma_term(name):
+    """The term of verify_pairs.py for a lemma, alone or of one sort, from a name such as: المدخل «قَالَ» فعلًا مضارعًا"""
+    m = re.match('المدخل «([^»]+)»(?: (%s))?' % '|'.join(AFTER), name)
+    return m and 'lemma%s:%s' % ('.' + AFTER[m[2]] if m[2] else '', m[1])
 def sorted_word(name):
     """For every verse, how many words of this spelling are of the sort."""
     found = verify_classes.find(re.search('«(.+?)»', name)[1], CLASSES, JOINED)
@@ -68,7 +72,7 @@ def pair_checks(wb, facts, rows, surahs):
         name, sign = k[len('المطابقة، '):], '' if not terms else '+'
         for word, mark in (('أو ', '|'), ('بدون ', '-')):
             if name.startswith(word): name, sign = name[len(word):], mark
-        terms.append((sign, (root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
+        terms.append((sign, lemma_term(name) or (root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
     shown = [t for sign, t in terms if sign != '-']
     chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
     bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []
@@ -142,13 +146,23 @@ for path in sys.argv[1:]:
         checks['word sheet adds up'] = sum(w[1] for w in words) == total and len({w[0] for w in words}) == len(words)
         if root in ('all', 'past', 'present', 'command'): checks['forms add up'] = sum(int(x) for x in re.findall(r'\((\d+)\)', facts['الأوزان'].replace(',', ''))) == total
         if root != 'root': checks['the rule is named'] = facts['المطابقة'].startswith(facts['النتيجة'].split(':')[0])
+    # A lemma: the count of every verse worked out again from its words, the words it shows, and the rule in the workbook
+    lemma = None if pair else lemma_term(facts['النتيجة'])
+    if lemma:
+        want = {(s, a): n for s, a, _, words in verify_pairs.load() if a and (n := len(verify_pairs.spots(lemma, words)))}
+        mine = {(r[0], r[2]): r[3] for r in rows if r[2] != 'البسملة'}
+        checks['lemma recount'] = all(want.get(k) == n for k, n in mine.items())
+        if len(surahs) == 114 and 'ضمن' not in facts['النطاق'] and 'الجزء' not in facts['النطاق']: checks['lemma total'] = mine == want
+        words = list(wb['الكلمات'].iter_rows(min_row=2, values_only=True))
+        checks['word sheet adds up'] = sum(w[1] for w in words) == total and len({w[0] for w in words}) == len(words)
+        checks['the rule is named'] = facts['المطابقة'].startswith('كل كلمات المدخل المعجمي «%s»' % lemma.split(':')[1] if lemma.startswith('lemma:') else facts['النتيجة'].split(':')[0] + '، كما في مصدر الجذور')
     sort = None if pair else word_sort(facts['النتيجة'])
     if sort:
         want = sorted_word(facts['النتيجة'])
         checks['sorted words recount'] = {(r[0], r[2]): r[3] for r in rows} == want and len(surahs) == 114
         checks['the sort is named'] = facts['النتيجة'].split('» ')[1].split(':')[0] in facts['المطابقة'] and 'Kais Dukes' in facts['مصدر الجذور']
         if sort in ('all', 'past', 'present', 'command'): checks['forms add up'] = sum(int(x) for x in re.findall(r'\((\d+)\)', facts['الأوزان'].replace(',', ''))) == total
-    if root or 'الجذر' in facts.get('المقارنة مع', '') or pair and 'الجذر' in facts['النتيجة']: checks['root notice'] = 'Kais Dukes' in facts['مصدر الجذور'] and 'http://corpus.quran.com' in facts['مصدر الجذور']
+    if root or lemma or 'الجذر' in facts.get('المقارنة مع', '') or pair and ('الجذر' in facts['النتيجة'] or 'المدخل' in facts['النتيجة']): checks['root notice'] = 'Kais Dukes' in facts['مصدر الجذور'] and 'http://corpus.quran.com' in facts['مصدر الجذور']
     m = re.match('حرف الباء', facts['النتيجة'])
     if m: checks['letter recount'] = all(r[-1].count('ب') == r[3] for r in rows) and (len(surahs) < 114 or count == sum(1 for k, t in source.items() if k[1] != 'البسملة' and 'ب' in t))
     if facts['النتيجة'].startswith('حرف الألف') and facts['الهمزة'].startswith('مفصولة'): checks['letter recount'] = all(sum(r[-1].count(c) for c in 'اٱ') == r[3] for r in rows) and total == sum(t.count('ا') + t.count('ٱ') for t in source.values())

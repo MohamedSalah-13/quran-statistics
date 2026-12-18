@@ -110,7 +110,7 @@
 
     <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
       <label class="spelling">مطابقة الكتابة <select class="btn" id="mode"></select></label>
-      <div class="seg" id="ways" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button></div>
+      <div class="seg" id="ways" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button><button class="btn" id="lemma" type="button"></button></div>
       <div class="sorts" id="sorts" role="group" aria-label="نوع الكلمة وصيغة الفعل" hidden></div>
       <p id="shapes"></p>
       <p id="note"></p>
@@ -121,7 +121,7 @@
         <div class="between" id="between"><label class="spelling">الترتيب <select class="btn" id="order"></select></label><label class="spelling">المسافة بينهما <select class="btn" id="gap"></select></label></div>
         <p id="nearNote" hidden>المسافة عدد الكلمات الفاصلة في الآية نفسها، بتقسيم الرسم الإملائي. والمظلل هو المواضع التي تحقق ذلك وحدها.</p>
         <label class="spelling">مطابقة كتابة الكلمة الثانية <select class="btn" id="mode2"></select></label>
-        <div class="seg" id="ways2" role="group" aria-label="طريقة مطابقة الكلمة الثانية"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button></div>
+        <div class="seg" id="ways2" role="group" aria-label="طريقة مطابقة الكلمة الثانية"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button><button class="btn" id="lemma2" type="button"></button></div>
         <div class="sorts" id="sorts2" role="group" aria-label="نوع الكلمة الثانية وصيغة فعلها" hidden></div>
         <p id="shapes2"></p>
         <p id="note2"></p>
@@ -247,6 +247,7 @@
 <script type="text/plain" id="text-uthmani">/*UTHMANI_TEXT*/</script>
 <script type="text/plain" id="text-roots">/*ROOTS*/</script>
 <script type="text/plain" id="text-kinds">/*KINDS*/</script>
+<script type="text/plain" id="text-lemmas">/*LEMMAS*/</script>
 <script>
 (function(){
 'use strict';
@@ -258,6 +259,7 @@
 
 /*include core/roots.js*/
 /*include core/morphology.js*/
+/*include core/lemmas.js*/
 /*include core/pairs.js*/
 /*include core/term.js*/
 /*include core/company.js*/
