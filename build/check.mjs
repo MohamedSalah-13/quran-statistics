@@ -16,6 +16,7 @@ import { checkExplain } from './check_explain.mjs';
 import { checkTerm } from './check_term.mjs';
 import { checkCompany } from './check_company.mjs';
 import { checkLines } from './check_lines.mjs';
+import { checkTerms } from './check_terms.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
@@ -44,13 +45,17 @@ const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows 
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
 // Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم',
-  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول',
+  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول', 'root:صلو|root:زكو-root:أمن',
   // With an order after @, then the most words between the two: a word with itself, no word between, the same pair turned round, a word that is two in the simple text
   'part:غفور+part:رحيم@first,0', 'الله+الله@first,3', 'يا أيها+root:أمن@first,1'];
 // More of them, for which the verses and the marked words are compared, without going through the filters: the same pair turned round, no verse at all,
 // a phrase beside a word of its own, two phrases. Going through the filters takes most of the time of this check
 const NEAR = ['الصلاة+الزكاة@first,1', 'الصلاة+الزكاة@second,', 'part:رحيم+part:غفور@second,0', 'part:غفور+part:رحيم@second,0', 'الله+الله@,0', 'رب العالمين+الله@,0', 'رب العالمين+العالمين@,5',
-  'الحمد لله+رب العالمين@first,0', 'past:أمن+past:عمل@first,0', 'root:صلو+root:زكو@,2', 'الله+wnoun:من@second,10'];
+  'الحمد لله+رب العالمين@first,0', 'past:أمن+past:عمل@first,0', 'root:صلو+root:زكو@,2', 'الله+wnoun:من@second,10',
+  // More terms, or two joined otherwise: after + a term in the verse too, after | one in place of the first, after - one that is not in the verse.
+  // A word three times, a term that is never there, a word that is two in the simple text, two phrases, the roots of two words in place of each other
+  'الصلاة+الزكاة-root:حجج', 'رحمة|مغفرة', 'رحمة|مغفرة+الله', 'الصلاة+الزكاة+الله', 'الله+الله+الله', 'الله-الله', 'الصلاة-زززز',
+  'يا أيها+root:أمن-الله', 'رب العالمين|الحمد لله', 'part:كتاب-part:حكم', 'root:رحم|root:غفر-part:عذاب+الله'];
 const expected = new Map();
 const overview = JSON.parse(python('verify_overview.py')[0]);
 expected.set('scopes and verse lengths', 580);
@@ -79,6 +84,7 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=ع+ل+م&verb=past&text=uthmani', 'word=ع+ل+م&verb=present&with=ق+و+ل&text=uthmani', 'word=الله&and=ق+و+ل&andverb=command',
   'word=ع+ل+م&type=noun&text=uthmani', 'word=ما&type=particle&with=من', 'word=علم&verb=past', 'word=ما&type=noun&and=ما&andtype=particle&juz=2',
   'word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0', 'word=الله&and=الله&order=second&gap=3&surah=2-3&basmala=1&text=uthmani', 'word=ص+ل+و&and=ز+ك+و&gap=2',
+  'word=الصلاة&and=الزكاة&and3=ح+ج+ج&and3match=root&and3op=not', 'word=رحمة&and=مغفرة&andop=or&and3=الله&text=uthmani', 'word=ر+ح+م&and=غ+ف+ر&andmatch=root&andop=or&and3=عذاب&and3match=part&and3op=not&and4=الله&juz=2&basmala=1',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -114,7 +120,8 @@ for (const line of python('verify_classes.py', ...SORTED)) expected.set('sorted,
 const EXPLAINED = ['', 'letter=ا', 'letter=ا&text=uthmani&hamza=apart&juz=30&basmala=1', 'letter=ء&text=uthmani', 'letter=ء&hamza=apart&surah=2-4.7', 'letter=ض&surah=1',
   'word=الله', 'word=الله&basmala=1', 'word=الله&text=uthmani&surah=58', 'word=كتاب&match=part&juz=1', 'word=رب العالمين&basmala=1', 'word=بسم الله الرحمن الرحيم&basmala=1&surah=2', 'word=ما&type=particle&juz=2', 'word=من&type=noun&place=makki',
   'word=ر ح م&basmala=1', 'word=ع م ل&verb=past&place=madani', 'word=علم&verb=past', 'word=الصلاة&and=الزكاة', 'word=الله&and=ق و ل&andverb=command&juz=3', 'word=الله&and=الرحيم&basmala=1',
-  'word=الصلاة&and=الزكاة&order=first&gap=1&juz=1', 'word=الله&and=الله&order=second&gap=3&basmala=1', 'word=الله&and=ر ح م&gap=0&basmala=1&place=makki'];
+  'word=الصلاة&and=الزكاة&order=first&gap=1&juz=1', 'word=الله&and=الله&order=second&gap=3&basmala=1', 'word=الله&and=ر ح م&gap=0&basmala=1&place=makki',
+  'word=الصلاة&and=الزكاة&and3=ح ج ج&and3match=root&and3op=not&juz=10', 'word=رحمة&and=مغفرة&andop=or&and3=الله&basmala=1', 'word=الصلاة&and=الزكاة&andop=not&place=madani'];
 const [rulesVersion, ...behind] = python('verify_explain.py', ...EXPLAINED);
 for (const line of behind) { const [link, numbers] = line.split(' => '); expected.set('explained, ' + link.trim(), numbers); }
 expected.set('explained shares', 'the same as the line of the result').set('rules in the explanation', 'each result names its own')
@@ -134,6 +141,7 @@ const LINES = ['word=الصلاة&lines=after', 'word=رب العالمين&line
   'word=ع ل م&verb=past&lines=before', 'word=ما&type=particle&place=madani&lines=after'];
 for (const line of python('verify_lines.py', ...LINES)) expected.set('lines, ' + line.split(': ')[0], line.split(': ')[1]);
 expected.set('lines, the verse, links and the button', 'each line is a place of the count');
+expected.set('more terms, the verses of each join', 'or, without and in any order agree').set('more terms, typing and links', 'the link, the history and the colours follow each word');
 // What the page itself reads from its index of word types
 const [everyKind, ...kindNames] = python('verify_kinds.py');
 for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
@@ -169,7 +177,15 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
   }
 
   // Two terms in one verse: the link, every filter, and the colour under each word of each verse
-  const link = pair => pair.split('@')[0].split('+').map((t, k) => { const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how), word = /^w(noun|particle)$/.exec(how), sort = word ? word[1] : how; return `${k ? 'and' : 'word'}=${text}${how && !word ? `&${k ? 'andmatch' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? 'and' : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}`; }).join('&') + (pair.split('@')[1] || ',').split(',').map((x, k) => x && `&${k ? 'gap' : 'order'}=${x}`).join('');
+  // The first term is word=, the second and=, then and3= and so on. After + a term is in the verse too, after | it may stand in place of the first, after - it is not in the verse
+  const link = pair => {
+    const [terms, limit = ','] = pair.split('@'), parts = terms.split(/([+|-])/);
+    return parts.filter((_, k) => k % 2 === 0).map((t, k) => {
+      const sign = k ? parts[2 * k - 1] : '', name = k === 0 ? 'word' : k === 1 ? 'and' : 'and' + (k + 1);
+      const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how), word = /^w(noun|particle)$/.exec(how), sort = word ? word[1] : how;
+      return `${name}=${text}${how && !word ? `&${k ? name + 'match' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? name : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}${{ '|': `&${name}op=or`, '-': `&${name}op=not` }[sign] || ''}`;
+    }).join('&') + limit.split(',').map((x, k) => x && `&${k ? 'gap' : 'order'}=${x}`).join('');
+  };
   const colours = () => {
     while (!$('more').hidden) $('more').click();
     let h = 0, name = '';
@@ -549,11 +565,11 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,combine,isPair,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
-    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step));
+    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step));
     Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 

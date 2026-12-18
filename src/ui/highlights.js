@@ -11,10 +11,14 @@ function wordSpots({s,p,i,at},src){
 }
 function verse(hit,forms){
   const {t,k}=hit.p,p=el('p','',t),at=[];
-  if(hit.at){const a=wordSpots(hit,result().level.src);
-    /* ما طابق الاثنتين يأخذ لون الأولى، ولون الثانية في نصفه الأسفل */
-    if(hit.to)a.push(...wordSpots({...hit,at:hit.to},pick(st.also).level.src).map(([x,y])=>[x,y,true,a.some(([p,q])=>p<y&&x<q)]));
+  if(hit.by){
+    /* الأولى وبدائلها بلون، وما يرد معها بلون آخر. ما طابق اللونين يأخذ الأول، والثاني في نصفه الأسفل */
+    const terms=st.duo.terms,mine=k=>wordSpots({...hit,at:hit.by[k]},pick(terms[k].x).level.src),a=[],seen=new Set();
+    terms.forEach((t,k)=>{if(k&&t.op!=='or')return;for(const s of mine(k))if(k===0||!seen.has(s+'')){seen.add(s+'');a.push(s)}});
+    const one=[...a];
+    terms.forEach((t,k)=>{if(t.op!=='and')return;for(const [x,y] of mine(k))if(!seen.has([x,y,2]+'')){seen.add([x,y,2]+'');a.push([x,y,true,one.some(([p,q])=>p<y&&x<q)])}});
     a.word=true;spans.set(p,a);return p}
+  if(hit.at){const a=wordSpots(hit,result().level.src);a.word=true;spans.set(p,a);return p}
   for(let i=0;i<t.length;i++){
     if(!forms.includes(k[i]))continue;
     let a=i,j=i+1;

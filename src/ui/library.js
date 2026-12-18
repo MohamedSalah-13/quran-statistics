@@ -43,15 +43,15 @@ function syncLibrary(){
   markFavorite();
   clearTimeout(recordTimer);
   // لا تُضف الصفحة الافتراضية أو الروابط المفتوحة تلقائيًا إلى السجل.
-  if(library.remember&&hits.length&&document.activeElement?.matches('#word,#also,#withWord')){
+  if(library.remember&&hits.length&&document.activeElement?.matches('#word,#also,#withWord,.extra input')){
     recordTimer=setTimeout(rememberSearch,1400);
   }
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('.key,.rank,#ways button,#ways2 button,.sorts button,#swap,#alone,.peek .way .btn'))rememberSearch();
+  if(e.target.closest('.key,.rank,#ways button,#ways2 button,.sorts button,#swap,#alone,.peek .way .btn,.extra > .btn'))rememberSearch();
 });
 document.addEventListener('change',e=>{
-  if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap'))rememberSearch();
+  if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap,#join,.extra select'))rememberSearch();
 });
 function showLibrary(){
   const tabs=el('div','viewControls'),panel=el('div');

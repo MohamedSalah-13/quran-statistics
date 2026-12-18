@@ -24,7 +24,7 @@ function explain(){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
       ...d.gap>=0?['المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.']:[],
       ...d.bound?['المظلل في كل آية هو المواضع التي تحقق ذلك وحدها.']:[]]);
-    for(const x of d.two)rows.push([label(x),...about(x).map(([name,text])=>name+': '+text)]);
+    for(const t of d.terms)rows.push([(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),...about(t.x).map(([name,text])=>name+': '+text)]);
   }else rows.push(['وحدة العد',!w?'الحرف المكتوب.':phrase?'موضع العبارة.':'الكلمة، وهي ما بين مسافتين في النص الإملائي.'],...about(main()));
   const names=st.sel.size>1&&st.sel.size<=10?' ('+list.map(s=>s.name).join('، ')+')':'';
   rows.push(['النطاق',scopeName()+names+': '+say(list.length,'سورة واحدة','سورتان','سور','سورة')+'، و'+ayahs(allVerses)+'.',
@@ -36,7 +36,7 @@ function explain(){
   if(total&&allVerses)rows.push(['النسبة',...d||phrase?[]:[w?'من الكلمات: '+part(total,all,n=>say(n,'كلمة واحدة','كلمتين','كلمات','كلمة'))+' المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر.':
     'من الحروف: '+part(total,all,n=>say(n,'حرف واحد','حرفين','أحرف','حرفًا'))+' المقام كل حروف النطاق بالرسم نفسه.'],'من الآيات: '+part(inVerses,allVerses,verses)]);
   if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!isRoot(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
-  const terms=[w,w&&y,d&&d.two[1]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
+  const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
   rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
     ...terms.some(x=>isRoot(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
   return rows;

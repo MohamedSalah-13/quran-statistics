@@ -119,10 +119,17 @@ button{cursor:pointer}
 .hue{padding:0 .3em;border-radius:4px;background:var(--mark);color:var(--mark-ink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hue.two{margin-inline-start:.12em;background:var(--mark2);color:var(--mark2-ink);border-bottom:3px solid}
 .pair .seg::before,.each i{content:"";flex:none;display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--mark);border:1px solid var(--mark-ink)}
-.pair #ways2::before,.each span+span i{background:var(--mark2);border-color:var(--mark2-ink);border-bottom-width:3px}
+.pair #ways2::before,.each span.two i{background:var(--mark2);border-color:var(--mark2-ink);border-bottom-width:3px}
 .pair .seg::before{align-self:center;margin-inline-end:10px}
 .join{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .join .find{width:250px;margin:0}
+/* الكلمة الثالثة فما بعدها في سطر واحد، وملاحظتها تحته */
+#extras{display:grid;gap:10px;margin-top:12px}
+.extra .note{flex-basis:100%;margin:0}
+.extra .note:empty{display:none}
+#addTerm{margin-top:10px}
+.pair.join-or #ways2::before{background:var(--mark);border-color:var(--mark-ink);border-bottom-width:1px}
+.pair.join-not #ways2::before{display:none}
 #second{display:grid;gap:10px}
 .between{display:flex;flex-wrap:wrap;gap:8px 24px}
 #second,.between,.between .spelling{min-width:0;max-width:100%}

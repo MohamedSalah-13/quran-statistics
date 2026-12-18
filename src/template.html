@@ -116,9 +116,9 @@
       <p id="note"></p>
       <p id="kin" hidden></p>
       <p id="forms"></p>
-      <div class="join"><label for="also">مع كلمة ثانية في الآية نفسها</label><input class="find" id="also" type="search" placeholder="كلمة أو جذر، مثل: الزكاة" autocomplete="off" enterkeyhint="search"><button class="btn" id="alone" type="button" hidden>إزالتها</button></div>
+      <div class="join"><label for="also">كلمة ثانية</label><select class="btn" id="join" aria-label="علاقة الكلمة الثانية بالأولى"><option value="and">معها في الآية نفسها</option><option value="or">أو بدلًا منها</option><option value="not">وليست في الآية</option></select><input class="find" id="also" type="search" placeholder="كلمة أو جذر، مثل: الزكاة" autocomplete="off" enterkeyhint="search"><button class="btn" id="alone" type="button" hidden>إزالتها</button></div>
       <div id="second" hidden>
-        <div class="between"><label class="spelling">الترتيب <select class="btn" id="order"></select></label><label class="spelling">المسافة بينهما <select class="btn" id="gap"></select></label></div>
+        <div class="between" id="between"><label class="spelling">الترتيب <select class="btn" id="order"></select></label><label class="spelling">المسافة بينهما <select class="btn" id="gap"></select></label></div>
         <p id="nearNote" hidden>المسافة عدد الكلمات الفاصلة في الآية نفسها، بتقسيم الرسم الإملائي. والمظلل هو المواضع التي تحقق ذلك وحدها.</p>
         <label class="spelling">مطابقة كتابة الكلمة الثانية <select class="btn" id="mode2"></select></label>
         <div class="seg" id="ways2" role="group" aria-label="طريقة مطابقة الكلمة الثانية"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button></div>
@@ -127,6 +127,8 @@
         <p id="note2"></p>
         <p id="kin2" hidden></p>
         <p id="forms2"></p>
+        <div id="extras"></div>
+        <button class="btn" id="addTerm" type="button">أضف كلمة أخرى</button>
       </div>
     </section>
 
@@ -195,7 +197,8 @@
   </ul>
   <h2>كيف يعمل البحث عن كلمتين في آية واحدة</h2>
   <ul>
-    <li>ابحث عن الكلمة الأولى، ثم اكتب الثانية في خانة «مع كلمة ثانية في الآية نفسها». تظهر الآيات التي فيها الاثنتان بأي ترتيب، ولكل كلمة لون.</li>
+    <li>ابحث عن الكلمة الأولى، ثم اكتب الثانية في خانة «كلمة ثانية». تظهر الآيات التي فيها الاثنتان بأي ترتيب، ولكل كلمة لون.</li>
+    <li>غيّر «معها في الآية نفسها» إلى «أو بدلًا منها» لتجمع آيات الكلمتين، أو إلى «وليست في الآية» لتستبعد آيات الثانية. و«أضف كلمة أخرى» يزيد الكلمات حتى خمس، لكل منها علاقتها بالأولى.</li>
     <li>العدد هنا عدد الآيات لا عدد المرات: تُعد الآية مرة واحدة ولو تكررت فيها الكلمتان. والبسملة في أوائل السور ليست آية، فتُذكر وحدها إذا فعّلت خيارها.</li>
     <li>لكل كلمة طريقة مطابقتها، فيمكن أن تجمع كلمة مع جذر، مثل «الصلاة» مع الجذر «زكو».</li>
     <li>يمكن اختيار الترتيب، مثل «غفور» قبل «رحيم»، وأكثر عدد من الكلمات بينهما. «متجاورتان» تعني ألا تفصل بينهما كلمة. تُعد الكلمات الفاصلة في الآية نفسها بتقسيم الرسم الإملائي، ويُظلَّل عندها ما حقق الشرط وحده.</li>
@@ -271,6 +274,7 @@
 /*include ui/ranking.js*/
 
 /*include ui/terms.js*/
+/*include ui/extras.js*/
 
 /*include ui/charts.js*/
 

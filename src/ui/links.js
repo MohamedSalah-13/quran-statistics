@@ -10,7 +10,9 @@ function address(){
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
     putSort('',st.tense);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('andop',st.join!=='and'&&st.join);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
+    /* الكلمة الثالثة فما بعدها: and3 وand4 وand5، بترتيبها دون الخانات الفارغة */
+    if(st.also)st.more.filter(t=>t.x).forEach((t,k)=>{const n='and'+(k+3);put(n,t.x.q);put(n+'op',t.op!=='and'&&t.op);put(n+'match',t.how!=='whole'&&t.how)});
   }
   else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
   const y=rival();put('with',y&&(y.q||y.c));if(y&&y.q)putMode('withmode',y);
@@ -52,6 +54,15 @@ function follow(){
     st.tense2=sortOf('and');
     st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
     if(st.also){st.order=['first','second'].find(k=>k===get('order'))||'';const gap=digits(get('gap'));st.gap=GAPS.map(String).includes(gap)?+gap:-1}
+    const op=k=>['or','not'].includes(get(k))?get(k):'and';
+    if(st.also){
+      st.join=op('andop');
+      for(let n=3;n<3+EXTRA;n++){
+        const q=clean(get('and'+n)||''),how=HOW.includes(get('and'+n+'match'))?get('and'+n+'match'):'whole';
+        if(q)st.more.push({op:op('and'+n+'op'),how,q,x:search(q,how,'auto','')});
+      }
+      buildExtras();
+    }
   }
   st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
