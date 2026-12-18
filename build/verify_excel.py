@@ -58,12 +58,18 @@ def recount(surah, name, facts):
             n += w[i:i + len(q)] == q if 'جزءًا من كلمة' not in facts['المقارنة مع'] else q[0] in w[i]
     return n
 def pair_checks(wb, facts, rows, surahs):
-    """Two terms in one verse: every verse, and the number of matches of each term, worked out again by verify_pairs.py."""
-    terms, sides = [], [k for k in facts if k and k.startswith('المطابقة، ')]
-    if len(sides) == 1: sides *= 2
+    """Two terms or more in one verse: every verse, and the number of matches of each term shown, worked out again by verify_pairs.py.
+    The columns name the terms shown, in order, one in place of the first after أو. A term that must not be in the verse is named after بدون."""
+    heads = [c.value for c in wb['الآيات'][1]]
+    sides = ['المطابقة' + h[len('عدد المرات'):] for h in heads if h and h.startswith('عدد المرات، ')]
+    sides += [k for k in facts if k and k.startswith('المطابقة، بدون ')]
+    terms = []
     for k in sides:
-        name = k[len('المطابقة، '):]
-        terms.append((root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1])
+        name, sign = k[len('المطابقة، '):], '' if not terms else '+'
+        for word, mark in (('أو ', '|'), ('بدون ', '-')):
+            if name.startswith(word): name, sign = name[len(word):], mark
+        terms.append((sign, (root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
+    shown = [t for sign, t in terms if sign != '-']
     chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
     bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []
     # The order and the distance, as the workbook states them in words
@@ -71,16 +77,19 @@ def pair_checks(wb, facts, rows, surahs):
     order = 'first' if 'الأولى قبل الثانية' in rule else 'second' if 'الثانية قبل الأولى' in rule else ''
     far = re.search(r'بينهما (كلمة واحدة|كلمتان|(\d+) كلم)', rule)
     gap = 0 if 'متجاورتان' in rule else None if not far else int(far[2]) if far[2] else 1 if far[1] == 'كلمة واحدة' else 2
-    assert ('بأي ترتيب' in rule) == (not order), rule
+    assert 'الكلمتان' not in rule or ('بأي ترتيب' in rule) == (not order), rule
     for s, a, j, words in verify_pairs.load():
-        both = verify_pairs.together(*terms, words, order, gap)
-        if both and s in chosen and (a or bas) and (not juz or j == int(juz[1])): want.append((s, a or 'البسملة', len(both[0]), len(both[1])))
+        both = verify_pairs.combine(terms, words, order, gap)
+        # Two terms joined by و keep only the places that meet the order and the distance. Otherwise every place of a term shown is counted
+        counts = [len(x) for x in both] if both and len(terms) == 2 and terms[1][0] == '+' else [len(verify_pairs.spots(t, words)) for t in shown]
+        if both and s in chosen and (a or bas) and (not juz or j == int(juz[1])): want.append((s, a or 'البسملة', *counts))
+    text, columns = 3 + 2 * len(shown), range(3, 3 + 2 * len(shown), 2)
     checks = {
-        'every verse with both, and its two counts': [(r[0], r[2], r[3], r[5]) for r in rows] == want,
-        'matched words are in the verse': all(len(r[k + 1].split('، ')) == r[k] and all(w in r[7] for w in r[k + 1].split('، ')) for r in rows for k in (3, 5)),
-        'headers name the terms': [c.value for c in wb['الآيات'][1]][3:7] == [h + k[len('المطابقة'):] for k in sides for h in ('عدد المرات', 'الكلمات المطابقة')],
+        'every verse with both, and its two counts': [(r[0], r[2], *(r[k] for k in columns)) for r in rows] == want,
+        'matched words are in the verse': all((len(r[k + 1].split('، ')) == r[k] if r[k] else not r[k + 1]) and all(w in r[text] for w in (r[k + 1] or '').split('، ') if w) for r in rows for k in columns),
+        'headers name the terms': heads[3:text] == [h + k[len('المطابقة'):] for k in sides[:len(shown)] for h in ('عدد المرات', 'الكلمات المطابقة')],
     }
-    for i, t in enumerate(terms, 1):
+    for i, t in enumerate(shown, 1):
         if ':' in t and t[0] != 'w' and not t.startswith('part:'):
             words = list(wb['الكلمات %d' % i].iter_rows(min_row=2, values_only=True))
             checks['word sheet %d adds up' % i] = sum(w[1] for w in words) == sum(r[2 * i + 1] for r in rows)

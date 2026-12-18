@@ -30,7 +30,7 @@ for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
-const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;$('also').value='';$('mode2').value='auto'};
+const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
 const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 /* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};

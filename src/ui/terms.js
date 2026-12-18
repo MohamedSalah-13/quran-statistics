@@ -2,14 +2,16 @@
 function wordBar(list){
   const w=st.word,y=st.also;$('words').hidden=!w;if($('words').hidden)return;
   $('words').classList.toggle('pair',!!y);
+  for(const op of ['or','not'])$('words').classList.toggle('join-'+op,!!y&&st.join===op);
   termBar(list,w,'');$('alone').hidden=!y;$('second').hidden=!y;if(!y)return;termBar(list,y,'2');
+  $('join').value=st.join;$('between').hidden=!isPair(st.duo.terms);extraBar();
   $('order').replaceChildren(new Option('بأي ترتيب',''),new Option(label(w)+' قبل '+label(y),'first'),new Option(label(y)+' قبل '+label(w),'second'));
   $('order').value=st.order;$('gap').value=st.gap<0?'':st.gap;$('nearNote').hidden=!st.duo.bound;
 }
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
   const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name};
-  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&together(...end?[d.two[0],as]:[as,d.two[1]]);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
@@ -24,7 +26,7 @@ function termBar(list,w,end){
   note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense);
   if(w.alternative&&w.as==='whole'){
     const other={...w,whole:w.alternative};
-    const candidate=d?together(...end?[d.two[0],other]:[other,d.two[1]]):other;
+    const candidate=d?swapTerm(d,end?1:0,other):other;
     const n=list.reduce((sum,s)=>sum+countOf(s,candidate),0);
     const b=el('button','as-text','جرّب المطابقة المرنة ('+(d?ayahs(n):times(n))+')');
     b.type='button';
@@ -44,8 +46,10 @@ function termBar(list,w,end){
 }
 /* كل كتابة من الكلمات المظللة وعدد مراتها، من الأكثر إلى الأقل */
 function formsNow(w,end){
+  /* end: '' للأولى و'2' للثانية، أو رقم الكلمة بين الأطراف */
+  const k=typeof end==='number'?end:end?1:0;
   const forms=new Map(),text=load(pick(w).level.src);
-  for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of end?h.to:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
+  for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of h.by?h.by[k]:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
   return [...forms].sort((a,b)=>b[1]-a[1]);
 }
 /* أوزان الأفعال المعروضة، فلا يختلط «عَلِمَ» و«عَلَّمَ» وكتابتهما واحدة. والمبني للمجهول داخل في العدد */

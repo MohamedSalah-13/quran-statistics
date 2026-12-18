@@ -149,10 +149,17 @@ button{cursor:pointer}
 .hue{padding:0 .3em;border-radius:4px;background:var(--mark);color:var(--mark-ink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hue.two{margin-inline-start:.12em;background:var(--mark2);color:var(--mark2-ink);border-bottom:3px solid}
 .pair .seg::before,.each i{content:"";flex:none;display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--mark);border:1px solid var(--mark-ink)}
-.pair #ways2::before,.each span+span i{background:var(--mark2);border-color:var(--mark2-ink);border-bottom-width:3px}
+.pair #ways2::before,.each span.two i{background:var(--mark2);border-color:var(--mark2-ink);border-bottom-width:3px}
 .pair .seg::before{align-self:center;margin-inline-end:10px}
 .join{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .join .find{width:250px;margin:0}
+/* الكلمة الثالثة فما بعدها في سطر واحد، وملاحظتها تحته */
+#extras{display:grid;gap:10px;margin-top:12px}
+.extra .note{flex-basis:100%;margin:0}
+.extra .note:empty{display:none}
+#addTerm{margin-top:10px}
+.pair.join-or #ways2::before{background:var(--mark);border-color:var(--mark-ink);border-bottom-width:1px}
+.pair.join-not #ways2::before{display:none}
 #second{display:grid;gap:10px}
 .between{display:flex;flex-wrap:wrap;gap:8px 24px}
 #second,.between,.between .spelling{min-width:0;max-width:100%}
@@ -495,9 +502,9 @@ body:has(#viewer[open]){overflow:hidden}
       <p id="note"></p>
       <p id="kin" hidden></p>
       <p id="forms"></p>
-      <div class="join"><label for="also">مع كلمة ثانية في الآية نفسها</label><input class="find" id="also" type="search" placeholder="كلمة أو جذر، مثل: الزكاة" autocomplete="off" enterkeyhint="search"><button class="btn" id="alone" type="button" hidden>إزالتها</button></div>
+      <div class="join"><label for="also">كلمة ثانية</label><select class="btn" id="join" aria-label="علاقة الكلمة الثانية بالأولى"><option value="and">معها في الآية نفسها</option><option value="or">أو بدلًا منها</option><option value="not">وليست في الآية</option></select><input class="find" id="also" type="search" placeholder="كلمة أو جذر، مثل: الزكاة" autocomplete="off" enterkeyhint="search"><button class="btn" id="alone" type="button" hidden>إزالتها</button></div>
       <div id="second" hidden>
-        <div class="between"><label class="spelling">الترتيب <select class="btn" id="order"></select></label><label class="spelling">المسافة بينهما <select class="btn" id="gap"></select></label></div>
+        <div class="between" id="between"><label class="spelling">الترتيب <select class="btn" id="order"></select></label><label class="spelling">المسافة بينهما <select class="btn" id="gap"></select></label></div>
         <p id="nearNote" hidden>المسافة عدد الكلمات الفاصلة في الآية نفسها، بتقسيم الرسم الإملائي. والمظلل هو المواضع التي تحقق ذلك وحدها.</p>
         <label class="spelling">مطابقة كتابة الكلمة الثانية <select class="btn" id="mode2"></select></label>
         <div class="seg" id="ways2" role="group" aria-label="طريقة مطابقة الكلمة الثانية"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button></div>
@@ -506,6 +513,8 @@ body:has(#viewer[open]){overflow:hidden}
         <p id="note2"></p>
         <p id="kin2" hidden></p>
         <p id="forms2"></p>
+        <div id="extras"></div>
+        <button class="btn" id="addTerm" type="button">أضف كلمة أخرى</button>
       </div>
     </section>
 
@@ -574,7 +583,8 @@ body:has(#viewer[open]){overflow:hidden}
   </ul>
   <h2>كيف يعمل البحث عن كلمتين في آية واحدة</h2>
   <ul>
-    <li>ابحث عن الكلمة الأولى، ثم اكتب الثانية في خانة «مع كلمة ثانية في الآية نفسها». تظهر الآيات التي فيها الاثنتان بأي ترتيب، ولكل كلمة لون.</li>
+    <li>ابحث عن الكلمة الأولى، ثم اكتب الثانية في خانة «كلمة ثانية». تظهر الآيات التي فيها الاثنتان بأي ترتيب، ولكل كلمة لون.</li>
+    <li>غيّر «معها في الآية نفسها» إلى «أو بدلًا منها» لتجمع آيات الكلمتين، أو إلى «وليست في الآية» لتستبعد آيات الثانية. و«أضف كلمة أخرى» يزيد الكلمات حتى خمس، لكل منها علاقتها بالأولى.</li>
     <li>العدد هنا عدد الآيات لا عدد المرات: تُعد الآية مرة واحدة ولو تكررت فيها الكلمتان. والبسملة في أوائل السور ليست آية، فتُذكر وحدها إذا فعّلت خيارها.</li>
     <li>لكل كلمة طريقة مطابقتها، فيمكن أن تجمع كلمة مع جذر، مثل «الصلاة» مع الجذر «زكو».</li>
     <li>يمكن اختيار الترتيب، مثل «غفور» قبل «رحيم»، وأكثر عدد من الكلمات بينهما. «متجاورتان» تعني ألا تفصل بينهما كلمة. تُعد الكلمات الفاصلة في الآية نفسها بتقسيم الرسم الإملائي، ويُظلَّل عندها ما حقق الشرط وحده.</li>
@@ -15248,13 +15258,47 @@ function together(x,y,order=st.order,gap=st.gap){
     if(on&&surahs[s].parts[i].a)n++;
     return on;
   }));
-  return {two:[x,y],found,n,order,gap,bound};
+  return {terms:[{x,op:''},{x:y,op:'and'}],found,n,order,gap,bound};
 }
+/* أكثر من كلمتين، أو كلمتان بـ«أو» أو «بدون». الأولى أولًا، ثم لكل طرف op: and يرد معها، أو or بديل منها، أو not لا يرد.
+   تدخل الآية إذا ورد فيها الأولى أو أحد بدائلها، وكل طرف «و»، في مواضع لا يشترك اثنان منها في كلمة، ولم يرد فيها طرف «بدون».
+   وكلمتان بـ«و» وحدهما بحث الكلمتين نفسه، ولهما وحدهما الترتيب والمسافة. by مواضع كل طرف في الآية، بكلمات نص مطابقته */
+const isPair=list=>list.length===2&&list[1].op==='and';
+function combine(list,order=st.order,gap=st.gap){
+  if(isPair(list))return together(list[0].x,list[1].x,order,gap);
+  const r=list.map(t=>pick(t.x));let n=0;
+  const found=r[0].found.map((rows,s)=>rows.map((_,i)=>{
+    const by=r.map(x=>x.found[s][i]);
+    if(list.some((t,k)=>t.op==='not'&&by[k].length))return false;
+    const simple=k=>inSimple(by[k],r[k].level.src,s,i),groups=[list.flatMap((t,k)=>k&&t.op!=='or'?[]:simple(k))];
+    list.forEach((t,k)=>{if(t.op==='and')groups.push(simple(k))});
+    if(!noShared(groups))return false;
+    if(surahs[s].parts[i].a)n++;
+    return {by:list.map((t,k)=>t.op==='not'?[]:by[k])};
+  }));
+  return {terms:list,found,n,order:'',gap:-1,bound:false};
+}
+/* هل يمكن أخذ موضع من كل مجموعة دون أن يشترك موضعان في كلمة */
+function noShared(groups,k=0,used=[]){
+  if(k===groups.length)return true;
+  return groups[k].some(([p,q])=>!used.some(([u,v])=>p<v&&u<q)&&noShared(groups,k+1,[...used,[p,q]]));
+}
+/* الأطراف المعروضة الآن، والنتيجة نفسها إذا تغير طرف واحد منها */
+const termsNow=()=>[{x:st.word,op:''},{x:st.also,op:st.join},...st.more.filter(t=>t.x).map(({x,op})=>({x,op}))];
+const swapTerm=(d,k,x)=>combine(d.terms.map((t,j)=>j===k?{...t,x}:t),d.order,d.gap);
 const gapText=g=>g?'بينهما '+say(g,'كلمة واحدة','كلمتان','كلمات','كلمة')+' على الأكثر':'متجاورتان، لا كلمة بينهما';
-/* اسم النتيجة قطعًا، لتلوَّن الكلمتان في سطر النتيجة */
+/* اسم النتيجة قطعًا، لتلوَّن الكلمات في سطر النتيجة: الأولى وبدائلها بلون، وما يرد معها بلون آخر، وما لا يرد دون لون */
 function pairName(d,show=label){
-  const [x,y]=d.two.map((z,i)=>show(z,!!i)),tail=d.gap<0?'':d.gap?'، '+gapText(d.gap):d.order?' مباشرة':'، متجاورتين';
+  if(!isPair(d.terms))return termsName(d,show);
+  const [x,y]=d.terms.map((z,i)=>show(z.x,!!i)),tail=d.gap<0?'':d.gap?'، '+gapText(d.gap):d.order?' مباشرة':'، متجاورتين';
   return [...d.order?d.order==='first'?[x,' قبل ',y]:[y,' قبل ',x]:[x,' و',y,' معًا'],tail].filter(Boolean);
+}
+function termsName(d,show=label){
+  const of=op=>d.terms.filter((t,k)=>op==='or'?!k||t.op==='or':k&&t.op===op),alts=of('or'),ands=of('and'),nots=of('not');
+  const join=(list,word,name)=>list.flatMap((t,k)=>k?[word,name(t.x)]:[name(t.x)]);
+  /* ما لا يرد في الآية لا يُظلل فيها، فيُكتب دون لون */
+  return [...join(alts,' أو ',x=>show(x,false)),...ands.length?[alts.length>1?'، مع ':' و',...join(ands,' و',x=>show(x,true)),alts.length>1?'':' معًا']:[],
+    ...nots.length?[alts.length+ands.length>1?'، بدون ':' بدون ',...join(nots,' ولا ',label)]:[]].filter(Boolean);
 }
 /* صفحة الجذر أو الكلمة: كل مواضعه في القرآن كله، مجموعة بالكتابة والتشكيل والنوع والسورة.
    يُبنى فهرس المواضع مرة واحدة عند فتح أول صفحة: لكل رقم جذر أو كتابة قائمة [السورة، المقطع، الكلمة] */
@@ -15334,13 +15378,20 @@ function concordance(sort=''){
 const main=()=>st.duo||st.word||st.letter;
 const rival=()=>st.duo?null:st.word?st.rivalWord:st.rivalLetter!==st.letter?st.rivalLetter:null;
 /* قواعد يذكرها ملف Excel ونافذة «كيف حُسب هذا الرقم؟» بنصها */
-const pairRule=(d=st.duo)=>'تُعد الآية مرة واحدة إذا وردت فيها الكلمتان في موضعين مختلفين، '+({first:'والأولى قبل الثانية',second:'والثانية قبل الأولى'}[d.order]||'بأي ترتيب')+(d.gap<0?'':d.gap?'، و'+gapText(d.gap):'، وهما متجاورتان لا كلمة بينهما');
+const pairRule=(d=st.duo)=>!isPair(d.terms)?termsRule(d):'تُعد الآية مرة واحدة إذا وردت فيها الكلمتان في موضعين مختلفين، '+({first:'والأولى قبل الثانية',second:'والثانية قبل الأولى'}[d.order]||'بأي ترتيب')+(d.gap<0?'':d.gap?'، و'+gapText(d.gap):'، وهما متجاورتان لا كلمة بينهما');
+/* قاعدة أكثر من كلمتين، أو كلمتين بـ«أو» أو «بدون» */
+function termsRule(d){
+  const alts=d.terms.filter((t,k)=>!k||t.op==='or'),ands=d.terms.filter((t,k)=>k&&t.op==='and'),nots=d.terms.filter(t=>t.op==='not'),names=list=>list.map(t=>label(t.x));
+  const groups=1+ands.length;
+  return 'تُعد الآية مرة واحدة إذا ورد فيها '+names(alts).join(' أو ')+(ands.length?'، و'+names(ands).join(' و'):'')+
+    (groups>1?'، '+(groups===2?'في موضعين لا يشتركان في كلمة':'في مواضع لا يشترك اثنان منها في كلمة'):'')+(nots.length?'، ولم يرد فيها '+names(nots).join(' ولا '):'');
+}
 const hamzaRule=()=>$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها';
-const basmalaRule=()=>$('bas').checked?st.duo?'معروضة إذا وردت فيها الكلمتان، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى';
+const basmalaRule=()=>$('bas').checked?st.duo?'معروضة إذا '+(isPair(st.duo.terms)?'وردت فيها الكلمتان':'تحققت فيها الشروط')+'، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى';
 const asWhat=x=>x.tense?' '+SORTS.get(x.tense).as:'';
-const label=x=>x.two?pairName(x).join(''):isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
+const label=x=>x.terms?pairName(x).join(''):isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
 
-const st={letter:LETTERS[1],word:null,also:null,duo:null,order:'',gap:-1,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sum:null,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
+const st={letter:LETTERS[1],word:null,also:null,join:'and',more:[],duo:null,order:'',gap:-1,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sum:null,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
 const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];
 const formsOf=l=>($('ham').checked?JOINED[l.c]:SPLIT[l.c])||l.c;
 const nameOf=l=>l.c==='ء'&&$('ham').checked?'الهمزة على السطر':l.name;
@@ -15361,7 +15412,7 @@ const counted=p=>(p.a||$('bas').checked)&&inJuz(p);
 const matches=(s,r)=>r.found[s.n-1].reduce((n,x,i)=>n+(counted(s.parts[i])?x.length:0),0);
 const wordCount=s=>load('simple')[s.n-1].parts.reduce((n,p)=>n+(counted(p)?p.t.split(' ').length:0),0);
 /* العدد والمجموع لما هو معروض الآن: حرف أو كلمة. وللكلمتين معًا يُعد عدد الآيات لا عدد المرات */
-const countOf=(s,x)=>x.two?s.parts.filter((p,i)=>p.a&&inJuz(p)&&x.found[s.n-1][i]).length:x.q?matches(s,pick(x)):count(s,formsOf(x));
+const countOf=(s,x)=>x.terms?s.parts.filter((p,i)=>p.a&&inJuz(p)&&x.found[s.n-1][i]).length:x.q?matches(s,pick(x)):count(s,formsOf(x));
 const versesOf=(s,x)=>{const f=x.q?null:formsOf(x);return s.parts.filter((p,i)=>p.a&&inJuz(p)&&(f?inText(p.k,f):pick(x).found[s.n-1][i].length)).length};
 const countNow=s=>countOf(s,main());
 const sizeNow=s=>st.duo?tables(s).verses:st.word?wordCount(s):size(s);
@@ -15453,7 +15504,7 @@ for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
-const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;$('also').value='';$('mode2').value='auto'};
+const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
 const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 /* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
@@ -15514,7 +15565,9 @@ function address(){
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
     putSort('',st.tense);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('andop',st.join!=='and'&&st.join);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
+    /* الكلمة الثالثة فما بعدها: and3 وand4 وand5، بترتيبها دون الخانات الفارغة */
+    if(st.also)st.more.filter(t=>t.x).forEach((t,k)=>{const n='and'+(k+3);put(n,t.x.q);put(n+'op',t.op!=='and'&&t.op);put(n+'match',t.how!=='whole'&&t.how)});
   }
   else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
   const y=rival();put('with',y&&(y.q||y.c));if(y&&y.q)putMode('withmode',y);
@@ -15556,6 +15609,15 @@ function follow(){
     st.tense2=sortOf('and');
     st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
     if(st.also){st.order=['first','second'].find(k=>k===get('order'))||'';const gap=digits(get('gap'));st.gap=GAPS.map(String).includes(gap)?+gap:-1}
+    const op=k=>['or','not'].includes(get(k))?get(k):'and';
+    if(st.also){
+      st.join=op('andop');
+      for(let n=3;n<3+EXTRA;n++){
+        const q=clean(get('and'+n)||''),how=HOW.includes(get('and'+n+'match'))?get('and'+n+'match'):'whole';
+        if(q)st.more.push({op:op('and'+n+'op'),how,q,x:search(q,how,'auto','')});
+      }
+      buildExtras();
+    }
   }
   st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
@@ -15609,11 +15671,19 @@ function scopeText(){
 
 let hits=[];
 function refresh(){
-  const forms=formsOf(st.letter),list=chosen(),r=result(),d=st.duo=st.word&&st.also?together(st.word,st.also):null;
+  /* الترتيب والمسافة لكلمتين بـ«و» وحدهما */
+  if(st.word&&st.also&&!isPair(termsNow())){st.order='';st.gap=-1}
+  const forms=formsOf(st.letter),list=chosen(),r=result(),d=st.duo=st.word&&st.also?combine(termsNow()):null;
   hits=[];let total=0,all=0,allV=0,hitV=0;
   for(const s of list){
     allV+=tables(s).verses;all+=sizeNow(s);total+=countNow(s);
-    s.parts.forEach((p,i)=>{const on=d&&d.found[s.n-1][i];if(!counted(p)||d&&!on)return;const at=on&&on.at||(r?r.found[s.n-1][i]:null),to=d&&(on.at?on.to:pick(st.also).found[s.n-1][i]),n=r?at.length:inText(p.k,forms);if(n){hits.push({s,p,i,n,at,to});if(p.a)hitV++}});
+    s.parts.forEach((p,i)=>{
+      const on=d&&d.found[s.n-1][i];if(!counted(p)||d&&!on)return;
+      /* by مواضع كل طرف في الآية. وقد تخلو الآية من الأولى إذا ورد فيها بديل منها */
+      const by=d&&(on.by||(on.at?[on.at,on.to]:d.terms.map(t=>pick(t.x).found[s.n-1][i])));
+      const at=by?by[0]:r?r.found[s.n-1][i]:null,to=by&&by[1],n=r?at.length:inText(p.k,forms);
+      if(n||by){hits.push({s,p,i,n,at,to,by});if(p.a)hitV++}
+    });
   }
   st.sum={total,all,verses:hitV,allVerses:allV};
   const per=LETTERS.map(l=>{const f=formsOf(l);let n=0;for(const s of list)n+=count(s,f);return n}),top=Math.max(...per);
@@ -15659,19 +15729,20 @@ const hue=(x,two)=>el('span',two?'hue two':'hue',label(x));
 /* سطرا النتيجة لكلمتين معًا. البسملة في أوائل السور ليست آية، فتُذكر وحدها إذا كان احتسابها مفعّلًا */
 function tellPair(list,n,of,spelling){
   const d=st.duo,bas=hits.length-n,both=pairName(d,hue),part=bas===1?'البسملة':'البسملة أول '+say(bas,'','سورتين','سور','سورة');
-  const limit=d.order&&d.gap>=0?'قيد الترتيب والمسافة':d.order?'قيد الترتيب':'قيد المسافة',loose=d.bound&&together(...d.two,'',-1),free=()=>list.reduce((k,s)=>k+countOf(s,loose),0);
+  const limit=d.order&&d.gap>=0?'قيد الترتيب والمسافة':d.order?'قيد الترتيب':'قيد المسافة',loose=d.bound&&together(d.terms[0].x,d.terms[1].x,'',-1),free=()=>list.reduce((k,s)=>k+countOf(s,loose),0);
   if(hits.length){
     $('line1').replaceChildren(...both,' في '+(n?verses(n)+(bas?'، وفي '+part:''):part));
     $('line2').textContent='في '+scopeText()+spelling+(!filtered()||!d.n?'':n?'، من '+verses(d.n)+' في القرآن كله':'، وفي القرآن كله '+ayahs(d.n))+'.'+(n?' نسبتها من الآيات '+pct(n/of*100)+'.':'')+(d.bound?' ودون '+limit+' تجمعهما '+ayahs(free())+' في النطاق نفسه.':'');
     return;
   }
-  const lost=d.two.find(z=>!pick(z).n);
+  const pair=isPair(d.terms),lost=(d.terms.every((t,k)=>k&&t.op!=='or'||!pick(t.x).n)?d.terms[0].x:null)||d.terms.find(t=>t.op==='and'&&!pick(t.x).n)?.x;
   $('line1').replaceChildren('لا آية فيها ',...both,' في '+scopeText().replace(' كله',''));
   $('line2').textContent=!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':
     lost?label(lost)+' '+missing(lost)+' في القرآن الكريم. تأكد من كتابتها، أو جرّب جزءًا منها.':
-    d.n?'في القرآن كله '+ayahs(d.n)+(d.bound?' تحقق ذلك':' فيها الاثنتان')+'. وسّع التصفية من القائمة، أو اختر القرآن كله.':
+    d.n?'في القرآن كله '+ayahs(d.n)+(d.bound||!pair?' تحقق ذلك':' فيها الاثنتان')+'. وسّع التصفية من القائمة، أو اختر القرآن كله.':
     d.bound&&loose.n?'تجمعهما '+ayahs(loose.n)+' في القرآن كله، لكن ليس مع '+limit+'. '+(d.order&&d.gap>=0?'غيّر الترتيب أو زد المسافة.':d.order?'غيّر الترتيب.':'زد المسافة.'):
-    'وردت كل منهما، لكن ليس في آية واحدة.'+(d.two.every(z=>isRoot(z)||isPhrase(z))?'':' جرّب الجذر أو جزءًا من الكلمة.');
+    !pair?'لا آية تحقق هذه الشروط معًا. احذف شرطًا أو غيّر طريقة مطابقة كلمة.':
+    'وردت كل منهما، لكن ليس في آية واحدة.'+(d.terms.every(t=>isRoot(t.x)||isPhrase(t.x))?'':' جرّب الجذر أو جزءًا من الكلمة.');
 }
 
 /* الأكثر ورودًا في النطاق المختار. الكلمة بكتابتها الكاملة، فعددها هنا هو عددها في «كلمة كاملة» */
@@ -15721,14 +15792,16 @@ $('topAll').onclick=()=>{tops.all=!tops.all;topList(chosen())};
 function wordBar(list){
   const w=st.word,y=st.also;$('words').hidden=!w;if($('words').hidden)return;
   $('words').classList.toggle('pair',!!y);
+  for(const op of ['or','not'])$('words').classList.toggle('join-'+op,!!y&&st.join===op);
   termBar(list,w,'');$('alone').hidden=!y;$('second').hidden=!y;if(!y)return;termBar(list,y,'2');
+  $('join').value=st.join;$('between').hidden=!isPair(st.duo.terms);extraBar();
   $('order').replaceChildren(new Option('بأي ترتيب',''),new Option(label(w)+' قبل '+label(y),'first'),new Option(label(y)+' قبل '+label(w),'second'));
   $('order').value=st.order;$('gap').value=st.gap<0?'':st.gap;$('nearNote').hidden=!st.duo.bound;
 }
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
   const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name};
-  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&together(...end?[d.two[0],as]:[as,d.two[1]]);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
@@ -15743,7 +15816,7 @@ function termBar(list,w,end){
   note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense);
   if(w.alternative&&w.as==='whole'){
     const other={...w,whole:w.alternative};
-    const candidate=d?together(...end?[d.two[0],other]:[other,d.two[1]]):other;
+    const candidate=d?swapTerm(d,end?1:0,other):other;
     const n=list.reduce((sum,s)=>sum+countOf(s,candidate),0);
     const b=el('button','as-text','جرّب المطابقة المرنة ('+(d?ayahs(n):times(n))+')');
     b.type='button';
@@ -15763,8 +15836,10 @@ function termBar(list,w,end){
 }
 /* كل كتابة من الكلمات المظللة وعدد مراتها، من الأكثر إلى الأقل */
 function formsNow(w,end){
+  /* end: '' للأولى و'2' للثانية، أو رقم الكلمة بين الأطراف */
+  const k=typeof end==='number'?end:end?1:0;
   const forms=new Map(),text=load(pick(w).level.src);
-  for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of end?h.to:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
+  for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of h.by?h.by[k]:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
   return [...forms].sort((a,b)=>b[1]-a[1]);
 }
 /* أوزان الأفعال المعروضة، فلا يختلط «عَلِمَ» و«عَلَّمَ» وكتابتهما واحدة. والمبني للمجهول داخل في العدد */
@@ -15777,6 +15852,40 @@ function shapesNow(w,end){
   if(!shapes.size)return '';
   return 'أوزان الفعل: '+[...shapes].sort((a,b)=>b[1]-a[1]).map(([name,n])=>name+' ('+fmt(n)+')').join('، ')+'.'+(passive?' المبني للمجهول منها: '+fmt(passive)+'.':'');
 }
+/* الكلمة الثالثة فما بعدها: لكل منها علاقتها بالأولى وطريقة مطابقتها، وتُطابق كتابتها تلقائيًا.
+   تُبنى خاناتها عند إضافتها أو حذفها أو فتح رابط، لا عند كل حرف، فلا تفقد الكتابة مكانها.
+   وقبل إعادة بنائها تُطبَّق كتابة لم يمضِ عليها ربع ثانية، فلا تضيع من الخانة ولا يبقى انتظارها شرطًا لا يُرى */
+const JOINS=[['and','معها في الآية نفسها'],['or','أو بدلًا من الأولى'],['not','وليست في الآية']],WAYS=[['whole','كلمة كاملة'],['part','جزء من كلمة'],['root','الجذر']],EXTRA=3;
+const nth=k=>['الثالثة','الرابعة','الخامسة'][k];
+let extraRows=[];
+/* تطبّق ما كُتب ولم يُبحث عنه بعد، وتخبر هل تغيّر شيء */
+const settle=()=>extraRows.map(r=>r.settle()).some(Boolean);
+function buildExtras(){
+  for(const r of extraRows)r.stop();
+  extraRows=st.more.map((t,k)=>{
+    const row=el('div','extra join'),op=choice('','علاقة الكلمة '+nth(k)+' بالأولى',JOINS,t.op),box=el('input','find'),how=choice('','طريقة مطابقة الكلمة '+nth(k),WAYS,t.how);
+    const drop=action('إزالتها',()=>{settle();st.more.splice(k,1);buildExtras();refresh()}),note=el('p','note');let soon=0;
+    box.type='search';box.value=t.q;box.placeholder='كلمة أو جذر';box.autocomplete='off';box.enterKeyHint='search';box.setAttribute('aria-label','الكلمة '+nth(k));
+    const take=()=>{clearTimeout(soon);soon=0;t.q=clean(box.value);t.x=t.q?search(t.q,t.how,'auto',''):null},look=()=>{take();refresh()};
+    box.oninput=()=>{clearTimeout(soon);soon=setTimeout(look,250)};
+    box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();look();if(t.x){rememberSearch();box.blur();$('result').scrollIntoView()}}};
+    op.onchange=()=>{t.op=op.value;refresh()};
+    how.onchange=()=>{t.how=how.value;look()};
+    row.append(el('span','',nth(k).replace('ال','')+':'),op,box,how,drop,note);
+    return {row,note,how,stop:()=>{clearTimeout(soon);soon=0},settle:()=>!!soon&&(take(),true)};
+  });
+  $('extras').replaceChildren(...extraRows.map(x=>x.row));
+}
+/* ما يتغير مع كل نتيجة: ملاحظة الكلمة التي لم ترد، والجذر الذي لا يُعرف، وزر الإضافة */
+function extraBar(){
+  st.more.forEach((t,k)=>{
+    const x=t.x,{note}=extraRows[k]||{};if(!note)return;
+    note.textContent=!x?'':!pick(x).n?label(x)+' '+missing(x)+' في القرآن الكريم.':notes(x,t.how,'');
+  });
+  $('addTerm').hidden=st.more.length>=EXTRA;
+}
+$('addTerm').onclick=()=>{const typed=settle();st.more.push({op:'and',how:'whole',q:'',x:null});buildExtras();if(typed)refresh();else extraBar();extraRows[extraRows.length-1].row.querySelector('input').focus()};
+$('join').onchange=()=>{st.join=$('join').value;refresh()};
 
 /* سطر المقارنة: اختيار الطرف الثاني ومجموع كل طرف */
 const sumUp=(x,list)=>{const n=list.reduce((k,s)=>k+countOf(s,x),0),v=list.reduce((k,s)=>k+versesOf(s,x),0);
@@ -15837,7 +15946,7 @@ function chart(){
 const at=e=>{const r=$('svg').getBoundingClientRect(),i=Math.floor((geo.W-geo.R-(e.clientX-r.left))/geo.slot);return i>=0&&i<114?i:-1};
 $('svg').onpointermove=e=>{
   const i=at(e),tip=$('tip');tip.hidden=i<0;if(i<0)return;
-  const line=(v,x)=>st.duo?v.n?ayahs(v.n)+'، '+pct(v.r)+' من آياتها':(st.duo.bound?'لا آية تحقق ذلك':'لا آية فيها الاثنتان'):v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):missing(x)+' فيها';
+  const line=(v,x)=>st.duo?v.n?ayahs(v.n)+'، '+pct(v.r)+' من آياتها':(st.duo.bound||!isPair(st.duo.terms)?'لا آية تحقق ذلك':'لا آية فيها الاثنتان'):v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):missing(x)+' فيها';
   const rows=!fits(surahs[i])?['خارج التصفية']:other?[label(main())+': '+line(vals[i],main()),label(rival())+': '+line(other[i],rival())]:[line(vals[i],main())];
   tip.replaceChildren(el('b','',(i+1)+'. '+NAMES[i]),...rows.flatMap(t=>[el('br'),t]));
   const c=geo.x(i),w=tip.offsetWidth;tip.style.left=Math.max(0,c>w+12?c-w-8:Math.min(c+geo.bw+8,geo.W-w))+'px';
@@ -15896,24 +16005,26 @@ function workbook(sheets){
 function excel(){
   const w=st.word,y=rival(),d=st.duo,inside=st.juz?' في الجزء '+st.juz:'',what=d?'آياتها':w?'كلماتها':'حروفها';
   /* لكل كلمة عمودان: عدد مراتها في الآية، وما طابقها */
-  const sides=d?[[d.two[0],h=>h.at,'، '+label(d.two[0])],[d.two[1],h=>h.to,'، '+label(d.two[1])]]:w?[[w,h=>h.at,'']]:[];
+  /* لكل كلمة تظهر في الآيات عمودان. وما لا يرد فيها لا عمود له */
+  const of=t=>'، '+(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),sides=d?d.terms.flatMap((t,k)=>t.op==='not'?[]:[[t.x,h=>h.by[k],of(t),k]]):w?[[w,h=>h.at,'',0]]:[];
+  const matched=d?d.terms.map(t=>[t.x,,of(t)]):sides;
   const rows=hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
   const seen=new Map();for(const h of hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
   const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
-    ...sides.flatMap(([x,,of],i)=>shapesNow(x,i?'2':'')?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
+    ...w?matched.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
+    ...sides.flatMap(([x,,of,k])=>k<2&&shapesNow(x,k?'2':'')?[['الأوزان'+of,shapesNow(x,k?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],
     ['البسملة في أوائل السور',basmalaRule()],
     ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
-    ...w&&[w,y,d&&d.two[1]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
+    ...w&&[w,y,...d?d.terms.map(t=>t.x):[]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
   return workbook([
     ['الآيات',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['الآية',10,PLAIN],...w?sides.flatMap(([,,of])=>[['عدد المرات'+of,of?18:13,PLAIN],['الكلمات المطابقة'+of,24,AYA]]):[['عدد المرات',13,PLAIN]],['نص الآية',100,AYA]],rows,true)],
-    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?'عدد الآيات التي فيها الكلمتان':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!isRoot(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
-    ...sides.flatMap(([x,,of],i)=>isRoot(x)?[['الكلمات'+(of&&' '+(i+1)),sheet([['الكلمة'+of,24,AYA],['عدد المرات',13,PLAIN]],formsNow(x,i?'2':''),true)]]:[]),
+    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?isPair(d.terms)?'عدد الآيات التي فيها الكلمتان':'عدد الآيات التي تحققت فيها الشروط':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!isRoot(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
+    ...sides.flatMap(([x,,of,k],i)=>isRoot(x)?[['الكلمات'+(of&&' '+(i+1)),sheet([['الكلمة'+of,24,AYA],['عدد المرات',13,PLAIN]],formsNow(x,k),true)]]:[]),
     ['عن النتيجة',sheet([['',26,HEAD],['',90,LONG]],facts,false)]]);
 }
 $('excel').onclick=()=>{
@@ -15936,10 +16047,14 @@ function wordSpots({s,p,i,at},src){
 }
 function verse(hit,forms){
   const {t,k}=hit.p,p=el('p','',t),at=[];
-  if(hit.at){const a=wordSpots(hit,result().level.src);
-    /* ما طابق الاثنتين يأخذ لون الأولى، ولون الثانية في نصفه الأسفل */
-    if(hit.to)a.push(...wordSpots({...hit,at:hit.to},pick(st.also).level.src).map(([x,y])=>[x,y,true,a.some(([p,q])=>p<y&&x<q)]));
+  if(hit.by){
+    /* الأولى وبدائلها بلون، وما يرد معها بلون آخر. ما طابق اللونين يأخذ الأول، والثاني في نصفه الأسفل */
+    const terms=st.duo.terms,mine=k=>wordSpots({...hit,at:hit.by[k]},pick(terms[k].x).level.src),a=[],seen=new Set();
+    terms.forEach((t,k)=>{if(k&&t.op!=='or')return;for(const s of mine(k))if(k===0||!seen.has(s+'')){seen.add(s+'');a.push(s)}});
+    const one=[...a];
+    terms.forEach((t,k)=>{if(t.op!=='and')return;for(const [x,y] of mine(k))if(!seen.has([x,y,2]+'')){seen.add([x,y,2]+'');a.push([x,y,true,one.some(([p,q])=>p<y&&x<q)])}});
     a.word=true;spans.set(p,a);return p}
+  if(hit.at){const a=wordSpots(hit,result().level.src);a.word=true;spans.set(p,a);return p}
   for(let i=0;i<t.length;i++){
     if(!forms.includes(k[i]))continue;
     let a=i,j=i+1;
@@ -16105,7 +16220,8 @@ function ayat(from){
       const r=row.getBoundingClientRect(),under=r.top+Math.min(r.height+16,innerHeight/2)-innerHeight;if(under>0)scrollBy(0,under);
     };
     const each=el('span',hit.to?'each':'',hit.to?null:times(n));
-    if(hit.to)each.append(...st.duo.two.map((x,j)=>{const e=el('span');e.title=label(x);e.append(el('i'),times(j?hit.to.length:n));return e}));
+    /* عدد مرات كل كلمة ظاهرة في الآية، بلونها */
+    if(hit.to)each.append(...st.duo.terms.flatMap((t,j)=>t.op==='not'||!hit.by[j].length?[]:[(()=>{const e=el('span',t.op==='and'?'two':'');e.title=label(t.x);e.append(el('i'),times(hit.by[j].length));return e})()]));
     ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),each);
     const v=verse(hit,forms);hitOf.set(v,hit);ref.append(give(hit,v,b));ps.push(v);row.append(ref,v);frag.append(row);
   });
@@ -16113,9 +16229,16 @@ function ayat(from){
   /* مفتاح الألوان، ويذكر اجتماع اللونين إذا ظهرت كلمة تطابق الاثنتين */
   const d=st.duo,mixed=d&&[...box.querySelectorAll('p')].some(p=>spans.get(p).some(x=>x[3]));
   $('marks').hidden=!d||!hits.length;
-  $('marks').replaceChildren(...(d?[hue(d.two[0]),hue(d.two[1],true),...mixed?['اللونان معًا: كلمة تطابق الاثنتين']:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
+  $('marks').replaceChildren(...(d?[...colours(d),...mixed?['اللونان معًا: كلمة تطابق '+(isPair(d.terms)?'الاثنتين':'اللونين')]:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
   const left=hits.length-st.shown;
   $('more').hidden=left<=0;$('more').textContent='عرض المزيد (بقي '+fmt(Math.max(left,0))+')';
+}
+/* مفتاح الألوان: الأولى وبدائلها بلون، وما يرد معها بلون آخر */
+function colours(d){
+  const one=d.terms.filter((t,k)=>!k||t.op==='or'),two=d.terms.filter(t=>t.op==='and'),out=[];
+  const box=(list,word,second)=>{const e=el('span',second?'hue two':'hue',list.map(t=>label(t.x)).join(word));return e};
+  out.push(box(one,' أو ',false));if(two.length)out.push(box(two,' و',true));
+  return out;
 }
 /* التثبيت كتطبيق: نافذة المتصفح إن أتاحها، وإلا فالشرح أسفل الصفحة. ولا تثبيت لنسخة محفوظة على الجهاز */
 let offer=null;
@@ -16369,7 +16492,7 @@ function showComparison(a,b){
   left.onchange=right.onchange=render;render();
 }
 /* «كيف حُسب هذا الرقم؟»: قواعد النتيجة المعروضة. العدد والمقام هما ما عرضته refresh، فلا يختلف الشرح عن النتيجة */
-const RULES={version:'1.7',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
+const RULES={version:'1.8',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
 const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية.':
   isRoot(x)?'كل كلمة ينسبها المصدر إلى الجذر «'+x.root.name+'»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي.':
   isPhrase(x)?x.as==='part'?'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة، ولو اتصلت بأولها أو آخرها حروف أخرى.':'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة.':
@@ -16394,7 +16517,7 @@ function explain(){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
       ...d.gap>=0?['المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.']:[],
       ...d.bound?['المظلل في كل آية هو المواضع التي تحقق ذلك وحدها.']:[]]);
-    for(const x of d.two)rows.push([label(x),...about(x).map(([name,text])=>name+': '+text)]);
+    for(const t of d.terms)rows.push([(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),...about(t.x).map(([name,text])=>name+': '+text)]);
   }else rows.push(['وحدة العد',!w?'الحرف المكتوب.':phrase?'موضع العبارة.':'الكلمة، وهي ما بين مسافتين في النص الإملائي.'],...about(main()));
   const names=st.sel.size>1&&st.sel.size<=10?' ('+list.map(s=>s.name).join('، ')+')':'';
   rows.push(['النطاق',scopeName()+names+': '+say(list.length,'سورة واحدة','سورتان','سور','سورة')+'، و'+ayahs(allVerses)+'.',
@@ -16406,7 +16529,7 @@ function explain(){
   if(total&&allVerses)rows.push(['النسبة',...d||phrase?[]:[w?'من الكلمات: '+part(total,all,n=>say(n,'كلمة واحدة','كلمتين','كلمات','كلمة'))+' المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر.':
     'من الحروف: '+part(total,all,n=>say(n,'حرف واحد','حرفين','أحرف','حرفًا'))+' المقام كل حروف النطاق بالرسم نفسه.'],'من الآيات: '+part(inVerses,allVerses,verses)]);
   if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!isRoot(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
-  const terms=[w,w&&y,d&&d.two[1]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
+  const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
   rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
     ...terms.some(x=>isRoot(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
   return rows;
@@ -16499,7 +16622,7 @@ function showCompany(){
 function pairWith(name,root){
   viewer.close();clearTimeout(soon);
   st.how2=root?'root':'whole';st.tense2='';$('mode2').value='auto';$('also').value=root?[...name].join(' '):name;
-  st.also=search($('also').value,st.how2,'auto','');st.order=near.order;st.gap=near.gap;
+  st.also=search($('also').value,st.how2,'auto','');st.join='and';st.more=[];buildExtras();st.order=near.order;st.gap=near.gap;
   refresh();rememberSearch();$('result').scrollIntoView();
 }
 /* جدول طويل يُعرض 30 صفًا في كل مرة، مع بحث في عموده الأول */
@@ -16621,15 +16744,15 @@ function syncLibrary(){
   markFavorite();
   clearTimeout(recordTimer);
   // لا تُضف الصفحة الافتراضية أو الروابط المفتوحة تلقائيًا إلى السجل.
-  if(library.remember&&hits.length&&document.activeElement?.matches('#word,#also,#withWord')){
+  if(library.remember&&hits.length&&document.activeElement?.matches('#word,#also,#withWord,.extra input')){
     recordTimer=setTimeout(rememberSearch,1400);
   }
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('.key,.rank,#ways button,#ways2 button,.sorts button,#swap,#alone,.peek .way .btn'))rememberSearch();
+  if(e.target.closest('.key,.rank,#ways button,#ways2 button,.sorts button,#swap,#alone,.peek .way .btn,.extra > .btn'))rememberSearch();
 });
 document.addEventListener('change',e=>{
-  if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap'))rememberSearch();
+  if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap,#join,.extra select'))rememberSearch();
 });
 function showLibrary(){
   const tabs=el('div','viewControls'),panel=el('div');

@@ -58,7 +58,8 @@ function ayat(from){
       const r=row.getBoundingClientRect(),under=r.top+Math.min(r.height+16,innerHeight/2)-innerHeight;if(under>0)scrollBy(0,under);
     };
     const each=el('span',hit.to?'each':'',hit.to?null:times(n));
-    if(hit.to)each.append(...st.duo.two.map((x,j)=>{const e=el('span');e.title=label(x);e.append(el('i'),times(j?hit.to.length:n));return e}));
+    /* عدد مرات كل كلمة ظاهرة في الآية، بلونها */
+    if(hit.to)each.append(...st.duo.terms.flatMap((t,j)=>t.op==='not'||!hit.by[j].length?[]:[(()=>{const e=el('span',t.op==='and'?'two':'');e.title=label(t.x);e.append(el('i'),times(hit.by[j].length));return e})()]));
     ref.append(el('b','',p.a?'آية '+p.a:'البسملة'),each);
     const v=verse(hit,forms);hitOf.set(v,hit);ref.append(give(hit,v,b));ps.push(v);row.append(ref,v);frag.append(row);
   });
@@ -66,7 +67,14 @@ function ayat(from){
   /* مفتاح الألوان، ويذكر اجتماع اللونين إذا ظهرت كلمة تطابق الاثنتين */
   const d=st.duo,mixed=d&&[...box.querySelectorAll('p')].some(p=>spans.get(p).some(x=>x[3]));
   $('marks').hidden=!d||!hits.length;
-  $('marks').replaceChildren(...(d?[hue(d.two[0]),hue(d.two[1],true),...mixed?['اللونان معًا: كلمة تطابق الاثنتين']:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
+  $('marks').replaceChildren(...(d?[...colours(d),...mixed?['اللونان معًا: كلمة تطابق '+(isPair(d.terms)?'الاثنتين':'اللونين')]:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
   const left=hits.length-st.shown;
   $('more').hidden=left<=0;$('more').textContent='عرض المزيد (بقي '+fmt(Math.max(left,0))+')';
+}
+/* مفتاح الألوان: الأولى وبدائلها بلون، وما يرد معها بلون آخر */
+function colours(d){
+  const one=d.terms.filter((t,k)=>!k||t.op==='or'),two=d.terms.filter(t=>t.op==='and'),out=[];
+  const box=(list,word,second)=>{const e=el('span',second?'hue two':'hue',list.map(t=>label(t.x)).join(word));return e};
+  out.push(box(one,' أو ',false));if(two.length)out.push(box(two,' و',true));
+  return out;
 }

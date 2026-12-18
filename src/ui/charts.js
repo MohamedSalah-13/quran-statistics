@@ -57,7 +57,7 @@ function chart(){
 const at=e=>{const r=$('svg').getBoundingClientRect(),i=Math.floor((geo.W-geo.R-(e.clientX-r.left))/geo.slot);return i>=0&&i<114?i:-1};
 $('svg').onpointermove=e=>{
   const i=at(e),tip=$('tip');tip.hidden=i<0;if(i<0)return;
-  const line=(v,x)=>st.duo?v.n?ayahs(v.n)+'، '+pct(v.r)+' من آياتها':(st.duo.bound?'لا آية تحقق ذلك':'لا آية فيها الاثنتان'):v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):missing(x)+' فيها';
+  const line=(v,x)=>st.duo?v.n?ayahs(v.n)+'، '+pct(v.r)+' من آياتها':(st.duo.bound||!isPair(st.duo.terms)?'لا آية تحقق ذلك':'لا آية فيها الاثنتان'):v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):missing(x)+' فيها';
   const rows=!fits(surahs[i])?['خارج التصفية']:other?[label(main())+': '+line(vals[i],main()),label(rival())+': '+line(other[i],rival())]:[line(vals[i],main())];
   tip.replaceChildren(el('b','',(i+1)+'. '+NAMES[i]),...rows.flatMap(t=>[el('br'),t]));
   const c=geo.x(i),w=tip.offsetWidth;tip.style.left=Math.max(0,c>w+12?c-w-8:Math.min(c+geo.bw+8,geo.W-w))+'px';

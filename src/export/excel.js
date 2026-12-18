@@ -46,24 +46,26 @@ function workbook(sheets){
 function excel(){
   const w=st.word,y=rival(),d=st.duo,inside=st.juz?' في الجزء '+st.juz:'',what=d?'آياتها':w?'كلماتها':'حروفها';
   /* لكل كلمة عمودان: عدد مراتها في الآية، وما طابقها */
-  const sides=d?[[d.two[0],h=>h.at,'، '+label(d.two[0])],[d.two[1],h=>h.to,'، '+label(d.two[1])]]:w?[[w,h=>h.at,'']]:[];
+  /* لكل كلمة تظهر في الآيات عمودان. وما لا يرد فيها لا عمود له */
+  const of=t=>'، '+(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),sides=d?d.terms.flatMap((t,k)=>t.op==='not'?[]:[[t.x,h=>h.by[k],of(t),k]]):w?[[w,h=>h.at,'',0]]:[];
+  const matched=d?d.terms.map(t=>[t.x,,of(t)]):sides;
   const rows=hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
   const seen=new Map();for(const h of hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
   const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?sides.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
-    ...sides.flatMap(([x,,of],i)=>shapesNow(x,i?'2':'')?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
+    ...w?matched.map(([x,,of])=>['المطابقة'+of,[isRoot(x)?x.tense?label(x)+'، كما في مصدر الجذور':'كل كلمات الجذر «'+x.root.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
+    ...sides.flatMap(([x,,of,k])=>k<2&&shapesNow(x,k?'2':'')?[['الأوزان'+of,shapesNow(x,k?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],
     ['البسملة في أوائل السور',basmalaRule()],
     ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
-    ...w&&[w,y,d&&d.two[1]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
+    ...w&&[w,y,...d?d.terms.map(t=>t.x):[]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
   return workbook([
     ['الآيات',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['الآية',10,PLAIN],...w?sides.flatMap(([,,of])=>[['عدد المرات'+of,of?18:13,PLAIN],['الكلمات المطابقة'+of,24,AYA]]):[['عدد المرات',13,PLAIN]],['نص الآية',100,AYA]],rows,true)],
-    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?'عدد الآيات التي فيها الكلمتان':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!isRoot(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
-    ...sides.flatMap(([x,,of],i)=>isRoot(x)?[['الكلمات'+(of&&' '+(i+1)),sheet([['الكلمة'+of,24,AYA],['عدد المرات',13,PLAIN]],formsNow(x,i?'2':''),true)]]:[]),
+    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?isPair(d.terms)?'عدد الآيات التي فيها الكلمتان':'عدد الآيات التي تحققت فيها الشروط':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!isRoot(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
+    ...sides.flatMap(([x,,of,k],i)=>isRoot(x)?[['الكلمات'+(of&&' '+(i+1)),sheet([['الكلمة'+of,24,AYA],['عدد المرات',13,PLAIN]],formsNow(x,k),true)]]:[]),
     ['عن النتيجة',sheet([['',26,HEAD],['',90,LONG]],facts,false)]]);
 }
 $('excel').onclick=()=>{

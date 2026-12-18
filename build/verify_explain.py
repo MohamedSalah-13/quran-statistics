@@ -31,8 +31,10 @@ def answer(link, verses):
     if 'word' in q:
         rows = [r for r in verses if inside(r[0], r[2])]
         if 'and' in q:
-            a, b = term(q, 'word', ''), term(q, 'and', 'and')
-            found = [(r[1], 1 if pairs.together(a, b, r[3], q.get('order', ''), int(q['gap']) if 'gap' in q else None) else 0, 0) for r in rows]
+            # The second term is and=, then and3= and so on, each with its join after op=: or for one in place of the first, not for one not in the verse
+            names = ['and'] + ['and%d' % n for n in range(3, 6) if 'and%d' % n in q]
+            terms = [('', term(q, 'word', ''))] + [({'or': '|', 'not': '-'}.get(q.get(k + 'op'), '+'), term(q, k, k)) for k in names]
+            found = [(r[1], 1 if pairs.combine(terms, r[3], q.get('order', ''), int(q['gap']) if 'gap' in q else None) else 0, 0) for r in rows]
         else: found = [(r[1], len(pairs.spots(term(q, 'word', ''), r[3])), len(r[3])) for r in rows]
     else:
         letter, found, rows = q.get('letter', 'ب'), [], []

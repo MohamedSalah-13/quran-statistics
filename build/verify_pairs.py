@@ -6,6 +6,10 @@ The two terms must stand in different words, so one word never counts for both.
 A pair may end in @ with an order and a distance, such as "الصلاة+الزكاة@first,1": first for the first term before the second,
 second for the other way, then the most words that may stand between the two, counted in the simple text. Either may be left empty.
 Then only the places that keep that order and distance with a place of the other term are left in each verse.
+More terms, or two joined otherwise, are written with a sign before each term after the first: + for a term that must be in the verse too,
+| for a term that may stand in place of the first, and - for a term that must not be in the verse, such as "الصلاة+الزكاة-الحج" or "رحمة|مغفرة".
+A verse counts when it has the first term or one in its place, and every + term, in places that share no word, and no - term.
+Two terms joined by + alone are the pair above. The marks are the first term and those in its place, then the + terms.
 Usage: python -I build/verify_pairs.py "الصلاة" "root:زكو"     the verses of one pair
        python -I build/verify_pairs.py "الصلاة+root:زكو" ...    for each pair: verses in the whole Quran, then checksums over
                                                                the surahs, juz and places, and over every marked word in both texts
@@ -51,10 +55,25 @@ def together(one, two, words, order='', gap=None):
     return ([x for x in a if any(x is p for p, _ in fit)], [y for y in b if any(y is q for _, q in fit)]) if fit else None
 
 def asked(pair):
-    """A pair as written on the command line: its two terms, the order and the distance."""
+    """Terms as written on the command line: each with the sign before it ('' for the first), the order and the distance."""
     terms, _, limit = pair.partition('@')
     order, _, gap = limit.partition(',')
-    return (*terms.split('+'), order, int(gap) if gap else None)
+    parts = re.split(r'([+|-])', terms)
+    return list(zip([''] + parts[1::2], parts[0::2])), order, int(gap) if gap else None
+
+def apart(groups, used=()):
+    """Whether one place can be taken from each group with no two of them sharing a word."""
+    if not groups: return True
+    return any(not any(p & u for u in used) and apart(groups[1:], used + (p,)) for p in groups[0])
+
+def combine(terms, words, order='', gap=None):
+    """The marks of a verse that the terms take, as (the first and those in its place, the + terms), or nothing."""
+    if len(terms) == 2 and terms[1][0] == '+': return together(terms[0][1], terms[1][1], words, order, gap)
+    places = [(sign, spots(term, words)) for sign, term in terms]
+    if any(found for sign, found in places if sign == '-'): return None
+    first = [p for sign, found in places if sign in ('', '|') for p in found]
+    musts = [found for sign, found in places if sign == '+']
+    return (first, [p for found in musts for p in found]) if apart([first] + musts) else None
 
 def uthmani_words():
     """The simple words that each Uthmani word stands for. Only these are written as one word there:
@@ -81,15 +100,15 @@ def mix(h, values):
 
 if __name__ == '__main__':
     verses = load()
-    if len(sys.argv) == 3 and '+' not in sys.argv[1]:
+    if len(sys.argv) == 3 and not re.search('[+|-]', sys.argv[1]):
         mine = [(s, a, together(*sys.argv[1:], w), w) for s, a, _, w in verses if a and together(*sys.argv[1:], w)]
         print(len(mine), 'verses')
         for s, a, (x, y), words in mine: print('%d:%d' % (s, a), *(' + '.join(' '.join(words[i][0][1] for i in sorted(p)) for p in side) for side in (x, y)), sep=' | ')
     elif sys.argv[1:]:
         joined = uthmani_words()
         for pair in sys.argv[1:]:
-            one, two, order, gap = asked(pair)
-            mine = [(s, a, j, *both) for s, a, j, w in verses for both in [together(one, two, w, order, gap)] if both]
+            terms, order, gap = asked(pair)
+            mine = [(s, a, j, *both) for s, a, j, w in verses for both in [combine(terms, w, order, gap)] if both]
             real = [v for v in mine if v[1]]
             scopes = [sum(v[0] == s for v in real) for s in range(1, 115)] + [sum(v[2] == j for v in real) for j in range(1, 31)]
             scopes += [sum((v[0] in filters.MEDINAN) == m and j in (0, v[2]) for v in real) for m in (False, True) for j in (0, 1, 30)]
