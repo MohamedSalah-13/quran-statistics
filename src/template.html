@@ -100,6 +100,7 @@
     <div class="bookmarks">
       <button type="button" id="counting" class="as-text" data-view="counting">كيف حُسب هذا الرقم؟</button>
       <button type="button" id="about" class="as-text" hidden></button>
+      <button type="button" id="company" class="as-text" hidden></button>
       <button type="button" id="favorite" class="as-text" aria-pressed="false"></button>
       <button type="button" class="as-text" data-view="saved">المفضلة والسجل</button>
       <span id="storageNotice" role="status"></span>
@@ -197,6 +198,7 @@
     <li>العدد هنا عدد الآيات لا عدد المرات: تُعد الآية مرة واحدة ولو تكررت فيها الكلمتان. والبسملة في أوائل السور ليست آية، فتُذكر وحدها إذا فعّلت خيارها.</li>
     <li>لكل كلمة طريقة مطابقتها، فيمكن أن تجمع كلمة مع جذر، مثل «الصلاة» مع الجذر «زكو».</li>
     <li>يمكن اختيار الترتيب، مثل «غفور» قبل «رحيم»، وأكثر عدد من الكلمات بينهما. «متجاورتان» تعني ألا تفصل بينهما كلمة. تُعد الكلمات الفاصلة في الآية نفسها بتقسيم الرسم الإملائي، ويُظلَّل عندها ما حقق الشرط وحده.</li>
+    <li>زر «ما يجتمع مع» تحت النتيجة يعرض الكلمات أو الجذور التي وردت معها في آياتها، أو قبلها أو بعدها بمسافة تختارها، مع عدد الآيات وعدد المواضع. الضغط على صف يفتح الآيات التي اجتمعا فيها.</li>
     <li>لا تُعد كلمة واحدة في الآية عن الاثنتين، فالبحث عن «رحمة» مع الجذر «رحم» يعرض الآيات التي فيها كلمة أخرى من الجذر. وإذا كتبت الكلمة نفسها مرتين ظهرت الآيات التي تكررت فيها.</li>
     <li>أما «قارن مع» فترسم عدد كل كلمة في السور، ولو لم تجتمع الكلمتان في أي آية.</li>
   </ul>
@@ -253,6 +255,7 @@
 /*include core/morphology.js*/
 /*include core/pairs.js*/
 /*include core/term.js*/
+/*include core/company.js*/
 /*include core/statistics.js*/
 /*include core/overview.js*/
 
@@ -277,6 +280,7 @@
 /*include ui/explore.js*/
 /*include ui/explain.js*/
 /*include ui/term.js*/
+/*include ui/company.js*/
 /*include ui/library.js*/
 /*include ui/reading.js*/
 follow();

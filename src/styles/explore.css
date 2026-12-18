@@ -53,6 +53,10 @@ body:has(#viewer[open]){overflow:hidden}
 .numbers td,.numbers th{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .numbers thead{background:var(--pick)}
 .numbers th:first-child{width:42%}
+.viewControls :is(#nearUnit,#nearSide,#nearGap){flex:1 1 150px}
+.viewControls label:has(#nearTools){flex-basis:100%}
+.terms th,.terms td{padding-block:4px}
+.terms th .as-text{font:400 20px/1.6 var(--mushaf);text-align:start;overflow-wrap:anywhere;min-height:40px}
 .savedRow .as-text{flex:1;overflow-wrap:anywhere}
 #ayat .aya p,.sample{font-size:var(--verse-size,27px)}
 .sample mark{background:var(--mark);color:var(--mark-ink);border-radius:4px}

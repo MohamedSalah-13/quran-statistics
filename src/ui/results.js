@@ -39,6 +39,7 @@ function refresh(){
   }
   $('excel').disabled=!hits.length;
   offerTerm();
+  offerCompany();
   updateLetterPanel();
   showSummary(list);
   topList(list);
