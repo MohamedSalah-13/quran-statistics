@@ -82,6 +82,10 @@ export function checkViews(T, step) {
   go('word=مَلِكِ&mode=vocalized');
   $('ask').requestSubmit();
   assert(T.readLibrary().history[0].hash.includes('mode=vocalized'),'persist history');
+  // An order and a distance chosen for two words go into the history with them
+  go('word=غفور&match=part&and=رحيم&andmatch=part');
+  for (const [id, value] of [['order', 'second'], ['gap', '0']]) { $(id).value = value; $(id).dispatchEvent(new Event('change', { bubbles: true })); }
+  assert(T.readLibrary().history[0].hash.endsWith('order=second&gap=0') && T.readLibrary().history[0].title.startsWith('«رحيم» قبل «غفور» مباشرة'),'history of an order and a distance');
   open('saved');
   click('.savedRow .as-text');
   assert(T.st.word.mode==='marked' && $('whole').textContent.endsWith(' 21'),'restore favorite');

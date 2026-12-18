@@ -16452,7 +16452,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('.key,.rank,#ways button,#ways2 button,.sorts button,#swap,#alone,.peek .way .btn'))rememberSearch();
 });
 document.addEventListener('change',e=>{
-  if(e.target.matches('#mode,#mode2,#withMode,#withLetter'))rememberSearch();
+  if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap'))rememberSearch();
 });
 function showLibrary(){
   const tabs=el('div','viewControls'),panel=el('div');
