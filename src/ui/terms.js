@@ -2,7 +2,9 @@
 function wordBar(list){
   const w=st.word,y=st.also;$('words').hidden=!w;if($('words').hidden)return;
   $('words').classList.toggle('pair',!!y);
-  termBar(list,w,'');$('alone').hidden=!y;$('second').hidden=!y;if(y)termBar(list,y,'2');
+  termBar(list,w,'');$('alone').hidden=!y;$('second').hidden=!y;if(!y)return;termBar(list,y,'2');
+  $('order').replaceChildren(new Option('بأي ترتيب',''),new Option(label(w)+' قبل '+label(y),'first'),new Option(label(y)+' قبل '+label(w),'second'));
+  $('order').value=st.order;$('gap').value=st.gap<0?'':st.gap;$('nearNote').hidden=!st.duo.bound;
 }
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){

@@ -21,7 +21,9 @@ function explain(){
   const list=chosen(),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
   const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...!x.q?[]:isRoot(x)?[['الكتابة والتشكيل','لا أثر لهما، فالجذر من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
   if(d){
-    rows.push(['وحدة العد','الآية، لا عدد المرات. '+PAIR_RULE+'.']);
+    rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
+      ...d.gap>=0?['المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.']:[],
+      ...d.bound?['المظلل في كل آية هو المواضع التي تحقق ذلك وحدها.']:[]]);
     for(const x of d.two)rows.push([label(x),...about(x).map(([name,text])=>name+': '+text)]);
   }else rows.push(['وحدة العد',!w?'الحرف المكتوب.':phrase?'موضع العبارة.':'الكلمة، وهي ما بين مسافتين في النص الإملائي.'],...about(main()));
   const names=st.sel.size>1&&st.sel.size<=10?' ('+list.map(s=>s.name).join('، ')+')':'';

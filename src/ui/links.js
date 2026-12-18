@@ -10,7 +10,7 @@ function address(){
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
     putSort('',st.tense);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2)}
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
   }
   else if(st.letter!==LETTERS[1])put('letter',st.letter.c);
   const y=rival();put('with',y&&(y.q||y.c));if(y&&y.q)putMode('withmode',y);
@@ -51,6 +51,7 @@ function follow(){
     if(HOW.includes(get('andmatch')))st.how2=get('andmatch');
     st.tense2=sortOf('and');
     st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
+    if(st.also){st.order=['first','second'].find(k=>k===get('order'))||'';const gap=digits(get('gap'));st.gap=GAPS.map(String).includes(gap)?+gap:-1}
   }
   st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
