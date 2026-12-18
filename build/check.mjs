@@ -15,6 +15,7 @@ import { checkVerbs } from './check_verbs.mjs';
 import { checkExplain } from './check_explain.mjs';
 import { checkTerm } from './check_term.mjs';
 import { checkCompany } from './check_company.mjs';
+import { checkLines } from './check_lines.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
@@ -127,6 +128,12 @@ const COMPANY = ['word=الصلاة&near=roots', 'word=ر ح م&near=words&side=
   'word=ما&type=particle&near=roots&side=before&within=1', 'word=الله&near=words&text=uthmani&surah=58'];
 for (const line of python('verify_company.py', ...COMPANY)) expected.set('company, ' + line.split(': ')[0], line.split(': ')[1]);
 expected.set('company, buttons and links', 'each row opens the two words with its numbers');
+// Every place in a line: a word, a phrase, a root with the basmalas, a part of a word, the verbs of a root, the particles of a word, both texts
+const LINES = ['word=الصلاة&lines=after', 'word=رب العالمين&lines=before', 'word=ر ح م&juz=30&basmala=1&lines=mushaf', 'word=الله&lines=after',
+  'word=يا أيها&text=uthmani&lines=before', 'word=أيها&text=uthmani&surah=2-9&lines=after', 'word=كتاب&match=part&surah=2-9&lines=after',
+  'word=ع ل م&verb=past&lines=before', 'word=ما&type=particle&place=madani&lines=after'];
+for (const line of python('verify_lines.py', ...LINES)) expected.set('lines, ' + line.split(': ')[0], line.split(': ')[1]);
+expected.set('lines, the verse, links and the button', 'each line is a place of the count');
 // What the page itself reads from its index of word types
 const [everyKind, ...kindNames] = python('verify_kinds.py');
 for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
@@ -542,11 +549,11 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,label,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
-    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step));
+    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step));
     Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 

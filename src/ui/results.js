@@ -40,6 +40,7 @@ function refresh(){
   $('excel').disabled=!hits.length;
   offerTerm();
   offerCompany();
+  offerLines();
   updateLetterPanel();
   showSummary(list);
   topList(list);

@@ -26,7 +26,7 @@ function showSummary(list){
     ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
 }
 const viewTitles={profile:'إحصائيات السورة',compare:'مقارنة السور',rare:'الكلمات والجذور الفريدة',
-  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟',term:'',company:''};
+  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟',term:'',company:'',lines:''};
 const surahChoices=NAMES.map((name,i)=>[i+1,(i+1)+' · '+name]);
 function validSurah(value){
   const n=Number(digits(String(value)));
@@ -41,7 +41,7 @@ function openView(type,a,b){
   viewer.dataset.panel=type;
   $('shareView').hidden=true;
   bodyView.replaceChildren();
-  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting,term:showTerm,company:showCompany};
+  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting,term:showTerm,company:showCompany,lines:showLines};
   display[type](a,b);
   if(!viewer.open)viewer.showModal();
   viewer.scrollTop=0;
@@ -57,6 +57,8 @@ function restoreView(params){
     const within=digits(params.get('within')||'');
     openCompany({unit:params.get('near')==='roots'?'root':'word',order:{after:'first',before:'second'}[params.get('side')]||'',gap:GAPS.map(String).includes(within)?+within:-1,tools:params.get('tools')==='1'});
   }
+  else if(Object.values(LINE_LINKS).includes(params.get('lines'))&&st.word&&!st.duo&&hits.length)
+    openLines(Object.keys(LINE_LINKS).find(k=>LINE_LINKS[k]===params.get('lines')));
   else if(viewer.open)viewer.close();
 }
 function shareStats(a,b){
