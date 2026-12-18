@@ -32,7 +32,7 @@ def answer(link, verses):
         rows = [r for r in verses if inside(r[0], r[2])]
         if 'and' in q:
             a, b = term(q, 'word', ''), term(q, 'and', 'and')
-            found = [(r[1], 1 if pairs.together(a, b, r[3]) else 0, 0) for r in rows]
+            found = [(r[1], 1 if pairs.together(a, b, r[3], q.get('order', ''), int(q['gap']) if 'gap' in q else None) else 0, 0) for r in rows]
         else: found = [(r[1], len(pairs.spots(term(q, 'word', ''), r[3])), len(r[3])) for r in rows]
     else:
         letter, found, rows = q.get('letter', 'ب'), [], []

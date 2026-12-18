@@ -3,10 +3,14 @@ A term is a whole word or phrase, a part of a word after "part:", a root after "
 after "all:", "past:", "present:" or "command:", or its nouns or particles after "noun:" or "particle:". The same with a w in front, such as
 "wnoun:", takes a whole word of that spelling in place of a root.
 The two terms must stand in different words, so one word never counts for both.
+A pair may end in @ with an order and a distance, such as "الصلاة+الزكاة@first,1": first for the first term before the second,
+second for the other way, then the most words that may stand between the two, counted in the simple text. Either may be left empty.
+Then only the places that keep that order and distance with a place of the other term are left in each verse.
 Usage: python -I build/verify_pairs.py "الصلاة" "root:زكو"     the verses of one pair
        python -I build/verify_pairs.py "الصلاة+root:زكو" ...    for each pair: verses in the whole Quran, then checksums over
                                                                the surahs, juz and places, and over every marked word in both texts
-       python -I build/verify_pairs.py                          one checksum over every pair of the most frequent roots"""
+       python -I build/verify_pairs.py                          one checksum over every pair of the most frequent roots, then one
+                                                               over every root before every root with at most 3 words between"""
 import os, re, sys
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -33,10 +37,24 @@ def spots(term, words):
     q = text.split()
     return [set(range(i, i + len(q))) for i in range(len(words) - len(q) + 1) if [w[0][1] for w in words[i:i + len(q)]] == q]
 
-def together(one, two, words):
-    """The places of both terms, or nothing if the verse has no two separate places for them."""
+def before(x, y, gap):
+    """Whether the place x ends before the place y begins, with no more than gap words between them."""
+    between = min(y) - max(x) - 1
+    return between >= 0 and (gap is None or between <= gap)
+
+def together(one, two, words, order='', gap=None):
+    """The places of both terms, or nothing if the verse has no two separate places for them. With an order or a distance,
+    only the places that keep it with a place of the other term."""
     a, b = spots(one, words), spots(two, words)
-    return (a, b) if any(not x & y for x in a for y in b) else None
+    if not order and gap is None: return (a, b) if any(not x & y for x in a for y in b) else None
+    fit = [(x, y) for x in a for y in b if (order != 'second' and before(x, y, gap)) or (order != 'first' and before(y, x, gap))]
+    return ([x for x in a if any(x is p for p, _ in fit)], [y for y in b if any(y is q for _, q in fit)]) if fit else None
+
+def asked(pair):
+    """A pair as written on the command line: its two terms, the order and the distance."""
+    terms, _, limit = pair.partition('@')
+    order, _, gap = limit.partition(',')
+    return (*terms.split('+'), order, int(gap) if gap else None)
 
 def uthmani_words():
     """The simple words that each Uthmani word stands for. Only these are written as one word there:
@@ -70,7 +88,8 @@ if __name__ == '__main__':
     elif sys.argv[1:]:
         joined = uthmani_words()
         for pair in sys.argv[1:]:
-            mine = [(s, a, j, *both) for s, a, j, w in verses for both in [together(*pair.split('+'), w)] if both]
+            one, two, order, gap = asked(pair)
+            mine = [(s, a, j, *both) for s, a, j, w in verses for both in [together(one, two, w, order, gap)] if both]
             real = [v for v in mine if v[1]]
             scopes = [sum(v[0] == s for v in real) for s in range(1, 115)] + [sum(v[2] == j for v in real) for j in range(1, 31)]
             scopes += [sum((v[0] in filters.MEDINAN) == m and j in (0, v[2]) for v in real) for m in (False, True) for j in (0, 1, 30)]
@@ -96,3 +115,11 @@ if __name__ == '__main__':
         # A root with itself: the verses that repeat it
         for x in names: h = mix(h, [sum(v[x] > 1 for v in at.values())])
         print('every pair of %d roots: %d | %d verses' % (MANY, h, total))
+        # Every root before every root, itself too, with at most 3 words between them
+        near, order = Counter(), {name: k for k, name in enumerate(names)}
+        for s, a, _, words in verses:
+            if not a: continue
+            mine = [(i, w[0][0]) for i, w in enumerate(words) if w[0][0] in order]
+            near.update({(x, y) for i, x in mine for j, y in mine if 0 <= j - i - 1 <= 3})
+        h = mix(0, [near[x, y] for x in names for y in names])
+        print('every root before every root of %d, within 3 words: %d | %d verses' % (MANY, h, sum(near.values())))

@@ -66,8 +66,14 @@ def pair_checks(wb, facts, rows, surahs):
         terms.append((root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1])
     chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
     bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []
+    # The order and the distance, as the workbook states them in words
+    rule = facts['طريقة العد']
+    order = 'first' if 'الأولى قبل الثانية' in rule else 'second' if 'الثانية قبل الأولى' in rule else ''
+    far = re.search(r'بينهما (كلمة واحدة|كلمتان|(\d+) كلم)', rule)
+    gap = 0 if 'متجاورتان' in rule else None if not far else int(far[2]) if far[2] else 1 if far[1] == 'كلمة واحدة' else 2
+    assert ('بأي ترتيب' in rule) == (not order), rule
     for s, a, j, words in verify_pairs.load():
-        both = verify_pairs.together(*terms, words)
+        both = verify_pairs.together(*terms, words, order, gap)
         if both and s in chosen and (a or bas) and (not juz or j == int(juz[1])): want.append((s, a or 'البسملة', len(both[0]), len(both[1])))
     checks = {
         'every verse with both, and its two counts': [(r[0], r[2], r[3], r[5]) for r in rows] == want,
@@ -88,7 +94,8 @@ for path in sys.argv[1:]:
     rows, surahs = list(verses.iter_rows(min_row=2, values_only=True)), list(per.iter_rows(min_row=2, values_only=True))
     total, count = sum(r[3] for r in rows), sum(1 for r in rows if r[2] != 'البسملة')
     pair = 'طريقة العد' in facts
-    said = re.sub('«.*?»', '', facts['النتيجة'])
+    # Neither the terms nor the distance between them are numbers of the result
+    said = re.sub('بينهما [^،]*? على الأكثر', '', re.sub('«.*?»', '', facts['النتيجة']))
     for one, n in (('مرة واحدة', '1'), ('مرتان', '2'), ('آية واحدة', '1'), ('آيتين', '2')): said = said.replace(one, n)
     numbers = [int(x.replace(',', '')) for x in re.findall(r'[\d,]*\d', said)]
     checks = {

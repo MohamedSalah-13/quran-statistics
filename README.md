@@ -32,6 +32,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **How was this number counted?** A button under every result shows its own rules: the unit, the matching, the vowel marks, the scope, the basmala, what the share is taken of, and the source with its version.
 - **Word type and verb tense:** keep only the nouns, the verbs or the particles of a word or a root, or only the past, the present or the imperative, with the count of each verb form. «ما», for one, is a noun 774 times and a particle 239 times. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
+- **Order and distance between the two words:** ask for one before the other, and for the most words that may stand between them. [«غفور» comes right before «رحيم»](https://quran.hamzasoftware.com/#word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0) in 71 verses, and «رحيم» right before «غفور» in one.
 - **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root with how often it occurs. Then open all of its verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Copy and share a verse:** copy any verse of the result with its surah and number, or open WhatsApp with it ready to send.
@@ -188,6 +189,7 @@ python -I build/verify_spellings.py
 python -I build/verify_words.py "رحمة" "رب العالمين"
 python -I build/verify_roots.py رحم قول
 python -I build/verify_pairs.py الصلاة root:زكو
+python -I build/verify_pairs.py "part:غفور+part:رحيم@first,0"
 python -I build/verify_top.py 12
 python -I build/verify_press.py 20:94
 python -I build/verify_verbs.py علم

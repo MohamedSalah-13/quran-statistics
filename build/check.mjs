@@ -42,7 +42,13 @@ const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows 
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
 // Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم',
-  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول'];
+  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول',
+  // With an order after @, then the most words between the two: a word with itself, no word between, the same pair turned round, a word that is two in the simple text
+  'part:غفور+part:رحيم@first,0', 'الله+الله@first,3', 'يا أيها+root:أمن@first,1'];
+// More of them, for which the verses and the marked words are compared, without going through the filters: the same pair turned round, no verse at all,
+// a phrase beside a word of its own, two phrases. Going through the filters takes most of the time of this check
+const NEAR = ['الصلاة+الزكاة@first,1', 'الصلاة+الزكاة@second,', 'part:رحيم+part:غفور@second,0', 'part:غفور+part:رحيم@second,0', 'الله+الله@,0', 'رب العالمين+الله@,0', 'رب العالمين+العالمين@,5',
+  'الحمد لله+رب العالمين@first,0', 'past:أمن+past:عمل@first,0', 'root:صلو+root:زكو@,2', 'الله+wnoun:من@second,10'];
 const expected = new Map();
 const overview = JSON.parse(python('verify_overview.py')[0]);
 expected.set('scopes and verse lengths', 580);
@@ -70,6 +76,7 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=رحمه&mode=flexible', 'word=مُلْك&mode=marked', 'word=مَلِكِ&mode=vocalized',
   'word=ع+ل+م&verb=past&text=uthmani', 'word=ع+ل+م&verb=present&with=ق+و+ل&text=uthmani', 'word=الله&and=ق+و+ل&andverb=command',
   'word=ع+ل+م&type=noun&text=uthmani', 'word=ما&type=particle&with=من', 'word=علم&verb=past', 'word=ما&type=noun&and=ما&andtype=particle&juz=2',
+  'word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0', 'word=الله&and=الله&order=second&gap=3&surah=2-3&basmala=1&text=uthmani', 'word=ص+ل+و&and=ز+ك+و&gap=2',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -81,7 +88,13 @@ for (const line of python('verify_words.py', ...WORDS)) {
   if (m) expected.set(`word ${m[1]}`, m.slice(2).join(' '));
 }
 for (const line of python('verify_pairs.py', ...PAIRS)) expected.set('together, ' + line.split(': ')[0], line.split(': ')[1]);
-expected.set('together, every pair of the most frequent roots', python('verify_pairs.py')[0].match(/: (\d+)/)[1]);
+for (const line of python('verify_pairs.py', ...NEAR)) expected.set('together, ' + line.split(': ')[0], line.split(': ')[1].replace(/ scopes \d+,/, ''));
+{
+  const [any, near] = python('verify_pairs.py').map(line => line.match(/: (\d+)/)[1]);
+  expected.set('together, every pair of the most frequent roots', any).set('together, every root before every root within 3 words', near);
+}
+expected.set('together, the order and the distance', 'either order makes any order, and a wider distance loses no verse');
+expected.set('together, choosing the order and the distance', 'the same as the link, and gone with the second word');
 
 // The rules written for the readers, and the verbs that the page does not show yet. A change here needs a new version in METHODOLOGY.ar.md
 compare('tables of the methodology', python('verify_methodology.py').join(), '58 rows right');
@@ -98,7 +111,8 @@ for (const line of python('verify_classes.py', ...SORTED)) expected.set('sorted,
 // The numbers in the window that explains a result, for these links
 const EXPLAINED = ['', 'letter=ا', 'letter=ا&text=uthmani&hamza=apart&juz=30&basmala=1', 'letter=ء&text=uthmani', 'letter=ء&hamza=apart&surah=2-4.7', 'letter=ض&surah=1',
   'word=الله', 'word=الله&basmala=1', 'word=الله&text=uthmani&surah=58', 'word=كتاب&match=part&juz=1', 'word=رب العالمين&basmala=1', 'word=بسم الله الرحمن الرحيم&basmala=1&surah=2', 'word=ما&type=particle&juz=2', 'word=من&type=noun&place=makki',
-  'word=ر ح م&basmala=1', 'word=ع م ل&verb=past&place=madani', 'word=علم&verb=past', 'word=الصلاة&and=الزكاة', 'word=الله&and=ق و ل&andverb=command&juz=3', 'word=الله&and=الرحيم&basmala=1'];
+  'word=ر ح م&basmala=1', 'word=ع م ل&verb=past&place=madani', 'word=علم&verb=past', 'word=الصلاة&and=الزكاة', 'word=الله&and=ق و ل&andverb=command&juz=3', 'word=الله&and=الرحيم&basmala=1',
+  'word=الصلاة&and=الزكاة&order=first&gap=1&juz=1', 'word=الله&and=الله&order=second&gap=3&basmala=1', 'word=الله&and=ر ح م&gap=0&basmala=1&place=makki'];
 const [rulesVersion, ...behind] = python('verify_explain.py', ...EXPLAINED);
 for (const line of behind) { const [link, numbers] = line.split(' => '); expected.set('explained, ' + link.trim(), numbers); }
 expected.set('explained shares', 'the same as the line of the result').set('rules in the explanation', 'each result names its own')
@@ -115,7 +129,7 @@ expected.set('type of every word', everyKind).set('page, verbs of the root عل�
 
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
 // step() tells the check what the page is doing, so a page that stops answering says where it stopped
-async function inside(T, WORDS, PAIRS, SORTED, step) {
+async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
   const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, number = t => +t.replace(/[^\d]/g, '');
   const keys = [...document.querySelectorAll('.key')], places = [...document.querySelectorAll('[data-place]')];
   const go = hash => new Promise(done => { const was = location.href; addEventListener('hashchange', () => done(), { once: true }); location.hash = hash; if (location.href === was) done(); });
@@ -141,7 +155,7 @@ async function inside(T, WORDS, PAIRS, SORTED, step) {
   }
 
   // Two terms in one verse: the link, every filter, and the colour under each word of each verse
-  const link = pair => pair.split('+').map((t, k) => { const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how), word = /^w(noun|particle)$/.exec(how), sort = word ? word[1] : how; return `${k ? 'and' : 'word'}=${text}${how && !word ? `&${k ? 'andmatch' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? 'and' : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}`; }).join('&');
+  const link = pair => pair.split('@')[0].split('+').map((t, k) => { const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how), word = /^w(noun|particle)$/.exec(how), sort = word ? word[1] : how; return `${k ? 'and' : 'word'}=${text}${how && !word ? `&${k ? 'andmatch' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? 'and' : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}`; }).join('&') + (pair.split('@')[1] || ',').split(',').map((x, k) => x && `&${k ? 'gap' : 'order'}=${x}`).join('');
   const colours = () => {
     while (!$('more').hidden) $('more').click();
     let h = 0, name = '';
@@ -158,7 +172,7 @@ async function inside(T, WORDS, PAIRS, SORTED, step) {
     }
     return h;
   };
-  for (const pair of PAIRS) {
+  for (const pair of [...PAIRS, ...NEAR]) {
     const marks = []; let n = 0, scopes = 0, told = '';
     for (const kind of ['simple', 'uthmani']) {
       step(`together, ${pair}, ${kind}`);
@@ -166,6 +180,7 @@ async function inside(T, WORDS, PAIRS, SORTED, step) {
       n = verses(); marks.push(colours());
     }
     $('simple').click();
+    if (NEAR.includes(pair)) { out['together, ' + pair] = `${n} verses, words ${marks.join(' ')}`; continue; }
     // Under a filter the numbers beside the surahs add up to the result, and the line below it names the number in the whole Quran
     const beside = () => [...document.querySelectorAll('#list .num:last-child')].map(e => number(e.textContent));
     const add = (x, filter) => {
@@ -183,9 +198,35 @@ async function inside(T, WORDS, PAIRS, SORTED, step) {
   {
     step('together, every pair of the most frequent roots');
     const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '))); let h = 0;
-    roots.forEach((x, i) => roots.slice(i + 1).forEach(y => { h = mix(h, T.together(x, y).n); }));
-    for (const x of roots) h = mix(h, T.together(x, x).n);
+    roots.forEach((x, i) => roots.slice(i + 1).forEach(y => { h = mix(h, T.together(x, y, '', -1).n); }));
+    for (const x of roots) h = mix(h, T.together(x, x, '', -1).n);
     out['together, every pair of the most frequent roots'] = h;
+    step('together, every root before every root within 3 words'); h = 0;
+    for (const x of roots) for (const y of roots) h = mix(h, T.together(x, y, 'first', 3).n);
+    out['together, every root before every root within 3 words'] = h;
+  }
+  // Turning the pair round with its order changes no verse, the two orders make up any order, and a wider distance loses none.
+  // A term found in the Uthmani text is measured in the words of the simple text like any other
+  {
+    step('together, the order and the distance');
+    const find = (q, mode = 'auto') => T.search(q, 'whole', mode, ''), terms = ['الله', 'ر ح م', 'قال', 'من', 'رب العالمين', 'الذين', 'يا أيها'].map(q => find(q)); let off = '';
+    const set = d => { const v = new Set(); d.found.forEach((list, s) => list.forEach((on, i) => { if (on) v.add(s * 1000 + i); })); return v; };
+    const same = (a, b) => a.size === b.size && [...a].every(x => b.has(x)), name = x => x.q;
+    for (const x of terms) for (const y of terms) {
+      let narrower = new Set();
+      for (const gap of [0, 1, 2, 3, 4, 5, 10, 20, -1]) {
+        const first = set(T.together(x, y, 'first', gap)), second = set(T.together(x, y, 'second', gap)), any = set(T.together(x, y, '', gap));
+        if (!same(first, set(T.together(y, x, 'second', gap)))) off ||= `${name(x)} before ${name(y)} within ${gap} is not ${name(y)} after ${name(x)}`;
+        if (!same(new Set([...first, ...second]), any)) off ||= `the two orders of ${name(x)} and ${name(y)} within ${gap} have ${first.size} and ${second.size} verses, any order ${any.size}`;
+        if (![...narrower].every(v => any.has(v))) off ||= `${name(x)} and ${name(y)} lose a verse at the distance ${gap}`;
+        narrower = any;
+      }
+    }
+    for (const gap of [0, 1, 5, -1]) for (const order of ['first', 'second', '']) {
+      const simple = set(T.together(find('يا أيها'), find('آمنوا'), order, gap)), uthmani = set(T.together(find('يأيها', 'uthmani'), find('ءامنوا', 'uthmani'), order, gap));
+      if (order !== 'second' && gap && !simple.size || !same(simple, uthmani)) off ||= `يا أيها and آمنوا, ${order} within ${gap}: ${simple.size} verses in the simple text, ${uthmani.size} in the Uthmani`;
+    }
+    out['together, the order and the distance'] = off || 'either order makes any order, and a wider distance loses no verse';
   }
   // Every button of the two rows opens a result with the number written on it
   {
@@ -212,6 +253,28 @@ async function inside(T, WORDS, PAIRS, SORTED, step) {
     await alone('a letter', 'letter=ق', () => keys.find(k => k.lastChild.textContent === 'ق').click());
     await alone('a root of the most frequent list', 'word=ق و ل', () => { if ($('topRoot').getAttribute('aria-pressed') !== 'true') $('topRoot').click(); document.querySelector('.rank[data-name=قول]').click(); });
     out['together, typing the second word'] = gone || 'the same as the link, and the first word alone without it';
+    // The two lists under the second word do what their links do, name the two words, and do not outlive the second word
+    step('together, choosing the order and the distance'); gone = '';
+    const choose = (id, value) => { $(id).value = value; $(id).onchange(); }, pair = 'word=غفور&match=part&and=رحيم&andmatch=part';
+    for (const [order, gap, n] of [['second', '0', 1], ['first', '0', 71], ['', '0', 72], ['first', '', 71], ['second', '', 1], ['', '', 72]]) {
+      await go('x=0'); await go(pair); choose('order', order); choose('gap', gap); const chosen = state(), hash = pair + (order && '&order=' + order) + (gap && '&gap=' + gap);
+      await go('x=0'); await go(hash); if (state() !== chosen || !chosen.startsWith(`#${hash} `) || verses() !== n || $('order').value !== order || $('gap').value !== gap) gone ||= `choosing ${order} ${gap} shows ${chosen}`;
+      if ($('nearNote').hidden !== !(order || gap)) gone ||= `the note of ${order} ${gap}`;
+    }
+    if ([...$('order').options].map(o => o.text).join('|') !== 'بأي ترتيب|«غفور» قبل «رحيم»|«رحيم» قبل «غفور»') gone ||= 'the orders are named ' + [...$('order').options].map(o => o.text);
+    await go('x=0'); await go(pair + '&order=second&gap=0'); if (!/^«رحيم» قبل «غفور» مباشرة في آية واحدة$/.test($('line1').textContent) || !/تجمعهما 72 آية/.test($('line2').textContent)) gone ||= 'the result says ' + $('line1').textContent + ' ' + $('line2').textContent;
+    for (const remove of [() => $('alone').click(), () => type('also', '')]) {
+      await go('x=0'); await go(pair + '&order=second&gap=0'); remove(); type('also', 'رحيم');
+      if (/order|gap/.test(location.hash) || $('order').value || $('gap').value || !/«غفور» و«رحيم» معًا/.test($('line1').textContent)) gone ||= 'the order stays after the second word went: ' + state();
+    }
+    await go('x=0'); await go(pair + '&order=second&gap=0'); type('also', 'الرحيم'); if (!/order=second&gap=0/.test(location.hash)) gone ||= 'the order goes when the second word is only changed: ' + state();
+    await go('x=0'); await go('word=الصلاة&and=الزكاة&order=second'); if (verses() || !/تجمعهما 24 آية في القرآن كله، لكن ليس مع قيد الترتيب/.test($('line2').textContent)) gone ||= 'no verse says ' + $('line2').textContent;
+    // A link with an order or a distance that the page does not offer, or with no second word, opens without it
+    for (const [bad, good] of [['word=الصلاة&and=الزكاة&order=last&gap=7', 'word=الصلاة&and=الزكاة'], ['word=الصلاة&order=first&gap=2', 'word=الصلاة'], ['word=الصلاة&and=الزكاة&gap=-1&order=first', 'word=الصلاة&and=الزكاة&order=first'], ['word=الصلاة&and=الزكاة&gap=٣', 'word=الصلاة&and=الزكاة&gap=3']]) {
+      await go('x=0'); await go(bad); const got = $('line1').textContent + $('line2').textContent; const kept = $('order').value + '/' + $('gap').value;
+      await go('x=0'); await go(good); if (got !== $('line1').textContent + $('line2').textContent || kept !== $('order').value + '/' + $('gap').value) gone ||= `${bad} opens ${got}`;
+    }
+    out['together, choosing the order and the distance'] = gone || 'the same as the link, and gone with the second word';
   }
 
   step('roots'); $('all').click();
@@ -477,7 +540,7 @@ const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrar
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
     Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step));
-    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(SORTED)},step));
+    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
@@ -496,7 +559,8 @@ const shown = await new Promise((done, fail) => {
   });
   let child;
   const stop = () => { child?.kill(); server.close(); server.closeAllConnections(); };
-  const watcher = watch('the page', 8, stop, fail);
+  // On a slow computer the page needs about eight minutes
+  const watcher = watch('the page', 12, stop, fail);
 });
 // The browser may still hold its folder for a moment
 try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }

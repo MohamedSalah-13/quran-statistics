@@ -30,7 +30,7 @@ for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
-const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';$('also').value='';$('mode2').value='auto'};
+const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;$('also').value='';$('mode2').value='auto'};
 const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 /* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
@@ -48,10 +48,14 @@ const sortKeys=['','2'].map(end=>['',...SORTS.keys()].map(t=>{
   b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t)}else{st.tense=t;rematch()}refresh()};
   $('sorts'+end).append(b);return b;
 }));
-/* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها */
-const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q)st.tense2='';st.also=search(box.value,st.how2,$('mode2').value,st.tense2);refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
+/* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها. وإذا مُسحت الكلمة الثانية ذهب معها الترتيب والمسافة */
+const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q)st.tense2='';st.also=search(box.value,st.how2,$('mode2').value,st.tense2);if(!st.also){st.order='';st.gap=-1}refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
 $('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
 $('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
+/* الترتيب والمسافة بين الكلمتين. أسماء اختيارات الترتيب تتبع الكلمتين، فتُكتب مع كل نتيجة */
+$('gap').add(new Option('بأي مسافة',''));for(const g of GAPS)$('gap').add(new Option(gapText(g),g));
+$('order').onchange=()=>{st.order=$('order').value;refresh()};
+$('gap').onchange=()=>{st.gap=$('gap').value===''?-1:+$('gap').value;refresh()};
 $('alone').onclick=()=>{single();add();$('also').focus({preventScroll:true})};
 /* المقارنة تغير الرسم وحده، فلا يعاد بناء الآيات ولا تتحرك الصفحة أثناء الكتابة */
 const compare=()=>{versus(chosen());numbers()};

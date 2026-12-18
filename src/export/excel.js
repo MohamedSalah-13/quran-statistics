@@ -56,7 +56,7 @@ function excel(){
     ...sides.flatMap(([x,,of],i)=>shapesNow(x,i?'2':'')?[['الأوزان'+of,shapesNow(x,i?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
-    ...d?[['طريقة العد',PAIR_RULE]]:[],
+    ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],
     ['البسملة في أوائل السور',basmalaRule()],
     ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
     ...w&&[w,y,d&&d.two[1]].some(x=>x&&(isRoot(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];

@@ -124,6 +124,9 @@ button{cursor:pointer}
 .join{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .join .find{width:250px;margin:0}
 #second{display:grid;gap:10px}
+.between{display:flex;flex-wrap:wrap;gap:8px 24px}
+#second,.between,.between .spelling{min-width:0;max-width:100%}
+.between select{min-width:0;text-overflow:ellipsis}
 .as-text{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
 .dist{margin:28px 0 12px}
