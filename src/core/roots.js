@@ -37,5 +37,5 @@ function rootFor(q,whole,part){
   return {level:{src:'simple',key:bare,note:''},found,n,name:names[id],kin:rest.map(x=>names[x])};
 }
 const isRoot=x=>!!x.q&&x.as==='root';
-const missing=x=>x.q&&!isRoot(x)?'لم ترد':'لم يرد';
+const missing=x=>x.q&&!analysed(x)?'لم ترد':'لم يرد';
 const isPhrase=x=>x.q.includes(' ');

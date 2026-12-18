@@ -13,7 +13,7 @@ function termsRule(d){
 const hamzaRule=()=>$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها';
 const basmalaRule=()=>$('bas').checked?st.duo?'معروضة إذا '+(isPair(st.duo.terms)?'وردت فيها الكلمتان':'تحققت فيها الشروط')+'، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى';
 const asWhat=x=>x.tense?' '+SORTS.get(x.tense).as:'';
-const label=x=>x.terms?pairName(x).join(''):isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
+const label=x=>x.terms?pairName(x).join(''):isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':isLemma(x)?'المدخل «'+x.lemma.name+'»'+asWhat(x):x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
 
 const st={letter:LETTERS[1],word:null,also:null,join:'and',more:[],duo:null,order:'',gap:-1,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sum:null,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
 const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];

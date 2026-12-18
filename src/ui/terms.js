@@ -10,12 +10,12 @@ function wordBar(list){
 }
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
-  const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name};
+  const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name,lemma:w.lemma&&'المدخل '+w.lemma.name};
   const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
-  id('ways').hidden=isRoot(w)&&isSpaced(w.q)||!w.part.n&&!w.root;
+  id('ways').hidden=isRoot(w)&&isSpaced(w.q)||!w.part.n&&!w.root&&!w.lemma;
   const some=sortable(w);id('sorts').hidden=!some;
   if(some)for(const b of sortKeys[end?1:0]){
     const t=b.dataset.tense;b.hidden=!!t&&!only(w[w.as],t).n;if(b.hidden)continue;
@@ -33,12 +33,13 @@ function termBar(list,w,end){
     b.onclick=()=>{id('mode').value='flexible';id('mode').onchange();id('mode').focus({preventScroll:true})};
     note.append(' ',b);
   }
-  const kin=isRoot(w)?w.root.kin:[];
+  /* جذور أو مداخل أخرى للحروف المكتوبة. والمدخل يُكتب بحركاته فلا يلتبس بغيره */
+  const lemma=isLemma(w),kin=isRoot(w)?w.root.kin:lemma?w.lemma.kin:[];
   id('kin').hidden=!kin.length;
-  id('kin').replaceChildren(kin.length>1?'جذور أخرى لهذه الحروف: ':'جذر آخر لهذه الحروف: ',...kin.flatMap((name,i)=>{
-    const b=el('button','as-text',name);b.type='button';b.onclick=()=>{$(end?'also':'word').value=[...name].join(' ');(end?add:ask)()};return i?['، ',b]:[b]}),'.');
+  id('kin').replaceChildren(lemma?kin.length>1?'مداخل أخرى لهذه الحروف: ':'مدخل آخر لهذه الحروف: ':kin.length>1?'جذور أخرى لهذه الحروف: ':'جذر آخر لهذه الحروف: ',...kin.flatMap((name,i)=>{
+    const b=el('button','as-text',name);b.type='button';b.onclick=()=>{$(end?'also':'word').value=lemma?name:[...name].join(' ');if(lemma){if(end)st.how2='lemma';else st.how='lemma'}(end?add:ask)()};return i?['، ',b]:[b]}),'.');
   const top=formsNow(w,end),more=top.length-12,show=all=>{
-    id('forms').textContent=(isRoot(w)?w.tense?'كتابات '+{noun:'الاسم',verb:'الفعل',particle:'الحرف'}[SORTS.get(w.tense).sort]:'كلمات الجذر':'الكلمات المطابقة')+(d?' في هذه الآيات: ':': ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
+    id('forms').textContent=(analysed(w)?w.tense?'كتابات '+{noun:'الاسم',verb:'الفعل',particle:'الحرف'}[SORTS.get(w.tense).sort]:isRoot(w)?'كلمات الجذر':'كلمات المدخل':'الكلمات المطابقة')+(d?' في هذه الآيات: ':': ')+(all?top:top.slice(0,12)).map(([f,n])=>f+' ('+fmt(n)+')').join('، ');
     if(all||more<=0)return id('forms').append('.');
     const b=el('button','as-text',say(more,'كتابة أخرى','كتابتان أخريان','كتابات أخرى','كتابة أخرى'));b.type='button';b.onclick=()=>show(true);id('forms').append('، و',b,'.');
   };

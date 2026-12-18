@@ -1,8 +1,8 @@
 // Puts both Tanzil texts, unchanged and with their copyright notices, the root of each word and the font of the verses inside the page: node build/build.mjs
 // With --check it changes nothing and only compares index.html with what it would write
 import { readFileSync, writeFileSync } from 'node:fs';
-import { kindLines } from './morphology.mjs';
-import { rootLines } from './roots.mjs';
+import { kindLines, lemmaLines } from './morphology.mjs';
+import { lemmaName, rootLines } from './roots.mjs';
 const at = p => new URL('../' + p, import.meta.url);
 // Keep the source files readable and ship one offline page. Includes are in
 // dependency order inside the template's private scope. Never expand corpus text.
@@ -27,7 +27,7 @@ for (const kind of ['simple', 'uthmani']) {
   if (!page.includes(text)) throw new Error(`${kind}: text was altered`);
 }
 const corpus = readFileSync(at('source-text/quranic-corpus-morphology-0.4.txt'), 'utf8');
-const { lines, tags, words, tools, spelled, types } = rootLines(corpus, readFileSync(at('source-text/quran-simple.txt'), 'utf8'));
+const { lines, tags, words, tools, spelled, types, named } = rootLines(corpus, readFileSync(at('source-text/quran-simple.txt'), 'utf8'));
 if (lines.length !== 1642 || tags !== 49968 || words !== 77800) throw new Error(`roots: found ${lines.length} roots on ${tags} of ${words} words`);
 // The first block of the file is the copyright notice of the corpus, which must stay with anything derived from it
 const notice = corpus.slice(0, corpus.indexOf('\n\n'));
@@ -39,6 +39,10 @@ const kinds = kindLines(spelled, types), kindPlace = page.split('/*KINDS*/');
 if (types.length !== 77800 || types.filter(x => x.startsWith('V ')).length !== 19356) throw new Error('morphology: expected 19356 verbs in 77800 words');
 if (kindPlace.length !== 2) throw new Error('morphology: placeholder must occur exactly once');
 page = kindPlace.join('#  From the Quranic Arabic Corpus, morphology version 0.4. Its copyright notice is above the roots, and covers these lines too.\n#  The type of each word of the simple text: a sign for each type, the type of each spelling, and the places that differ from it.\n' + kinds.lines.join('\n') + '\n');
+const lemmas = lemmaLines(spelled, named, lemmaName), lemmaPlace = page.split('/*LEMMAS*/');
+if (lemmas.lemmas !== 4832 || named.filter(Boolean).length !== 74127) throw new Error(`lemmas: found ${lemmas.lemmas} lemmas on ${named.filter(Boolean).length} words`);
+if (lemmaPlace.length !== 2) throw new Error('lemmas: placeholder must occur exactly once');
+page = lemmaPlace.join('#  From the Quranic Arabic Corpus, morphology version 0.4. Its copyright notice is above the roots, and covers these lines too.\n#  The lemma of each word of the simple text: the lemmas, the pairs that one word joins, the lemma of each spelling, and the places that differ from it.\n' + lemmas.lines.join('\n') + '\n');
 // The page names the version of its counting rules, read from the document itself
 const version = readFileSync(at('METHODOLOGY.ar.md'), 'utf8').match(/^\*\*الإصدار (\d+\.\d+)\*\*/m)?.[1], rules = page.split('/*METHODOLOGY_VERSION*/');
 if (!version || rules.length !== 2) throw new Error('methodology: version or placeholder not found');
@@ -55,4 +59,5 @@ if (process.argv.includes('--check')) {
 }
 writeFileSync(at('index.html'), page);
 console.log(`word types: ${kinds.types}, spellings: ${kinds.spellings}, other places: ${kinds.others}`);
+console.log(`lemmas: ${lemmas.lemmas}, pairs: ${lemmas.pairs}, spellings: ${lemmas.spellings}, other places: ${lemmas.others}`);
 console.log(`index.html written: ${Math.round(Buffer.byteLength(page) / 1024)} KB`);

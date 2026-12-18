@@ -1,5 +1,6 @@
 """Verses that contain two terms together, counted from the source files without the page's code.
-A term is a whole word or phrase, a part of a word after "part:", a root after "root:", or the verbs of a root
+A term is a whole word or phrase, a part of a word after "part:", a root after "root:", a lemma written with its marks after "lemma:",
+or the words of a lemma of one sort after "lemma." and the sort, such as "lemma.present:قَالَ", or the verbs of a root
 after "all:", "past:", "present:" or "command:", or its nouns or particles after "noun:" or "particle:". The same with a w in front, such as
 "wnoun:", takes a whole word of that spelling in place of a root.
 The two terms must stand in different words, so one word never counts for both.
@@ -21,21 +22,24 @@ from itertools import combinations
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 sys.dont_write_bytecode = True
-import verify_filters as filters, verify_press, verify_roots, verify_verbs, verify_classes
+import verify_filters as filters, verify_press, verify_roots, verify_verbs, verify_classes, verify_lemmas
 sys.stdout.reconfigure(encoding='utf-8')
 MANY = 60
 
 def load():
-    """Every verse as (surah, verse or 0 for the opening basmala, juz, simple words). A word is [[root, spelling, its stems]]."""
-    shown, classes = verify_press.load(), verify_classes.load()
+    """Every verse as (surah, verse or 0 for the opening basmala, juz, simple words). A word is [[root, spelling, its stems, its lemmas]]."""
+    shown, classes, lemmas = verify_press.load(), verify_classes.load(), verify_lemmas.load()
     for (s, a), both in shown.items():
-        for w, (_, held) in zip(both[0], classes[(s, a) if a else (1, 1)]): w[0].append(held)
+        for w, (_, held), (_, names) in zip(both[0], classes[(s, a) if a else (1, 1)], lemmas[(s, a) if a else (1, 1)]): w[0].extend([held, names])
     return [(s, a, j, shown[s, a][0]) for s, a, j, _ in filters.rows('simple')]
 
 def spots(term, words):
     """Where the term stands in one verse: the numbers of the words of each match."""
     kind, _, text = term.rpartition(':')
     if kind == 'root': return [{i} for i, w in enumerate(words) if w[0][0] == text]
+    if kind.split('.')[0] == 'lemma':
+        sort = kind[len('lemma.'):]
+        return [{i} for i, w in enumerate(words) if text in w[0][3] and (not sort or verify_classes.is_a(w[0][2], sort))]
     if kind.lstrip('w') in verify_classes.SORTS: return [{i} for i, w in enumerate(words) if w[0][kind[0] == 'w'] == text and verify_classes.is_a(w[0][2], kind.lstrip('w'))]
     if kind == 'part': return [{i} for i, w in enumerate(words) if text in w[0][1]]
     q = text.split()

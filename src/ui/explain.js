@@ -2,6 +2,7 @@
 const RULES={version:'/*METHODOLOGY_VERSION*/',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
 const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية.':
   isRoot(x)?'كل كلمة ينسبها المصدر إلى الجذر «'+x.root.name+'»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي.':
+  isLemma(x)?'كل كلمة ينسبها المصدر إلى المدخل المعجمي «'+x.lemma.name+'»، مهما اختلفت صيغتها واتصل بها من حروف وضمائر. رد الكلمة إلى مدخلها اجتهاد لغوي.':
   isPhrase(x)?x.as==='part'?'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة، ولو اتصلت بأولها أو آخرها حروف أخرى.':'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة.':
   x.as==='part'?'كل كلمة تحتوي على «'+x.q+'». تُعد الكلمة مرة واحدة ولو تكرر فيها هذا الجزء.':
   'كل كلمة تطابق «'+x.q+'» من أولها إلى آخرها. لا تدخل الكلمة إذا اتصل بها حرف آخر، مثل الواو أو الباء أو الضمير.';
@@ -19,7 +20,7 @@ const part=(n,of,unit)=>fmt(n)+' من '+unit(of)+'، أي '+(n&&n/of<5e-5?'أق�
 /* كل صف: العنوان، ثم أسطره */
 function explain(){
   const list=chosen(),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
-  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...!x.q?[]:isRoot(x)?[['الكتابة والتشكيل','لا أثر لهما، فالجذر من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
+  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
   if(d){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
       ...d.gap>=0?['المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.']:[],
@@ -35,10 +36,10 @@ function explain(){
   rows.push(['البسملة',$('bas').checked?basmalaRule()+'.'+(d?'':bas?' منها في هذا العدد: '+fmt(bas)+'.':' لم تُضف شيئًا إلى هذا العدد.'):'غير محتسبة في أوائل السور. أما بسملة الفاتحة فآية منها، وتُعد مع آياتها.']);
   if(total&&allVerses)rows.push(['النسبة',...d||phrase?[]:[w?'من الكلمات: '+part(total,all,n=>say(n,'كلمة واحدة','كلمتين','كلمات','كلمة'))+' المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر.':
     'من الحروف: '+part(total,all,n=>say(n,'حرف واحد','حرفين','أحرف','حرفًا'))+' المقام كل حروف النطاق بالرسم نفسه.'],'من الآيات: '+part(inVerses,allVerses,verses)]);
-  if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!isRoot(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
+  if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!analysed(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
   const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
   rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
-    ...terms.some(x=>isRoot(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
+    ...terms.some(x=>analysed(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
   return rows;
 }
 function showCounting(){

@@ -2,6 +2,12 @@
 // The words of the two must agree letter for letter in every verse, apart from the cases listed here, or the build stops.
 const ARABIC = Object.fromEntries([...`'>&<}AbptvjHxd*rzs$SDTZEgfqklmnhwYy{`].map((c, i) => [c, 'ءأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيا'[i]]));
 const arabic = t => [...t].map(c => ARABIC[c] || '').join('');
+// The lemma keeps its marks, so the whole Buckwalter table of the corpus is needed. The corpus numbers a second lemma of the same
+// letters and marks, such as the prophet صالح beside the adjective: the number is written after it in Arabic digits
+const MARKED = Object.fromEntries([...`'|>&<}AbptvjHxd*rzs$SDTZEg_fqklmnhwYyFNKaui~o^#\`{:@"[;,.!-+%]`].map((c, i) =>
+  [c, String.fromCharCode([0x621, 0x622, 0x623, 0x624, 0x625, 0x626, ...Array.from({ length: 20 }, (_, k) => 0x627 + k), 0x640, ...Array.from({ length: 20 }, (_, k) => 0x641 + k),
+    0x670, 0x671, 0x6dc, 0x6df, 0x6e0, 0x6e2, 0x6e3, 0x6e5, 0x6e6, 0x6e8, 0x6ea, 0x6eb, 0x6ec, 0x6ed][i])]));
+export const lemmaName = key => [...key].map(c => /\d/.test(c) ? String.fromCharCode(0x660 + +c) : MARKED[c] ?? (() => { throw new Error('lemma: unknown letter ' + c + ' in ' + key); })()).join('').normalize('NFC');
 // In the roots themselves the corpus writes the hamza as A: Alh is أله
 const rootName = r => arabic(r).replace(/ا/g, 'أ');
 // Letters that are written alike in both spellings: no alif, waw, yaa or hamza
@@ -29,15 +35,16 @@ export function rootLines(corpus, simple) {
   for (const line of corpus.split('\n')) {
     const m = /^\((\d+):(\d+):(\d+):\d+\)\t([^\t]*)\t([^\t]*)\t(.+)$/.exec(line);
     if (!m) continue;
-    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [], kinds: [], called: false, noun: false };
+    const key = m[1] + ':' + m[2], words = verses.get(key) || verses.set(key, []).get(key), word = words[m[3] - 1] ||= { text: '', roots: [], kinds: [], lemmas: [], called: false, noun: false };
     word.text += arabic(m[4]);
     for (const [, r] of m[6].matchAll(/ROOT:([^|]+)/g)) word.roots.push(rootName(r));
     const about = m[6].split('|'), lemma = /LEM:([^|]+)/.exec(m[6]);
-    if (about.includes('STEM')) word.kinds.push(kindOf(m[5], about, lemma ? lemma[1] : ''));
+    // Every stem has a lemma, apart from the pronouns and the separate letters. Prefixes and suffixes have none
+    if (about.includes('STEM')) { word.kinds.push(kindOf(m[5], about, lemma ? lemma[1] : '')); word.lemmas.push(lemma ? lemma[1] : ''); }
     else if (m[5] === 'VOC' && about.includes('PREFIX')) word.called = true;
     if (/^(PN|N|ADJ)$/.test(m[5]) && !(lemma && TOOL_NOUNS.has(arabic(lemma[1])))) word.noun = true;
   }
-  const places = new Map(), forms = new Map(), spelled = [], types = [];
+  const places = new Map(), forms = new Map(), spelled = [], types = [], named = [];
   let serial = 0, tags = 0, seen = 0;
   for (const line of simple.split('\n')) {
     const m = /^(\d+)\|(\d+)\|(.+)$/.exec(line);
@@ -46,7 +53,7 @@ export function rootLines(corpus, simple) {
     const written = m[3].split(' ').slice(opening ? 4 : 0), mine = written.map(letters), words = verses.get(key);
     if (!words) throw new Error(key + ': missing from the corpus');
     let i = 0;
-    for (const { text, roots, kinds, called, noun } of words) {
+    for (const { text, roots, kinds, lemmas, called, noun } of words) {
       let end = i + 1;
       while (joinsNext(mine, end - 1)) end++;
       // The corpus keeps بعد and ما as one word in three verses
@@ -67,6 +74,8 @@ export function rootLines(corpus, simple) {
       const parts = called ? ['VOC', ...kinds] : kinds, each = here.length === 1 ? [kinds.join('+')] : text === 'إلياسين' ? here.map(() => kinds[0]) : parts;
       if (each.length !== here.length || !kinds.length) throw new Error(`${key}: no type for each word of ${here.join(' ')}`);
       spelled.push(...written.slice(i, end)); types.push(...each);
+      // The lemmas follow the stems in the same way, and the call يا has none. إل ياسين is one name, given to its last word as its root would be
+      named.push(...here.length === 1 ? [lemmas.filter(Boolean).join('+')] : text === 'إلياسين' ? ['', lemmas[0]] : called ? ['', ...lemmas] : lemmas);
       i = end;
     }
     if (i !== mine.length) throw new Error(`${key}: ${mine.length} words here, ${i} in the corpus`);
@@ -77,5 +86,6 @@ export function rootLines(corpus, simple) {
   const lines = [...places].sort(([a], [b]) => a < b ? -1 : 1).map(([r, list]) => r + ' ' + list.map((n, k) => (n - (k ? list[k - 1] : -1)).toString(36)).join(' '));
   // Spellings that are particles or pronouns in most of their places
   const tools = [...forms].filter(([, [all, real]]) => real * 2 < all).map(x => x[0]).sort();
-  return { lines, tags, words: serial, tools, spelled, types };
+  if (named.length !== serial) throw new Error('lemmas: not one for each word');
+  return { lines, tags, words: serial, tools, spelled, types, named };
 }

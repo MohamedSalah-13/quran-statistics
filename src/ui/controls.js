@@ -36,7 +36,7 @@ const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
 $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
-const HOW=['whole','part','root'];
+const HOW=['whole','part','root','lemma'];
 /* المقارنة تتبع طريقة الكلمة الأولى والنوع المختار لها */
 const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suit(w)};
 const allWords=()=>{st.tense='';rematch()};

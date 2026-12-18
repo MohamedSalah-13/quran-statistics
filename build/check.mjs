@@ -17,6 +17,7 @@ import { checkTerm } from './check_term.mjs';
 import { checkCompany } from './check_company.mjs';
 import { checkLines } from './check_lines.mjs';
 import { checkTerms } from './check_terms.mjs';
+import { checkLemmas } from './check_lemmas.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
@@ -43,9 +44,10 @@ compare('index.html', built, 'up to date');
 // 2. The same numbers, counted by Python from the sources alone
 const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'build', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
-// Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:
+// Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:,
+// a lemma after lemma:, or its words of one sort after lemma. and the sort
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم',
-  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول', 'root:صلو|root:زكو-root:أمن',
+  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول', 'root:صلو|root:زكو-root:أمن', 'الصلاة+lemma:زَكَوٰة',
   // With an order after @, then the most words between the two: a word with itself, no word between, the same pair turned round, a word that is two in the simple text
   'part:غفور+part:رحيم@first,0', 'الله+الله@first,3', 'يا أيها+root:أمن@first,1'];
 // More of them, for which the verses and the marked words are compared, without going through the filters: the same pair turned round, no verse at all,
@@ -55,7 +57,9 @@ const NEAR = ['الصلاة+الزكاة@first,1', 'الصلاة+الزكاة@se
   // More terms, or two joined otherwise: after + a term in the verse too, after | one in place of the first, after - one that is not in the verse.
   // A word three times, a term that is never there, a word that is two in the simple text, two phrases, the roots of two words in place of each other
   'الصلاة+الزكاة-root:حجج', 'رحمة|مغفرة', 'رحمة|مغفرة+الله', 'الصلاة+الزكاة+الله', 'الله+الله+الله', 'الله-الله', 'الصلاة-زززز',
-  'يا أيها+root:أمن-الله', 'رب العالمين|الحمد لله', 'part:كتاب-part:حكم', 'root:رحم|root:غفر-part:عذاب+الله'];
+  'يا أيها+root:أمن-الله', 'رب العالمين|الحمد لله', 'part:كتاب-part:حكم', 'root:رحم|root:غفر-part:عذاب+الله',
+  // Two lemmas of the same letters in place of each other, and the present tense of a lemma right before a word
+  'lemma:مُلْك|lemma:مَلِك-الله', 'lemma.present:قَالَ+الله@first,0'];
 const expected = new Map();
 const overview = JSON.parse(python('verify_overview.py')[0]);
 expected.set('scopes and verse lengths', 580);
@@ -84,6 +88,7 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=ع+ل+م&verb=past&text=uthmani', 'word=ع+ل+م&verb=present&with=ق+و+ل&text=uthmani', 'word=الله&and=ق+و+ل&andverb=command',
   'word=ع+ل+م&type=noun&text=uthmani', 'word=ما&type=particle&with=من', 'word=علم&verb=past', 'word=ما&type=noun&and=ما&andtype=particle&juz=2',
   'word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0', 'word=الله&and=الله&order=second&gap=3&surah=2-3&basmala=1&text=uthmani', 'word=ص+ل+و&and=ز+ك+و&gap=2',
+  'word=كتاب&match=lemma&text=uthmani', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma', 'word=ملك&match=lemma&and=مَلِك&andmatch=lemma&andop=or&and3=الله&and3op=not',
   'word=الصلاة&and=الزكاة&and3=ح+ج+ج&and3match=root&and3op=not', 'word=رحمة&and=مغفرة&andop=or&and3=الله&text=uthmani', 'word=ر+ح+م&and=غ+ف+ر&andmatch=root&andop=or&and3=عذاب&and3match=part&and3op=not&and4=الله&juz=2&basmala=1',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -105,7 +110,7 @@ expected.set('together, the order and the distance', 'either order makes any ord
 expected.set('together, choosing the order and the distance', 'the same as the link, and gone with the second word');
 
 // The rules written for the readers, and the verbs that the page does not show yet. A change here needs a new version in METHODOLOGY.ar.md
-compare('tables of the methodology', python('verify_methodology.py').join(), '58 rows right');
+compare('tables of the methodology', python('verify_methodology.py').join(), '64 rows right');
 const [verbs, knows, verbPlaces, verbRoots] = python('verify_verbs.py');
 compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 IMPF 8330 IMPV 1876 PASS 1140');
 compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
@@ -121,7 +126,8 @@ const EXPLAINED = ['', 'letter=ا', 'letter=ا&text=uthmani&hamza=apart&juz=30&b
   'word=الله', 'word=الله&basmala=1', 'word=الله&text=uthmani&surah=58', 'word=كتاب&match=part&juz=1', 'word=رب العالمين&basmala=1', 'word=بسم الله الرحمن الرحيم&basmala=1&surah=2', 'word=ما&type=particle&juz=2', 'word=من&type=noun&place=makki',
   'word=ر ح م&basmala=1', 'word=ع م ل&verb=past&place=madani', 'word=علم&verb=past', 'word=الصلاة&and=الزكاة', 'word=الله&and=ق و ل&andverb=command&juz=3', 'word=الله&and=الرحيم&basmala=1',
   'word=الصلاة&and=الزكاة&order=first&gap=1&juz=1', 'word=الله&and=الله&order=second&gap=3&basmala=1', 'word=الله&and=ر ح م&gap=0&basmala=1&place=makki',
-  'word=الصلاة&and=الزكاة&and3=ح ج ج&and3match=root&and3op=not&juz=10', 'word=رحمة&and=مغفرة&andop=or&and3=الله&basmala=1', 'word=الصلاة&and=الزكاة&andop=not&place=madani'];
+  'word=الصلاة&and=الزكاة&and3=ح ج ج&and3match=root&and3op=not&juz=10', 'word=رحمة&and=مغفرة&andop=or&and3=الله&basmala=1', 'word=الصلاة&and=الزكاة&andop=not&place=madani',
+  'word=كتاب&match=lemma&surah=2', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma&basmala=1'];
 const [rulesVersion, ...behind] = python('verify_explain.py', ...EXPLAINED);
 for (const line of behind) { const [link, numbers] = line.split(' => '); expected.set('explained, ' + link.trim(), numbers); }
 expected.set('explained shares', 'the same as the line of the result').set('rules in the explanation', 'each result names its own')
@@ -141,6 +147,15 @@ const LINES = ['word=الصلاة&lines=after', 'word=رب العالمين&line
   'word=ع ل م&verb=past&lines=before', 'word=ما&type=particle&place=madani&lines=after'];
 for (const line of python('verify_lines.py', ...LINES)) expected.set('lines, ' + line.split(': ')[0], line.split(': ')[1]);
 expected.set('lines, the verse, links and the button', 'each line is a place of the count');
+// The lemma of every word, then the lemma that the page chooses for each of these words: one of several lemmas of the letters, the second of two
+// of one name, a word of two lemmas, a name that is two words in the simple text, a part of a word, a lemma written with its marks, a pronoun and a phrase
+const LEMMAS = ['ملك', 'كتاب', 'الكتاب', 'عاد', 'صالح', 'الله', 'قال', 'مما', 'عما', 'علم', 'رحمة', 'ياسين', 'أيها', 'ستغفر', 'مُلْك', 'صَٰلِح٢', 'هو', 'يا أيها'];
+{
+  const [totals, sums] = python('verify_lemmas.py');
+  expected.set('lemmas, totals', totals).set('lemmas, the lemma of every word', sums.match(/word (\d+)/)[1]).set('lemmas, every lemma in each surah', sums.match(/surah (\d+)/)[1]);
+  for (const line of python('verify_lemmas.py', ...LEMMAS)) expected.set('lemmas, ' + line.split(': ')[0], line.split(': ')[1]);
+  expected.set('lemmas, buttons and links', 'each way opens its lemma and stays in the link');
+}
 expected.set('more terms, the verses of each join', 'or, without and in any order agree').set('more terms, typing and links', 'the link, the history and the colours follow each word');
 // What the page itself reads from its index of word types
 const [everyKind, ...kindNames] = python('verify_kinds.py');
@@ -182,8 +197,10 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
     const [terms, limit = ','] = pair.split('@'), parts = terms.split(/([+|-])/);
     return parts.filter((_, k) => k % 2 === 0).map((t, k) => {
       const sign = k ? parts[2 * k - 1] : '', name = k === 0 ? 'word' : k === 1 ? 'and' : 'and' + (k + 1);
-      const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(t), verb = how && !['root', 'part'].includes(how), word = /^w(noun|particle)$/.exec(how), sort = word ? word[1] : how;
-      return `${name}=${text}${how && !word ? `&${k ? name + 'match' : 'match'}=${verb ? 'root' : how}` : ''}${verb ? `&${k ? name : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}${{ '|': `&${name}op=or`, '-': `&${name}op=not` }[sign] || ''}`;
+      // A lemma of one sort is lemma. and the sort, such as lemma.present:قَالَ
+      const [, kind = '', text] = /^(?:([\w.]+):)?(.+)$/.exec(t), [how, ofLemma] = kind.split('.'), word = /^w(noun|particle)$/.exec(how);
+      const verb = how && !['root', 'part', 'lemma'].includes(how) || ofLemma, sort = ofLemma || (word ? word[1] : how), match = word ? '' : ofLemma ? 'lemma' : verb ? 'root' : how;
+      return `${name}=${text}${match ? `&${k ? name + 'match' : 'match'}=${match}` : ''}${verb ? `&${k ? name : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}${{ '|': `&${name}op=or`, '-': `&${name}op=not` }[sign] || ''}`;
     }).join('&') + limit.split(',').map((x, k) => x && `&${k ? 'gap' : 'order'}=${x}`).join('');
   };
   const colours = () => {
@@ -227,7 +244,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
   basmala(false);
   {
     step('together, every pair of the most frequent roots');
-    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '))); let h = 0;
+    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '), 'root', 'auto', '')); let h = 0;
     roots.forEach((x, i) => roots.slice(i + 1).forEach(y => { h = mix(h, T.together(x, y, '', -1).n); }));
     for (const x of roots) h = mix(h, T.together(x, x, '', -1).n);
     out['together, every pair of the most frequent roots'] = h;
@@ -494,7 +511,10 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
       fits(before, after);
       if (k % 5 === 0) for (const e of group(row).filter(e => e.matches('.near'))) {
         const word = press(e.querySelector('p'), 0), s = T.surahs().find(s => 'سورة ' + s.name === name), window = [...document.querySelectorAll('.peek .way b')].map(b => b.textContent).join();
-        const right = T.meaning({ s, i: list.indexOf(read(e)) }, 0).flatMap(({ root, form, tense }) => [...root ? [`الجذر «${T.roots().names[root]}»`] : [], ...tense ? [`${{ PERF: 'الفعل الماضي', IMPF: 'الفعل المضارع', IMPV: 'فعل الأمر' }[tense]} من الجذر «${T.roots().names[root]}»`] : [], `كلمة «${T.spellings().names[form]}»`]).join();
+        // The root of the word and the verbs of its tense, then its lemmas, then the word itself
+        const at = { s, i: list.indexOf(read(e)) }, meant = T.meaning(at, 0), lemmas = [...new Set(T.covers(at, 0).flatMap(k => T.lemmasAt(s.n - 1, at.i, k)))];
+        const right = [...meant.flatMap(({ root, tense }) => [...root ? [`الجذر «${T.roots().names[root]}»`] : [], ...tense ? [`${{ PERF: 'الفعل الماضي', IMPF: 'الفعل المضارع', IMPV: 'فعل الأمر' }[tense]} من الجذر «${T.roots().names[root]}»`] : []]),
+          ...lemmas.map(id => `المدخل «${T.lemmas().names[id]}»`), ...meant.map(({ form }) => `كلمة «${T.spellings().names[form]}»`)].join();
         const sort = document.querySelector('.peek .sort').textContent;
         if (title() !== word || window !== right || sort !== `نوعها: ${T.kindText({ s, i: list.indexOf(read(e)) }, 0)}.`) astray ||= `${word} near ${read(row)} shows ${title()} ${window}`;
       }
@@ -565,11 +585,11 @@ for (const [what, value] of Object.entries(should)) compare('installed page, ' +
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,combine,isPair,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs};' + end)
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,combine,isPair,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs,lemmas,lemmasAt,covers};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
-    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step));
+    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step),await (${checkLemmas})(T,${JSON.stringify(LEMMAS)},step));
     Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 

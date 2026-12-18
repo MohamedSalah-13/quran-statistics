@@ -28,6 +28,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Words and phrases:** whole word or part of a word, with a list of the spellings that matched.
 - **Spelling controls** — Choose automatic, exact simple, exact Uthmani, flexible simple, partial vowel or full vowel matching independently for each term, including comparisons. Links and Excel exports retain the selections.
 - **Roots:** type a root such as «رحم», or any word from it, to see every word of that root and how often each one occurs.
+- **Dictionary words:** type a word and choose «المدخل» to see all its forms with whatever is joined to them, without the other words of the root. [The dictionary word «كِتَٰب»](https://quran.hamzasoftware.com/#word=كتاب&match=lemma) occurs 260 times, the root «كتب» 319. When several dictionary words share the letters, the page shows them all, such as «مُلْك», «مَلَك» and «مَلِك».
 - **A page for every root and every word:** its types, spellings and vowelled forms, its first and last verse, and its spread over the surahs, Makki and Madani, with a link to share, such as [the root علم](https://quran.hamzasoftware.com/#word=ع+ل+م&page=1).
 - **How was this number counted?** A button under every result shows its own rules: the unit, the matching, the vowel marks, the scope, the basmala, what the share is taken of, and the source with its version.
 - **Word type and verb tense:** keep only the nouns, the verbs or the particles of a word or a root, or only the past, the present or the imperative, with the count of each verb form. «ما», for one, is a noun 774 times and a particle 239 times. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
@@ -36,7 +37,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Three words or more, «or» and «without»:** add up to five words, each with or in place of the first, or not in the verse at all, and each with its own way of matching. [«الصلاة» without «الزكاة»](https://quran.hamzasoftware.com/#word=الصلاة&and=الزكاة&andop=not) is in 31 verses, and «الصلاة» with «الزكاة» and «الله» in 14.
 - **What stands with a word:** a button under the result lists the words and roots that occur with it in its verses, or before or after it within a distance you choose, with the number of verses and of places for each. [«الصلاة»](https://quran.hamzasoftware.com/#word=الصلاة&near=roots) occurs in 55 verses, and the root «قوم» in 48 of them. Press a row to see the verses where they meet.
 - **Every place in a line:** a button under the result shows each of its places in a line, the term in a fixed column with the words before and after it, in the order of the mushaf or [by the word after it](https://quran.hamzasoftware.com/#word=الصلاة&lines=after) or before it. Press the name of the surah to see the whole verse.
-- **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root with how often it occurs. Then open all of its verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
+- **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root and dictionary word with how often each occurs. Then open all of their verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Copy and share a verse:** copy any verse of the result with its surah and number, or open WhatsApp with it ready to send.
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
@@ -140,9 +141,10 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_company.mjs` and `build/verify_company.py` | What stands with a result: its words and roots, its rows and its links |
 | `build/check_lines.mjs` and `build/verify_lines.py` | Every place in a line: the lines and their orders, the whole verse, the links |
 | `build/check_terms.mjs` and `build/verify_pairs.py` | Three words or more, «or» and «without»: the verses of each join, typing, the link, the history and the colours |
+| `build/check_lemmas.mjs` and `build/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
-| `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
-| `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb into the page. `src/core/morphology.js` reads it |
+| `build/roots.mjs` | Matches each word of the simple text to its root and dictionary word, and stops if the two sources disagree |
+| `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb and the dictionary word of each word into the page. `src/core/morphology.js` and `src/core/lemmas.js` read it |
 | `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
 | `images/` | The icons and the preview picture of the link. Drawn by `build/images.mjs` |
 | `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
