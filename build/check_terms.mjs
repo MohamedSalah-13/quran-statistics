@@ -32,6 +32,13 @@ export async function checkTerms(T, step) {
   const type = async (box, text) => { box.focus(); box.value = text; box.dispatchEvent(new Event('input')); await wait(400); };
   const change = (select, value) => { select.value = value; select.dispatchEvent(new Event('change', { bubbles: true })); };
   const rows = () => [...document.querySelectorAll('#extras .extra')];
+  // An earlier check may have paused the history: turn it on here, and back as it was at the end
+  const remember = on => {
+    if (T.readLibrary().remember === on) return;
+    document.querySelector('[data-view="saved"]').click(); [...document.querySelectorAll('#viewBody button')].find(b => b.textContent === 'سجل البحث').click();
+    $('remember').click(); $('closeView').click();
+  }, kept = T.readLibrary().remember;
+  remember(true);
   go(''); await type($('word'), 'الصلاة'); await type($('also'), 'الزكاة'); change($('order'), 'first');
   assert(!$('between').hidden && hash() === 'word=الصلاة&and=الزكاة&order=first', 'two words keep the order');
   $('addTerm').click();
@@ -46,8 +53,14 @@ export async function checkTerms(T, step) {
   assert(hash() === 'word=الصلاة&and=الزكاة&andop=or&and3=الحج&and3op=not&and3match=root' && $('words').classList.contains('join-or') && decodeURIComponent(T.readLibrary().history[0].hash).endsWith(hash()), 'the join of the second word');
   $('addTerm').click(); await type(rows()[1].querySelector('input'), 'زززز');
   assert(rows()[1].querySelector('.note').textContent === '«زززز» لم ترد في القرآن الكريم.' && /^لا آية/.test($('line1').textContent), 'a word that is not there');
-  $('addTerm').click(); assert($('addTerm').hidden && rows().length === 3, 'five words at most');
-  rows()[1].querySelector('button').click();
+  // Adding a word, or removing another, while the last letters still wait keeps them, and applies them at once
+  rows()[1].querySelector('input').focus(); rows()[1].querySelector('input').value = 'الله'; rows()[1].querySelector('input').dispatchEvent(new Event('input'));
+  $('addTerm').click();
+  assert(rows()[1].querySelector('input').value === 'الله' && hash().includes('&and4=الله') && $('addTerm').hidden && rows().length === 3, 'five words at most, and a word typed just before');
+  rows()[1].querySelector('input').value = 'زززز'; rows()[1].querySelector('input').dispatchEvent(new Event('input'));
+  rows()[2].querySelector('button').click(); await wait(400);
+  assert(rows().length === 2 && rows()[1].querySelector('input').value === 'زززز' && hash().includes('&and4=زززز'), 'removing a word while another waits');
+  $('addTerm').click(); rows()[1].querySelector('button').click();
   assert(rows().length === 2 && rows()[0].querySelector('input').value === 'الحج' && rows()[1].querySelector('input').value === '' && !$('addTerm').hidden, 'removing a word keeps the others');
   const was = hash(), title = $('line1').textContent;
   go(''); go(was);
@@ -63,6 +76,6 @@ export async function checkTerms(T, step) {
   const counts = [...document.querySelectorAll('#ayat .each')].map(e => [...e.children].map(c => c.title + (c.classList.contains('two') ? '2' : '1')).join());
   assert(counts.length && counts.every(c => /«الله»2$/.test(c) && /^«(رحمة|مغفرة)»1/.test(c) && !c.includes('عذاب')), 'the counts beside each verse');
   out['more terms, typing and links'] = wrong || 'the link, the history and the colours follow each word';
-  go('');
+  go(''); remember(kept);
   return out;
 }
