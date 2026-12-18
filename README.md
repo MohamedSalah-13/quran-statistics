@@ -34,6 +34,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Order and distance between the two words:** ask for one before the other, and for the most words that may stand between them. [«غفور» comes right before «رحيم»](https://quran.hamzasoftware.com/#word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0) in 71 verses, and «رحيم» right before «غفور» in one.
 - **What stands with a word:** a button under the result lists the words and roots that occur with it in its verses, or before or after it within a distance you choose, with the number of verses and of places for each. [«الصلاة»](https://quran.hamzasoftware.com/#word=الصلاة&near=roots) occurs in 55 verses, and the root «قوم» in 48 of them. Press a row to see the verses where they meet.
+- **Every place in a line:** a button under the result shows each of its places in a line, the term in a fixed column with the words before and after it, in the order of the mushaf or [by the word after it](https://quran.hamzasoftware.com/#word=الصلاة&lines=after) or before it. Press the name of the surah to see the whole verse.
 - **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root with how often it occurs. Then open all of its verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Copy and share a verse:** copy any verse of the result with its surah and number, or open WhatsApp with it ready to send.
@@ -136,6 +137,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_explain.mjs` and `build/verify_explain.py` | The window that explains a result: its counts, what they are shares of, and its rules |
 | `build/check_term.mjs` and `build/verify_term.py` | The page of every root and every word, its buttons and its links |
 | `build/check_company.mjs` and `build/verify_company.py` | What stands with a result: its words and roots, its rows and its links |
+| `build/check_lines.mjs` and `build/verify_lines.py` | Every place in a line: the lines and their orders, the whole verse, the links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root, and stops if the two sources disagree |
 | `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb into the page. `src/core/morphology.js` reads it |
@@ -193,6 +195,7 @@ python -I build/verify_roots.py رحم قول
 python -I build/verify_pairs.py الصلاة root:زكو
 python -I build/verify_pairs.py "part:غفور+part:رحيم@first,0"
 python -I build/verify_company.py --top "word=الصلاة&near=roots"
+python -I build/verify_lines.py --top "word=الصلاة"
 python -I build/verify_top.py 12
 python -I build/verify_press.py 20:94
 python -I build/verify_verbs.py علم

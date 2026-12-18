@@ -56,6 +56,19 @@ body:has(#viewer[open]){overflow:hidden}
 .viewControls :is(#nearUnit,#nearSide,#nearGap){flex:1 1 150px}
 .viewControls label:has(#nearTools){flex-basis:100%}
 .terms th,.terms td{padding-block:4px}
+/* السطور: الموضع في عمود ضيق ثابت، وما قبله يُقص من بعيد عنه، وكذلك ما بعده */
+.lines{table-layout:auto}
+.lines th:first-child{width:1%;white-space:nowrap}
+.lines thead th{white-space:nowrap}
+.lines tbody th,.lines tbody td{padding-block:3px}
+.lines thead th:nth-child(3){text-align:center}
+.lines td{font:400 20px/1.8 var(--mushaf);white-space:nowrap;overflow:hidden;max-width:0;width:50%;padding-inline:6px}
+.lines td.before{direction:ltr;text-align:left}
+.lines td.after{text-align:start}
+.lines td.term{width:1%;max-width:none;overflow:visible;text-align:center;padding-inline:2px}
+.lines mark{background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:0 .2em}
+.lines .whole td{white-space:normal;max-width:none;overflow:visible;font:inherit;padding-block:2px 10px}
+.lines .whole .sample{margin:0}
 .terms th .as-text{font:400 20px/1.6 var(--mushaf);text-align:start;overflow-wrap:anywhere;min-height:40px}
 .savedRow .as-text{flex:1;overflow-wrap:anywhere}
 #ayat .aya p,.sample{font-size:var(--verse-size,27px)}
@@ -92,6 +105,7 @@ body:has(#viewer[open]){overflow:hidden}
   .viewControls select,.viewControls .btn{padding-inline:6px;font-size:15px}
   .viewControls #compareRate{flex-basis:100%}
   .numbers td,.numbers th{padding:8px;font-size:14px}
+  .lines td{font-size:17px;padding-inline:4px}
   .chip{flex-wrap:wrap;padding:5px 8px}
   .facts div{grid-template-columns:minmax(0,1fr)}
   #backTop{font-size:0;min-width:44px}

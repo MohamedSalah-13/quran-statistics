@@ -355,6 +355,19 @@ body:has(#viewer[open]){overflow:hidden}
 .viewControls :is(#nearUnit,#nearSide,#nearGap){flex:1 1 150px}
 .viewControls label:has(#nearTools){flex-basis:100%}
 .terms th,.terms td{padding-block:4px}
+/* السطور: الموضع في عمود ضيق ثابت، وما قبله يُقص من بعيد عنه، وكذلك ما بعده */
+.lines{table-layout:auto}
+.lines th:first-child{width:1%;white-space:nowrap}
+.lines thead th{white-space:nowrap}
+.lines tbody th,.lines tbody td{padding-block:3px}
+.lines thead th:nth-child(3){text-align:center}
+.lines td{font:400 20px/1.8 var(--mushaf);white-space:nowrap;overflow:hidden;max-width:0;width:50%;padding-inline:6px}
+.lines td.before{direction:ltr;text-align:left}
+.lines td.after{text-align:start}
+.lines td.term{width:1%;max-width:none;overflow:visible;text-align:center;padding-inline:2px}
+.lines mark{background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:0 .2em}
+.lines .whole td{white-space:normal;max-width:none;overflow:visible;font:inherit;padding-block:2px 10px}
+.lines .whole .sample{margin:0}
 .terms th .as-text{font:400 20px/1.6 var(--mushaf);text-align:start;overflow-wrap:anywhere;min-height:40px}
 .savedRow .as-text{flex:1;overflow-wrap:anywhere}
 #ayat .aya p,.sample{font-size:var(--verse-size,27px)}
@@ -391,6 +404,7 @@ body:has(#viewer[open]){overflow:hidden}
   .viewControls select,.viewControls .btn{padding-inline:6px;font-size:15px}
   .viewControls #compareRate{flex-basis:100%}
   .numbers td,.numbers th{padding:8px;font-size:14px}
+  .lines td{font-size:17px;padding-inline:4px}
   .chip{flex-wrap:wrap;padding:5px 8px}
   .facts div{grid-template-columns:minmax(0,1fr)}
   #backTop{font-size:0;min-width:44px}
@@ -466,6 +480,7 @@ body:has(#viewer[open]){overflow:hidden}
       <button type="button" id="counting" class="as-text" data-view="counting">كيف حُسب هذا الرقم؟</button>
       <button type="button" id="about" class="as-text" hidden></button>
       <button type="button" id="company" class="as-text" hidden></button>
+      <button type="button" id="lines" class="as-text" hidden>كل موضع في سطر</button>
       <button type="button" id="favorite" class="as-text" aria-pressed="false"></button>
       <button type="button" class="as-text" data-view="saved">المفضلة والسجل</button>
       <span id="storageNotice" role="status"></span>
@@ -564,6 +579,7 @@ body:has(#viewer[open]){overflow:hidden}
     <li>لكل كلمة طريقة مطابقتها، فيمكن أن تجمع كلمة مع جذر، مثل «الصلاة» مع الجذر «زكو».</li>
     <li>يمكن اختيار الترتيب، مثل «غفور» قبل «رحيم»، وأكثر عدد من الكلمات بينهما. «متجاورتان» تعني ألا تفصل بينهما كلمة. تُعد الكلمات الفاصلة في الآية نفسها بتقسيم الرسم الإملائي، ويُظلَّل عندها ما حقق الشرط وحده.</li>
     <li>زر «ما يجتمع مع» تحت النتيجة يعرض الكلمات أو الجذور التي وردت معها في آياتها، أو قبلها أو بعدها بمسافة تختارها، مع عدد الآيات وعدد المواضع. الضغط على صف يفتح الآيات التي اجتمعا فيها.</li>
+    <li>زر «كل موضع في سطر» يعرض مواضع النتيجة سطرًا سطرًا، والكلمة في عمود ثابت بين ما قبلها وما بعدها. يمكن ترتيبها بالكلمة التي قبلها أو بعدها، والضغط على اسم السورة يعرض الآية كاملة.</li>
     <li>لا تُعد كلمة واحدة في الآية عن الاثنتين، فالبحث عن «رحمة» مع الجذر «رحم» يعرض الآيات التي فيها كلمة أخرى من الجذر. وإذا كتبت الكلمة نفسها مرتين ظهرت الآيات التي تكررت فيها.</li>
     <li>أما «قارن مع» فترسم عدد كل كلمة في السور، ولو لم تجتمع الكلمتان في أي آية.</li>
   </ul>
@@ -15296,6 +15312,24 @@ function company(w,unit,order='',gap=-1,list=chosen()){
   const rows=[];verses.forEach((n,id)=>{if(n)rows.push([names[id],n,places[id]])});
   return {verses:seen,rows:rows.sort((a,b)=>b[1]-a[1]||b[2]-a[2]||(a[0]<b[0]?-1:1))};
 }
+/* كل موضع من مواضع النتيجة في سطر: موضعه بكلمات نص المطابقة، وبكلمات الإملائي. وهي مواضع العدد نفسه، ومعها البسملات إذا احتُسبت.
+   تبدأ بترتيب المصحف، ثم تُرتب بالكلمات التي تلي الموضع (after) أو تسبقه (before) الأقرب فالأقرب: بكتابتها الكاملة في الإملائي
+   دون تشكيل، وبترتيب ترميز الحروف، والسطر الذي تنتهي كلماته أولًا يتقدم. وعند التساوي يبقى ترتيب المصحف */
+function concordance(sort=''){
+  const src=result().level.src,{names,at}=spellings(),rows=[];
+  for(const h of hits)for(const spot of h.at){
+    const [a,b]=inSimple([spot],src,h.s.n-1,h.i)[0],ids=at[h.s.n-1][h.i];
+    rows.push({s:h.s,p:h.p,i:h.i,at:spot,w:[a,b],key:sort==='after'?ids.slice(b).map(x=>names[x]):sort==='before'?ids.slice(0,a).reverse().map(x=>names[x]):[]});
+  }
+  rows.sort((x,y)=>x.s.n-y.s.n||x.i-y.i||x.w[0]-y.w[0]);
+  if(sort)rows.sort((x,y)=>{
+    for(let k=0;;k++){
+      if(k>=x.key.length||k>=y.key.length)return x.key.length-y.key.length;
+      if(x.key[k]!==y.key[k])return x.key[k]<y.key[k]?-1:1;
+    }
+  });
+  return rows;
+}
 /* طرفا المقارنة: كل طرف حرف من LETTERS أو نتيجة بحث عن كلمة، وهما دائمًا من النوع نفسه */
 const main=()=>st.duo||st.word||st.letter;
 const rival=()=>st.duo?null:st.word?st.rivalWord:st.rivalLetter!==st.letter?st.rivalLetter:null;
@@ -15605,6 +15639,7 @@ function refresh(){
   $('excel').disabled=!hits.length;
   offerTerm();
   offerCompany();
+  offerLines();
   updateLetterPanel();
   showSummary(list);
   topList(list);
@@ -16121,7 +16156,7 @@ function showSummary(list){
     ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
 }
 const viewTitles={profile:'إحصائيات السورة',compare:'مقارنة السور',rare:'الكلمات والجذور الفريدة',
-  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟',term:'',company:''};
+  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟',term:'',company:'',lines:''};
 const surahChoices=NAMES.map((name,i)=>[i+1,(i+1)+' · '+name]);
 function validSurah(value){
   const n=Number(digits(String(value)));
@@ -16136,7 +16171,7 @@ function openView(type,a,b){
   viewer.dataset.panel=type;
   $('shareView').hidden=true;
   bodyView.replaceChildren();
-  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting,term:showTerm,company:showCompany};
+  const display={profile:showProfile,compare:showComparison,rare:showRare,saved:showLibrary,reading:showReading,distribution:showDistribution,counting:showCounting,term:showTerm,company:showCompany,lines:showLines};
   display[type](a,b);
   if(!viewer.open)viewer.showModal();
   viewer.scrollTop=0;
@@ -16152,6 +16187,8 @@ function restoreView(params){
     const within=digits(params.get('within')||'');
     openCompany({unit:params.get('near')==='roots'?'root':'word',order:{after:'first',before:'second'}[params.get('side')]||'',gap:GAPS.map(String).includes(within)?+within:-1,tools:params.get('tools')==='1'});
   }
+  else if(Object.values(LINE_LINKS).includes(params.get('lines'))&&st.word&&!st.duo&&hits.length)
+    openLines(Object.keys(LINE_LINKS).find(k=>LINE_LINKS[k]===params.get('lines')));
   else if(viewer.open)viewer.close();
 }
 function shareStats(a,b){
@@ -16332,7 +16369,7 @@ function showComparison(a,b){
   left.onchange=right.onchange=render;render();
 }
 /* «كيف حُسب هذا الرقم؟»: قواعد النتيجة المعروضة. العدد والمقام هما ما عرضته refresh، فلا يختلف الشرح عن النتيجة */
-const RULES={version:'1.6',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
+const RULES={version:'1.7',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
 const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية.':
   isRoot(x)?'كل كلمة ينسبها المصدر إلى الجذر «'+x.root.name+'»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي.':
   isPhrase(x)?x.as==='part'?'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة، ولو اتصلت بأولها أو آخرها حروف أخرى.':'كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة.':
@@ -16489,6 +16526,56 @@ function offerCompany(){
   $('company').hidden=!on;if(on)$('company').textContent='ما يجتمع مع '+label(st.word);
 }
 $('company').onclick=()=>openCompany();
+/* نافذة «كل موضع في سطر»: الموضع في عمود ثابت، وما قبله وما بعده من الآية حوله. ولها رابط هو رابط النتيجة ومعه lines */
+let lineSort='';
+const LINE_SORTS=[['','بترتيب المصحف'],['before','بالكلمة التي قبله'],['after','بالكلمة التي بعده']],LINE_LINKS={'':'mushaf',before:'before',after:'after'};
+const AROUND=8,LINES_PAGE=50;
+function openLines(sort){if(sort!==undefined)lineSort=sort;unpeek();openView('lines')}
+function showLines(){
+  const name=label(st.word),controls=el('div','viewControls'),area=el('div');
+  $('viewTitle').textContent='كل موضع في سطر: '+name;
+  const sort=choice('lineSort','ترتيب السطور',LINE_SORTS,lineSort);
+  controls.append(sort);bodyView.append(controls,area);
+  function render(){
+    lineSort=sort.value;
+    const query=new URLSearchParams(address());query.set('lines',LINE_LINKS[lineSort]);shareLink(query);
+    const rows=concordance(lineSort),bas=rows.filter(x=>!x.p.a).length;
+    area.replaceChildren(el('h3','headline',name+': '+say(rows.length,'موضع واحد','موضعان','مواضع','موضعًا')+' في '+scopeText()),
+      el('p','hint','ما قبل كل موضع وما بعده من الآية نفسها بالرسم '+(kind==='simple'?'الإملائي':'العثماني')+'. '+
+        (lineSort?'تُرتب السطور بالكلمات التي '+(lineSort==='after'?'تليه':'تسبقه')+'، الأقرب فالأقرب، بكتابتها الكاملة في الإملائي دون تشكيل. وعند التساوي يبقى ترتيب المصحف. ':'')+
+        (bas?'منها '+say(bas,'موضع واحد','موضعان','مواضع','موضعًا')+' في البسملة أول السور، لأن احتسابها مفعّل. ':'')+'اضغط على اسم السورة لعرض الآية كاملة.'));
+    const table=el('table','numbers lines'),body=table.createTBody(),more=action('عرض المزيد',()=>draw());
+    table.createTHead().insertRow().append(...['الآية','قبله','اللفظ','بعده'].map(x=>{const th=el('th','',x);th.scope='col';return th}));
+    let offset=0;
+    function draw(){
+      for(const row of rows.slice(offset,offset+LINES_PAGE))body.append(lineRow(row));
+      offset+=LINES_PAGE;more.hidden=offset>=rows.length;
+    }
+    area.append(table,more);draw();
+  }
+  sort.onchange=render;render();
+}
+/* سطر الموضع، والضغط على اسم السورة يعرض الآية كاملة تحته ويخفيها */
+function lineRow({s,p,i,at}){
+  const [x,y]=wordSpots({s,p,i,at:[at]},result().level.src)[0],t=p.t,tr=el('tr'),th=el('th'),mark=el('td','term');
+  const before=t.slice(0,x).split(' ').slice(-AROUND-1).join(' '),after=t.slice(y).split(' ').slice(0,AROUND+1).join(' ');
+  const where=p.a?s.name+' '+p.a:'بسملة '+s.name,open=action(where,()=>{
+    const next=tr.nextElementSibling;
+    if(next?.classList.contains('whole')){next.remove();open.setAttribute('aria-expanded','false');return}
+    const whole=el('tr','whole'),td=el('td'),text=el('p','sample');td.colSpan=4;
+    text.append(t.slice(0,x),el('mark','',t.slice(x,y)),t.slice(y));td.append(text);whole.append(td);tr.after(whole);open.setAttribute('aria-expanded','true');
+  },'as-text');
+  open.setAttribute('aria-expanded','false');th.scope='row';th.append(open);
+  mark.append(el('mark','',t.slice(x,y)));
+  tr.append(th,el('td','before',before),mark,el('td','after',after));
+  return tr;
+}
+/* زر النافذة تحت النتيجة: لكلمة أو عبارة أو جذر له مواضع في النطاق */
+function offerLines(){
+  const on=!!st.word&&!st.duo&&hits.length>0;
+  $('lines').hidden=!on;
+}
+$('lines').onclick=()=>openLines();
 // نخزن روابط النتائج المحلية فقط. يبقى التطبيق صالحًا إذا منع المتصفح التخزين.
 const storageKey='quran.statistics.v1';
 let localOnly=false;
