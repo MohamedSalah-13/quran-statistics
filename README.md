@@ -32,6 +32,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **A page for every root and every word:** its types, spellings and vowelled forms, its first and last verse, and its spread over the surahs, Makki and Madani, with a link to share, such as [the root علم](https://quran.hamzasoftware.com/#word=ع+ل+م&page=1).
 - **How was this number counted?** A button under every result shows its own rules: the unit, the matching, the vowel marks, the scope, the basmala, what the share is taken of, and the source with its version.
 - **Word type and verb tense:** keep only the nouns, the verbs or the particles of a word or a root, or only the past, the present or the imperative, with the count of each verb form. «ما», for one, is a noun 774 times and a particle 239 times. The choice works with two words in one verse and with comparisons, and links, favourites and Excel files keep it.
+- **Person, gender and number:** keep only the places of a word, a root or a dictionary word that the corpus tags as first, second or third person, masculine or feminine, or singular, dual or plural, one of each or with a word type. The present of «علم» for "we" is there 14 times, and «جَنَّة» is dual 8 times. Nothing is guessed: a noun tagged with a gender and no number is not counted as singular.
 - **Two words in one verse:** add a second word or root to a search, such as «الصلاة» with «الزكاة», to see only the verses that contain both, in any order. Each term has its own colour and its own way of matching, and the result says how many verses have both, in the whole Quran and in the chosen surahs.
 - **Order and distance between the two words:** ask for one before the other, and for the most words that may stand between them. [«غفور» comes right before «رحيم»](https://quran.hamzasoftware.com/#word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0) in 71 verses, and «رحيم» right before «غفور» in one.
 - **Three words or more, «or» and «without»:** add up to five words, each with or in place of the first, or not in the verse at all, and each with its own way of matching. [«الصلاة» without «الزكاة»](https://quran.hamzasoftware.com/#word=الصلاة&and=الزكاة&andop=not) is in 31 verses, and «الصلاة» with «الزكاة» and «الله» in 14.
@@ -76,6 +77,7 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release checks and lists the proposed priorities for phases 3 and 4.
 
 - Choose the nouns, the verbs or the particles among the places of a word such as «ما» or a root such as «علم».
+- Choose the places of one person, gender or number, such as the present of «علم» for "we", or the dual of «جَنَّة».
 - Press any word to see its type, the tense, form and voice of a verb, and the person, gender and number the corpus gives it. Where it gives a gender and no number, the card says the number is not set.
 - Find the verbs of a root such as «علم» in the past, the present or the imperative, and see their forms.
 - Explore scope totals, surah profiles, comparisons, and rare words and roots.
@@ -153,7 +155,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
 | `build/verify_kinds.py` | Reads the type of every word, the form of its verb and its person, gender and number from the corpus file, and the name its card shows, to compare the page with |
-| `build/verify_classes.py` | Sorts the words into nouns, verbs and particles from the corpus file, by the rule written in the methodology, to compare the page with |
+| `build/verify_classes.py` | Sorts the words into nouns, verbs and particles from the corpus file, by the rule written in the methodology, and finds those of each person, gender and number, to compare the page with |
 | `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, to compare the page with |
 | `build/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |

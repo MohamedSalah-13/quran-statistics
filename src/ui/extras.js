@@ -12,7 +12,7 @@ function buildExtras(){
     const row=el('div','extra join'),op=choice('','علاقة الكلمة '+nth(k)+' بالأولى',JOINS,t.op),box=el('input','find'),how=choice('','طريقة مطابقة الكلمة '+nth(k),WAYS,t.how);
     const drop=action('إزالتها',()=>{settle();st.more.splice(k,1);buildExtras();refresh()}),note=el('p','note');let soon=0;
     box.type='search';box.value=t.q;box.placeholder='كلمة أو جذر';box.autocomplete='off';box.enterKeyHint='search';box.setAttribute('aria-label','الكلمة '+nth(k));
-    const take=()=>{clearTimeout(soon);soon=0;t.q=clean(box.value);t.x=t.q?search(t.q,t.how,'auto',''):null},look=()=>{take();refresh()};
+    const take=()=>{clearTimeout(soon);soon=0;t.q=clean(box.value);t.x=t.q?search(t.q,t.how,'auto','',''):null},look=()=>{take();refresh()};
     box.oninput=()=>{clearTimeout(soon);soon=setTimeout(look,250)};
     box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();look();if(t.x){rememberSearch();box.blur();$('result').scrollIntoView()}}};
     op.onchange=()=>{t.op=op.value;refresh()};

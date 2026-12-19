@@ -21,11 +21,14 @@ def term(q, name, how):
     """The term as verify_pairs.py reads it."""
     sort, text = q.get(how + 'verb') or q.get(how + 'type'), q[name]
     assert not (sort and q.get(how + 'match') == 'part'), 'a part of a word with a sort is not read here'
+    # The person, gender and number go after /, such as present/1P
+    feature = ''.join(codes[q[how + k]] for k, codes in pairs.FEATURES.items() if q.get(how + k) in codes)
+    mark = '/' + feature if feature else ''
     # A lemma is the one that the page chooses for the written word
-    if q.get(how + 'match') == 'lemma': return 'lemma%s:%s' % ('.' + sort if sort else '', verify_lemmas.lemma_of(text))
+    if q.get(how + 'match') == 'lemma': return 'lemma%s%s:%s' % ('.' + sort if sort else '', mark, verify_lemmas.lemma_of(text))
     root = q.get(how + 'match') == 'root' or re.fullmatch(r'\S( \S){2,3}', text)
-    if root: return (sort or 'root') + ':' + text.replace(' ', '')
-    return ('w%s:' % sort if sort else 'part:' if q.get(how + 'match') == 'part' else '') + text
+    if root: return (sort or 'root') + mark + ':' + text.replace(' ', '')
+    return ('w%s%s:' % (sort or '', mark) if sort or feature else 'part:' if q.get(how + 'match') == 'part' else '') + text
 
 def answer(link, verses):
     q = {k: v[0] for k, v in parse_qs(link).items()}

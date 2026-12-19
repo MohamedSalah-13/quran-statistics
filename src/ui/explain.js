@@ -8,6 +8,8 @@ const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد
   'كل كلمة تطابق «'+x.q+'» من أولها إلى آخرها. لا تدخل الكلمة إذا اتصل بها حرف آخر، مثل الواو أو الباء أو الضمير.';
 const ONLY={noun:'الأسماء وحدها',all:'الأفعال وحدها',past:'الأفعال الماضية وحدها',present:'الأفعال المضارعة وحدها',command:'أفعال الأمر وحدها',particle:'الحروف وحدها'};
 const sortRule=x=>ONLY[x.tense]+'، حسب أصل الكلمة دون ما اتصل به. '+(SORTS.get(x.tense).sort==='verb'?'وسمها المصدر أفعالًا'+(SORTS.get(x.tense).tag?'، والمقصود صيغة الفعل لا زمن المعنى.':'.'):'التقسيم من وسوم المصدر ومن قاعدة في المنهجية لم يراجعها متخصص بعد.');
+/* الشخص والجنس والعدد كما وسمها المصدر، لا ما يُستنتج من الكتابة */
+const featureRule=x=>'المواضع التي وسم المصدر أصلها: '+featureText(x.feature)+'، دون ما اتصل به من ضمائر. لا يُستنتج ما لم يوسم، فالاسم الموسوم بالجنس وحده لا يُعد مفردًا ولا مثنى ولا جمعًا.';
 /* الكتابة التي وُجدت بها الكلمة فعلًا، ولا تكفي تسمية «تلقائية» لمعرفتها */
 function spellingRule(x){
   const {level,n}=pick(x),mode=MODES.get(x.mode)+'. ';
@@ -20,7 +22,7 @@ const part=(n,of,unit)=>fmt(n)+' من '+unit(of)+'، أي '+(n&&n/of<5e-5?'أق�
 /* كل صف: العنوان، ثم أسطره */
 function explain(){
   const list=chosen(),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
-  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
+  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...x.feature?[['الشخص والجنس والعدد',featureRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
   if(d){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
       ...d.gap>=0?['المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.']:[],
@@ -39,7 +41,7 @@ function explain(){
   if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!analysed(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
   const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
   rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
-    ...terms.some(x=>analysed(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
+    ...terms.some(x=>analysed(x)||x.tense||x.feature)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
   return rows;
 }
 function showCounting(){

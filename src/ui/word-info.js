@@ -41,7 +41,7 @@ function peek(p,x,y){
     text.append(el('b','',(tense?verb+' من ':'')+{root:'الجذر «',lemma:'المدخل «',word:'كلمة «'}[unit]+name+'»'),...filtered()?[el('small','',times(occurs(at,has,list,counted,tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
     b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(lemma?'lemma':root,name,tense);$('result').scrollIntoView()};
     if(!tense&&!lemma){const page=el('button','as-text',root?'صفحة الجذر':'صفحة الكلمة');page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
-    const here=w&&!st.duo&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
+    const here=w&&!st.duo&&!w.feature&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };
   const all=meaning(hit,found.i);

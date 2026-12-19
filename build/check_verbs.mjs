@@ -100,5 +100,50 @@ export async function checkVerbs(T, step) {
   assert(lemma === 'المدخل «عَلِمَ»' && line().startsWith(lemma + ':') && number(line().split(': ')[1]) === times && hash().includes('match=lemma'), 'the lemma opened from the card');
   go('');
   out['verb buttons, links and saved results'] = 'ok';
+
+  // Person, gender and number: every button opens the number written on it, alone, after another of them and beside another word, and a second press takes it away
+  const NAMES = { 1: 'person=first', 2: 'person=second', 3: 'person=third', M: 'gender=masculine', F: 'gender=feminine', S: 'number=singular', D: 'number=dual', P: 'number=plural' };
+  const fkey = (code, end = '') => document.querySelector(`#features${end} [data-code="${code}"]`), open = (code, end) => { const b = fkey(code, end); return !b.hidden && !b.parentNode.hidden && !$('features' + end).hidden && b; };
+  const opens = (b, end, what) => {
+    const n = number(b.textContent.split(': ')[1]); b.click();
+    const got = /معًا/.test(line()) ? number(line().split(' معًا ')[1] ?? '') : number(line().split(': ').pop());
+    assert(/^لا آية|لم [يت]رد/.test(line()) ? n === 0 : got === n, `${what}: ${b.textContent} opens another number`);
+    assert(fkey(b.dataset.code, end).getAttribute('aria-pressed') === 'true' && hash().includes((end ? 'and' : '') + NAMES[b.dataset.code]), what + ': pressed and in the link');
+    const shown = line(), link = hash(); go('x=1'); go(link.slice(1)); assert(line() === shown && hash() === link, what + ': the link of ' + shown);
+  };
+  for (const [start, end] of [['word=ع+ل+م&verb=present', ''], ['word=ع+ل+م', ''], ['word=جنة&match=lemma', ''], ['word=هم', ''], ['word=الله&and=ق+و+ل&andmatch=root', '2'], ['word=كان&match=part', '']])
+    for (const scope of ['', '&surah=2&text=uthmani']) for (const code of '123MFSDP') {
+      step(`person, gender and number buttons, ${start}${scope} ${code}`);
+      go(start + scope); let b = open(code, end); if (!b) continue;
+      opens(b, end, code);
+      // Then one of another group, then the first again to take it away
+      const group = c => /[123]/.test(c) ? 0 : /[MF]/.test(c) ? 1 : 2, other = [...'123MFSDP'].find(c => group(c) !== group(code) && open(c, end));
+      if (other) opens(open(other, end), end, code + other);
+      const before = T.st[end ? 'also' : 'word'].feature; fkey(code, end).click();
+      assert(T.st[end ? 'also' : 'word'].feature === before.replace(code, '') && !hash().includes((end ? 'and' : '') + NAMES[code]) && fkey(code, end).getAttribute('aria-pressed') !== 'true', code + ': a second press takes it away');
+      assert(!/undefined/.test($('words').textContent), 'a feature without a name');
+    }
+  step('person, gender and number, other rules');
+  go('word=ع+ل+م&verb=present&person=first&number=plural');
+  assert(line() === 'الفعل المضارع من الجذر «علم» (للمتكلم، جمع): 14 مرة في 14 آية' && $('note').textContent === '' && $('features').querySelectorAll('.feature-group:not([hidden])').length === 2, 'the present of علم for we');
+  go('word=جنة&match=lemma&number=dual'); assert(line() === 'المدخل «جَنَّة» (مثنى): 8 مرات في 7 آيات', 'the dual of a lemma');
+  // A choice that the result does not have is left, and the note says so. A phrase has none, and a wrong name in the link is not read
+  go('word=ع+ل+م&verb=command&person=first'); assert(T.st.word.feature === '' && T.st.feature === '1' && $('note').textContent.includes('لم يرد فيها ما وسمه المصدر: للمتكلم') && !line().includes('('), 'a choice without places');
+  go('word=رب+العالمين&number=plural'); assert($('features').hidden && T.st.word.feature === '' && $('note').textContent === '', 'a phrase has no person, gender or number');
+  go('word=ع+ل+م&person=fourth&number=dual'); assert(T.st.feature === 'D' && !hash().includes('person'), 'a wrong name in the link');
+  // A sort keeps the choice when its words have it. Another way of matching, another word or an empty search take it away, and the same word keeps it
+  go('word=ع+ل+م&person=first'); key('past').click(); assert(T.st.word.feature === '1' && T.st.word.tense === 'past' && line().startsWith('الفعل الماضي من الجذر «علم» (للمتكلم)'), 'a sort after the person');
+  go('word=علم&match=root&person=first'); $('whole').click(); assert(T.st.feature === '' && !hash().includes('person'), 'another way of matching');
+  go('word=ع+ل+م&person=first'); $('ask').requestSubmit(); assert(T.st.word.feature === '1', 'the same word again');
+  $('word').value = 'ق ل و'; $('ask').requestSubmit(); assert(T.st.feature === '' && !hash().includes('person'), 'another word');
+  // The second word has its own, and the compared word follows the first
+  go('word=الله&and=ق+و+ل&andperson=third&andgender=feminine'); assert(T.st.also.feature === '3F' && T.st.word.feature === '' && line().includes('الجذر «قول» (للغائب، مؤنث)'), 'the second word');
+  $('also').value = 'ع ل م'; $('also').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); assert(T.st.feature2 === '' && !hash().includes('andperson'), 'another second word');
+  go('word=ع+ل+م&person=first&with=ق+و+ل'); assert(T.st.rivalWord.feature === '1' && $('legend').textContent.includes('الجذر «قول» (للمتكلم)'), 'the compared word follows');
+  // A pressed word of one person opens its root with all its words
+  go('word=ع+ل+م&verb=present&person=first'); const we = document.querySelector('.aya p').firstChild.data.split(' ').find(w => /^[نأ]َعْلَمُ/.test(w));
+  card = tap(0, we); assert(card.sort.includes('للمتكلم') && card.ways.every(x => x.querySelector('.btn')), 'every row of the card opens, since none is on the screen');
+  go('');
+  out['person, gender and number buttons and links'] = 'ok';
   return out;
 }

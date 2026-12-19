@@ -42,7 +42,7 @@ def figures():
 
     classed = verify_classes.load()
     classes = verify_classes.totals(classed)
-    parts = [(tag, lemma, name, verify_classes.plain(word)) for held in classed.values() for word, stems_ in held for tag, lemma, name, _ in stems_]
+    parts = [(tag, lemma, name, verify_classes.plain(word)) for held in classed.values() for word, stems_ in held for tag, lemma, name, *_ in stems_]
     of = lambda lemmas, *tags: [sum(lemma in lemmas.split() and tag == t for tag, lemma, _, _ in parts) for t in tags]
     split = lambda tag: [sum(t == tag and name == x for t, _, name, _ in parts) for x in ('حرف', 'اسم')]
     # In three places the corpus writes the conditional إن in another way
@@ -123,6 +123,10 @@ def figures():
         'جذوع الأفعال ثم الموسوم منها بالشخص والعدد': [len(verb_stems), sum(bool(re.fullmatch('[123][MF]?[SDP]', f)) for f in verb_stems)],
         # Every place of the lemma قلب must be tagged feminine, or the row cannot hold
         '«قَلْب» مفردًا ومثنى ثم «قُلُوب»، وكلها موسومة مؤنثة': [sum(f in ('FS', 'FD') for f in heart), sum(f == 'FP' for f in heart)] if all(f[:1] == 'F' for f in heart) else ['not all feminine'],
+        # The search by person, gender and number: counted here from the stems of the corpus, and for بئسما from its words in the simple text
+        'الفعل المضارع من الجذر «علم» للمتكلم، جمع': [sum(tag == 'V' and 'STEM' in about and 'ROOT:Elm' in about and 'IMPF' in about and tagged_as(about) == '1P' for _, tag, about in segments)],
+        'المدخل «جَنَّة» مثنى، ثم جمع، ثم موسومًا بالجنس وحده': [sum(tagged_as(about) == f for _, _, about in segments if 'STEM' in about and 'LEM:jan~ap' in about) for f in ('FD', 'FP', 'F')],
+        '«بِئْسَمَا» للغائب، ثم الأسماء منها للغائب': [sum(verify_classes.is_a(h, sort, '3') for x in verify_classes.find('بئسما', classed, {}).values() for h in x) for sort in ('', 'noun')],
     }
 
 if __name__ == '__main__':

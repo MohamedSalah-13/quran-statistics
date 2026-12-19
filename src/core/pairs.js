@@ -1,10 +1,11 @@
 /* ما يلزم توضيحه عن طريقة العد */
-const notes=(x,how=st.how,tense=st.tense)=>[x.mode==='auto'&&x.as==='part'&&!x.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',
+const notes=(x,how=st.how,tense=st.tense,feature=st.feature)=>[x.mode==='auto'&&x.as==='part'&&!x.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',
   how==='root'&&!x.root?isPhrase(x)?'البحث بالجذر لكلمة واحدة لا لعبارة.':'لم يُعرف لها جذر واحد في المصدر.':'',
   how==='lemma'&&!x.lemma?isPhrase(x)?'البحث بالمدخل المعجمي لكلمة واحدة لا لعبارة.':'لم يُعرف لها مدخل في المصدر.':'',
   isRoot(x)&&how!=='root'&&!isPhrase(x)?'لم ترد كلمة بهذه الحروف، فعُرضت كلمات الجذر.':'',
   isLemma(x)&&how!=='lemma'?'لم ترد كلمة بهذه الحروف، فعُرضت كلمات المدخل.':'',
-  tense&&!x.tense&&(isRoot(x)||!isPhrase(x))&&x[x.as].n&&!only(x[x.as],tense).n?analysed(x)?'لم يرد '+SORTS.get(tense).name+' من هذا '+(isRoot(x)?'الجذر':'المدخل')+'، فعُرضت كل كلماته.':'لم ترد '+SORTS.get(tense).as+'، فعُرضت كل مواضعها.':'',pick(x).level.marks&&!pick(x).n?'راجع الحركات أو غيّر مطابقة الكتابة.':pick(x).n?pick(x).level.note:''].filter(Boolean).join(' ');
+  tense&&!x.tense&&(isRoot(x)||!isPhrase(x))&&x[x.as].n&&!only(x[x.as],tense).n?analysed(x)?'لم يرد '+SORTS.get(tense).name+' من هذا '+(isRoot(x)?'الجذر':'المدخل')+'، فعُرضت كل كلماته.':'لم ترد '+SORTS.get(tense).as+'، فعُرضت كل مواضعها.':'',
+  feature&&!x.feature&&(isRoot(x)||!isPhrase(x))&&x[x.as].n?'لم يرد فيها ما وسمه المصدر: '+featureText(feature)+'، فعُرضت دون هذا القيد.':'',pick(x).level.marks&&!pick(x).n?'راجع الحركات أو غيّر مطابقة الكتابة.':pick(x).n?pick(x).level.note:''].filter(Boolean).join(' ');
 const result=()=>st.word&&pick(st.word);
 /* كلمتان في آية واحدة: لكل كلمة طريقة مطابقتها. ولا تُعد الكلمة الواحدة عن الاثنتين، فلا بد من موضعين لا يشتركان في كلمة */
 const inSimple=(at,src,s,i)=>src==='simple'?at:at.map(([a,b])=>{const g=links(s,i).filter(x=>x[2]<b&&x[3]>a);return [g[0][0],g[g.length-1][1]]});

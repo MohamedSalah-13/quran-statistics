@@ -45,9 +45,9 @@ compare('index.html', built, 'up to date');
 const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'build', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
 // Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:,
-// a lemma after lemma:, or its words of one sort after lemma. and the sort
+// a lemma after lemma:, or its words of one sort after lemma. and the sort. After / a person, gender and number, such as present/1P:علم, and w/ before a word of one of them
 const PAIRS = ['الصلاة+الزكاة', 'الصلاة+root:زكو', 'root:زكو+root:صلو', 'رحمة+root:رحم', 'root:رحم+رحمة', 'رب العالمين+الله', 'part:كتاب+part:حكم', 'الله+الله', 'يا أيها+root:أمن', 'الله+الرحيم',
-  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول', 'root:صلو|root:زكو-root:أمن', 'الصلاة+lemma:زَكَوٰة',
+  'past:أمن+past:عمل', 'noun:علم+noun:كتب', 'wparticle:ما+wnoun:ما', 'الله+wnoun:من', 'root:علم+all:علم', 'الله+command:قول', 'root:صلو|root:زكو-root:أمن', 'الصلاة+lemma:زَكَوٰة', 'present/1P:علم+الله', 'الله+root/F:قول',
   // With an order after @, then the most words between the two: a word with itself, no word between, the same pair turned round, a word that is two in the simple text
   'part:غفور+part:رحيم@first,0', 'الله+الله@first,3', 'يا أيها+root:أمن@first,1'];
 // More of them, for which the verses and the marked words are compared, without going through the filters: the same pair turned round, no verse at all,
@@ -59,7 +59,9 @@ const NEAR = ['الصلاة+الزكاة@first,1', 'الصلاة+الزكاة@se
   'الصلاة+الزكاة-root:حجج', 'رحمة|مغفرة', 'رحمة|مغفرة+الله', 'الصلاة+الزكاة+الله', 'الله+الله+الله', 'الله-الله', 'الصلاة-زززز',
   'يا أيها+root:أمن-الله', 'رب العالمين|الحمد لله', 'part:كتاب-part:حكم', 'root:رحم|root:غفر-part:عذاب+الله',
   // Two lemmas of the same letters in place of each other, and the present tense of a lemma right before a word
-  'lemma:مُلْك|lemma:مَلِك-الله', 'lemma.present:قَالَ+الله@first,0'];
+  'lemma:مُلْك|lemma:مَلِك-الله', 'lemma.present:قَالَ+الله@first,0',
+  // A word of one number in place of the words of a lemma of another, and the verbs of one person right before a word
+  'w/D:جنتان|lemma.noun/P:جَنَّة', 'past/1S:قول+الله@first,0'];
 const expected = new Map();
 const overview = JSON.parse(python('verify_overview.py')[0]);
 expected.set('scopes and verse lengths', 580);
@@ -89,6 +91,7 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=ع+ل+م&type=noun&text=uthmani', 'word=ما&type=particle&with=من', 'word=علم&verb=past', 'word=ما&type=noun&and=ما&andtype=particle&juz=2',
   'word=غفور&match=part&and=رحيم&andmatch=part&order=first&gap=0', 'word=الله&and=الله&order=second&gap=3&surah=2-3&basmala=1&text=uthmani', 'word=ص+ل+و&and=ز+ك+و&gap=2',
   'word=كتاب&match=lemma&text=uthmani', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma', 'word=ملك&match=lemma&and=مَلِك&andmatch=lemma&andop=or&and3=الله&and3op=not',
+  'word=ع+ل+م&verb=present&person=first&number=plural', 'word=جنة&match=lemma&number=plural&text=uthmani', 'word=هم&number=singular', 'word=ق+و+ل&gender=feminine&and=الله',
   'word=الصلاة&and=الزكاة&and3=ح+ج+ج&and3match=root&and3op=not', 'word=رحمة&and=مغفرة&andop=or&and3=الله&text=uthmani', 'word=ر+ح+م&and=غ+ف+ر&andmatch=root&andop=or&and3=عذاب&and3match=part&and3op=not&and4=الله&juz=2&basmala=1',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -110,7 +113,7 @@ expected.set('together, the order and the distance', 'either order makes any ord
 expected.set('together, choosing the order and the distance', 'the same as the link, and gone with the second word');
 
 // The rules written for the readers, and the verbs that the page does not show yet. A change here needs a new version in METHODOLOGY.ar.md
-compare('tables of the methodology', python('verify_methodology.py').join(), '70 rows right');
+compare('tables of the methodology', python('verify_methodology.py').join(), '73 rows right');
 const [verbs, knows, verbPlaces, verbRoots] = python('verify_verbs.py');
 compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 IMPF 8330 IMPV 1876 PASS 1140');
 compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
@@ -119,15 +122,22 @@ compare('known verbs and their words in both texts', verbPlaces, 'known verbs: 1
 const SORTED = ['ما', 'وما', 'من', 'ومن', 'إن', 'إلا', 'علم', 'خلق', 'قبل', 'كيف', 'أين', 'لما', 'إذا', 'أم', 'نعم', 'هل', 'مع', 'أنى', 'الله', 'part:علم', 'part:ما', 'part:حب', 'part:من', 'uthmani:ما', 'uthmani:مما', 'uthmani:يأيها', 'uthmani:صلوة'];
 const [everyClass, ...rest] = python('verify_classes.py').reverse();
 compare('words of each class', rest[rest.length - 1], '77800 words | اسم 41107 | فعل 19352 | حرف 17051 | اسم + حرف 256 | حروف مقطعة 30 | اسم + فعل 4');
-expected.set('class of every word', everyClass.match(/word (\d+)/)[1]).set('nouns and particles of every root', everyClass.match(/root (\d+)/)[1]);
+expected.set('class of every word', everyClass.match(/word (\d+)/)[1]).set('nouns and particles of every root', everyClass.match(/every root (\d+)/)[1])
+  .set('person, gender and number of every root', everyClass.match(/and number (\d+)/)[1]);
 for (const line of python('verify_classes.py', ...SORTED)) expected.set('sorted, ' + line.split(': ')[0], line.split(': ')[1]);
+// Person, gender and number: of these words, alone, together, and with each sort. Two nouns in one word, a verb and a noun in one word, the vocative
+const FEATURED = ['part:علم', 'part:قال', 'part:كان', 'part:جنت', 'هم', 'أنتم', 'ابن', 'بئسما', 'uthmani:يبنؤم', 'part:ما', 'الذين', 'uthmani:يأيها'];
+// The same choices as FEATURES in verify_classes.py, in the same order
+const FEATURES = '1 2 3 M F S D P MS FS MD FD MP FP 1S 1P 2MS 2FS 2MP 2FP 2D 3MS 3FS 3MP 3FP 3MD 3FD'.split(' ');
+for (const line of python('verify_classes.py', '--features', ...FEATURED)) expected.set('by person, gender and number, ' + line.split(': ')[0], line.split(': ')[1]);
 // The numbers in the window that explains a result, for these links
 const EXPLAINED = ['', 'letter=ا', 'letter=ا&text=uthmani&hamza=apart&juz=30&basmala=1', 'letter=ء&text=uthmani', 'letter=ء&hamza=apart&surah=2-4.7', 'letter=ض&surah=1',
   'word=الله', 'word=الله&basmala=1', 'word=الله&text=uthmani&surah=58', 'word=كتاب&match=part&juz=1', 'word=رب العالمين&basmala=1', 'word=بسم الله الرحمن الرحيم&basmala=1&surah=2', 'word=ما&type=particle&juz=2', 'word=من&type=noun&place=makki',
   'word=ر ح م&basmala=1', 'word=ع م ل&verb=past&place=madani', 'word=علم&verb=past', 'word=الصلاة&and=الزكاة', 'word=الله&and=ق و ل&andverb=command&juz=3', 'word=الله&and=الرحيم&basmala=1',
   'word=الصلاة&and=الزكاة&order=first&gap=1&juz=1', 'word=الله&and=الله&order=second&gap=3&basmala=1', 'word=الله&and=ر ح م&gap=0&basmala=1&place=makki',
   'word=الصلاة&and=الزكاة&and3=ح ج ج&and3match=root&and3op=not&juz=10', 'word=رحمة&and=مغفرة&andop=or&and3=الله&basmala=1', 'word=الصلاة&and=الزكاة&andop=not&place=madani',
-  'word=كتاب&match=lemma&surah=2', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma&basmala=1'];
+  'word=كتاب&match=lemma&surah=2', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma&basmala=1',
+  'word=ع ل م&verb=present&person=first&number=plural', 'word=جنة&match=lemma&number=dual&place=madani', 'word=ابن&person=second', 'word=الله&and=ق و ل&andperson=third&andgender=feminine&juz=3'];
 const [rulesVersion, ...behind] = python('verify_explain.py', ...EXPLAINED);
 for (const line of behind) { const [link, numbers] = line.split(' => '); expected.set('explained, ' + link.trim(), numbers); }
 expected.set('explained shares', 'the same as the line of the result').set('rules in the explanation', 'each result names its own')
@@ -162,11 +172,11 @@ const [everyKind, ...kindNames] = python('verify_kinds.py');
 for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
 compare('words of a known type', kindNames[2], 'known words: 25 of 25 right | wider names: 56');
 expected.set('type of every word', everyKind).set('page, verbs of the root علم', knows).set('page, place of every verb', verbPlaces.match(/places (\d+)/)[1])
-  .set('verbs of every root in each surah', verbRoots.match(/\d+/)[0]).set('verb buttons, links and saved results', 'ok');
+  .set('verbs of every root in each surah', verbRoots.match(/\d+/)[0]).set('verb buttons, links and saved results', 'ok').set('person, gender and number buttons and links', 'ok');
 
 // 3. What the page shows. This runs inside the page; T holds the page's own functions.
 // step() tells the check what the page is doing, so a page that stops answering says where it stopped
-async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
+async function inside(T, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES, step) {
   const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, number = t => +t.replace(/[^\d]/g, '');
   const keys = [...document.querySelectorAll('.key')], places = [...document.querySelectorAll('[data-place]')];
   const go = hash => new Promise(done => { const was = location.href; addEventListener('hashchange', () => done(), { once: true }); location.hash = hash; if (location.href === was) done(); });
@@ -197,10 +207,11 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
     const [terms, limit = ','] = pair.split('@'), parts = terms.split(/([+|-])/);
     return parts.filter((_, k) => k % 2 === 0).map((t, k) => {
       const sign = k ? parts[2 * k - 1] : '', name = k === 0 ? 'word' : k === 1 ? 'and' : 'and' + (k + 1);
-      // A lemma of one sort is lemma. and the sort, such as lemma.present:قَالَ
-      const [, kind = '', text] = /^(?:([\w.]+):)?(.+)$/.exec(t), [how, ofLemma] = kind.split('.'), word = /^w(noun|particle)$/.exec(how);
-      const verb = how && !['root', 'part', 'lemma'].includes(how) || ofLemma, sort = ofLemma || (word ? word[1] : how), match = word ? '' : ofLemma ? 'lemma' : verb ? 'root' : how;
-      return `${name}=${text}${match ? `&${k ? name + 'match' : 'match'}=${match}` : ''}${verb ? `&${k ? name : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}${{ '|': `&${name}op=or`, '-': `&${name}op=not` }[sign] || ''}`;
+      // A lemma of one sort is lemma. and the sort, such as lemma.present:قَالَ. After / the person, gender and number, such as present/1P:علم, and w/ for a word of one of them
+      const [, kinds = '', text] = /^(?:([\w./]+):)?(.+)$/.exec(t), [kind, feature = ''] = kinds.split('/'), [how, ofLemma] = kind.split('.'), word = /^w(noun|particle)?$/.exec(how);
+      const verb = how && !['root', 'part', 'lemma', 'w'].includes(how) || ofLemma, sort = ofLemma || (word ? word[1] : how), match = word ? '' : ofLemma ? 'lemma' : verb ? 'root' : how;
+      const features = [...feature].map(c => `&${k ? name : ''}${{ 1: 'person=first', 2: 'person=second', 3: 'person=third', M: 'gender=masculine', F: 'gender=feminine', S: 'number=singular', D: 'number=dual', P: 'number=plural' }[c]}`).join('');
+      return `${name}=${text}${match ? `&${k ? name + 'match' : 'match'}=${match}` : ''}${verb ? `&${k ? name : ''}${/noun|particle/.test(sort) ? 'type' : 'verb'}=${sort}` : ''}${features}${{ '|': `&${name}op=or`, '-': `&${name}op=not` }[sign] || ''}`;
     }).join('&') + limit.split(',').map((x, k) => x && `&${k ? 'gap' : 'order'}=${x}`).join('');
   };
   const colours = () => {
@@ -244,7 +255,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
   basmala(false);
   {
     step('together, every pair of the most frequent roots');
-    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '), 'root', 'auto', '')); let h = 0;
+    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '), 'root', 'auto', '', '')); let h = 0;
     roots.forEach((x, i) => roots.slice(i + 1).forEach(y => { h = mix(h, T.together(x, y, '', -1).n); }));
     for (const x of roots) h = mix(h, T.together(x, x, '', -1).n);
     out['together, every pair of the most frequent roots'] = h;
@@ -256,7 +267,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
   // A term found in the Uthmani text is measured in the words of the simple text like any other
   {
     step('together, the order and the distance');
-    const find = (q, mode = 'auto') => T.search(q, 'whole', mode, ''), terms = ['الله', 'ر ح م', 'قال', 'من', 'رب العالمين', 'الذين', 'يا أيها'].map(q => find(q)); let off = '';
+    const find = (q, mode = 'auto') => T.search(q, 'whole', mode, '', ''), terms = ['الله', 'ر ح م', 'قال', 'من', 'رب العالمين', 'الذين', 'يا أيها'].map(q => find(q)); let off = '';
     const set = d => { const v = new Set(); d.found.forEach((list, s) => list.forEach((on, i) => { if (on) v.add(s * 1000 + i); })); return v; };
     const same = (a, b) => a.size === b.size && [...a].every(x => b.has(x)), name = x => x.q;
     for (const x of terms) for (const y of terms) {
@@ -359,10 +370,20 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
         h = mix(h, 0);
       })));
       const perSurah = r => { let v = 0; const per = T.surahs().map((s, k) => s.parts.reduce((n, p, i) => { const x = p.a ? r.found[k][i].length : 0; v += x > 0; return n + x; }, 0)); return [...per, v]; };
-      for (const name of T.roots().names.slice(1).sort()) { const { root } = T.search([...name].join(' ')); for (const sort of ['noun', 'particle']) for (const n of perSurah(T.only(root, sort))) g = mix(g, n); }
-      out['class of every word'] = h; out['nouns and particles of every root'] = g;
+      let k = 0;
+      for (const name of T.roots().names.slice(1).sort()) {
+        const { root } = T.search([...name].join(' '), 'whole', 'auto', '', '');
+        for (const sort of ['noun', 'particle']) for (const n of perSurah(T.only(root, sort))) g = mix(g, n);
+        for (const f of '123MFSDP') for (const n of perSurah(T.only(root, '', f))) k = mix(k, n);
+      }
+      out['class of every word'] = h; out['nouns and particles of every root'] = g; out['person, gender and number of every root'] = k;
+      for (const term of FEATURED) {
+        const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(term), w = T.search(text, 'whole', how === 'uthmani' ? how : 'exact', '', ''), r = how === 'part' ? w.part : w.whole; let f = 0;
+        for (const sort of ['', 'noun', 'all', 'past', 'present', 'command', 'particle']) for (const x of FEATURES) for (const n of perSurah(T.only(r, sort, x))) f = mix(f, n);
+        out['by person, gender and number, ' + term] = [...'123MFSDP'].map(x => `${x} ${perSurah(T.only(r, '', x)).slice(0, -1).reduce((a, b) => a + b)}`).join(' ') + ' | ' + f;
+      }
       for (const term of SORTED) {
-        const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(term), w = T.search(text, 'whole', how === 'uthmani' ? how : 'exact', ''), shown = []; let f = 0;
+        const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(term), w = T.search(text, 'whole', how === 'uthmani' ? how : 'exact', '', ''), shown = []; let f = 0;
         for (const sort of ['noun', 'all', 'past', 'present', 'command', 'particle']) {
           const per = perSurah(T.only(how === 'part' ? w.part : w.whole, sort)); for (const n of per) f = mix(f, n);
           shown.push(`${sort} ${per.slice(0, -1).reduce((a, b) => a + b)}`);
@@ -590,7 +611,7 @@ const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrar
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
     Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step),await (${checkLemmas})(T,${JSON.stringify(LEMMAS)},step));
-    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},step));
+    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},${JSON.stringify(FEATURED)},${JSON.stringify(FEATURES)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
 const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));

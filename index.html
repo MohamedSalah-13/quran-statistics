@@ -142,6 +142,9 @@ button{cursor:pointer}
 .spelling select{color:var(--ink);max-width:100%}
 .words .seg .btn{min-width:0;overflow-wrap:anywhere}
 .sorts{display:flex;flex-wrap:wrap;gap:6px}
+/* مجموعات الشخص والجنس والعدد: مسافة أوسع بين المجموعات منها بين أزرار المجموعة */
+.features{gap:6px 18px}
+.feature-group{display:flex;flex-wrap:wrap;gap:6px}
 .words p{margin:0;max-width:75ch}
 .words p:empty{display:none}
 #note,#kin,#shapes,#note2,#kin2,#shapes2{color:var(--muted)}
@@ -498,6 +501,7 @@ body:has(#viewer[open]){overflow:hidden}
       <label class="spelling">مطابقة الكتابة <select class="btn" id="mode"></select></label>
       <div class="seg" id="ways" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button><button class="btn" id="lemma" type="button"></button></div>
       <div class="sorts" id="sorts" role="group" aria-label="نوع الكلمة وصيغة الفعل" hidden></div>
+      <div class="sorts features" id="features" role="group" aria-label="الشخص والجنس والعدد" hidden></div>
       <p id="shapes"></p>
       <p id="note"></p>
       <p id="kin" hidden></p>
@@ -509,6 +513,7 @@ body:has(#viewer[open]){overflow:hidden}
         <label class="spelling">مطابقة كتابة الكلمة الثانية <select class="btn" id="mode2"></select></label>
         <div class="seg" id="ways2" role="group" aria-label="طريقة مطابقة الكلمة الثانية"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button><button class="btn" id="lemma2" type="button"></button></div>
         <div class="sorts" id="sorts2" role="group" aria-label="نوع الكلمة الثانية وصيغة فعلها" hidden></div>
+        <div class="sorts features" id="features2" role="group" aria-label="شخص الكلمة الثانية وجنسها وعددها" hidden></div>
         <p id="shapes2"></p>
         <p id="note2"></p>
         <p id="kin2" hidden></p>
@@ -15383,7 +15388,7 @@ function scan(level,q,whole){
   }));
   return {level,found,n};
 }
-function search(text,how=st.how,mode='auto',tense=st.tense){
+function search(text,how=st.how,mode='auto',tense=st.tense,feature=st.feature){
   const q=clean(text);if(!q)return null;
   const levels=levelsFor(q,mode);
   const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
@@ -15394,19 +15399,21 @@ function search(text,how=st.how,mode='auto',tense=st.tense){
     const other=scan(FLEX,q,true);
     if(other.n&&other.n!==whole.n)alternative=other;
   }
-  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part),lemma:lemmaFor(q,whole,part)},how,tense);
+  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part),lemma:lemmaFor(q,whole,part)},how,tense,feature);
 }
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
 // يُترك النوع إذا لم ترد به الكلمة، أو كانت كل مواضعها من نوع واحد فلا يُعرض اختيار.
-function suit(w,how=st.how,tense=st.tense){
+// ويُترك الشخص والجنس والعدد إذا لم يرد بها شيء من النتيجة بعد اختيار النوع، ولا يكونان لعبارة.
+function suit(w,how=st.how,tense=st.tense,feature=st.feature){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
   else w.as=[how,'whole','part','root','lemma'].find(k=>w[k]&&w[k].n)||'whole';
   const r=w[w.as];
   w.tense=tense&&r.n&&(isRoot(w)||sortable(w))&&only(r,tense).n?tense:'';
+  w.feature=feature&&r.n&&(isRoot(w)||!isPhrase(w))&&only(r,w.tense,feature).n?feature:'';
   return w;
 }
-const pick=w=>w.tense?only(w[w.as],w.tense):w[w.as];
+const pick=w=>w.tense||w.feature?only(w[w.as],w.tense,w.feature):w[w.as];
 
 /* جذور كلمات النص الإملائي: لكل سورة ومقطع رقم جذر كل كلمة، و0 لما لا جذر له. تُقرأ عند أول بحث */
 let table=null;
@@ -15490,19 +15497,32 @@ const SORTS=new Map([
   ['particle',{sort:'particle',name:'الحرف',as:'حرفًا',button:'الحروف'}]
 ]);
 const NOUNS=new Set('N PN ADJ PRON DEM REL T LOC IMPN'.split(' '));
+/* الشخص والجنس والعدد: رمز كل منها في وسم المصدر، واسمه في الرابط، وعلى الزر، وفي وصف الكلمة.
+   والاختيار في البحث رموز مجموعة واحدة أو أكثر بهذا الترتيب، مثل «1P» للمتكلم، جمع */
+const FEATURES=[
+  {key:'person',name:'الشخص',values:[{code:'1',link:'first',button:'المتكلم',name:'للمتكلم'},{code:'2',link:'second',button:'المخاطب',name:'للمخاطب'},{code:'3',link:'third',button:'الغائب',name:'للغائب'}]},
+  {key:'gender',name:'الجنس',values:[{code:'M',link:'masculine',button:'المذكر',name:'مذكر'},{code:'F',link:'feminine',button:'المؤنث',name:'مؤنث'}]},
+  {key:'number',name:'العدد',values:[{code:'S',link:'singular',button:'المفرد',name:'مفرد'},{code:'D',link:'dual',button:'المثنى',name:'مثنى'},{code:'P',link:'plural',button:'الجمع',name:'جمع'}]}
+];
+const featureText=f=>FEATURES.flatMap(g=>g.values.filter(v=>f.includes(v.code)).map(v=>v.name)).join('، ');
+/* يغير اختيار مجموعة واحدة، أو يلغيه إذا كان code فارغًا */
+const withFeature=(f,group,code)=>FEATURES.map((g,k)=>k===group?code:g.values.find(v=>f.includes(v.code))?.code||'').join('');
 const kindAt=(s,i,w)=>{const {kinds,at}=morphology();return kinds[at[s][i][w]]};
 const verbAt=(s,i,w)=>kindAt(s,i,w).verb;
-const isSort=(kind,t)=>{const {sort,tag}=SORTS.get(t);return kind.sorts.includes(sort)&&(!tag||kind.verb.tense===tag)};
-/* نتيجة البحث مقصورة على نوع أو صيغة. الكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما. تُحفظ مع النتيجة فلا تُحسب مرة أخرى */
-function only(r,tense){
-  const saved=r.sorts||={};if(saved[tense])return saved[tense];
+/* هل في الكلمة جذع من النوع t وعليه وسوم f كلها؟ ويكفي أحد جذعي الكلمة التي تجمع نوعين، على أن يكون الجذع نفسه للاثنين:
+   «بئسما» فعل للغائب واسم موصول، فلا تدخل في الأسماء للغائب */
+const ofKind=(kind,t,f)=>{const {sort,tag}=SORTS.get(t)||{};return kind.sorts.some((x,k)=>(!t||x===sort&&(!tag||kind.verb.tense===tag))&&[...f].every(c=>kind.features[k].includes(c)))};
+const isSort=(kind,t)=>ofKind(kind,t,'');
+/* نتيجة البحث مقصورة على نوع أو صيغة، أو على شخص وجنس وعدد. الكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما. تُحفظ مع النتيجة فلا تُحسب مرة أخرى */
+function only(r,tense,feature=''){
+  const saved=r.sorts||={},key=tense+'/'+feature;if(saved[key])return saved[key];
   let n=0;
   const found=r.found.map((list,s)=>list.map((spots,i)=>{
     if(!spots.length)return spots;
-    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(isSort(kindAt(s,i,w),tense))return true;return false});
+    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(ofKind(kindAt(s,i,w),tense,feature))return true;return false});
     n+=out.length;return out;
   }));
-  return saved[tense]={level:r.level,name:r.name,kin:r.kin,found,n};
+  return saved[key]={level:r.level,name:r.name,kin:r.kin,found,n};
 }
 /* هل يفيد اختيار النوع؟ للجذر الذي منه أفعال، ولكل كلمة تتوزع مواضعها على أكثر من نوع أو صيغة */
 const sortable=w=>{const r=w[w.as];return (isRoot(w)||!isPhrase(w))&&r.n>0&&(isRoot(w)&&only(r,'all').n>0||[...SORTS.keys()].some(t=>{const {n}=only(r,t);return n&&n<r.n}))};
@@ -15521,7 +15541,7 @@ const BROAD={'SUR إذا':'حرف','VOC ها':'حرف','IMPN مساس':'اسم',
 const verbName=({tense,form,passive},root)=>({PERF:'فعل ماضٍ',IMPF:'فعل مضارع',IMPV:'فعل أمر'})[tense]+(passive?' مبني للمجهول':'')+(form==='I'&&root.length===3?'، ثلاثي مجرد':'، من وزن '+shapeOf(form,root));
 /* الشخص والجنس والعدد بوسم المصدر: «3MS» للغائب، مذكر، مفرد. لا يُستنتج ما لم يوسم، وكثير من الأسماء لها جنس بلا عدد
    فلا تُعد مفردة: «M» مذكر، العدد غير محدد */
-const featureName=f=>{const [,p,g,n]=/^([123]?)([MF]?)([SDP]?)$/.exec(f);return [{1:'للمتكلم',2:'للمخاطب',3:'للغائب'}[p],{M:'مذكر',F:'مؤنث'}[g],n?{S:'مفرد',D:'مثنى',P:'جمع'}[n]:g&&'العدد غير محدد'].filter(Boolean).join('، ')};
+const featureName=f=>featureText(f)+(/[MF]/.test(f)&&!/[SDP]/.test(f)?'، العدد غير محدد':'');
 /* نوع كلمة من النص الإملائي: w رقمها في المقطع i من السورة s. full يضيف الشخص والجنس والعدد كما في بطاقة الكلمة */
 function kindName(s,i,w,full=false){
   const {kinds,at}=morphology(),{tags,verb,features}=kinds[at[s][i][w]],text=load('simple')[s].parts[i].t.split(' ')[w];
@@ -15581,12 +15601,13 @@ const isLemma=x=>!!x.q&&x.as==='lemma';
 /* الجذر والمدخل يُعرفان من ملف التحليل لا من حروف الكلمة */
 const analysed=x=>isRoot(x)||isLemma(x);
 /* ما يلزم توضيحه عن طريقة العد */
-const notes=(x,how=st.how,tense=st.tense)=>[x.mode==='auto'&&x.as==='part'&&!x.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',
+const notes=(x,how=st.how,tense=st.tense,feature=st.feature)=>[x.mode==='auto'&&x.as==='part'&&!x.whole.n?'لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها.':'',
   how==='root'&&!x.root?isPhrase(x)?'البحث بالجذر لكلمة واحدة لا لعبارة.':'لم يُعرف لها جذر واحد في المصدر.':'',
   how==='lemma'&&!x.lemma?isPhrase(x)?'البحث بالمدخل المعجمي لكلمة واحدة لا لعبارة.':'لم يُعرف لها مدخل في المصدر.':'',
   isRoot(x)&&how!=='root'&&!isPhrase(x)?'لم ترد كلمة بهذه الحروف، فعُرضت كلمات الجذر.':'',
   isLemma(x)&&how!=='lemma'?'لم ترد كلمة بهذه الحروف، فعُرضت كلمات المدخل.':'',
-  tense&&!x.tense&&(isRoot(x)||!isPhrase(x))&&x[x.as].n&&!only(x[x.as],tense).n?analysed(x)?'لم يرد '+SORTS.get(tense).name+' من هذا '+(isRoot(x)?'الجذر':'المدخل')+'، فعُرضت كل كلماته.':'لم ترد '+SORTS.get(tense).as+'، فعُرضت كل مواضعها.':'',pick(x).level.marks&&!pick(x).n?'راجع الحركات أو غيّر مطابقة الكتابة.':pick(x).n?pick(x).level.note:''].filter(Boolean).join(' ');
+  tense&&!x.tense&&(isRoot(x)||!isPhrase(x))&&x[x.as].n&&!only(x[x.as],tense).n?analysed(x)?'لم يرد '+SORTS.get(tense).name+' من هذا '+(isRoot(x)?'الجذر':'المدخل')+'، فعُرضت كل كلماته.':'لم ترد '+SORTS.get(tense).as+'، فعُرضت كل مواضعها.':'',
+  feature&&!x.feature&&(isRoot(x)||!isPhrase(x))&&x[x.as].n?'لم يرد فيها ما وسمه المصدر: '+featureText(feature)+'، فعُرضت دون هذا القيد.':'',pick(x).level.marks&&!pick(x).n?'راجع الحركات أو غيّر مطابقة الكتابة.':pick(x).n?pick(x).level.note:''].filter(Boolean).join(' ');
 const result=()=>st.word&&pick(st.word);
 /* كلمتان في آية واحدة: لكل كلمة طريقة مطابقتها. ولا تُعد الكلمة الواحدة عن الاثنتين، فلا بد من موضعين لا يشتركان في كلمة */
 const inSimple=(at,src,s,i)=>src==='simple'?at:at.map(([a,b])=>{const g=links(s,i).filter(x=>x[2]<b&&x[3]>a);return [g[0][0],g[g.length-1][1]]});
@@ -15738,10 +15759,11 @@ function termsRule(d){
 }
 const hamzaRule=()=>$('ham').checked?'مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)':'مفصولة عن حرفها';
 const basmalaRule=()=>$('bas').checked?st.duo?'معروضة إذا '+(isPair(st.duo.terms)?'وردت فيها الكلمتان':'تحققت فيها الشروط')+'، ولا تدخل في عدد الآيات':'محتسبة في العدد، ولا تدخل في عدد الآيات':'غير محتسبة، وغير مكتوبة في نص الآية الأولى';
-const asWhat=x=>x.tense?' '+SORTS.get(x.tense).as:'';
-const label=x=>x.terms?pairName(x).join(''):isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»':isLemma(x)?'المدخل «'+x.lemma.name+'»'+asWhat(x):x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
+const featureAs=x=>x.feature?' ('+featureText(x.feature)+')':'';
+const asWhat=x=>(x.tense?' '+SORTS.get(x.tense).as:'')+featureAs(x);
+const label=x=>x.terms?pairName(x).join(''):isRoot(x)?(x.tense?SORTS.get(x.tense).name+' من ':'')+'الجذر «'+x.root.name+'»'+featureAs(x):isLemma(x)?'المدخل «'+x.lemma.name+'»'+asWhat(x):x.q?'«'+x.q+'»'+asWhat(x):nameOf(x);
 
-const st={letter:LETTERS[1],word:null,also:null,join:'and',more:[],duo:null,order:'',gap:-1,how2:'whole',tense:'',tense2:'',rivalLetter:null,rivalWord:null,how:'whole',sum:null,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
+const st={letter:LETTERS[1],word:null,also:null,join:'and',more:[],duo:null,order:'',gap:-1,how2:'whole',tense:'',tense2:'',feature:'',feature2:'',rivalLetter:null,rivalWord:null,how:'whole',sum:null,sel:new Set(),juz:0,place:'',rate:false,shown:PAGE};
 const inJuz=p=>!st.juz||p.o>=JUZ[st.juz-1]&&p.o<JUZ[st.juz];
 const formsOf=l=>($('ham').checked?JOINED[l.c]:SPLIT[l.c])||l.c;
 const nameOf=l=>l.c==='ء'&&$('ham').checked?'الهمزة على السطر':l.name;
@@ -15854,7 +15876,7 @@ for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
-const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
+const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.feature2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
 const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 /* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
@@ -15863,17 +15885,26 @@ $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('w
 const HOW=['whole','part','root','lemma'];
 /* المقارنة تتبع طريقة الكلمة الأولى والنوع المختار لها */
 const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suit(w)};
-const allWords=()=>{st.tense='';rematch()};
+const allWords=()=>{st.tense='';st.feature='';rematch()};
 for(const k of HOW)$(k).onclick=()=>{st.how=k;allWords();refresh()};
-for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';suit(st.also,k,'');refresh()};
+for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';st.feature2='';suit(st.also,k,'','');refresh()};
 /* أزرار نوع الكلمة وصيغة الفعل، وأولها يعيد كل النتيجة */
 const sortKeys=['','2'].map(end=>['',...SORTS.keys()].map(t=>{
   const b=el('button','btn');b.type='button';b.dataset.tense=t;
-  b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t)}else{st.tense=t;rematch()}refresh()};
+  b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t,st.feature2)}else{st.tense=t;rematch()}refresh()};
   $('sorts'+end).append(b);return b;
 }));
+/* أزرار الشخص والجنس والعدد: مجموعة لكل منها، ويُختار من كل مجموعة واحد أو لا شيء. الضغط على المختار يلغيه */
+const featureKeys=['','2'].map(end=>FEATURES.map((g,k)=>{
+  const box=el('span','feature-group');box.setAttribute('role','group');box.setAttribute('aria-label',g.name);$('features'+end).append(box);
+  return g.values.map(v=>{
+    const b=el('button','btn');b.type='button';b.dataset.code=v.code;
+    b.onclick=()=>{const w=end?st.also:st.word,f=withFeature(w.feature,k,w.feature.includes(v.code)?'':v.code);if(end){st.feature2=f;suit(st.also,st.how2,st.tense2,f)}else{st.feature=f;rematch()}refresh()};
+    box.append(b);return b;
+  });
+}));
 /* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها. وإذا مُسحت الكلمة الثانية ذهب معها الترتيب والمسافة */
-const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q)st.tense2='';st.also=search(box.value,st.how2,$('mode2').value,st.tense2);if(!st.also){st.order='';st.gap=-1}refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
+const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q){st.tense2='';st.feature2=''}st.also=search(box.value,st.how2,$('mode2').value,st.tense2,st.feature2);if(!st.also){st.order='';st.gap=-1}refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
 $('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
 $('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
 /* الترتيب والمسافة بين الكلمتين. أسماء اختيارات الترتيب تتبع الكلمتين، فتُكتب مع كل نتيجة */
@@ -15912,10 +15943,12 @@ function address(){
   const putMode=(name,w)=>{if(w&&w.mode!=='auto')put(name,w.mode)};
   /* verb للفعل وصيغه، وtype للاسم والحرف */
   const putSort=(which,t)=>{if(t)put(which+(SORTS.get(t).sort==='verb'?'verb':'type'),t)};
+  /* person وgender وnumber، مثل person=first&number=plural */
+  const putFeature=(which,f)=>{for(const g of FEATURES)put(which+g.key,g.values.find(v=>f.includes(v.code))?.link)};
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
-    putSort('',st.tense);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('andop',st.join!=='and'&&st.join);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
+    putSort('',st.tense);putFeature('',st.feature);
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);putFeature('and',st.feature2);put('andop',st.join!=='and'&&st.join);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
     /* الكلمة الثالثة فما بعدها: and3 وand4 وand5، بترتيبها دون الخانات الفارغة */
     if(st.also)st.more.filter(t=>t.x).forEach((t,k)=>{const n='and'+(k+3);put(n,t.x.q);put(n+'op',t.op!=='and'&&t.op);put(n+'match',t.how!=='whole'&&t.how)});
   }
@@ -15946,30 +15979,32 @@ function follow(){
   st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
   const sortOf=which=>['verb','type'].map(k=>[k,get(which+k)]).find(([k,t])=>SORTS.has(t)&&(SORTS.get(t).sort==='verb')===(k==='verb'))?.[1]||'';
   st.tense=sortOf('');
+  const featureOf=which=>FEATURES.map(g=>g.values.find(v=>v.link===get(which+g.key))?.code||'').join('');
+  st.feature=featureOf('');
   clearTimeout(later);
-  const restore=(field,select,text,mode,how,tense)=>{
+  const restore=(field,select,text,mode,how,tense,feature)=>{
     $(field).value=clean(text);
     $(select).value=$(field).value&&MODES.has(mode)?mode:'auto';
-    return search($(field).value,how,$(select).value,tense);
+    return search($(field).value,how,$(select).value,tense,feature);
   };
-  st.word=restore('word','mode',get('word'),get('mode'),st.how,st.tense);
+  st.word=restore('word','mode',get('word'),get('mode'),st.how,st.tense,st.feature);
   single();
   if(st.word){
     if(HOW.includes(get('andmatch')))st.how2=get('andmatch');
-    st.tense2=sortOf('and');
-    st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
+    st.tense2=sortOf('and');st.feature2=featureOf('and');
+    st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2,st.feature2);
     if(st.also){st.order=['first','second'].find(k=>k===get('order'))||'';const gap=digits(get('gap'));st.gap=GAPS.map(String).includes(gap)?+gap:-1}
     const op=k=>['or','not'].includes(get(k))?get(k):'and';
     if(st.also){
       st.join=op('andop');
       for(let n=3;n<3+EXTRA;n++){
         const q=clean(get('and'+n)||''),how=HOW.includes(get('and'+n+'match'))?get('and'+n+'match'):'whole';
-        if(q)st.more.push({op:op('and'+n+'op'),how,q,x:search(q,how,'auto','')});
+        if(q)st.more.push({op:op('and'+n+'op'),how,q,x:search(q,how,'auto','','')});
       }
       buildExtras();
     }
   }
-  st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);
+  st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense,st.feature);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
   refresh();
   restoreView(q);
@@ -16050,7 +16085,7 @@ function refresh(){
   if(d)tellPair(list,hitV,allV,spelling);
   else if(total){
     $('line1').textContent=who+': '+times(total)+(hitV?' في '+verses(hitV):' في البسملة');
-    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(analysed(w)?w.tense?'مواضعه تمثل ':'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
+    $('line2').textContent='في '+scopeText()+spelling+'. '+(w?isPhrase(w)&&!isRoot(w)?'تظهر في ':(analysed(w)?w.tense||w.feature?'مواضعه تمثل ':'كلماته تمثل ':'تمثل ')+(total/all<5e-5?'أقل من 0.01%':pct(total/all*100))+' من الكلمات، وتظهر في ':'يمثل '+pct(total/all*100)+' من الحروف، ويظهر في ')+pct(hitV/allV*100)+' من الآيات.';
   }else{
     $('line1').textContent=who+': '+missing(main())+' في '+scopeText().replace(' كله','');
     const out=w?r.n:0;
@@ -16112,7 +16147,7 @@ function ranking(kind,tools,list){
 }
 /* يعرض آيات جذر أو أفعاله بصيغة، أو كلمة كاملة */
 /* root: true للجذر، و'lemma' للمدخل المعجمي، وfalse للكلمة */
-const visit=(root,name,tense='',mode='auto')=>{single();$('mode').value=mode;if(root==='lemma')st.how='lemma';else if(!root)st.how='whole';st.tense=tense;rematch();$('word').value=root===true?[...name].join(' '):name;find()};
+const visit=(root,name,tense='',mode='auto')=>{single();$('mode').value=mode;if(root==='lemma')st.how='lemma';else if(!root)st.how='whole';st.tense=tense;st.feature='';rematch();$('word').value=root===true?[...name].join(' '):name;find()};
 function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
@@ -16123,7 +16158,7 @@ function topList(list){
   $('topAll').hidden=most<=FEW;$('topAll').textContent=all?'عرض أقل':'عرض '+(most<MANY?'الكل ('+most+')':'أول '+MANY);
   $('ranks').replaceChildren(...full.slice(0,all?MANY:FEW).map(([name,n])=>{
     const li=el('li'),b=el('button','rank'),bar=el('i');b.type='button';b.dataset.name=name;
-    b.setAttribute('aria-pressed',!!w&&!st.duo&&(root?isRoot(w)&&!w.tense&&w.root.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name));
+    b.setAttribute('aria-pressed',!!w&&!st.duo&&(root?isRoot(w)&&!w.tense&&!w.feature&&w.root.name===name:w.as==='whole'&&!w.tense&&!w.feature&&bare(w.q)===name));
     b.setAttribute('aria-label',(root?'الجذر ':'كلمة ')+name+'، '+times(n));
     bar.style.width=n/full[0][1]*100+'%';b.append(el('b','',name),el('small','num',fmt(n)),bar);li.append(b);
     b.onclick=()=>{
@@ -16152,7 +16187,8 @@ function wordBar(list){
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
   const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name,lemma:w.lemma&&'المدخل '+w.lemma.name};
-  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const total=(k,tense='',feature='')=>{const as={...w,as:k,tense,feature},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const r=w[w.as],kept=t=>w.feature&&only(r,t,w.feature).n?w.feature:'';
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
@@ -16160,11 +16196,24 @@ function termBar(list,w,end){
   const some=sortable(w);id('sorts').hidden=!some;
   if(some)for(const b of sortKeys[end?1:0]){
     const t=b.dataset.tense;b.hidden=!!t&&!only(w[w.as],t).n;if(b.hidden)continue;
-    const n=total(w.as,t);b.textContent=(t?SORTS.get(t).button:'الكل')+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',w.tense===t);
+    const n=total(w.as,t,kept(t));b.textContent=(t?SORTS.get(t).button:'الكل')+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',w.tense===t);
   }
+  /* الشخص والجنس والعدد بعد اختيار النوع. تظهر المجموعة إذا قصر أحد اختياراتها النتيجة في القرآن كله، أو كان فيها اختيار،
+     ويظهر منها ما ورد. والعدد على الزر المختار عدد النتيجة نفسها */
+  const can=(isRoot(w)||!isPhrase(w))&&r.n>0;let shown=false;
+  featureKeys[end?1:0].forEach((buttons,g)=>{
+    const base=can?only(r,w.tense,withFeature(w.feature,g,'')).n:0;let some=false;
+    for(const b of buttons){
+      const on=w.feature.includes(b.dataset.code),f=on?w.feature:withFeature(w.feature,g,b.dataset.code),all=can?only(r,w.tense,f).n:0;
+      b.hidden=!all;if(on||all&&all<base)some=true;if(b.hidden)continue;
+      const n=total(w.as,w.tense,f);b.textContent=FEATURES[g].values.find(v=>v.code===b.dataset.code).button+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',on);
+    }
+    buttons[0].parentNode.hidden=!some;shown||=some;
+  });
+  id('features').hidden=!shown;
   id('shapes').textContent=shapesNow(w,end);
   const note=id('note');
-  note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense);
+  note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense,end?st.feature2:st.feature);
   if(w.alternative&&w.as==='whole'){
     const other={...w,whole:w.alternative};
     const candidate=d?swapTerm(d,end?1:0,other):other;
@@ -16218,7 +16267,7 @@ function buildExtras(){
     const row=el('div','extra join'),op=choice('','علاقة الكلمة '+nth(k)+' بالأولى',JOINS,t.op),box=el('input','find'),how=choice('','طريقة مطابقة الكلمة '+nth(k),WAYS,t.how);
     const drop=action('إزالتها',()=>{settle();st.more.splice(k,1);buildExtras();refresh()}),note=el('p','note');let soon=0;
     box.type='search';box.value=t.q;box.placeholder='كلمة أو جذر';box.autocomplete='off';box.enterKeyHint='search';box.setAttribute('aria-label','الكلمة '+nth(k));
-    const take=()=>{clearTimeout(soon);soon=0;t.q=clean(box.value);t.x=t.q?search(t.q,t.how,'auto',''):null},look=()=>{take();refresh()};
+    const take=()=>{clearTimeout(soon);soon=0;t.q=clean(box.value);t.x=t.q?search(t.q,t.how,'auto','',''):null},look=()=>{take();refresh()};
     box.oninput=()=>{clearTimeout(soon);soon=setTimeout(look,250)};
     box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();look();if(t.x){rememberSearch();box.blur();$('result').scrollIntoView()}}};
     op.onchange=()=>{t.op=op.value;refresh()};
@@ -16365,14 +16414,14 @@ function excel(){
   const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
   const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
-    ...w?matched.map(([x,,of])=>['المطابقة'+of,[analysed(x)?x.tense?label(x)+'، كما في مصدر الجذور':isRoot(x)?'كل كلمات الجذر «'+x.root.name+'»':'كل كلمات المدخل المعجمي «'+x.lemma.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
+    ...w?matched.map(([x,,of])=>['المطابقة'+of,[analysed(x)?x.tense||x.feature?label(x)+'، كما في مصدر الجذور':isRoot(x)?'كل كلمات الجذر «'+x.root.name+'»':'كل كلمات المدخل المعجمي «'+x.lemma.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense||x.feature?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
     ...sides.flatMap(([x,,of,k])=>k<2&&shapesNow(x,k?'2':'')?[['الأوزان'+of,shapesNow(x,k?'2':'')]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],
     ['البسملة في أوائل السور',basmalaRule()],
     ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
-    ...w&&[w,y,...d?d.terms.map(t=>t.x):[]].some(x=>x&&(analysed(x)||x.tense))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
+    ...w&&[w,y,...d?d.terms.map(t=>t.x):[]].some(x=>x&&(analysed(x)||x.tense||x.feature))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
   return workbook([
     ['الآيات',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['الآية',10,PLAIN],...w?sides.flatMap(([,,of])=>[['عدد المرات'+of,of?18:13,PLAIN],['الكلمات المطابقة'+of,24,AYA]]):[['عدد المرات',13,PLAIN]],['نص الآية',100,AYA]],rows,true)],
     ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?isPair(d.terms)?'عدد الآيات التي فيها الكلمتان':'عدد الآيات التي تحققت فيها الشروط':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!analysed(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
@@ -16486,7 +16535,7 @@ function peek(p,x,y){
     text.append(el('b','',(tense?verb+' من ':'')+{root:'الجذر «',lemma:'المدخل «',word:'كلمة «'}[unit]+name+'»'),...filtered()?[el('small','',times(occurs(at,has,list,counted,tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
     b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(lemma?'lemma':root,name,tense);$('result').scrollIntoView()};
     if(!tense&&!lemma){const page=el('button','as-text',root?'صفحة الجذر':'صفحة الكلمة');page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
-    const here=w&&!st.duo&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
+    const here=w&&!st.duo&&!w.feature&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
   };
   const all=meaning(hit,found.i);
@@ -16849,7 +16898,7 @@ function showComparison(a,b){
   left.onchange=right.onchange=render;render();
 }
 /* «كيف حُسب هذا الرقم؟»: قواعد النتيجة المعروضة. العدد والمقام هما ما عرضته refresh، فلا يختلف الشرح عن النتيجة */
-const RULES={version:'1.10',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
+const RULES={version:'1.11',url:'https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md'};
 const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية.':
   isRoot(x)?'كل كلمة ينسبها المصدر إلى الجذر «'+x.root.name+'»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي.':
   isLemma(x)?'كل كلمة ينسبها المصدر إلى المدخل المعجمي «'+x.lemma.name+'»، مهما اختلفت صيغتها واتصل بها من حروف وضمائر. رد الكلمة إلى مدخلها اجتهاد لغوي.':
@@ -16858,6 +16907,8 @@ const unitOf=x=>!x.q?'كل موضع فيه '+whoNow()+'. الحرف المشدد
   'كل كلمة تطابق «'+x.q+'» من أولها إلى آخرها. لا تدخل الكلمة إذا اتصل بها حرف آخر، مثل الواو أو الباء أو الضمير.';
 const ONLY={noun:'الأسماء وحدها',all:'الأفعال وحدها',past:'الأفعال الماضية وحدها',present:'الأفعال المضارعة وحدها',command:'أفعال الأمر وحدها',particle:'الحروف وحدها'};
 const sortRule=x=>ONLY[x.tense]+'، حسب أصل الكلمة دون ما اتصل به. '+(SORTS.get(x.tense).sort==='verb'?'وسمها المصدر أفعالًا'+(SORTS.get(x.tense).tag?'، والمقصود صيغة الفعل لا زمن المعنى.':'.'):'التقسيم من وسوم المصدر ومن قاعدة في المنهجية لم يراجعها متخصص بعد.');
+/* الشخص والجنس والعدد كما وسمها المصدر، لا ما يُستنتج من الكتابة */
+const featureRule=x=>'المواضع التي وسم المصدر أصلها: '+featureText(x.feature)+'، دون ما اتصل به من ضمائر. لا يُستنتج ما لم يوسم، فالاسم الموسوم بالجنس وحده لا يُعد مفردًا ولا مثنى ولا جمعًا.';
 /* الكتابة التي وُجدت بها الكلمة فعلًا، ولا تكفي تسمية «تلقائية» لمعرفتها */
 function spellingRule(x){
   const {level,n}=pick(x),mode=MODES.get(x.mode)+'. ';
@@ -16870,7 +16921,7 @@ const part=(n,of,unit)=>fmt(n)+' من '+unit(of)+'، أي '+(n&&n/of<5e-5?'أق�
 /* كل صف: العنوان، ثم أسطره */
 function explain(){
   const list=chosen(),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
-  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
+  const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...x.feature?[['الشخص والجنس والعدد',featureRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
   if(d){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
       ...d.gap>=0?['المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.']:[],
@@ -16889,7 +16940,7 @@ function explain(){
   if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!analysed(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
   const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
   rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
-    ...terms.some(x=>analysed(x)||x.tense)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
+    ...terms.some(x=>analysed(x)||x.tense||x.feature)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
   return rows;
 }
 function showCounting(){
@@ -16980,7 +17031,7 @@ function showCompany(){
 function pairWith(name,root){
   viewer.close();clearTimeout(soon);
   st.how2=root?'root':'whole';st.tense2='';$('mode2').value='auto';$('also').value=root?[...name].join(' '):name;
-  st.also=search($('also').value,st.how2,'auto','');st.join='and';st.more=[];buildExtras();st.order=near.order;st.gap=near.gap;
+  st.also=search($('also').value,st.how2,'auto','','');st.join='and';st.more=[];buildExtras();st.order=near.order;st.gap=near.gap;
   refresh();rememberSearch();$('result').scrollIntoView();
 }
 /* جدول طويل يُعرض 30 صفًا في كل مرة، مع بحث في عموده الأول */

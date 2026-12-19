@@ -19,19 +19,28 @@ AFTER = {'اسمًا': 'noun', 'فعلًا ماضيًا': 'past', 'فعلًا م
 def word_sort(name):
     m = re.match('(?:كلمة )?«[^»]+» (%s)' % '|'.join(AFTER), name)
     return m and AFTER[m[1]]
+# The person, gender and number in brackets after a term, such as: الفعل المضارع من الجذر «علم» (للمتكلم، جمع)
+FEATURES = {'للمتكلم': '1', 'للمخاطب': '2', 'للغائب': '3', 'مذكر': 'M', 'مؤنث': 'F', 'مفرد': 'S', 'مثنى': 'D', 'جمع': 'P'}
+def feature_of(name):
+    m = re.search('» [^«:]*?\\(([^()]+)\\)', name)
+    return ''.join(FEATURES[x] for x in m[1].split('، ')) if m else ''
+feature_mark = lambda name: '/' + feature_of(name) if feature_of(name) else ''
+def word_filter(name):
+    """The sort and the person, gender and number of a word, such as «جنتان» اسمًا (مثنى), or None for a word without them."""
+    return (word_sort(name) or '', feature_of(name)) if re.match('(?:كلمة )?«', name) and (word_sort(name) or feature_of(name)) else None
 def lemma_term(name):
     """The term of verify_pairs.py for a lemma, alone or of one sort, from a name such as: المدخل «قَالَ» فعلًا مضارعًا"""
     m = re.match('المدخل «([^»]+)»(?: (%s))?' % '|'.join(AFTER), name)
-    return m and 'lemma%s:%s' % ('.' + AFTER[m[2]] if m[2] else '', m[1])
+    return m and 'lemma%s%s:%s' % ('.' + AFTER[m[2]] if m[2] else '', feature_mark(name), m[1])
 def sorted_word(name):
-    """For every verse, how many words of this spelling are of the sort."""
-    found = verify_classes.find(re.search('«(.+?)»', name)[1], CLASSES, JOINED)
-    return {p: n for p, x in found.items() if (n := sum(verify_classes.is_a(held, word_sort(name)) for held in x))}
+    """For every verse, how many words of this spelling are of the sort, and of the person, gender and number."""
+    found, (sort, feature) = verify_classes.find(re.search('«(.+?)»', name)[1], CLASSES, JOINED), word_filter(name)
+    return {p: n for p, x in found.items() if (n := sum(verify_classes.is_a(held, sort, feature) for held in x))}
 def root_places(name):
-    """Every (surah, verse, word of the Uthmani verse) of a root, or of its words of one sort."""
-    root, term = re.search('«(.+?)»', name)[1], root_term(name)
-    if term == 'root': return ROOTS[root]
-    return {(s, a, w) for s, a, w in ROOTS[root] if any(verify_classes.is_a(CLASSES[s, a][k][1], term) for k in JOINED[s, a][w - 1])}
+    """Every (surah, verse, word of the Uthmani verse) of a root, or of its words of one sort, or of one person, gender and number."""
+    root, term, feature = re.search('«(.+?)»', name)[1], root_term(name), feature_of(name)
+    if term == 'root' and not feature: return ROOTS[root]
+    return {(s, a, w) for s, a, w in ROOTS[root] if any(verify_classes.is_a(CLASSES[s, a][k][1], '' if term == 'root' else term, feature) for k in JOINED[s, a][w - 1])}
 sys.stdout.reconfigure(encoding='utf-8')
 MEDINAN = {2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 76, 98, 99, 110} | set(range(57, 67))
 def read(kind):
@@ -54,7 +63,7 @@ def recount(surah, name, facts):
         c = LETTER[name]; forms = {'ا': 'اأإآ', 'و': 'وؤ'}.get(c, c) if facts['الهمزة'].startswith('مضمومة') else c
         return sum(t.count(x) for t in texts for x in forms)
     if root_term(name): return sum(x[0] == surah for x in root_places(name))
-    if word_sort(name): return sum(n for (s, _), n in sorted_word(name).items() if s == surah)
+    if word_filter(name): return sum(n for (s, _), n in sorted_word(name).items() if s == surah)
     q, n = name.strip('«»').split(), 0
     for t in texts:
         w = [re.sub('[^ء-غف-ي]', '', x) for x in t.split()]
@@ -72,7 +81,7 @@ def pair_checks(wb, facts, rows, surahs):
         name, sign = k[len('المطابقة، '):], '' if not terms else '+'
         for word, mark in (('أو ', '|'), ('بدون ', '-')):
             if name.startswith(word): name, sign = name[len(word):], mark
-        terms.append((sign, lemma_term(name) or (root_term(name) + ':' if root_term(name) else 'w' + word_sort(name) + ':' if word_sort(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
+        terms.append((sign, lemma_term(name) or (root_term(name) + feature_mark(name) + ':' if root_term(name) else 'w' + word_filter(name)[0] + feature_mark(name) + ':' if word_filter(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
     shown = [t for sign, t in terms if sign != '-']
     chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
     bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []
@@ -156,8 +165,9 @@ for path in sys.argv[1:]:
         words = list(wb['الكلمات'].iter_rows(min_row=2, values_only=True))
         checks['word sheet adds up'] = sum(w[1] for w in words) == total and len({w[0] for w in words}) == len(words)
         checks['the rule is named'] = facts['المطابقة'].startswith('كل كلمات المدخل المعجمي «%s»' % lemma.split(':')[1] if lemma.startswith('lemma:') else facts['النتيجة'].split(':')[0] + '، كما في مصدر الجذور')
-    sort = None if pair else word_sort(facts['النتيجة'])
+    sort = None if pair else word_filter(facts['النتيجة'])
     if sort:
+        sort = sort[0]
         want = sorted_word(facts['النتيجة'])
         checks['sorted words recount'] = {(r[0], r[2]): r[3] for r in rows} == want and len(surahs) == 114
         checks['the sort is named'] = facts['النتيجة'].split('» ')[1].split(':')[0] in facts['المطابقة'] and 'Kais Dukes' in facts['مصدر الجذور']
