@@ -1,5 +1,5 @@
-/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه. يُقرأ عند أول بحث أو ضغط على كلمة.
-   kinds: الأنواع، ولكل منها وسومه وأقسامه (اسم أو فعل أو حرف) وفعله إن وُجد. at: لكل سورة ومقطع رقم نوع كل كلمة */
+/* نوع كل كلمة في النص الإملائي كما وسمها المصدر، وصيغة الفعل ووزنه وبناؤه، والشخص والجنس والعدد. يُقرأ عند أول بحث أو ضغط على كلمة.
+   kinds: الأنواع، ولكل منها وسومه وأقسامه (اسم أو فعل أو حرف) وفعله إن وُجد، وشخص كل جذع وجنسه وعدده. at: لكل سورة ومقطع رقم نوع كل كلمة */
 let wordKinds=null;
 function morphology(){
   if(wordKinds)return wordKinds;
@@ -10,12 +10,13 @@ function morphology(){
     if(line[0]==='=')order=rest;
     else if(line[0]==='+'){let at=-1;for(const x of rest.split(' '))others.set(at+=parseInt(x.slice(1),36),signs.get(x[0]))}
     else{
-      /* «V PERF IV PASS» فعل ماضٍ على الوزن الرابع مبني للمجهول. وقد تجمع الكلمة جذعين مثل «مما»: P+REL */
-      const stems=rest.split('+').map(x=>x.split(' ')),v=stems.find(x=>x[0]==='V');
+      /* «V PERF IV PASS» فعل ماضٍ على الوزن الرابع مبني للمجهول. وقد تجمع الكلمة جذعين مثل «مما»: P+REL.
+         وبعد / الشخص والجنس والعدد إن وسمها المصدر: «V PERF/3MS» و«N/FP» */
+      const parts=rest.split('+').map(x=>x.split('/')),stems=parts.map(([x])=>x.split(' ')),v=stems.find(x=>x[0]==='V');
       signs.set(line[0],kinds.length);
       /* «:N» اسم لا يدل عليه وسمه، مثل «كيف» ووسمها استفهام. وللحروف المقطعة قسم وحدها */
       const tags=stems.map(x=>x[0].replace(':N','')),sorts=stems.map(([x])=>x==='V'?'verb':x==='INL'?'letters':x.endsWith(':N')||NOUNS.has(x)?'noun':'particle');
-      kinds.push({tags,sorts,verb:v?{tense:v[1],form:v[2]&&v[2]!=='PASS'?v[2]:'I',passive:v[v.length-1]==='PASS'}:null});
+      kinds.push({tags,sorts,features:parts.map(x=>x[1]||''),verb:v?{tense:v[1],form:v[2]&&v[2]!=='PASS'?v[2]:'I',passive:v[v.length-1]==='PASS'}:null});
     }
   });
   const kindOf=w=>{
@@ -67,10 +68,13 @@ const KINDS={
 /* كلمات لا يناسبها وسمها في المصدر، مثل «الذين» أداة شرط، فيُذكر لها اسم أعم يصح في الحالين */
 const BROAD={'SUR إذا':'حرف','VOC ها':'حرف','IMPN مساس':'اسم','COND الذين':'اسم','COND والذين':'اسم','COND واللاتي':'اسم','REL أولاء':'اسم','REL هؤلاء':'اسم','CERT إلا':'أداة','P مع':'ظرف مكان','P معكم':'ظرف مكان','P معهم':'ظرف مكان'};
 const verbName=({tense,form,passive},root)=>({PERF:'فعل ماضٍ',IMPF:'فعل مضارع',IMPV:'فعل أمر'})[tense]+(passive?' مبني للمجهول':'')+(form==='I'&&root.length===3?'، ثلاثي مجرد':'، من وزن '+shapeOf(form,root));
-/* نوع كلمة من النص الإملائي: w رقمها في المقطع i من السورة s */
-function kindName(s,i,w){
-  const {kinds,at}=morphology(),{tags,verb}=kinds[at[s][i][w]],text=load('simple')[s].parts[i].t.split(' ')[w];
+/* الشخص والجنس والعدد بوسم المصدر: «3MS» للغائب، مذكر، مفرد. لا يُستنتج ما لم يوسم، وكثير من الأسماء لها جنس بلا عدد
+   فلا تُعد مفردة: «M» مذكر، العدد غير محدد */
+const featureName=f=>{const [,p,g,n]=/^([123]?)([MF]?)([SDP]?)$/.exec(f);return [{1:'للمتكلم',2:'للمخاطب',3:'للغائب'}[p],{M:'مذكر',F:'مؤنث'}[g],n?{S:'مفرد',D:'مثنى',P:'جمع'}[n]:g&&'العدد غير محدد'].filter(Boolean).join('، ')};
+/* نوع كلمة من النص الإملائي: w رقمها في المقطع i من السورة s. full يضيف الشخص والجنس والعدد كما في بطاقة الكلمة */
+function kindName(s,i,w,full=false){
+  const {kinds,at}=morphology(),{tags,verb,features}=kinds[at[s][i][w]],text=load('simple')[s].parts[i].t.split(' ')[w];
   /* «إذًا» بالتنوين ليست «إذا» الفجائية */
   const key=bare(text),name=tag=>tag==='V'?verbName(verb,roots().names[roots().at[s][i][w]]):(tag!=='SUR'||text.includes('ً'))&&BROAD[tag+' '+key.replace(/^[فو](?=إذا$)/,'')]||KINDS[tag];
-  return tags.map(name).join(' + ');
+  return tags.map((tag,k)=>name(tag)+(full&&features[k]?'، '+featureName(features[k]):'')).join(' + ');
 }

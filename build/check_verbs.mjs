@@ -89,7 +89,7 @@ export async function checkVerbs(T, step) {
   };
   go('word=ع+ل+م&surah=2'); const first = document.querySelector('.aya p').firstChild.data.split(' ').find(w => /^يَعْلَمُونَ$|^تَعْلَمُونَ$|^يَعْلَمُ/.test(w));
   let card = tap(0, first);
-  assert(card.sort === 'نوعها: فعل مضارع، ثلاثي مجرد.', card.sort); assert(card.ways.length === 4 && !card.ways[0].querySelector('.btn'), 'the root on the screen');
+  assert(card.sort === `نوعها: فعل مضارع، ثلاثي مجرد، ${{ 'يَعْلَمُونَ': 'للغائب، مذكر، جمع', 'تَعْلَمُونَ': 'للمخاطب، مذكر، جمع' }[first] || 'للغائب، مذكر، مفرد'}.`, card.sort); assert(card.ways.length === 4 && !card.ways[0].querySelector('.btn'), 'the root on the screen');
   const promised = number(card.ways[1].querySelectorAll('small')[0].textContent); card.ways[1].querySelector('.btn').click();
   assert(line().startsWith('الفعل المضارع من الجذر «علم»') && number(line().split(': ')[1]) === promised && T.st.tense === 'present' && hash().includes('verb=present'), 'the verbs opened from the card');
   card = tap(0, first); assert(!card.ways[1].querySelector('.btn') && card.ways[0].querySelector('.btn'), 'the verbs on the screen');
