@@ -24,7 +24,7 @@ function meaning(hit,w){
   const s=hit.s.n-1,ids=roots().at[s][hit.i],forms=spellings().at[s][hit.i],all=covers(hit,w),rooted=all.filter(k=>ids[k]);
   return (rooted.length?rooted:all.slice(-1)).map(k=>({root:ids[k],form:forms[k],tense:verbAt(s,hit.i,k)?.tense}));
 }
-const kindText=(hit,w)=>covers(hit,w).map(k=>kindName(hit.s.n-1,hit.i,k)).join(' + ');
+const kindText=(hit,w)=>covers(hit,w).map(k=>kindName(hit.s.n-1,hit.i,k,true)).join(' + ');
 /* عدد الكلمات التي يقبلها has في السور list. وفي فهرس المداخل مفتاح الكلمة لا رقم مدخلها */
 const occurs=(at,has,list,ok,tense)=>{let n=0;for(const s of list)s.parts.forEach((p,i)=>{if(ok(p))at[s.n-1][i].forEach((x,k)=>{if(has(x)&&(!tense||verbAt(s.n-1,i,k)?.tense===tense))n++})});return n};
 let open=null;

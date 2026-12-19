@@ -38,7 +38,7 @@ page = place.join(notice + '\n#  Only the root of each word is kept here, matche
 const kinds = kindLines(spelled, types), kindPlace = page.split('/*KINDS*/');
 if (types.length !== 77800 || types.filter(x => x.startsWith('V ')).length !== 19356) throw new Error('morphology: expected 19356 verbs in 77800 words');
 if (kindPlace.length !== 2) throw new Error('morphology: placeholder must occur exactly once');
-page = kindPlace.join('#  From the Quranic Arabic Corpus, morphology version 0.4. Its copyright notice is above the roots, and covers these lines too.\n#  The type of each word of the simple text: a sign for each type, the type of each spelling, and the places that differ from it.\n' + kinds.lines.join('\n') + '\n');
+page = kindPlace.join('#  From the Quranic Arabic Corpus, morphology version 0.4. Its copyright notice is above the roots, and covers these lines too.\n#  The type of each word of the simple text, with the person, gender and number where the corpus tags them: a sign for each type,\n#  the type of each spelling, and the places that differ from it.\n' + kinds.lines.join('\n') + '\n');
 const lemmas = lemmaLines(spelled, named, lemmaName), lemmaPlace = page.split('/*LEMMAS*/');
 if (lemmas.lemmas !== 4832 || named.filter(Boolean).length !== 74127) throw new Error(`lemmas: found ${lemmas.lemmas} lemmas on ${named.filter(Boolean).length} words`);
 if (lemmaPlace.length !== 2) throw new Error('lemmas: placeholder must occur exactly once');

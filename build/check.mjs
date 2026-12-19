@@ -110,7 +110,7 @@ expected.set('together, the order and the distance', 'either order makes any ord
 expected.set('together, choosing the order and the distance', 'the same as the link, and gone with the second word');
 
 // The rules written for the readers, and the verbs that the page does not show yet. A change here needs a new version in METHODOLOGY.ar.md
-compare('tables of the methodology', python('verify_methodology.py').join(), '64 rows right');
+compare('tables of the methodology', python('verify_methodology.py').join(), '70 rows right');
 const [verbs, knows, verbPlaces, verbRoots] = python('verify_verbs.py');
 compare('verbs in the corpus', verbs, 'verbs: 19356 in 5551 verses | PERF 9150 IMPF 8330 IMPV 1876 PASS 1140');
 compare('verbs of the root علم', knows, 'علم: PERF 60 in 57 verses | IMPF 334 in 294 verses | IMPV 31 in 30 verses');
@@ -160,7 +160,7 @@ expected.set('more terms, the verses of each join', 'or, without and in any orde
 // What the page itself reads from its index of word types
 const [everyKind, ...kindNames] = python('verify_kinds.py');
 for (const line of kindNames.slice(0, 2)) expected.set('type shown for every word, ' + line.split(':')[0], line.match(/names (\d+)/)[1]);
-compare('words of a known type', kindNames[2], 'known words: 18 of 18 right | wider names: 56');
+compare('words of a known type', kindNames[2], 'known words: 25 of 25 right | wider names: 56');
 expected.set('type of every word', everyKind).set('page, verbs of the root علم', knows).set('page, place of every verb', verbPlaces.match(/places (\d+)/)[1])
   .set('verbs of every root in each surah', verbRoots.match(/\d+/)[0]).set('verb buttons, links and saved results', 'ok');
 
@@ -372,7 +372,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, step) {
     }
     step('word types and verbs');
     const { kinds, at } = T.morphology(), roots = T.roots(), tenses = ['PERF', 'IMPF', 'IMPV'];
-    const written = kinds.map(({ tags, verb: v }) => tags.map(t => t !== 'V' ? t : ['V', v.tense, v.form !== 'I' && v.form, v.passive && 'PASS'].filter(Boolean).join(' ')).join('+'));
+    const written = kinds.map(({ tags, verb: v, features }) => tags.map((t, k) => (t !== 'V' ? t : ['V', v.tense, v.form !== 'I' && v.form, v.passive && 'PASS'].filter(Boolean).join(' ')) + (features[k] ? '/' + features[k] : '')).join('+'));
     const knows = Object.fromEntries(tenses.map(t => [t, [0, 0]])); let h = 0, n = 0, places = 0;
     T.load('simple').forEach((s, k) => s.parts.forEach((p, i) => {
       const seen = new Set();

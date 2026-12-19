@@ -28,6 +28,12 @@ def figures():
     stems = [about for _, _, about in segments if 'STEM' in about]
     nouns = [about for _, tag, about in segments if tag == 'N' and 'STEM' in about]
     number, gender = {'MS', 'MD', 'MP', 'FS', 'FD', 'FP', 'P', 'D', 'S'}, {'M', 'F'}
+    # The person, gender and number of each stem, one feature such as 3MS, written here apart from the other checks
+    tagged_as = lambda about: next((x for x in about if x and re.fullmatch('[123]?[MF]?[SDP]?', x)), '')
+    pgn = [tagged_as(x) for x in stems]
+    with_gender, with_number = (lambda f: bool(re.search('[MF]', f))), (lambda f: bool(re.search('[SDP]', f)))
+    verb_stems = [tagged_as(about) for _, tag, about in segments if tag == 'V' and 'STEM' in about]
+    heart = [tagged_as(about) for _, _, about in segments if 'STEM' in about and 'LEM:qalob' in about]
     verbs = verify_verbs.load()
     knows = {t: [r for r in verbs if r['root'] == 'علم' and r['tense'] == t] for t in verify_verbs.TENSES}
     tense = lambda t: sum(r['tense'] == t for r in verbs)
@@ -110,6 +116,13 @@ def figures():
         'كلمات طه 94 بالإملائي ثم العثماني': [len(simple[20, 94].split()), len(uthmani[20, 94].split())],
         'أسماء موسومة بالتذكير أو التأنيث دون عدد، من كل الأسماء': [sum(bool(gender & set(x)) and not number & set(x) for x in nouns), len(nouns)],
         'جذوع بلا مدخل معجمي، من كل الجذوع': [sum(not any(y.startswith('LEM:') for y in x) for x in stems), len(stems)],
+        'جذوع موسومة بالجنس والعدد': [sum(with_gender(f) and with_number(f) for f in pgn)],
+        'جذوع موسومة بالعدد دون الجنس': [sum(with_number(f) and not with_gender(f) for f in pgn)],
+        'جذوع موسومة بالجنس دون العدد': [sum(with_gender(f) and not with_number(f) for f in pgn)],
+        'جذوع بلا شخص ولا جنس ولا عدد': [sum(not f for f in pgn)],
+        'جذوع الأفعال ثم الموسوم منها بالشخص والعدد': [len(verb_stems), sum(bool(re.fullmatch('[123][MF]?[SDP]', f)) for f in verb_stems)],
+        # Every place of the lemma قلب must be tagged feminine, or the row cannot hold
+        '«قَلْب» مفردًا ومثنى ثم «قُلُوب»، وكلها موسومة مؤنثة': [sum(f in ('FS', 'FD') for f in heart), sum(f == 'FP' for f in heart)] if all(f[:1] == 'F' for f in heart) else ['not all feminine'],
     }
 
 if __name__ == '__main__':

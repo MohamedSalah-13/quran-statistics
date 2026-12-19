@@ -37,7 +37,7 @@ It is a single file, `index.html`. You can also download it and open it in a bro
 - **Three words or more, «or» and «without»:** add up to five words, each with or in place of the first, or not in the verse at all, and each with its own way of matching. [«الصلاة» without «الزكاة»](https://quran.hamzasoftware.com/#word=الصلاة&and=الزكاة&andop=not) is in 31 verses, and «الصلاة» with «الزكاة» and «الله» in 14.
 - **What stands with a word:** a button under the result lists the words and roots that occur with it in its verses, or before or after it within a distance you choose, with the number of verses and of places for each. [«الصلاة»](https://quran.hamzasoftware.com/#word=الصلاة&near=roots) occurs in 55 verses, and the root «قوم» in 48 of them. Press a row to see the verses where they meet.
 - **Every place in a line:** a button under the result shows each of its places in a line, the term in a fixed column with the words before and after it, in the order of the mushaf or [by the word after it](https://quran.hamzasoftware.com/#word=الصلاة&lines=after) or before it. Press the name of the surah to see the whole verse.
-- **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, and its root and dictionary word with how often each occurs. Then open all of their verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
+- **Press a word:** press any word in a verse to see its type, such as a noun, a preposition or a past verb with its form, its person, gender and number where the corpus tags them, and its root and dictionary word with how often each occurs. Then open all of their verses, or the verbs of the root in the same tense. The browser's back button returns to the same verse.
 - **Context:** show the verses before and after any verse of the result, two on each side and then five more at a time.
 - **Copy and share a verse:** copy any verse of the result with its surah and number, or open WhatsApp with it ready to send.
 - **Most frequent:** the top 50 roots or words of the Quran, a surah, a juz or the Meccan or Medinan surahs. Each one opens its verses.
@@ -76,7 +76,7 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release checks and lists the proposed priorities for phases 3 and 4.
 
 - Choose the nouns, the verbs or the particles among the places of a word such as «ما» or a root such as «علم».
-- Press any word to see its type, and the tense, form and voice of a verb.
+- Press any word to see its type, the tense, form and voice of a verb, and the person, gender and number the corpus gives it. Where it gives a gender and no number, the card says the number is not set.
 - Find the verbs of a root such as «علم» in the past, the present or the imperative, and see their forms.
 - Explore scope totals, surah profiles, comparisons, and rare words and roots.
 - Search with partial or full vowel marks, save results, and adjust the theme and verse size.
@@ -144,7 +144,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_lemmas.mjs` and `build/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
 | `build/roots.mjs` | Matches each word of the simple text to its root and dictionary word, and stops if the two sources disagree |
-| `build/morphology.mjs` | Packs the type of each word and the tense, form and voice of each verb and the dictionary word of each word into the page. `src/core/morphology.js` and `src/core/lemmas.js` read it |
+| `build/morphology.mjs` | Packs the type of each word, the tense, form and voice of each verb, the person, gender and number of each stem, and the dictionary word of each word into the page. `src/core/morphology.js` and `src/core/lemmas.js` read it |
 | `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
 | `images/` | The icons and the preview picture of the link. Drawn by `build/images.mjs` |
 | `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
@@ -152,7 +152,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
-| `build/verify_kinds.py` | Reads the type of every word and the form of its verb from the corpus file, and the name its card shows, to compare the page with |
+| `build/verify_kinds.py` | Reads the type of every word, the form of its verb and its person, gender and number from the corpus file, and the name its card shows, to compare the page with |
 | `build/verify_classes.py` | Sorts the words into nouns, verbs and particles from the corpus file, by the rule written in the methodology, to compare the page with |
 | `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, to compare the page with |
 | `build/verify_*.py` | Independent checks of the texts and the counts |

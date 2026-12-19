@@ -27,8 +27,15 @@ const PARTICLES = { COND: ['<in', '<iyn', '<im~aA', '<il~am', 'law', 'lawolaA^',
 const isNoun = (tag, lemma) => tag in PARTICLES ? !PARTICLES[tag].includes(lemma) : tag === 'P' && /^maE/.test(lemma);
 
 // The type of a word is the tag of its stem, and for a verb its tense, its form after the first and its voice: V PERF IV PASS.
-// :N marks a noun whose tag does not say so
-const kindOf = (tag, about, lemma) => tag !== 'V' ? tag + (isNoun(tag, lemma) ? ':N' : '') : ['V', ...about.filter(x => /^(PERF|IMPF|IMPV)$/.test(x)), ...about.filter(x => /^\([IVX]+\)$/.test(x)).map(x => x.slice(1, -1)), ...about.filter(x => x === 'PASS')].join(' ');
+// :N marks a noun whose tag does not say so. After / come the person, gender and number where the corpus tags them, as in V PERF/3MS
+// or N/FP. Many nouns have a gender and no number, such as M; the build adds nothing that the corpus leaves out
+const FEATURES = /^[123]?[MF]?[SDP]?$/;
+function kindOf(tag, about, lemma) {
+  const kind = tag !== 'V' ? tag + (isNoun(tag, lemma) ? ':N' : '') : ['V', ...about.filter(x => /^(PERF|IMPF|IMPV)$/.test(x)), ...about.filter(x => /^\([IVX]+\)$/.test(x)).map(x => x.slice(1, -1)), ...about.filter(x => x === 'PASS')].join(' ');
+  const features = about.filter(x => x && FEATURES.test(x));
+  if (features.length > 1) throw new Error('morphology: two sets of person, gender and number in ' + about.join('|'));
+  return kind + (features.length ? '/' + features[0] : '');
+}
 
 export function rootLines(corpus, simple) {
   const verses = new Map();
