@@ -24,14 +24,14 @@ FEATURES = {'للمتكلم': '1', 'للمخاطب': '2', 'للغائب': '3', '
 def feature_of(name):
     m = re.search('» [^«:]*?\\(([^()]+)\\)', name)
     return ''.join(FEATURES[x] for x in m[1].split('، ')) if m else ''
-mark = lambda name: '/' + feature_of(name) if feature_of(name) else ''
+feature_mark = lambda name: '/' + feature_of(name) if feature_of(name) else ''
 def word_filter(name):
     """The sort and the person, gender and number of a word, such as «جنتان» اسمًا (مثنى), or None for a word without them."""
     return (word_sort(name) or '', feature_of(name)) if re.match('(?:كلمة )?«', name) and (word_sort(name) or feature_of(name)) else None
 def lemma_term(name):
     """The term of verify_pairs.py for a lemma, alone or of one sort, from a name such as: المدخل «قَالَ» فعلًا مضارعًا"""
     m = re.match('المدخل «([^»]+)»(?: (%s))?' % '|'.join(AFTER), name)
-    return m and 'lemma%s%s:%s' % ('.' + AFTER[m[2]] if m[2] else '', mark(name), m[1])
+    return m and 'lemma%s%s:%s' % ('.' + AFTER[m[2]] if m[2] else '', feature_mark(name), m[1])
 def sorted_word(name):
     """For every verse, how many words of this spelling are of the sort, and of the person, gender and number."""
     found, (sort, feature) = verify_classes.find(re.search('«(.+?)»', name)[1], CLASSES, JOINED), word_filter(name)
@@ -81,7 +81,7 @@ def pair_checks(wb, facts, rows, surahs):
         name, sign = k[len('المطابقة، '):], '' if not terms else '+'
         for word, mark in (('أو ', '|'), ('بدون ', '-')):
             if name.startswith(word): name, sign = name[len(word):], mark
-        terms.append((sign, lemma_term(name) or (root_term(name) + mark(name) + ':' if root_term(name) else 'w' + word_filter(name)[0] + mark(name) + ':' if word_filter(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
+        terms.append((sign, lemma_term(name) or (root_term(name) + feature_mark(name) + ':' if root_term(name) else 'w' + word_filter(name)[0] + feature_mark(name) + ':' if word_filter(name) else 'part:' if facts[k].startswith('جزء') else '') + re.search('«(.+)»', name)[1]))
     shown = [t for sign, t in terms if sign != '-']
     chosen, juz = {s[0] for s in surahs}, re.search(r'الجزء (\d+)', facts['النطاق'])
     bas, want = facts['البسملة في أوائل السور'].startswith('معروضة'), []

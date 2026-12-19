@@ -28,7 +28,7 @@ export async function checkLemmas(T, TERMS, step) {
   // The lemma chosen for each written word, the others offered, and its count in the verses, without the opening basmalas
   for (const q of TERMS) {
     step('lemmas, ' + q);
-    const w = T.search(q, 'lemma', 'auto', ''), r = w.lemma;
+    const w = T.search(q, 'lemma', 'auto', '', ''), r = w.lemma;
     if (!r) { out['lemmas, ' + q] = 'none'; continue; }
     const surahs = Array(114).fill(0); let verses = 0;
     r.found.forEach((rows, s) => rows.forEach((x, i) => { if (x.length && T.surahs()[s].parts[i].a) { surahs[s] += x.length; verses++; } }));
@@ -54,7 +54,7 @@ export async function checkLemmas(T, TERMS, step) {
   go('word=الصلاة&and=زكاة'); $('lemma2').click();
   assert(hash() === 'word=الصلاة&and=زكاة&andmatch=lemma' && $('line1').textContent.includes('والمدخل «زَكَوٰة» معًا في 24 آية'), 'the second word by its lemma');
   go('word=الصلاة&and=الزكاة&and3=حج&and3match=lemma');
-  assert($('extras').querySelector('select:nth-of-type(2)')?.value === 'lemma' && $('line1').textContent.includes('المدخل «' + T.search('حج', 'lemma', 'auto', '').lemma.name + '»'), 'a third word by its lemma');
+  assert($('extras').querySelector('select:nth-of-type(2)')?.value === 'lemma' && $('line1').textContent.includes('المدخل «' + T.search('حج', 'lemma', 'auto', '', '').lemma.name + '»'), 'a third word by its lemma');
   // A phrase has no lemma, so the way to it is not offered
   go('word=رب العالمين');
   assert($('lemma').hidden, 'no lemma for a phrase');

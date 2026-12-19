@@ -137,7 +137,7 @@ const EXPLAINED = ['', 'letter=ا', 'letter=ا&text=uthmani&hamza=apart&juz=30&b
   'word=الصلاة&and=الزكاة&order=first&gap=1&juz=1', 'word=الله&and=الله&order=second&gap=3&basmala=1', 'word=الله&and=ر ح م&gap=0&basmala=1&place=makki',
   'word=الصلاة&and=الزكاة&and3=ح ج ج&and3match=root&and3op=not&juz=10', 'word=رحمة&and=مغفرة&andop=or&and3=الله&basmala=1', 'word=الصلاة&and=الزكاة&andop=not&place=madani',
   'word=كتاب&match=lemma&surah=2', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma&basmala=1',
-  'word=ع ل م&verb=present&person=first&number=plural', 'word=جنة&match=lemma&number=dual&place=madani', 'word=ابن&person=second', 'word=الله&and=ق و ل&andperson=third&andgender=feminine&juz=1'];
+  'word=ع ل م&verb=present&person=first&number=plural', 'word=جنة&match=lemma&number=dual&place=madani', 'word=ابن&person=second', 'word=الله&and=ق و ل&andperson=third&andgender=feminine&juz=3'];
 const [rulesVersion, ...behind] = python('verify_explain.py', ...EXPLAINED);
 for (const line of behind) { const [link, numbers] = line.split(' => '); expected.set('explained, ' + link.trim(), numbers); }
 expected.set('explained shares', 'the same as the line of the result').set('rules in the explanation', 'each result names its own')
@@ -255,7 +255,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES, step) {
   basmala(false);
   {
     step('together, every pair of the most frequent roots');
-    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '), 'root', 'auto', '')); let h = 0;
+    const roots = T.ranking('root', false, T.surahs()).slice(0, 60).map(([name]) => T.search([...name].join(' '), 'root', 'auto', '', '')); let h = 0;
     roots.forEach((x, i) => roots.slice(i + 1).forEach(y => { h = mix(h, T.together(x, y, '', -1).n); }));
     for (const x of roots) h = mix(h, T.together(x, x, '', -1).n);
     out['together, every pair of the most frequent roots'] = h;
@@ -267,7 +267,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES, step) {
   // A term found in the Uthmani text is measured in the words of the simple text like any other
   {
     step('together, the order and the distance');
-    const find = (q, mode = 'auto') => T.search(q, 'whole', mode, ''), terms = ['الله', 'ر ح م', 'قال', 'من', 'رب العالمين', 'الذين', 'يا أيها'].map(q => find(q)); let off = '';
+    const find = (q, mode = 'auto') => T.search(q, 'whole', mode, '', ''), terms = ['الله', 'ر ح م', 'قال', 'من', 'رب العالمين', 'الذين', 'يا أيها'].map(q => find(q)); let off = '';
     const set = d => { const v = new Set(); d.found.forEach((list, s) => list.forEach((on, i) => { if (on) v.add(s * 1000 + i); })); return v; };
     const same = (a, b) => a.size === b.size && [...a].every(x => b.has(x)), name = x => x.q;
     for (const x of terms) for (const y of terms) {
@@ -383,7 +383,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES, step) {
         out['by person, gender and number, ' + term] = [...'123MFSDP'].map(x => `${x} ${perSurah(T.only(r, '', x)).slice(0, -1).reduce((a, b) => a + b)}`).join(' ') + ' | ' + f;
       }
       for (const term of SORTED) {
-        const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(term), w = T.search(text, 'whole', how === 'uthmani' ? how : 'exact', ''), shown = []; let f = 0;
+        const [, how, text] = /^(?:(\w+):)?(.+)$/.exec(term), w = T.search(text, 'whole', how === 'uthmani' ? how : 'exact', '', ''), shown = []; let f = 0;
         for (const sort of ['noun', 'all', 'past', 'present', 'command', 'particle']) {
           const per = perSurah(T.only(how === 'part' ? w.part : w.whole, sort)); for (const n of per) f = mix(f, n);
           shown.push(`${sort} ${per.slice(0, -1).reduce((a, b) => a + b)}`);
