@@ -11,7 +11,8 @@ function wordBar(list){
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
   const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name,lemma:w.lemma&&'المدخل '+w.lemma.name};
-  const total=(k,tense='')=>{const as={...w,as:k,tense},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const total=(k,tense='',feature='')=>{const as={...w,as:k,tense,feature},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const r=w[w.as],kept=t=>w.feature&&only(r,t,w.feature).n?w.feature:'';
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
   /* «ر ح م» لا تُعد إلا جذرًا */
@@ -19,11 +20,24 @@ function termBar(list,w,end){
   const some=sortable(w);id('sorts').hidden=!some;
   if(some)for(const b of sortKeys[end?1:0]){
     const t=b.dataset.tense;b.hidden=!!t&&!only(w[w.as],t).n;if(b.hidden)continue;
-    const n=total(w.as,t);b.textContent=(t?SORTS.get(t).button:'الكل')+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',w.tense===t);
+    const n=total(w.as,t,kept(t));b.textContent=(t?SORTS.get(t).button:'الكل')+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',w.tense===t);
   }
+  /* الشخص والجنس والعدد بعد اختيار النوع. تظهر المجموعة إذا قصر أحد اختياراتها النتيجة في القرآن كله، أو كان فيها اختيار،
+     ويظهر منها ما ورد. والعدد على الزر المختار عدد النتيجة نفسها */
+  const can=(isRoot(w)||!isPhrase(w))&&r.n>0;let shown=false;
+  featureKeys[end?1:0].forEach((buttons,g)=>{
+    const base=can?only(r,w.tense,withFeature(w.feature,g,'')).n:0;let some=false;
+    for(const b of buttons){
+      const on=w.feature.includes(b.dataset.code),f=on?w.feature:withFeature(w.feature,g,b.dataset.code),all=can?only(r,w.tense,f).n:0;
+      b.hidden=!all;if(on||all&&all<base)some=true;if(b.hidden)continue;
+      const n=total(w.as,w.tense,f);b.textContent=FEATURES[g].values.find(v=>v.code===b.dataset.code).button+': '+(d?ayahs(n):fmt(n));b.setAttribute('aria-pressed',on);
+    }
+    buttons[0].parentNode.hidden=!some;shown||=some;
+  });
+  id('features').hidden=!shown;
   id('shapes').textContent=shapesNow(w,end);
   const note=id('note');
-  note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense);
+  note.textContent=notes(w,end?st.how2:st.how,end?st.tense2:st.tense,end?st.feature2:st.feature);
   if(w.alternative&&w.as==='whole'){
     const other={...w,whole:w.alternative};
     const candidate=d?swapTerm(d,end?1:0,other):other;

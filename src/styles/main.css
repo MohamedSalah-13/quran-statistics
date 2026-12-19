@@ -112,6 +112,9 @@ button{cursor:pointer}
 .spelling select{color:var(--ink);max-width:100%}
 .words .seg .btn{min-width:0;overflow-wrap:anywhere}
 .sorts{display:flex;flex-wrap:wrap;gap:6px}
+/* مجموعات الشخص والجنس والعدد: مسافة أوسع بين المجموعات منها بين أزرار المجموعة */
+.features{gap:6px 18px}
+.feature-group{display:flex;flex-wrap:wrap;gap:6px}
 .words p{margin:0;max-width:75ch}
 .words p:empty{display:none}
 #note,#kin,#shapes,#note2,#kin2,#shapes2{color:var(--muted)}

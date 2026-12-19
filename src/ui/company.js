@@ -29,7 +29,7 @@ function showCompany(){
 function pairWith(name,root){
   viewer.close();clearTimeout(soon);
   st.how2=root?'root':'whole';st.tense2='';$('mode2').value='auto';$('also').value=root?[...name].join(' '):name;
-  st.also=search($('also').value,st.how2,'auto','');st.join='and';st.more=[];buildExtras();st.order=near.order;st.gap=near.gap;
+  st.also=search($('also').value,st.how2,'auto','','');st.join='and';st.more=[];buildExtras();st.order=near.order;st.gap=near.gap;
   refresh();rememberSearch();$('result').scrollIntoView();
 }
 /* جدول طويل يُعرض 30 صفًا في كل مرة، مع بحث في عموده الأول */

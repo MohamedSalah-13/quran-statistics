@@ -39,19 +39,32 @@ const SORTS=new Map([
   ['particle',{sort:'particle',name:'الحرف',as:'حرفًا',button:'الحروف'}]
 ]);
 const NOUNS=new Set('N PN ADJ PRON DEM REL T LOC IMPN'.split(' '));
+/* الشخص والجنس والعدد: رمز كل منها في وسم المصدر، واسمه في الرابط، وعلى الزر، وفي وصف الكلمة.
+   والاختيار في البحث رموز مجموعة واحدة أو أكثر بهذا الترتيب، مثل «1P» للمتكلم، جمع */
+const FEATURES=[
+  {key:'person',name:'الشخص',values:[{code:'1',link:'first',button:'المتكلم',name:'للمتكلم'},{code:'2',link:'second',button:'المخاطب',name:'للمخاطب'},{code:'3',link:'third',button:'الغائب',name:'للغائب'}]},
+  {key:'gender',name:'الجنس',values:[{code:'M',link:'masculine',button:'المذكر',name:'مذكر'},{code:'F',link:'feminine',button:'المؤنث',name:'مؤنث'}]},
+  {key:'number',name:'العدد',values:[{code:'S',link:'singular',button:'المفرد',name:'مفرد'},{code:'D',link:'dual',button:'المثنى',name:'مثنى'},{code:'P',link:'plural',button:'الجمع',name:'جمع'}]}
+];
+const featureText=f=>FEATURES.flatMap(g=>g.values.filter(v=>f.includes(v.code)).map(v=>v.name)).join('، ');
+/* يغير اختيار مجموعة واحدة، أو يلغيه إذا كان code فارغًا */
+const withFeature=(f,group,code)=>FEATURES.map((g,k)=>k===group?code:g.values.find(v=>f.includes(v.code))?.code||'').join('');
 const kindAt=(s,i,w)=>{const {kinds,at}=morphology();return kinds[at[s][i][w]]};
 const verbAt=(s,i,w)=>kindAt(s,i,w).verb;
-const isSort=(kind,t)=>{const {sort,tag}=SORTS.get(t);return kind.sorts.includes(sort)&&(!tag||kind.verb.tense===tag)};
-/* نتيجة البحث مقصورة على نوع أو صيغة. الكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما. تُحفظ مع النتيجة فلا تُحسب مرة أخرى */
-function only(r,tense){
-  const saved=r.sorts||={};if(saved[tense])return saved[tense];
+/* هل في الكلمة جذع من النوع t وعليه وسوم f كلها؟ ويكفي أحد جذعي الكلمة التي تجمع نوعين، على أن يكون الجذع نفسه للاثنين:
+   «بئسما» فعل للغائب واسم موصول، فلا تدخل في الأسماء للغائب */
+const ofKind=(kind,t,f)=>{const {sort,tag}=SORTS.get(t)||{};return kind.sorts.some((x,k)=>(!t||x===sort&&(!tag||kind.verb.tense===tag))&&[...f].every(c=>kind.features[k].includes(c)))};
+const isSort=(kind,t)=>ofKind(kind,t,'');
+/* نتيجة البحث مقصورة على نوع أو صيغة، أو على شخص وجنس وعدد. الكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما. تُحفظ مع النتيجة فلا تُحسب مرة أخرى */
+function only(r,tense,feature=''){
+  const saved=r.sorts||={},key=tense+'/'+feature;if(saved[key])return saved[key];
   let n=0;
   const found=r.found.map((list,s)=>list.map((spots,i)=>{
     if(!spots.length)return spots;
-    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(isSort(kindAt(s,i,w),tense))return true;return false});
+    const simple=inSimple(spots,r.level.src,s,i),out=spots.filter((_,x)=>{const [a,b]=simple[x];for(let w=a;w<b;w++)if(ofKind(kindAt(s,i,w),tense,feature))return true;return false});
     n+=out.length;return out;
   }));
-  return saved[tense]={level:r.level,name:r.name,kin:r.kin,found,n};
+  return saved[key]={level:r.level,name:r.name,kin:r.kin,found,n};
 }
 /* هل يفيد اختيار النوع؟ للجذر الذي منه أفعال، ولكل كلمة تتوزع مواضعها على أكثر من نوع أو صيغة */
 const sortable=w=>{const r=w[w.as];return (isRoot(w)||!isPhrase(w))&&r.n>0&&(isRoot(w)&&only(r,'all').n>0||[...SORTS.keys()].some(t=>{const {n}=only(r,t);return n&&n<r.n}))};
@@ -70,7 +83,7 @@ const BROAD={'SUR إذا':'حرف','VOC ها':'حرف','IMPN مساس':'اسم',
 const verbName=({tense,form,passive},root)=>({PERF:'فعل ماضٍ',IMPF:'فعل مضارع',IMPV:'فعل أمر'})[tense]+(passive?' مبني للمجهول':'')+(form==='I'&&root.length===3?'، ثلاثي مجرد':'، من وزن '+shapeOf(form,root));
 /* الشخص والجنس والعدد بوسم المصدر: «3MS» للغائب، مذكر، مفرد. لا يُستنتج ما لم يوسم، وكثير من الأسماء لها جنس بلا عدد
    فلا تُعد مفردة: «M» مذكر، العدد غير محدد */
-const featureName=f=>{const [,p,g,n]=/^([123]?)([MF]?)([SDP]?)$/.exec(f);return [{1:'للمتكلم',2:'للمخاطب',3:'للغائب'}[p],{M:'مذكر',F:'مؤنث'}[g],n?{S:'مفرد',D:'مثنى',P:'جمع'}[n]:g&&'العدد غير محدد'].filter(Boolean).join('، ')};
+const featureName=f=>featureText(f)+(/[MF]/.test(f)&&!/[SDP]/.test(f)?'، العدد غير محدد':'');
 /* نوع كلمة من النص الإملائي: w رقمها في المقطع i من السورة s. full يضيف الشخص والجنس والعدد كما في بطاقة الكلمة */
 function kindName(s,i,w,full=false){
   const {kinds,at}=morphology(),{tags,verb,features}=kinds[at[s][i][w]],text=load('simple')[s].parts[i].t.split(' ')[w];

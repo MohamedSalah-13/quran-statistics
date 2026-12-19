@@ -30,7 +30,7 @@ for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
-const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
+const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.feature2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
 const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 /* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
@@ -39,17 +39,26 @@ $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('w
 const HOW=['whole','part','root','lemma'];
 /* المقارنة تتبع طريقة الكلمة الأولى والنوع المختار لها */
 const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suit(w)};
-const allWords=()=>{st.tense='';rematch()};
+const allWords=()=>{st.tense='';st.feature='';rematch()};
 for(const k of HOW)$(k).onclick=()=>{st.how=k;allWords();refresh()};
-for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';suit(st.also,k,'');refresh()};
+for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';st.feature2='';suit(st.also,k,'','');refresh()};
 /* أزرار نوع الكلمة وصيغة الفعل، وأولها يعيد كل النتيجة */
 const sortKeys=['','2'].map(end=>['',...SORTS.keys()].map(t=>{
   const b=el('button','btn');b.type='button';b.dataset.tense=t;
-  b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t)}else{st.tense=t;rematch()}refresh()};
+  b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t,st.feature2)}else{st.tense=t;rematch()}refresh()};
   $('sorts'+end).append(b);return b;
 }));
+/* أزرار الشخص والجنس والعدد: مجموعة لكل منها، ويُختار من كل مجموعة واحد أو لا شيء. الضغط على المختار يلغيه */
+const featureKeys=['','2'].map(end=>FEATURES.map((g,k)=>{
+  const box=el('span','feature-group');box.setAttribute('role','group');box.setAttribute('aria-label',g.name);$('features'+end).append(box);
+  return g.values.map(v=>{
+    const b=el('button','btn');b.type='button';b.dataset.code=v.code;
+    b.onclick=()=>{const w=end?st.also:st.word,f=withFeature(w.feature,k,w.feature.includes(v.code)?'':v.code);if(end){st.feature2=f;suit(st.also,st.how2,st.tense2,f)}else{st.feature=f;rematch()}refresh()};
+    box.append(b);return b;
+  });
+}));
 /* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها. وإذا مُسحت الكلمة الثانية ذهب معها الترتيب والمسافة */
-const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q)st.tense2='';st.also=search(box.value,st.how2,$('mode2').value,st.tense2);if(!st.also){st.order='';st.gap=-1}refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
+const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q){st.tense2='';st.feature2=''}st.also=search(box.value,st.how2,$('mode2').value,st.tense2,st.feature2);if(!st.also){st.order='';st.gap=-1}refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
 $('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
 $('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
 /* الترتيب والمسافة بين الكلمتين. أسماء اختيارات الترتيب تتبع الكلمتين، فتُكتب مع كل نتيجة */

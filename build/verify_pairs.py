@@ -2,7 +2,8 @@
 A term is a whole word or phrase, a part of a word after "part:", a root after "root:", a lemma written with its marks after "lemma:",
 or the words of a lemma of one sort after "lemma." and the sort, such as "lemma.present:قَالَ", or the verbs of a root
 after "all:", "past:", "present:" or "command:", or its nouns or particles after "noun:" or "particle:". The same with a w in front, such as
-"wnoun:", takes a whole word of that spelling in place of a root.
+"wnoun:", takes a whole word of that spelling in place of a root. After / the person, gender and number that the corpus gives the stem, such as
+"present/1P:علم" or "w/D:جنتان": then only the words of a stem that carries them all, and is of the sort if one is given, are left.
 The two terms must stand in different words, so one word never counts for both.
 A pair may end in @ with an order and a distance, such as "الصلاة+الزكاة@first,1": first for the first term before the second,
 second for the other way, then the most words that may stand between the two, counted in the simple text. Either may be left empty.
@@ -25,6 +26,8 @@ sys.dont_write_bytecode = True
 import verify_filters as filters, verify_press, verify_roots, verify_verbs, verify_classes, verify_lemmas
 sys.stdout.reconfigure(encoding='utf-8')
 MANY = 60
+# The person, gender and number by their names in the links of the page
+FEATURES = {'person': {'first': '1', 'second': '2', 'third': '3'}, 'gender': {'masculine': 'M', 'feminine': 'F'}, 'number': {'singular': 'S', 'dual': 'D', 'plural': 'P'}}
 
 def load():
     """Every verse as (surah, verse or 0 for the opening basmala, juz, simple words). A word is [[root, spelling, its stems, its lemmas]]."""
@@ -36,12 +39,15 @@ def load():
 def spots(term, words):
     """Where the term stands in one verse: the numbers of the words of each match."""
     kind, _, text = term.rpartition(':')
-    if kind == 'root': return [{i} for i, w in enumerate(words) if w[0][0] == text]
+    kind, _, feature = kind.partition('/')
+    of = lambda w, sort='': (not sort and not feature) or verify_classes.is_a(w[0][2], sort, feature)
+    if kind == 'root': return [{i} for i, w in enumerate(words) if w[0][0] == text and of(w)]
     if kind.split('.')[0] == 'lemma':
         sort = kind[len('lemma.'):]
-        return [{i} for i, w in enumerate(words) if text in w[0][3] and (not sort or verify_classes.is_a(w[0][2], sort))]
-    if kind.lstrip('w') in verify_classes.SORTS: return [{i} for i, w in enumerate(words) if w[0][kind[0] == 'w'] == text and verify_classes.is_a(w[0][2], kind.lstrip('w'))]
-    if kind == 'part': return [{i} for i, w in enumerate(words) if text in w[0][1]]
+        return [{i} for i, w in enumerate(words) if text in w[0][3] and of(w, sort)]
+    if kind.lstrip('w') in verify_classes.SORTS: return [{i} for i, w in enumerate(words) if w[0][kind[0] == 'w'] == text and of(w, kind.lstrip('w'))]
+    if kind == 'w': return [{i} for i, w in enumerate(words) if w[0][1] == text and of(w)]
+    if kind == 'part': return [{i} for i, w in enumerate(words) if text in w[0][1] and of(w)]
     q = text.split()
     return [set(range(i, i + len(q))) for i in range(len(words) - len(q) + 1) if [w[0][1] for w in words[i:i + len(q)]] == q]
 

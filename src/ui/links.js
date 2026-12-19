@@ -7,10 +7,12 @@ function address(){
   const putMode=(name,w)=>{if(w&&w.mode!=='auto')put(name,w.mode)};
   /* verb للفعل وصيغه، وtype للاسم والحرف */
   const putSort=(which,t)=>{if(t)put(which+(SORTS.get(t).sort==='verb'?'verb':'type'),t)};
+  /* person وgender وnumber، مثل person=first&number=plural */
+  const putFeature=(which,f)=>{for(const g of FEATURES)put(which+g.key,g.values.find(v=>f.includes(v.code))?.link)};
   if(st.word){
     put('word',st.word.q);put('match',st.how!=='whole'&&st.how);putMode('mode',st.word);
-    putSort('',st.tense);
-    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);put('andop',st.join!=='and'&&st.join);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
+    putSort('',st.tense);putFeature('',st.feature);
+    if(st.also){put('and',st.also.q);put('andmatch',st.how2!=='whole'&&st.how2);putMode('andmode',st.also);putSort('and',st.tense2);putFeature('and',st.feature2);put('andop',st.join!=='and'&&st.join);put('order',st.order);put('gap',st.gap>=0&&String(st.gap))}
     /* الكلمة الثالثة فما بعدها: and3 وand4 وand5، بترتيبها دون الخانات الفارغة */
     if(st.also)st.more.filter(t=>t.x).forEach((t,k)=>{const n='and'+(k+3);put(n,t.x.q);put(n+'op',t.op!=='and'&&t.op);put(n+'match',t.how!=='whole'&&t.how)});
   }
@@ -41,30 +43,32 @@ function follow(){
   st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
   const sortOf=which=>['verb','type'].map(k=>[k,get(which+k)]).find(([k,t])=>SORTS.has(t)&&(SORTS.get(t).sort==='verb')===(k==='verb'))?.[1]||'';
   st.tense=sortOf('');
+  const featureOf=which=>FEATURES.map(g=>g.values.find(v=>v.link===get(which+g.key))?.code||'').join('');
+  st.feature=featureOf('');
   clearTimeout(later);
-  const restore=(field,select,text,mode,how,tense)=>{
+  const restore=(field,select,text,mode,how,tense,feature)=>{
     $(field).value=clean(text);
     $(select).value=$(field).value&&MODES.has(mode)?mode:'auto';
-    return search($(field).value,how,$(select).value,tense);
+    return search($(field).value,how,$(select).value,tense,feature);
   };
-  st.word=restore('word','mode',get('word'),get('mode'),st.how,st.tense);
+  st.word=restore('word','mode',get('word'),get('mode'),st.how,st.tense,st.feature);
   single();
   if(st.word){
     if(HOW.includes(get('andmatch')))st.how2=get('andmatch');
-    st.tense2=sortOf('and');
-    st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2);
+    st.tense2=sortOf('and');st.feature2=featureOf('and');
+    st.also=restore('also','mode2',get('and'),get('andmode'),st.how2,st.tense2,st.feature2);
     if(st.also){st.order=['first','second'].find(k=>k===get('order'))||'';const gap=digits(get('gap'));st.gap=GAPS.map(String).includes(gap)?+gap:-1}
     const op=k=>['or','not'].includes(get(k))?get(k):'and';
     if(st.also){
       st.join=op('andop');
       for(let n=3;n<3+EXTRA;n++){
         const q=clean(get('and'+n)||''),how=HOW.includes(get('and'+n+'match'))?get('and'+n+'match'):'whole';
-        if(q)st.more.push({op:op('and'+n+'op'),how,q,x:search(q,how,'auto','')});
+        if(q)st.more.push({op:op('and'+n+'op'),how,q,x:search(q,how,'auto','','')});
       }
       buildExtras();
     }
   }
-  st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense);
+  st.rivalWord=restore('withWord','withMode',st.word?get('with'):'',get('withmode'),st.how,st.tense,st.feature);
   st.rivalLetter=st.word?null:LETTERS.find(l=>l.c===get('with'))||null;
   refresh();
   restoreView(q);

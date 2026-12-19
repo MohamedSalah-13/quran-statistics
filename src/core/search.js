@@ -71,7 +71,7 @@ function scan(level,q,whole){
   }));
   return {level,found,n};
 }
-function search(text,how=st.how,mode='auto',tense=st.tense){
+function search(text,how=st.how,mode='auto',tense=st.tense,feature=st.feature){
   const q=clean(text);if(!q)return null;
   const levels=levelsFor(q,mode);
   const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
@@ -82,16 +82,18 @@ function search(text,how=st.how,mode='auto',tense=st.tense){
     const other=scan(FLEX,q,true);
     if(other.n&&other.n!==whole.n)alternative=other;
   }
-  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part),lemma:lemmaFor(q,whole,part)},how,tense);
+  return suit({q,mode,whole,part,alternative,root:rootFor(q,whole,part),lemma:lemmaFor(q,whole,part)},how,tense,feature);
 }
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
 // يُترك النوع إذا لم ترد به الكلمة، أو كانت كل مواضعها من نوع واحد فلا يُعرض اختيار.
-function suit(w,how=st.how,tense=st.tense){
+// ويُترك الشخص والجنس والعدد إذا لم يرد بها شيء من النتيجة بعد اختيار النوع، ولا يكونان لعبارة.
+function suit(w,how=st.how,tense=st.tense,feature=st.feature){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
   else w.as=[how,'whole','part','root','lemma'].find(k=>w[k]&&w[k].n)||'whole';
   const r=w[w.as];
   w.tense=tense&&r.n&&(isRoot(w)||sortable(w))&&only(r,tense).n?tense:'';
+  w.feature=feature&&r.n&&(isRoot(w)||!isPhrase(w))&&only(r,w.tense,feature).n?feature:'';
   return w;
 }
-const pick=w=>w.tense?only(w[w.as],w.tense):w[w.as];
+const pick=w=>w.tense||w.feature?only(w[w.as],w.tense,w.feature):w[w.as];
