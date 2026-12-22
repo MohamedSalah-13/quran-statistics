@@ -7,8 +7,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حروف القرآن الكريم وكلماته</title>
-<meta name="description" content="اختر حرفًا أو ابحث عن كلمة أو جذر لترى كل آية ورد فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<title>إحصائيات القرآن الكريم: عدد الحروف والكلمات والجذور</title>
+<meta name="description" content="ابحث عن أي حرف أو كلمة أو جذر في القرآن الكريم، واعرف كم مرة ورد وفي أي سورة، واقرأ كل آية ورد فيها وهو مظلل. وفيه إحصائيات كل سورة، ويعمل دون إنترنت.">
 <!-- لا تضف canonical ولا og:url: بعض التطبيقات تشارك ذلك العنوان بدل الرابط الحالي، فيضيع ما اختاره المستخدم -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
@@ -21,6 +21,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="الآية الأولى من سورة ق وحرف القاف فيها مظلل، وتحتها أعمدة تمثل عدد مرات ورود كل حرف في القرآن الكريم">
 <meta name="twitter:card" content="summary_large_image">
+<!-- اسم الموقع كما يظهر في نتائج البحث -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"حروف القرآن الكريم وكلماته","alternateName":"إحصائيات القرآن الكريم","url":"https://quran.hamzasoftware.com/","inLanguage":"ar"}</script>
 <!-- التثبيت كتطبيق. الصفحة المحفوظة على الجهاز تعمل دون هذه الملفات -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
@@ -28,6 +30,7 @@
 <meta name="theme-color" content="#17254f" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#0a1024" media="(prefers-color-scheme:dark)">
 <style>
+/*include styles/colors.css*/
 /*include styles/main.css*/
 /*include styles/mobile.css*/
 /*include styles/explore.css*/
@@ -163,6 +166,12 @@
 
 <button type="button" id="backTop" class="btn" hidden>↑ أعلى الصفحة</button>
 <footer><div class="wrap">
+  <h2>صفحات السور والحروف</h2>
+  <ul>
+    <li><a href="https://quran.hamzasoftware.com/surah/">عدد آيات وكلمات وحروف كل سورة</a>، ولكل سورة صفحة بحروفها وأكثر كلماتها وجذورها ورودًا.</li>
+    <li><a href="https://quran.hamzasoftware.com/letter/">عدد كل حرف في القرآن الكريم</a>، ولكل حرف صفحة بعدده في كل سورة.</li>
+    <li><a href="https://quran.hamzasoftware.com/methodology/">منهجية العد</a>: قواعد العد ومصادر النص، وأسباب اختلاف الأرقام.</li>
+  </ul>
   <h2>الإحصائيات والاستكشاف</h2>
   <ul>
     <li>يتبع الملخص والكلمات والجذور الفريدة نطاق التصفية. إحصائيات السورة والمقارنة تعرض السور كاملة. يتبع عدد الحروف الرسم المعروض، وتُعدّ الكلمات بتقسيم الإملائي دون التشكيل مع الأدوات والضمائر. يُستبعد ما لا جذر له من عدد الجذور.</li>

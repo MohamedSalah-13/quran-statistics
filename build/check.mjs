@@ -20,6 +20,7 @@ import { checkTerms } from './check_terms.mjs';
 import { checkLemmas } from './check_lemmas.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
 import { highContrast, seen } from './check_contrast.mjs';
+import { checkPages } from './check_pages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
 const results = [];
@@ -609,6 +610,8 @@ compare('icons and preview picture', wrongFiles(root) || 'right', 'right');
 const installed = await offline(root);
 for (const [what, value] of Object.entries(should)) compare('installed page, ' + what, installed.error || installed[what], value);
 compare('high contrast', await highContrast(root), seen);
+// The pages of the surahs and the letters, for search engines
+for (const [what, answer] of checkPages(root, JSON.parse(python('verify_pages.py')[0]))) compare(what, answer, 'right');
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');

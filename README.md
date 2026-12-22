@@ -76,6 +76,7 @@ The surah filter and numeric surah and juz link parameters accept digits such as
 
 Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release checks and lists the proposed priorities for phases 3 and 4.
 
+- Each [surah](https://quran.hamzasoftware.com/surah/) and each [letter](https://quran.hamzasoftware.com/letter/) has a small page of its own with its counts, which search engines can read.
 - Choose the nouns, the verbs or the particles among the places of a word such as «ما» or a root such as «علم».
 - Choose the places of one person, gender or number, such as the present of «علم» for "we", or the dual of «جَنَّة».
 - Press any word to see its type, the tense, form and voice of a verb, and the person, gender and number the corpus gives it. Where it gives a gender and no number, the card says the number is not set.
@@ -131,7 +132,8 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `ROADMAP.md` | Milestones, completed work, remaining tasks and proposed improvements in Arabic |
 | `index.html` | The finished page. It is generated, so do not edit it by hand |
 | `src/template.html` | Page markup and ordered source includes |
-| `src/styles/` | Page and mobile styles |
+| `src/styles/` | Colours, page and mobile styles |
+| `src/pages/` | Styles of the static pages |
 | `src/core/` | Text loading, alignment, spelling, roots and counts |
 | `src/ui/` | Filters, search controls, links, charts and verses |
 | `src/export/excel.js` | Browser workbook generation |
@@ -145,6 +147,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check_terms.mjs` and `build/verify_pairs.py` | Three words or more, «or» and «without»: the verses of each join, typing, the link, the history and the colours |
 | `build/check_lemmas.mjs` and `build/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
+| `build/pages.mjs` | Makes `_site`, the folder that is published: the page, a static page for each surah and each letter, the counting rules, and the sitemap. GitHub runs it when it publishes, and Git ignores the folder |
 | `build/roots.mjs` | Matches each word of the simple text to its root and dictionary word, and stops if the two sources disagree |
 | `build/morphology.mjs` | Packs the type of each word, the tense, form and voice of each verb, the person, gender and number of each stem, and the dictionary word of each word into the page. `src/core/morphology.js` and `src/core/lemmas.js` read it |
 | `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
@@ -153,6 +156,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/check.mjs` | Compares the page with the independent counts |
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
 | `build/check_contrast.mjs` | Opens the page in the high contrast mode of the system, and checks that the marked words, the bars, the pressed buttons and the edges of the fields are still seen. `check.mjs` runs it |
+| `build/check_pages.mjs` and `build/verify_pages.py` | Every number on the static pages, their titles and links, and the sitemap. `check.mjs` runs them |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
 | `build/verify_kinds.py` | Reads the type of every word, the form of its verb and its person, gender and number from the corpus file, and the name its card shows, to compare the page with |
@@ -169,6 +173,12 @@ Edit the files under `src/` and run the build with Node.js. It inlines the sourc
 
 ```
 node build/build.mjs
+```
+
+The static pages are made when the site is published. To see them, run this command and open the folder `_site` with any local server:
+
+```
+node build/pages.mjs
 ```
 
 ## Check the numbers
@@ -209,6 +219,7 @@ python -I build/verify_press.py 20:94
 python -I build/verify_verbs.py علم
 python -I build/verify_kinds.py 20:94
 python -I build/verify_methodology.py
+python -I build/verify_pages.py
 ```
 
 `build/verify_source.py` compares a text with a second online source, so it needs a connection. `build/verify_excel.py file.xlsx` checks a downloaded Excel file and needs the `openpyxl` package.

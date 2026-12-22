@@ -1,0 +1,59 @@
+/* الصفحات الثابتة للسور والحروف والمنهجية. ألوانها من styles/colors.css، ولا كود فيها */
+@font-face{font-family:"Scheherazade New";font-display:swap;src:url("/source-font/ScheherazadeNew-Regular.woff2") format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.8 var(--ui)}
+.wrap{max-width:960px;margin-inline:auto;padding-inline:20px}
+a{color:var(--bar);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.band{background:var(--night);color:var(--night-ink)}
+.band .wrap{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;padding-block:14px}
+.band a{color:var(--night-ink);text-decoration:none;padding-block:6px}
+.band a:hover,.band a[aria-current]{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:6px}
+.band :focus-visible{outline-color:var(--gold)}
+.band .home{font-weight:700;font-size:19px;margin-inline-end:auto}
+.band nav{display:flex;flex-wrap:wrap;gap:0 20px}
+main{padding-block:20px 40px}
+.trail ol{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted)}
+.trail li+li::before{content:"‹";margin-inline-end:8px}
+h1{font-size:30px;line-height:1.4;margin:14px 0 8px}
+h2{font-size:22px;line-height:1.5;margin:36px 0 10px}
+h3{font-size:17px;margin:18px 0 4px}
+p{margin:0 0 12px}
+.lead{font-size:19px}
+.sign{font:400 30px/1 var(--mushaf);color:var(--mark-ink);margin-inline:4px}
+.verse{font:400 27px/2 var(--mushaf);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 18px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.facts div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.facts dt{color:var(--muted);font-size:15px}
+.facts dd{margin:0;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-block:18px}
+.go a{background:var(--gold);color:#17254f;font-weight:600;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:8px 18px}
+.go a:hover{text-decoration:underline}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}
+.scroll{overflow-x:auto;margin-block:12px}
+table{border-collapse:collapse;width:100%;background:var(--surface);font-size:16px}
+caption{text-align:start;color:var(--muted);font-size:15px;padding-block:4px}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:start;vertical-align:top}
+thead th{background:var(--pick)}
+tbody th{font-weight:400}
+tfoot th,tfoot td{font-weight:700;background:var(--pick)}
+.num{font-variant-numeric:tabular-nums}
+/* العمود حد لا خلفية، فيبقى ظاهرًا في وضع التباين العالي */
+.bar{display:block;border-top:10px solid var(--bar);margin-top:9px;min-width:2px}
+.chart{min-width:110px}
+.near{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:32px}
+.near a[rel=next]{margin-inline-start:auto}
+blockquote{margin:16px 0;padding:4px 18px;border-inline-start:4px solid var(--gold);background:var(--surface)}
+code{background:var(--pick);border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}
+li{margin-block:4px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:15px;padding-block:18px 30px}
+@media (max-width:600px){
+  body{font-size:16px}
+  h1{font-size:25px}
+  .lead{font-size:17px}
+  th,td{padding:6px 8px}
+  table{font-size:15px}
+  .facts{grid-template-columns:1fr 1fr}
+  /* الأعمدة توضح الأعداد فقط، فتُترك مساحتها للأعداد */
+  .chart{display:none}
+}

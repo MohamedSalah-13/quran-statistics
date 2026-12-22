@@ -37,8 +37,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # The page, and the pages of the surahs and the letters. The check has compared their numbers already
+      - run: node build/pages.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v5
