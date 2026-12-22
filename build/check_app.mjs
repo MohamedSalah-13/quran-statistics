@@ -17,7 +17,8 @@ export function wrongFiles(root) {
   for (const i of manifest.icons) same(i.src, size(i.src), i.sizes);
   for (const need of ['192x192', '512x512']) if (!manifest.icons.some(i => i.sizes === need && !i.purpose)) wrong.push(`no ${need} icon`);
   if (!manifest.icons.some(i => i.purpose === 'maskable')) wrong.push('no icon for Android to cut');
-  same('name', manifest.name, /<title>(.*?)<\/title>/.exec(head)[1]);
+  // The title is written for search engines. The name is what the page calls itself, in the three places that say it
+  for (const [what, name] of [['heading', /<h1>(.*?)<\/h1>/.exec(page)?.[1]], ['shared title', attribute('property="og:title"', 'content')], ['name of the site', JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(head)?.[1] || '{}').name]]) same(what, name, manifest.name);
   same('apple icon', size(attribute('rel="apple-touch-icon"', 'href')), '180x180');
   same('tab icon', size(attribute('rel="icon"', 'href')), attribute('rel="icon"', 'sizes'));
 
