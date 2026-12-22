@@ -4,7 +4,7 @@ let wordKinds=null;
 function morphology(){
   if(wordKinds)return wordKinds;
   const kinds=[],signs=new Map(),usual=new Map(),others=new Map();let order='',next=0,serial=0;
-  $('text-kinds').textContent.split('\n').forEach(line=>{
+  readText('kinds').split('\n').forEach(line=>{
     if(line[0]==='#'||line[1]!==' ')return;
     const rest=line.slice(2);
     if(line[0]==='=')order=rest;

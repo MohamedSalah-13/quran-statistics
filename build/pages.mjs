@@ -4,7 +4,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import vm from 'node:vm';
+import { core } from './core.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), read = name => readFileSync(join(root, name), 'utf8');
 export const SITE = 'https://quran.hamzasoftware.com', CODE = 'https://github.com/MohamedSalah-13/quran-statistics';
@@ -13,17 +13,6 @@ const NAME = 'حروف القرآن الكريم وكلماته';
 export const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'CNAME', 'LICENSE', 'images', 'source-font'];
 // The name of each letter in its address, in the order of LETTERS
 export const SLUGS = 'alif ba ta tha jim hah kha dal dhal ra zay sin shin sad dad tah zah ayn ghayn fa qaf kaf lam mim nun ha waw ya ta-marbuta alif-maqsura hamza'.split(' ');
-
-// The counting code of the page, run without a page. The boxes it reads are as they are when the page opens
-function counting() {
-  const boxes = { ham: { checked: true }, bas: { checked: false }, 'text-simple': { textContent: read('source-text/quran-simple.txt') }, 'text-uthmani': { textContent: read('source-text/quran-uthmani.txt') } };
-  const roots = read('index.html').match(/<script type="text\/plain" id="text-roots">([^]*?)<\/script>/);
-  if (!roots) throw new Error('pages: the roots are not in index.html');
-  boxes['text-roots'] = { textContent: roots[1] };
-  const document = { getElementById: id => boxes[id] ||= {} }, matchMedia = () => ({ matches: false });
-  const code = ['core/text', 'core/alignment', 'core/search', 'core/roots', 'core/statistics', 'core/overview', 'ui/ranking'].map(name => read(`src/${name}.js`)).join('\n');
-  return vm.runInNewContext(`'use strict';${code}\n;({LETTERS,MADANI,JUZ,load,roots,summarize,ranking,count,size,versesOf,formsOf,nameOf,pct,say,times,verses,ayahs})`, { document, matchMedia, setTimeout, clearTimeout }, { filename: 'counting' });
-}
 
 const escape = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const number = n => n.toLocaleString('en-US');
@@ -140,17 +129,17 @@ export function article(text) {
 
 // Every page and file that is made here, by its path in the folder
 export function pages() {
-  const q = counting(), css = style(), simple = q.load('simple'), uthmani = q.load('uthmani'), out = new Map(), index = [];
+  const q = core('LETTERS,MADANI,JUZ,WHOLE,load,roots,summarize,ranking,count,size,versesOf,formsOf,letterName,pct,say,times,verses,ayahs'), css = style(), simple = q.load('simple'), uthmani = q.load('uthmani'), out = new Map(), index = [];
   const page = p => { const file = p.path.endsWith('/') ? p.path.slice(1) + 'index.html' : p.path.slice(1); if (out.has(file)) throw new Error('pages: twice ' + file); out.set(file, layout(css, p)); if (p.path !== '/404.html') index.push(p.path); };
   const all = { words: 0, letters: 0, uthmani: 0, verses: 0 };
   const surahs = simple.map((s, i) => {
-    const d = q.summarize([s], 0, false), one = { n: s.n, name: s.name, path: `/surah/${s.n}/`, d, place: q.MADANI.has(s.n) ? 'مدنية' : 'مكية', verses: d.verses, words: d.words, letters: d.letters, uthmani: q.size(uthmani[i]) };
+    const d = q.summarize([s], q.WHOLE), one = { n: s.n, name: s.name, path: `/surah/${s.n}/`, d, place: q.MADANI.has(s.n) ? 'مدنية' : 'مكية', verses: d.verses, words: d.words, letters: d.letters, uthmani: q.size(uthmani[i], q.WHOLE) };
     for (const k of Object.keys(all)) all[k] += one[k];
     return one;
   });
   const signs = q.LETTERS.map((l, i) => {
-    const forms = q.formsOf(l), per = simple.map((s, k) => ({ n: q.count(s, forms), u: q.count(uthmani[k], forms), verses: q.versesOf(s, l) })), sum = k => per.reduce((n, x) => n + x[k], 0);
-    const name = q.nameOf(l), hamza = l.c === 'ء';
+    const forms = q.formsOf(l, q.WHOLE), per = simple.map((s, k) => ({ n: q.count(s, forms, q.WHOLE), u: q.count(uthmani[k], forms, q.WHOLE), verses: q.versesOf(s, l, q.WHOLE) })), sum = k => per.reduce((n, x) => n + x[k], 0);
+    const name = q.letterName(l, q.WHOLE), hamza = l.c === 'ء';
     return { c: l.c, forms, name, full: hamza ? name : 'حرف ' + name, came: hamza ? 'وردت' : 'ورد', its: hamza ? 'ها' : 'ه', path: `/letter/${SLUGS[i]}/`, per, n: sum('n'), u: sum('u'), verses: sum('verses') };
   });
   if (SLUGS.length !== signs.length) throw new Error('pages: a letter has no address');
@@ -159,12 +148,12 @@ export function pages() {
   page({ path: '/surah/', name: 'السور', title: 'عدد آيات وكلمات وحروف كل سورة في القرآن الكريم', about: `جدول سور القرآن الكريم الـ114: عدد الآيات والكلمات والحروف والجذور في كل سورة، ومكان نزولها. المجموع ${number(all.verses)} آية و${number(all.words)} كلمة و${number(all.letters)} حرفًا.`, body: `
 <h1>عدد آيات وكلمات وحروف كل سورة في القرآن الكريم</h1>
 <p class="lead">في القرآن الكريم 114 سورة، فيها ${q.ayahs(all.verses)} و${words(all.words)}. وعدد الحروف ${number(all.letters)} بالرسم الإملائي و${number(all.uthmani)} بالرسم العثماني. اضغط على اسم السورة لترى حروفها وأكثر كلماتها وجذورها ورودًا.</p>
-${table('surahs', 'سور القرآن الكريم وأعدادها', ['السورة', '#رقمها', '#الآيات', '#الكلمات', '#الحروف بالإملائي', '#الحروف بالعثماني', '#الجذور المختلفة', 'النزول'], surahs.map(s => [['', link(s.path, s.name)], s.n, s.verses, s.words, s.letters, s.uthmani, s.d.root.size, s.place]), ['القرآن كله', 114, all.verses, all.words, all.letters, all.uthmani, q.summarize(simple, 0, false).root.size, ''])}
+${table('surahs', 'سور القرآن الكريم وأعدادها', ['السورة', '#رقمها', '#الآيات', '#الكلمات', '#الحروف بالإملائي', '#الحروف بالعثماني', '#الجذور المختلفة', 'النزول'], surahs.map(s => [['', link(s.path, s.name)], s.n, s.verses, s.words, s.letters, s.uthmani, s.d.root.size, s.place]), ['القرآن كله', 114, all.verses, all.words, all.letters, all.uthmani, q.summarize(simple, q.WHOLE).root.size, ''])}
 <p>المكي والمدني على التقسيم المشهور في المصاحف، وفي بعض السور خلاف.</p>` });
 
   surahs.forEach((s, i) => {
     const { d } = s, juz = q.JUZ.slice(0, 30).map((from, k) => [k + 1, from, q.JUZ[k + 1]]).filter(([, from, to]) => simple[i].parts.some(p => p.a && p.o >= from && p.o < to)).map(x => x[0]);
-    const where = (juz.length === 1 ? 'في الجزء ' : juz.length === 2 ? 'في الجزأين ' : 'في الأجزاء ') + juz.join(' و'), few = kind => q.ranking(kind, false, [simple[i]]).slice(0, 10);
+    const where = (juz.length === 1 ? 'في الجزء ' : juz.length === 2 ? 'في الجزأين ' : 'في الأجزاء ') + juz.join(' و'), few = kind => q.ranking(kind, false, [simple[i]], q.WHOLE).slice(0, 10);
     const most = Math.max(...signs.map(l => l.per[i].n)), verse = (what, row) => `<h3>${what}: الآية ${row.p.a}، وفيها ${words(row.words)}</h3>\n<p class="verse">${escape(row.p.t)}</p>`;
     const near = [surahs[i - 1], surahs[i + 1]];
     page({ path: s.path, name: s.name, trail: [['/surah/', 'السور']], title: `سورة ${s.name}: عدد الآيات والكلمات والحروف`, about: `عدد آيات سورة ${s.name} ${number(s.verses)}، وكلماتها ${number(s.words)}، وحروفها ${number(s.letters)} بالرسم الإملائي. وفيها عدد كل حرف، وأكثر الكلمات والجذور ورودًا، وأطول آية وأقصرها.`, body: `

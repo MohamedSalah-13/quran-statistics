@@ -15,7 +15,7 @@ function wordAt(p,x,y){
 }
 /* أرقام الكلمات التي تقابلها في النص الإملائي، فكلمة «يَٰٓأَيُّهَا» في العثماني كلمتان فيه */
 function covers({s,i},w){
-  if(kind==='simple')return [w];
+  if(st.kind==='simple')return [w];
   const words=load('simple')[s.n-1].parts[i].t.split(' '),[from,to]=align(words,s.parts[i].t.split(' ')).find(g=>g[2]<=w&&g[3]>w);
   return words.map((_,k)=>k).slice(from,to);
 }
@@ -31,14 +31,14 @@ let open=null;
 function unpeek(){if(!open)return;open.box.remove();open.mark.remove();open=null}
 function peek(p,x,y){
   const found=wordAt(p,x,y),same=open&&found&&open.p===p&&open.i===found.i;unpeek();if(!found||same)return;
-  const hit=hitOf.get(p),box=el('div','peek'),shut=el('button','shut','×'),r=roots(),f=spellings(),l=lemmas(),list=chosen();
+  const hit=hitOf.get(p),box=el('div','peek'),shut=el('button','shut','×'),r=roots(),f=spellings(),l=lemmas(),list=chosen(st);
   box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','الكلمة '+found.text);
   shut.type='button';shut.setAttribute('aria-label','إغلاق');shut.onclick=unpeek;box.append(el('h4','',found.text),shut,el('p','sort','نوعها: '+kindText(hit,found.i)+'.'));
   /* صف للجذر، وصف لأفعاله بصيغة الكلمة إن كانت فعلًا، وصف لمدخلها المعجمي، وصف للكلمة نفسها. unit: root أو lemma أو word */
   const way=(unit,at,id,name,tense='')=>{
     const root=unit==='root',lemma=unit==='lemma',has=lemma?x=>l.keys[x].includes(id):x=>x===id;
-    const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,has,surahs,q=>q.a||$('bas').checked,tag),row=el('div','way'),text=el('div'),b=el('button','btn',unit==='word'?'عرض آياتها':'عرض آياته'),w=st.word;
-    text.append(el('b','',(tense?verb+' من ':'')+{root:'الجذر «',lemma:'المدخل «',word:'كلمة «'}[unit]+name+'»'),...filtered()?[el('small','',times(occurs(at,has,list,counted,tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
+    const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,has,surahs,q=>q.a||st.basmala,tag),row=el('div','way'),text=el('div'),b=el('button','btn',unit==='word'?'عرض آياتها':'عرض آياته'),w=st.word;
+    text.append(el('b','',(tense?verb+' من ':'')+{root:'الجذر «',lemma:'المدخل «',word:'كلمة «'}[unit]+name+'»'),...filtered()?[el('small','',times(occurs(at,has,list,q=>counted(q,st),tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
     b.type='button';b.onclick=()=>{trail={shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])};visit(lemma?'lemma':root,name,tense);$('result').scrollIntoView()};
     if(!tense&&!lemma){const page=el('button','as-text',root?'صفحة الجذر':'صفحة الكلمة');page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
     const here=w&&!st.duo&&!w.feature&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);

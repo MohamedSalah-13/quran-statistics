@@ -1,8 +1,8 @@
 """The page of a root or a word, worked out from the source files without the page's code: its places, verses and surahs, its first
 and last verse, its places in Makki and Madani surahs, its nouns, verbs and particles, and its spellings, vowels, types and roots.
-Usage: python -I build/verify_term.py                  one checksum over every root, then over every spelling, without and with the
+Usage: python -I test/reference/verify_term.py                  one checksum over every root, then over every spelling, without and with the
                                                        opening basmalas
-       python -I build/verify_term.py root:علم رحمة    what the page of a root or of a word shows"""
+       python -I test/reference/verify_term.py root:علم رحمة    what the page of a root or of a word shows"""
 import os, re, sys
 from collections import Counter, defaultdict
 here = os.path.dirname(os.path.abspath(__file__))

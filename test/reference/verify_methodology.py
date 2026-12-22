@@ -1,6 +1,6 @@
 """Works out every number in the tables of METHODOLOGY.ar.md again from the source files, without the page's code.
 A row with a number that is not known here fails too, so a number cannot be added to the tables without a count behind it.
-Usage: python -I build/verify_methodology.py"""
+Usage: python -I test/reference/verify_methodology.py"""
 import os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -131,7 +131,7 @@ def figures():
 
 if __name__ == '__main__':
     known, seen, wrong = figures(), set(), []
-    for line in open(os.path.join(here, '..', 'METHODOLOGY.ar.md'), encoding='utf-8'):
+    for line in open(os.path.join(here, '..', '..', 'METHODOLOGY.ar.md'), encoding='utf-8'):
         cells = [c.strip() for c in line.strip().strip('|').split('|')]
         # Dates and version numbers are not counts
         if line[0] != '|' or len(cells) < 2 or not re.match(r'\d', cells[1]) or re.search(r'\d{4}$', cells[1]) and ',' not in cells[1]: continue

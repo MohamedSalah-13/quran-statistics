@@ -1,28 +1,32 @@
-// Compares the numbers the page shows with independent counts by the Python scripts: node build/check.mjs
+// Compares the numbers the page shows with independent counts by the Python scripts: node test/check.mjs
+// With --excel it downloads the workbooks and reads them too. With --only=verbs,search it runs these parts of the page alone, see PARTS below
 // Needs Python 3 and Chrome, Chromium or Edge. Set BROWSER or PYTHON to a path if they are not found.
 // GitHub runs it on every push, see .github/workflows/check.yml
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, flags, watch } from './browser.mjs';
-import { checkOverview, checkTabs, checkViews } from './check_overview.mjs';
-import { checkSearch } from './check_search.mjs';
-import { checkVerbs } from './check_verbs.mjs';
-import { checkExplain } from './check_explain.mjs';
-import { checkTerm } from './check_term.mjs';
-import { checkCompany } from './check_company.mjs';
-import { checkLines } from './check_lines.mjs';
-import { checkTerms } from './check_terms.mjs';
-import { checkLemmas } from './check_lemmas.mjs';
-import { offline, should, wrongFiles } from './check_app.mjs';
-import { highContrast, seen } from './check_contrast.mjs';
-import { checkPages } from './check_pages.mjs';
+import { browser, flags, watch } from '../build/browser.mjs';
+import { checkOverview, checkTabs, checkViews } from './page/check_overview.mjs';
+import { checkSearch } from './page/check_search.mjs';
+import { checkVerbs } from './page/check_verbs.mjs';
+import { checkExplain } from './page/check_explain.mjs';
+import { checkTerm } from './page/check_term.mjs';
+import { checkCompany } from './page/check_company.mjs';
+import { checkLines } from './page/check_lines.mjs';
+import { checkTerms } from './page/check_terms.mjs';
+import { checkLemmas } from './page/check_lemmas.mjs';
+import { offline, should, wrongFiles } from './page/check_app.mjs';
+import { highContrast, seen } from './page/check_contrast.mjs';
+import { checkPages } from './page/check_pages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
+const PART_NAMES = ['counts', 'verbs', 'windows', 'search', 'overview', 'terms'];
+const only = process.argv.find(arg => arg.startsWith('--only='))?.slice(7).split(','), unknown = only?.filter(part => !PART_NAMES.includes(part));
+if (unknown?.length) throw new Error(`no part named ${unknown.join(', ')}. The parts are ${PART_NAMES.join(', ')}`);
 const results = [];
 const compare = (what, got, expected) => {
   const ok = String(got) === String(expected);
@@ -44,7 +48,7 @@ try { execFileSync(process.execPath, [join(root, 'build/build.mjs'), '--check'],
 compare('index.html', built, 'up to date');
 
 // 2. The same numbers, counted by Python from the sources alone
-const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'build', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+const python = (script, ...args) => execFileSync(process.env.PYTHON || (windows ? 'python' : 'python3'), ['-I', join(root, 'test/reference', script), ...args], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const WORDS = ['رحمة', 'الدنيا', 'الآخرة', 'الله', 'قال', 'الصلاة', 'رب العالمين', 'يا أيها'];
 // Two terms in one verse, as verify_pairs.py reads them: a root after root:, its verbs after all: or a tense, its nouns after noun:, the nouns or particles of one spelling after wnoun: or wparticle:, a part of a word after part:,
 // a lemma after lemma:, or its words of one sort after lemma. and the sort. After / a person, gender and number, such as present/1P:علم, and w/ before a word of one of them
@@ -417,7 +421,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES, step) {
 
   const all = T.surahs(), st = T.st;
   for (const [name, kind, tools] of [['roots', 'root', false], ['words', 'word', false], ['with-particles', 'word', true]]) for (const bas of [false, true]) {
-    step(`most frequent, ${name}${bas ? '+basmala' : ''}`); $('bas').checked = bas; let h = 0;
+    step(`most frequent, ${name}${bas ? '+basmala' : ''}`); st.basmala = bas; let h = 0;
     const add = () => { for (const [w, n] of T.ranking(kind, tools, T.chosen()).slice(0, 50)) for (const x of [...[...w].map(c => c.charCodeAt(0)), n]) h = mix(h, x); };
     add();
     for (const s of all) { st.sel = new Set([s.n]); add(); } st.sel = new Set();
@@ -615,39 +619,61 @@ for (const [what, answer] of checkPages(root, JSON.parse(python('verify_pages.py
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,combine,isPair,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs,lemmas,lemmasAt,covers,linked};' + end)
-  .replace('</body>', () => `<script>addEventListener('load',async()=>{if(parent!==window)return;let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
-    r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
-    step('overview counts and vowel marks');
-    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkTabs})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step),await (${checkLemmas})(T,${JSON.stringify(LEMMAS)},step));
-    Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},${JSON.stringify(FEATURED)},${JSON.stringify(FEATURES)},step));
+// The functions of the page that the checks call. Those that take a scope get the one the reader has chosen
+const serve = calls => page.replace(end, () => '\nwindow.T={st,summarize:(list,juz,basmala)=>summarize(list,{juz,basmala}),load,readLibrary,follow,countOf:(s,x)=>countOf(s,x,st),LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company:(...all)=>company(...all,st),concordance:sort=>concordance(hits,result().level.src,sort),label,result,combine,isPair,hits:()=>hits,kindText,ranking:(...all)=>ranking(...all,st),chosen:()=>chosen(st),surahs:()=>surahs,lemmas,lemmasAt,covers,linked};' + end)
+  .replace('</body>', () => `<script>addEventListener('load',async()=>{if(parent!==window)return;let r={},n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
+    ${calls.map(call => `Object.assign(r,await ${call});`).join('\n    ')}
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
+const call = (check, ...given) => `(${check})(T,${given.map(x => JSON.stringify(x) + ',').join('')}step)`;
+// Each part opens the page in a browser of its own, a few at a time in the order of PART_NAMES, the longest first. A part that fails does not hide the others
+const PARTS = {
+  counts: [call(inside, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES)],
+  verbs: [call(checkVerbs)],
+  windows: [call(checkExplain, EXPLAINED), call(checkTerm), call(checkCompany, COMPANY), call(checkLines, LINES)],
+  search: [call(checkSearch, spellings, workbooks)],
+  overview: [call(checkOverview, overview), call(checkViews), call(checkTabs)],
+  terms: [call(checkTerms), call(checkLemmas, LEMMAS)],
+};
 
-const profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
-const shown = await new Promise((done, fail) => {
-  const server = http.createServer((q, r) => {
-    if (q.method !== 'POST') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(served); }
-    let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => {
-      r.end();
-      if (q.url === '/step') return watcher.step(body);
-      watcher.done(); stop(); done(JSON.parse(body));
+async function open(part) {
+  const served = serve(PARTS[part]), started = Date.now(), profile = mkdtempSync(join(tmpdir(), 'quran-check-'));
+  try {
+    const answer = await new Promise((done, fail) => {
+      const server = http.createServer((q, r) => {
+        if (q.method !== 'POST') { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(served); }
+        let body = ''; q.setEncoding('utf8').on('data', d => { body += d; }).on('end', () => {
+          r.end();
+          if (q.url === '/step') return watcher.step(body);
+          watcher.done(); stop(); done(JSON.parse(body));
+        });
+      }).listen(0, '127.0.0.1', () => {
+        // Chrome ignores changes of the address that come too fast, about 200 in ten seconds. The check makes more than that, a reader never does
+        child = spawn(browser, [...flags, '--disable-ipc-flooding-protection', '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+        watcher.browser(child);
+      });
+      let child;
+      const stop = () => { child?.kill(); server.close(); server.closeAllConnections(); };
+      // The longest part takes about five minutes
+      const watcher = watch(`the page (${part})`, 12, stop, fail);
     });
-  }).listen(0, '127.0.0.1', () => {
-    // Chrome ignores changes of the address that come too fast, about 200 in ten seconds. The check makes more than that, a reader never does
-    child = spawn(browser, [...flags, '--disable-ipc-flooding-protection', '--window-size=1280,900', '--user-data-dir=' + profile, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
-    watcher.browser(child);
-  });
-  let child;
-  const stop = () => { child?.kill(); server.close(); server.closeAllConnections(); };
-  // On a slow computer the page needs about eight minutes
-  const watcher = watch('the page', 12, stop, fail);
-});
-// The browser may still hold its folder for a moment
-try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }
+    if (answer.error) throw new Error(answer.error);
+    console.log(`part ${part}: ${Math.round((Date.now() - started) / 1000)} s`);
+    return answer;
+  } finally {
+    // The browser may still hold its folder for a moment
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* a leftover in the temporary folder does no harm */ }
+  }
+}
+const shown = {}, broken = [], waiting = [...only || PART_NAMES];
+await Promise.all(Array.from({ length: Math.min(3, Math.max(1, availableParallelism() - 1)) }, async () => {
+  while (waiting.length) { const part = waiting.shift(); try { Object.assign(shown, await open(part)); } catch (e) { broken.push([part, e]); } }
+}));
 
-if (shown.error) throw new Error(shown.error);
-for (const [what, value] of expected) compare(what, shown[what], value);
-if (workbooks.length) {
+// With --only the numbers of the other parts are not there to compare. What a broken part leaves out fails
+let skipped = 0;
+for (const [what, value] of expected) if (only && !(what in shown)) skipped++; else compare(what, shown[what], value);
+for (const [part, error] of broken) { results.push(false); console.log(`FAILED part ${part}: ${error.stack}`); }
+if (workbooks.length && shown.books) {
   compare('Excel downloads', shown.books.length, workbooks.length);
   const folder = mkdtempSync(join(tmpdir(), 'quran-excel-'));
   try {
@@ -664,5 +690,5 @@ if (workbooks.length) {
   }
 }
 const failed = results.filter(ok => !ok).length;
-console.log(failed ? `${failed} of ${results.length} checks failed` : `all ${results.length} checks passed`);
+console.log((failed ? `${failed} of ${results.length} checks failed` : `all ${results.length} checks passed`) + (skipped ? `, ${skipped} not run` : ''));
 process.exit(failed ? 1 : 0);

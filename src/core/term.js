@@ -12,7 +12,7 @@ function placesOf(root){
 const voweled=t=>t.replace(/[\u0640\u06d6-\u06ed]/g,'');
 /* كلمات السور المكية ثم المدنية، لحساب النسبة لكل ألف كلمة */
 const wordsByPlace=bas=>load('simple').reduce((sum,s)=>{for(const p of s.parts)if(p.a||bas)sum[+MADANI.has(s.n)]+=p.t.split(' ').length;return sum},[0,0]);
-function termStats(root,name,bas=$('bas').checked){
+function termStats(root,name,bas=false){
   const {ids,list}=placesOf(root);if(!ids.has(name))return null;
   const simple=load('simple'),verses=new Set(),maps={form:new Map(),vowel:new Map(),kind:new Map(),root:new Map(),surah:new Map()};
   const sorts=new Map([...SORTS.keys()].map(t=>[t,0])),byPlace=[0,0],count=(map,key)=>map.set(key,(map.get(key)||0)+1);

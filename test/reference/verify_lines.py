@@ -2,9 +2,9 @@
 The places are those of the count: of a word, a phrase or a root in the scope of the link, and in the opening basmalas when they count.
 They come in the order of the mushaf, or by the words after the place, or by the words before it, the nearest first: each word as written
 in the simple text without vowels, compared by its characters, and a line whose words end first comes first. Equal lines keep the order of the mushaf.
-Usage: python -I build/verify_lines.py "word=الصلاة" "word=ر ح م&juz=30&basmala=1" ...
+Usage: python -I test/reference/verify_lines.py "word=الصلاة" "word=ر ح م&juz=30&basmala=1" ...
        for each link: the places, and one checksum over (surah, verse, first and last word) in each order
-       python -I build/verify_lines.py --top "word=الصلاة"     the first lines by the word after"""
+       python -I test/reference/verify_lines.py --top "word=الصلاة"     the first lines by the word after"""
 import os, sys
 from urllib.parse import parse_qs
 here = os.path.dirname(os.path.abspath(__file__))

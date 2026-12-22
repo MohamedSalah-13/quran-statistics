@@ -13,32 +13,32 @@ const items=surahs.map(s=>{
   lab.append(box,el('small','num',s.n),el('span','',s.name),num);li.append(lab);$('list').append(li);
   return {li,box,num,key:plain(s.name)};
 });
-const sift=()=>{const q=plain($('find').value);items.forEach((it,i)=>{it.li.hidden=!fits(surahs[i])||!!q&&!(it.key.includes(q)||String(i+1)===q)})};
+const sift=()=>{const q=plain($('find').value);items.forEach((it,i)=>{it.li.hidden=!fits(surahs[i],st)||!!q&&!(it.key.includes(q)||String(i+1)===q)})};
 $('find').oninput=sift;
 const places=[...document.querySelectorAll('[data-place]')];
 JUZ.slice(0,30).forEach((o,i)=>{const b=JUZ[i+1],at=k=>NAMES[Math.floor(k/1000)-1]+' '+k%1000;
   const end=b%1000>1?at(b-1):NAMES[Math.floor(b/1000)-2]+' '+surahs[Math.floor(b/1000)-2].verses;
   const op=el('option','','الجزء '+(i+1)+': '+at(o)+' – '+end);op.value=i+1;$('juz').append(op)});
 /* عند تغيير التصفية تُلغى السور المختارة التي تقع خارجها */
-const narrow=()=>{for(const n of [...st.sel])if(!fits(surahs[n-1]))st.sel.delete(n);$('list').scrollTop=0;refresh()};
+const narrow=()=>{for(const n of [...st.sel])if(!fits(surahs[n-1],st))st.sel.delete(n);$('list').scrollTop=0;refresh()};
 $('juz').onchange=()=>{st.juz=+$('juz').value;narrow()};
 places.forEach(b=>{b.onclick=()=>{st.place=b.dataset.place;narrow()}});
 $('all').onclick=()=>{st.sel.clear();st.juz=0;st.place='';refresh()};
 $('open').onclick=()=>{const on=$('side').classList.toggle('on');$('open').setAttribute('aria-expanded',on);$('openAct').textContent=on?'إغلاق':'تغيير'};
-$('ham').onchange=$('bas').onchange=()=>refresh();
-for(const id of ['simple','uthmani'])$(id).onclick=()=>{kind=id;surahs=load(id);refresh()};
+$('ham').onchange=()=>{st.hamza=$('ham').checked;refresh()};
+$('bas').onchange=()=>{st.basmala=$('bas').checked;refresh()};
+for(const id of ['simple','uthmani'])$(id).onclick=()=>{setKind(id);refresh()};
 let wait=0;
 /* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
 let soon=0;
 const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.feature2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
-const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
+const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value,st.tense,st.feature);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
 /* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
 const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
 $('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
 const HOW=['whole','part','root','lemma'];
-/* المقارنة تتبع طريقة الكلمة الأولى والنوع المختار لها */
-const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suit(w)};
+const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suitFirst(w)};
 const allWords=()=>{st.tense='';st.feature='';rematch()};
 for(const k of HOW)$(k).onclick=()=>{st.how=k;allWords();refresh()};
 for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';st.feature2='';suit(st.also,k,'','');refresh()};
@@ -67,11 +67,11 @@ $('order').onchange=()=>{st.order=$('order').value;refresh()};
 $('gap').onchange=()=>{st.gap=$('gap').value===''?-1:+$('gap').value;refresh()};
 $('alone').onclick=()=>{single();add();$('also').focus({preventScroll:true})};
 /* المقارنة تغير الرسم وحده، فلا يعاد بناء الآيات ولا تتحرك الصفحة أثناء الكتابة */
-const compare=()=>{versus(chosen());numbers()};
+const compare=()=>{versus(chosen(st));numbers()};
 LETTERS.forEach(l=>{const o=el('option');o.value=l.c;$('withLetter').append(o)});
 $('withLetter').onchange=()=>{st.rivalLetter=LETTERS.find(l=>l.c===$('withLetter').value)||null;compare()};
 let later=0;
-const face=()=>{clearTimeout(later);st.rivalWord=search($('withWord').value,st.how,$('withMode').value);compare()};
+const face=()=>{clearTimeout(later);st.rivalWord=search($('withWord').value,st.how,$('withMode').value,st.tense,st.feature);compare()};
 for(const [id,change] of [['mode',ask],['mode2',add],['withMode',face]]){
   const select=$(id);
   for(const [value,name] of MODES)select.add(new Option(name,value));
@@ -80,7 +80,7 @@ for(const [id,change] of [['mode',ask],['mode2',add],['withMode',face]]){
 $('withWord').oninput=()=>{clearTimeout(later);later=setTimeout(face,250)};
 $('withWord').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();face();rememberSearch();$('withWord').blur()}};
 $('swap').onclick=()=>{
-  if(st.word){[st.word,st.rivalWord]=[suit(st.rivalWord),suit(st.word)];$('word').value=st.word.q;$('withWord').value=st.rivalWord.q;$('mode').value=st.word.mode;$('withMode').value=st.rivalWord.mode}
+  if(st.word){[st.word,st.rivalWord]=[suitFirst(st.rivalWord),suitFirst(st.word)];$('word').value=st.word.q;$('withWord').value=st.rivalWord.q;$('mode').value=st.word.mode;$('withMode').value=st.rivalWord.mode}
   else [st.letter,st.rivalLetter]=[st.rivalLetter,st.letter];
   refresh();
 };

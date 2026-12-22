@@ -1,7 +1,7 @@
 """What pressing each word of a verse must show, worked out from the source files without the page's code:
 the root of the word, and its spelling in the simple text.
-Usage: python -I build/verify_press.py          checksums over every word of both texts, the opening basmala included
-       python -I build/verify_press.py 20:94    the words of one verse"""
+Usage: python -I test/reference/verify_press.py          checksums over every word of both texts, the opening basmala included
+       python -I test/reference/verify_press.py 20:94    the words of one verse"""
 import os, re, sys
 from collections import defaultdict
 here = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +13,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 def load():
     """For every verse (0 is the opening basmala): what each simple word shows, and what each Uthmani word shows."""
     corpus = defaultdict(lambda: defaultdict(list))
-    for l in open(os.path.join(here, '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
         if l[0] != '(': continue
         where, _, _, about = l.rstrip('\n').split('\t')
         s, a, w, _ = map(int, where.strip('()').split(':'))

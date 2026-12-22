@@ -21,9 +21,9 @@ function address(){
   put('surah',runs.map(([a,b])=>a===b?a:a+'-'+b).join('.'));
   put('juz',st.juz);
   put('place',[...PLACE.keys()].find(k=>PLACE.get(k)===st.place));
-  put('text',kind==='uthmani'&&kind);
-  put('hamza',!$('ham').checked&&'apart');
-  put('basmala',$('bas').checked&&'1');
+  put('text',st.kind==='uthmani'&&st.kind);
+  put('hamza',!st.hamza&&'apart');
+  put('basmala',st.basmala&&'1');
   put('show',st.rate&&'share');
   return q.toString();
 }
@@ -31,15 +31,15 @@ function address(){
 function follow(){
   const q=new URLSearchParams(location.hash.slice(1)),get=k=>q.get(k)||'';
   clearTimeout(wait);
-  kind=get('text')==='uthmani'?'uthmani':'simple';surahs=load(kind);
-  $('ham').checked=get('hamza')!=='apart';$('bas').checked=digits(get('basmala'))==='1';
+  setKind(get('text')==='uthmani'?'uthmani':'simple');
+  $('ham').checked=st.hamza=get('hamza')!=='apart';$('bas').checked=st.basmala=digits(get('basmala'))==='1';
   st.letter=LETTERS.find(l=>l.c===get('letter'))||LETTERS[1];
   const juz=digits(get('juz'));
   st.juz=/^([1-9]|[12]\d|30)$/.test(juz)?+juz:0;
   st.place=PLACE.get(get('place'))||'';
   st.sel=new Set();
   for(const run of digits(get('surah')).split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
-    for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1]))st.sel.add(n)}
+    for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1],st))st.sel.add(n)}
   st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
   const sortOf=which=>['verb','type'].map(k=>[k,get(which+k)]).find(([k,t])=>SORTS.has(t)&&(SORTS.get(t).sort==='verb')===(k==='verb'))?.[1]||'';
   st.tense=sortOf('');

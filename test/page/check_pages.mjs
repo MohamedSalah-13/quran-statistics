@@ -2,7 +2,7 @@
 // with the counts of verify_pages.py. Then it follows every link, and compares the list of pages with the pages. check.mjs runs it
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FILES, SITE, SLUGS, pages } from './pages.mjs';
+import { FILES, SITE, SLUGS, pages } from '../../build/pages.mjs';
 
 const LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىء';
 const text = html => html.replace(/<[^>]+>/g, '').replace(/&(lt|gt|quot|amp);/g, (_, x) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[x]).trim();

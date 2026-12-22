@@ -3,7 +3,7 @@ const spans=new WeakMap();
 function wordSpots({s,p,i,at},src){
   const mine=p.t.split(' '),spots=[];let pos=0;
   for(const w of mine){spots.push([pos,pos+w.length]);pos+=w.length+1}
-  if(src!==kind){
+  if(src!==st.kind){
     const both=links(s.n-1,i),pairs=src==='simple'?both:both.map(([a,b,c,d])=>[c,d,a,b]);
     at=at.map(([a,b])=>{const g=pairs.filter(x=>x[0]<b&&x[1]>a);return [g[0][2],g[g.length-1][3]]});
   }

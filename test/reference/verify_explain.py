@@ -1,5 +1,5 @@
 """The numbers behind a result, for the window that explains it, counted from the source files without the page's code.
-Usage: python -I build/verify_explain.py "word=الله&juz=30" "letter=ا&text=uthmani" ...
+Usage: python -I test/reference/verify_explain.py "word=الله&juz=30" "letter=ا&text=uthmani" ...
 For each link: the count of its whole, the verses of theirs, the part of the count in the opening basmalas, and the surahs of the scope.
 Two words together count verses, and a phrase is more than one word, so neither has a share of the words. The first line is the version in METHODOLOGY.ar.md."""
 import os, re, sys
@@ -56,6 +56,6 @@ def answer(link, verses):
     return shares + 'verses %s | basmala %d | surahs %d' % (hits, sum(n for a, n, _ in mine if not a), surahs)
 
 if __name__ == '__main__':
-    with open(os.path.join(here, '..', 'METHODOLOGY.ar.md'), encoding='utf-8') as f: print(re.search(r'^\*\*الإصدار ([\d.]+)\*\*', f.read(), re.M)[1])
+    with open(os.path.join(here, '..', '..', 'METHODOLOGY.ar.md'), encoding='utf-8') as f: print(re.search(r'^\*\*الإصدار ([\d.]+)\*\*', f.read(), re.M)[1])
     verses = pairs.load()
     for link in sys.argv[1:]: print(link + ' => ' + answer(link, verses))

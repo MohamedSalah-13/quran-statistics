@@ -5,7 +5,7 @@ let lemmaTable=null;
 function lemmas(){
   if(lemmaTable)return lemmaTable;
   const names=[''],keys=[[]],usual=new Map(),others=new Map();let order='',next=0,serial=0;
-  $('text-lemmas').textContent.split('\n').forEach(line=>{
+  readText('lemmas').split('\n').forEach(line=>{
     if(line[0]==='#'||line[1]!==' ')return;
     const rest=line.slice(2).split(' ').filter(Boolean);
     if(line[0]==='~')for(const name of rest){keys.push([names.length]);names.push(name)}

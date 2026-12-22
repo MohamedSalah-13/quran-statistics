@@ -136,38 +136,44 @@
 | `src/template.html` | هيكل الصفحة وترتيب إدراج ملفات المصدر |
 | `src/styles/` | ألوان الصفحة وتنسيقها والشاشات الصغيرة |
 | `src/pages/` | تنسيق الصفحات الثابتة |
-| `src/core/` | قراءة النصين وربطهما والبحث والجذور والإحصاء |
+| `src/core/` | قراءة النصين وربطهما والبحث والجذور والإحصاء. لا يعرف شيئًا عن الصفحة: يُمرَّر إليه ما يعدّه والسور التي يعدّ فيها |
+| `src/state/` | ما اختاره القارئ: البحث والسور والرسم وقواعد العد |
+| `src/wording/` | الأعداد والأسماء والملاحظات بالعربية، مكتوبة مرة واحدة للصفحة والروابط وملف Excel |
 | `src/ui/` | أدوات البحث والتصفية والروابط والرسوم وعرض الآيات |
 | `src/export/excel.js` | إنشاء ملف Excel داخل المتصفح |
-| `build/check_overview.mjs` و`build/verify_overview.py` | إحصائيات السور والأجزاء، والتشكيل، والنوافذ والمفضلة |
-| `build/check_search.mjs` | فحص المطابقة والأرقام والروابط وتصدير الملفات من الصفحة |
-| `build/check_verbs.mjs` | فحص أفعال كل جذر، وأزرار النوع والصيغة وروابطها في الصفحة |
-| `build/check_explain.mjs` و`build/verify_explain.py` | شرح «كيف حُسب هذا الرقم؟»: أعداده ومقاماته وقواعده |
-| `build/check_term.mjs` و`build/verify_term.py` | صفحة كل جذر وكل كلمة، وأزرارها وروابطها |
-| `build/check_company.mjs` و`build/verify_company.py` | ما يجتمع مع النتيجة من كلمات وجذور، وصفوفه وروابطه |
-| `build/check_lines.mjs` و`build/verify_lines.py` | كل موضع في سطر: السطور وترتيبها، والآية كاملة، والروابط |
-| `build/check_terms.mjs` و`build/verify_pairs.py` | ثلاث كلمات أو أكثر، و«أو» و«بدون»: آيات كل علاقة، والكتابة، والرابط، والسجل، والألوان |
-| `build/check_lemmas.mjs` و`build/verify_lemmas.py` | المدخل المعجمي لكل كلمة، والمدخل الذي يُختار لكل كتابة، وأزراره وروابطه |
+| `test/core/` | اختبارات سريعة للحساب دون متصفح، وتمنع أيضًا أن يستخدم كود الحساب الصفحة |
+| `test/page/check_overview.mjs` و`test/reference/verify_overview.py` | إحصائيات السور والأجزاء، والتشكيل، والنوافذ والمفضلة |
+| `test/page/check_search.mjs` | فحص المطابقة والأرقام والروابط وتصدير الملفات من الصفحة |
+| `test/page/check_verbs.mjs` | فحص أفعال كل جذر، وأزرار النوع والصيغة وروابطها في الصفحة |
+| `test/page/check_explain.mjs` و`test/reference/verify_explain.py` | شرح «كيف حُسب هذا الرقم؟»: أعداده ومقاماته وقواعده |
+| `test/page/check_term.mjs` و`test/reference/verify_term.py` | صفحة كل جذر وكل كلمة، وأزرارها وروابطها |
+| `test/page/check_company.mjs` و`test/reference/verify_company.py` | ما يجتمع مع النتيجة من كلمات وجذور، وصفوفه وروابطه |
+| `test/page/check_lines.mjs` و`test/reference/verify_lines.py` | كل موضع في سطر: السطور وترتيبها، والآية كاملة، والروابط |
+| `test/page/check_terms.mjs` و`test/reference/verify_pairs.py` | ثلاث كلمات أو أكثر، و«أو» و«بدون»: آيات كل علاقة، والكتابة، والرابط، والسجل، والألوان |
+| `test/page/check_lemmas.mjs` و`test/reference/verify_lemmas.py` | المدخل المعجمي لكل كلمة، والمدخل الذي يُختار لكل كتابة، وأزراره وروابطه |
 | `build/build.mjs` | يضع النصين والجذور والخط داخل القالب |
+| `build/core.mjs` | يشغّل كود الحساب في Node.js، للصفحات الثابتة وللاختبارات السريعة |
 | `build/pages.mjs` | يُنشئ مجلد النشر `_site`: الصفحة، وصفحة ثابتة لكل سورة وكل حرف، ومنهجية العد، وخريطة الموقع. يشغّله GitHub عند النشر، ولا يُحفظ المجلد في Git |
 | `build/roots.mjs` | يربط كل كلمة في النص الإملائي بجذرها ومدخلها، ويتوقف إذا اختلف المصدران |
 | `build/morphology.mjs` | يضغط نوع كل كلمة وصيغة كل فعل وشخص كل جذع وجنسه وعدده ومدخل كل كلمة داخل الصفحة. تقرؤه `src/core/morphology.js` و`src/core/lemmas.js` |
 | `manifest.webmanifest` و`sw.js` | اسم التطبيق المثبت وأيقوناته، والنسخة التي يحفظها ليفتح دون إنترنت |
 | `images/` | الأيقونات وصورة معاينة الرابط، ويرسمها `build/images.mjs` |
 | `build/images.mjs` | يرسم الأيقونات وصورة المعاينة. شغّله بعد تعديله فقط |
-| `build/check.mjs` | يقارن الصفحة بالأعداد المستقلة |
-| `build/check_app.mjs` | يفتح الصفحة والموقع يعمل، ومتوقف، ومتغير، وبطيء، ومعطل. ويشغله `check.mjs` |
-| `build/check_contrast.mjs` | يفتح الصفحة في وضع التباين العالي للنظام، ويتأكد أن الكلمات المظللة والأعمدة والأزرار المضغوطة وحدود الخانات تبقى ظاهرة. ويشغله `check.mjs` |
-| `build/check_pages.mjs` و`build/verify_pages.py` | كل رقم في الصفحات الثابتة، وعناوينها وروابطها وخريطة الموقع. ويشغلهما `check.mjs` |
+| `test/check.mjs` | يقارن الصفحة بالأعداد المستقلة |
+| `test/page/check_app.mjs` | يفتح الصفحة والموقع يعمل، ومتوقف، ومتغير، وبطيء، ومعطل. ويشغله `check.mjs` |
+| `test/page/check_contrast.mjs` | يفتح الصفحة في وضع التباين العالي للنظام، ويتأكد أن الكلمات المظللة والأعمدة والأزرار المضغوطة وحدود الخانات تبقى ظاهرة. ويشغله `check.mjs` |
+| `test/page/check_pages.mjs` و`test/reference/verify_pages.py` | كل رقم في الصفحات الثابتة، وعناوينها وروابطها وخريطة الموقع. ويشغلهما `check.mjs` |
 | `build/browser.mjs` | يجد Chrome أو Edge للفحص وللصور، ويذكر أين توقفت الصفحة إذا لم تُجب |
-| `build/verify_methodology.py` | يعيد حساب كل رقم في جداول المنهجية |
-| `build/verify_kinds.py` | يستخرج نوع كل كلمة وصيغة فعلها وشخصها وجنسها وعددها من ملف التحليل، والاسم الذي تعرضه البطاقة لها، وتُقارن به الصفحة |
-| `build/verify_classes.py` | يقسم الكلمات إلى اسم وفعل وحرف من ملف التحليل وفق القاعدة المكتوبة في المنهجية، ويحدد ما وُسم بكل شخص وجنس وعدد، وتُقارن به الصفحة |
-| `build/verify_verbs.py` | يعد الأفعال بالجذر والصيغة من ملف التحليل، وتُقارن به الصفحة |
-| `build/verify_*.py` | فحوص مستقلة للنصين وللأعداد |
+| `test/reference/verify_methodology.py` | يعيد حساب كل رقم في جداول المنهجية |
+| `test/reference/verify_kinds.py` | يستخرج نوع كل كلمة وصيغة فعلها وشخصها وجنسها وعددها من ملف التحليل، والاسم الذي تعرضه البطاقة لها، وتُقارن به الصفحة |
+| `test/reference/verify_classes.py` | يقسم الكلمات إلى اسم وفعل وحرف من ملف التحليل وفق القاعدة المكتوبة في المنهجية، ويحدد ما وُسم بكل شخص وجنس وعدد، وتُقارن به الصفحة |
+| `test/reference/verify_verbs.py` | يعد الأفعال بالجذر والصيغة من ملف التحليل، وتُقارن به الصفحة |
+| `test/reference/verify_*.py` | فحوص مستقلة للنصين وللأعداد |
 | `source-text/` | نصا Tanzil وملف Quranic Arabic Corpus دون تغيير |
 | `source-font/` | خط الآيات ورخصته دون تغيير |
 | `docs/screenshots/` | الصور المعروضة في هذا الملف |
+
+يسير الكود في اتجاه واحد: `core` ثم `state` ثم `wording` ثم `ui` ومعه `export`. يستخدم كل ملف الطبقات التي قبله فقط، إلا أن كود الحساب يقرأ النصوص بالدالة `readText`، ويعطيها له `src/ui/dom.js` في الصفحة و`build/core.mjs` في Node.js. أضف كل ملف جديد إلى `src/template.html` في موضع طبقته، وإلا فشلت الاختبارات السريعة.
 
 ## البناء
 
@@ -193,12 +199,33 @@ node build/pages.mjs
 
 ## التحقق من الأرقام
 
-أمر واحد يفتح الصفحة في متصفح مخفي ويقارن ما تعرضه بأعداد محسوبة بطريقة مستقلة (يحتاج إلى Python 3 وإلى Chrome أو Edge):
+أثناء العمل شغّل الاختبارات السريعة. تستغرق ثواني قليلة ولا تحتاج إلا إلى Node.js، وتقرأ النصوص من الصفحة المبنية، فابنها أولًا:
 
 </div>
 
 ```
-node build/check.mjs
+node build/build.mjs
+node --test "test/core/*.test.mjs"
+```
+
+<div dir="rtl">
+
+وأمر واحد يفتح الصفحة في متصفحات مخفية ويقارن ما تعرضه بأعداد محسوبة بطريقة مستقلة (يحتاج إلى Python 3 وإلى Chrome أو Edge):
+
+</div>
+
+```
+node test/check.mjs
+```
+
+<div dir="rtl">
+
+تُفحص الصفحة في ستة أجزاء، ثلاثة منها في وقت واحد: `counts` و`verbs` و`windows` و`search` و`overview` و`terms`. إذا كنت تعمل على موضع واحد فاذكر أجزاءه فقط، ويذكر الفحص عدد ما لم يُشغَّل من الأجزاء الأخرى:
+
+</div>
+
+```
+node test/check.mjs --only=search,terms
 ```
 
 <div dir="rtl">
@@ -209,12 +236,12 @@ node build/check.mjs
 
 ```
 python -m pip install openpyxl==3.1.5
-node build/check.mjs --excel
+node test/check.mjs --excel
 ```
 
 <div dir="rtl">
 
-يشغّل GitHub الفحص الكامل عند كل رفع، ولا يُنشر ما يُرفع إلى `main` إلا إذا نجح، أي بعد بضع دقائق. ويفشل أيضًا إذا تغير أحد النصوص المصدرية أو ملف الخط، أو إذا لم يُعد بناء `index.html`.
+يشغّل GitHub الاختبارات السريعة والفحص الكامل عند كل رفع، ولا يُنشر ما يُرفع إلى `main` إلا إذا نجح، أي بعد بضع دقائق. ويفشل أيضًا إذا تغير أحد النصوص المصدرية أو ملف الخط، أو إذا لم يُعد بناء `index.html`.
 
 وإذا توقفت الصفحة في المتصفح عن الإجابة، يذكر الفحص الخطوة التي توقفت عندها، والمدة التي بقيت فيها، والخطوات التي قبلها. وإذا أُغلق المتصفح من تلقاء نفسه يفشل الفحص فورًا دون انتظار.
 
@@ -223,28 +250,28 @@ node build/check.mjs --excel
 </div>
 
 ```
-python -I build/verify_counts.py source-text/quran-simple.txt
-python -I build/verify_counts.py source-text/quran-uthmani.txt
-python -I build/verify_filters.py
-python -I build/verify_spellings.py
-python -I build/verify_words.py "رحمة" "رب العالمين"
-python -I build/verify_roots.py رحم قول
-python -I build/verify_pairs.py الصلاة root:زكو
-python -I build/verify_pairs.py "part:غفور+part:رحيم@first,0"
-python -I build/verify_pairs.py "رحمة|مغفرة+الله-root:عذب"
-python -I build/verify_company.py --top "word=الصلاة&near=roots"
-python -I build/verify_lines.py --top "word=الصلاة"
-python -I build/verify_top.py 12
-python -I build/verify_press.py 20:94
-python -I build/verify_verbs.py علم
-python -I build/verify_kinds.py 20:94
-python -I build/verify_methodology.py
-python -I build/verify_pages.py
+python -I test/reference/verify_counts.py source-text/quran-simple.txt
+python -I test/reference/verify_counts.py source-text/quran-uthmani.txt
+python -I test/reference/verify_filters.py
+python -I test/reference/verify_spellings.py
+python -I test/reference/verify_words.py "رحمة" "رب العالمين"
+python -I test/reference/verify_roots.py رحم قول
+python -I test/reference/verify_pairs.py الصلاة root:زكو
+python -I test/reference/verify_pairs.py "part:غفور+part:رحيم@first,0"
+python -I test/reference/verify_pairs.py "رحمة|مغفرة+الله-root:عذب"
+python -I test/reference/verify_company.py --top "word=الصلاة&near=roots"
+python -I test/reference/verify_lines.py --top "word=الصلاة"
+python -I test/reference/verify_top.py 12
+python -I test/reference/verify_press.py 20:94
+python -I test/reference/verify_verbs.py علم
+python -I test/reference/verify_kinds.py 20:94
+python -I test/reference/verify_methodology.py
+python -I test/reference/verify_pages.py
 ```
 
 <div dir="rtl">
 
-أما `build/verify_source.py` فيقارن النص بمصدر ثانٍ على الإنترنت، فيحتاج إلى اتصال. ويفحص `build/verify_excel.py file.xlsx` ملف Excel بعد تنزيله، ويحتاج إلى حزمة `openpyxl`.
+أما `test/reference/verify_source.py` فيقارن النص بمصدر ثانٍ على الإنترنت، فيحتاج إلى اتصال. ويفحص `test/reference/verify_excel.py file.xlsx` ملف Excel بعد تنزيله، ويحتاج إلى حزمة `openpyxl`.
 
 | الحروف دون البسملات الافتتاحية الـ112 | المجموع |
 |---|---|

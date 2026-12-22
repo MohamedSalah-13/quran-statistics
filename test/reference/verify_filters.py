@@ -10,7 +10,7 @@ KEEP = re.compile('(?:ى(?=' + M + 'ٰ)(?!' + M + '[' + V + '])|(?<=[ًَ])ى(?!
 ORDER = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىء'
 FORMS = {'ا': 'اأإآ', 'و': 'وؤ', 'ي': 'يئ'}
 def rows(kind):
-    for l in open(os.path.join(here, '..', 'source-text', 'quran-%s.txt' % kind), encoding='utf-8'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quran-%s.txt' % kind), encoding='utf-8'):
         p = l.rstrip('\n').split('|')
         if len(p) != 3 or not p[0].isdigit(): continue
         a, b, w = int(p[0]), int(p[1]), p[2].split(' ')

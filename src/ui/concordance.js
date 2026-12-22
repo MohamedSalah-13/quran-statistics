@@ -11,9 +11,9 @@ function showLines(){
   function render(){
     lineSort=sort.value;
     const query=new URLSearchParams(address());query.set('lines',LINE_LINKS[lineSort]);shareLink(query);
-    const rows=concordance(lineSort),bas=rows.filter(x=>!x.p.a).length;
+    const rows=concordance(hits,result().level.src,lineSort),bas=rows.filter(x=>!x.p.a).length;
     area.replaceChildren(el('h3','headline',name+': '+say(rows.length,'موضع واحد','موضعان','مواضع','موضعًا')+' في '+scopeText()),
-      el('p','hint','ما قبل كل موضع وما بعده من الآية نفسها بالرسم '+(kind==='simple'?'الإملائي':'العثماني')+'. '+
+      el('p','hint','ما قبل كل موضع وما بعده من الآية نفسها بالرسم '+(st.kind==='simple'?'الإملائي':'العثماني')+'. '+
         (lineSort?'تُرتب السطور بالكلمات التي '+(lineSort==='after'?'تليه':'تسبقه')+'، الأقرب فالأقرب، بكتابتها الكاملة في الإملائي دون تشكيل. وعند التساوي يبقى ترتيب المصحف. ':'')+
         (bas?'منها '+say(bas,'موضع واحد','موضعان','مواضع','موضعًا')+' في البسملة أول السور، لأن احتسابها مفعّل. ':'')+'اضغط على اسم السورة لعرض الآية كاملة.'));
     const table=el('table','numbers lines'),body=table.createTBody(),more=action('عرض المزيد',()=>draw());

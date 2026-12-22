@@ -1,6 +1,8 @@
 /* سطر المقارنة: اختيار الطرف الثاني ومجموع كل طرف */
-const sumUp=(x,list)=>{const n=list.reduce((k,s)=>k+countOf(s,x),0),v=list.reduce((k,s)=>k+versesOf(s,x),0);
+const sumUp=(x,list)=>{const n=list.reduce((k,s)=>k+countOf(s,x,st),0),v=list.reduce((k,s)=>k+versesOf(s,x,st),0);
   return n?times(n)+(v?' في '+verses(v):' في البسملة'):missing(x)};
+/* الطرف الثاني يتبع طريقة الكلمة الأولى، فتُكتب ملاحظته بها */
+const notesFirst=x=>notes(x,st.how,st.tense,st.feature);
 function versus(list){
   const x=main(),y=rival();$('versus').hidden=!!st.duo;
   $('withLetter').hidden=!!st.word;$('withWord').hidden=!st.word;$('withMode').hidden=!st.word||!y;
@@ -9,8 +11,8 @@ function versus(list){
   $('legend').hidden=!y;$('plot').classList.toggle('duo',!!y);
   $('legend').replaceChildren(...(y?[[x,'فوق الخط'],[y,'تحت الخط']]:[]).map(([z,where])=>{const li=el('li');
     li.append(el('i'),el('span','',label(z)+(z.as==='part'?' جزءًا من كلمة، ':' ')+where+': '+sumUp(z,list)));return li}));
-  $('withNote').textContent=y&&y.q&&pick(y).n&&notes(y)?label(y)+': '+notes(y):'';
-  $('swap').hidden=!y||!list.some(s=>countOf(s,y));
+  $('withNote').textContent=y&&y.q&&pick(y).n&&notesFirst(y)?label(y)+': '+notesFirst(y):'';
+  $('swap').hidden=!y||!list.some(s=>countOf(s,y,st));
   if(y)$('swap').textContent='عرض آيات '+label(y);
   $('hint').textContent='اضغط على عمود لعرض آيات سورته وحدها. '+(y?'الأعداد بجانب أسماء السور، والآيات أدناه، تخص '+label(x)+' فقط.':'الأعداد كلها مكتوبة بجانب أسماء السور في القائمة.');
 }
@@ -18,7 +20,7 @@ function versus(list){
 /* توزيع الحرف أو الكلمة على السور. عند المقارنة يكون الطرف الثاني تحت الخط بالمقياس نفسه */
 let vals=[],other=null;
 function numbers(){
-  const y=rival(),column=x=>surahs.map(s=>{const n=fits(s)?countOf(s,x):0;return{n,r:n?n/sizeNow(s)*100:0}});
+  const y=rival(),column=x=>surahs.map(s=>{const n=fits(s,st)?countOf(s,x,st):0;return{n,r:n?n/sizeOf(s,main(),st)*100:0}});
   vals=column(main());other=y?column(y):null;
   items.forEach((it,i)=>{it.num.textContent=st.rate?pct(vals[i].r):fmt(vals[i].n)});
   $('byCount').setAttribute('aria-pressed',!st.rate);
@@ -28,6 +30,7 @@ function numbers(){
   $('dist').hidden=!y&&![...vals,...other||[]].some(v=>v.n);$('tip').hidden=true;
   chart();keep();
 }
+const NS='http://www.w3.org/2000/svg';
 let geo={};
 function chart(){
   const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
@@ -58,12 +61,12 @@ const at=e=>{const r=$('svg').getBoundingClientRect(),i=Math.floor((geo.W-geo.R-
 $('svg').onpointermove=e=>{
   const i=at(e),tip=$('tip');tip.hidden=i<0;if(i<0)return;
   const line=(v,x)=>st.duo?v.n?ayahs(v.n)+'، '+pct(v.r)+' من آياتها':(st.duo.bound||!isPair(st.duo.terms)?'لا آية تحقق ذلك':'لا آية فيها الاثنتان'):v.n?times(v.n)+'، '+pct(v.r)+(st.word?' من كلماتها':' من حروفها'):missing(x)+' فيها';
-  const rows=!fits(surahs[i])?['خارج التصفية']:other?[label(main())+': '+line(vals[i],main()),label(rival())+': '+line(other[i],rival())]:[line(vals[i],main())];
+  const rows=!fits(surahs[i],st)?['خارج التصفية']:other?[label(main())+': '+line(vals[i],main()),label(rival())+': '+line(other[i],rival())]:[line(vals[i],main())];
   tip.replaceChildren(el('b','',(i+1)+'. '+NAMES[i]),...rows.flatMap(t=>[el('br'),t]));
   const c=geo.x(i),w=tip.offsetWidth;tip.style.left=Math.max(0,c>w+12?c-w-8:Math.min(c+geo.bw+8,geo.W-w))+'px';
 };
 $('svg').onpointerleave=()=>{$('tip').hidden=true};
 $('svg').onclick=e=>selectColumn(at(e));
 function selectColumn(i){
-  if(i<0||!fits(surahs[i]))return;const only=st.sel.size===1&&st.sel.has(i+1);st.sel=new Set(only?[]:[i+1]);refresh();const l=$('list');l.scrollTop+=items[i].li.getBoundingClientRect().top-l.getBoundingClientRect().top};
+  if(i<0||!fits(surahs[i],st))return;const only=st.sel.size===1&&st.sel.has(i+1);st.sel=new Set(only?[]:[i+1]);refresh();const l=$('list');l.scrollTop+=items[i].li.getBoundingClientRect().top-l.getBoundingClientRect().top};
 new ResizeObserver(chart).observe($('plot'));

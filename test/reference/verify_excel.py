@@ -1,4 +1,4 @@
-"""Checks downloaded workbooks against the Tanzil files: python build/verify_excel.py file.xlsx ... (needs openpyxl)
+"""Checks downloaded workbooks against the Tanzil files: python test/reference/verify_excel.py file.xlsx ... (needs openpyxl)
 Every verse must be the exact source text, counts must add up, and letter counts are redone from the text."""
 import os, re, sys, zipfile
 from openpyxl import load_workbook
@@ -45,7 +45,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 MEDINAN = {2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 76, 98, 99, 110} | set(range(57, 67))
 def read(kind):
     out, notice = {}, []
-    for l in open(os.path.join(here, '..', 'source-text', 'quran-%s.txt' % kind), encoding='utf-8'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quran-%s.txt' % kind), encoding='utf-8'):
         l = l.rstrip('\n')
         if l.startswith('#'): notice.append(l)
         p = l.split('|')

@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { browser, flags, watch } from './browser.mjs';
+import { browser, flags, watch } from '../../build/browser.mjs';
 
 // What is wrong with the files that phones and messaging apps read, or '' if nothing is
 export function wrongFiles(root) {

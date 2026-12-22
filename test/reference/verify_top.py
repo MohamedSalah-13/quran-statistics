@@ -1,6 +1,6 @@
 """The most frequent roots and words, counted from the source files without the page's code.
-Usage: python -I build/verify_top.py          checksums over every surah, juz and place, with and without the opening basmala
-       python -I build/verify_top.py 12       the first ten of each list in one surah"""
+Usage: python -I test/reference/verify_top.py          checksums over every surah, juz and place, with and without the opening basmala
+       python -I test/reference/verify_top.py 12       the first ten of each list in one surah"""
 import os, re, sys
 from collections import Counter, defaultdict
 here = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +18,7 @@ def load():
     by_verse, kinds = defaultdict(list), defaultdict(dict)
     for r, places in roots.items():
         for s, a, w in places: by_verse[s, a].append(r)
-    for l in open(os.path.join(here, '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
         if l[0] != '(': continue
         where, _, tag, about = l.rstrip('\n').split('\t')
         s, a, w, _ = map(int, where.strip('()').split(':'))

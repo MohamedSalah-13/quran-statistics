@@ -1,6 +1,6 @@
 // الكلمات والجذور تتبع تقسيم الإملائي دائمًا. الحروف تتبع الرسم المعروض.
 // النطاق العام يحترم الجزء، أما صفحة السورة والمقارنة فتحسبان السورة كاملة.
-function summarize(list, juz=0, bas=$('bas').checked) {
+function summarize(list, {juz, basmala}) {
   const forms=spellings(), root=roots(), begin=JUZ[juz-1], end=JUZ[juz];
   const info={verses:0, words:0, letters:0, openings:0, verseWords:0, verseLetters:0,
     word:new Map(), root:new Map(), first:new Map(), last:new Map()};
@@ -8,7 +8,7 @@ function summarize(list, juz=0, bas=$('bas').checked) {
   for (const s of list) {
     const index=s.n-1;
     s.parts.forEach((p,i)=>{
-      if ((!bas&&!p.a)||(juz&&(p.o<begin||p.o>=end))) return;
+      if ((!basmala&&!p.a)||(juz&&(p.o<begin||p.o>=end))) return;
       const words=forms.at[index][i], letters=p.k.replace(/ /g,'').length;
       info.words+=words.length;
       info.letters+=letters;
@@ -30,14 +30,14 @@ function summarize(list, juz=0, bas=$('bas').checked) {
   return info;
 }
 let recentScope, entireBook;
-function scopeStats(list) {
-  const key=[kind,st.juz,$('bas').checked,...list.map(s=>s.n)].join('/');
-  if (recentScope?.key!==key) recentScope={key,data:summarize(list,st.juz)};
+function scopeStats(list, scope) {
+  const key=[scope.kind,scope.juz,scope.basmala,...list.map(s=>s.n)].join('/');
+  if (recentScope?.key!==key) recentScope={key,data:summarize(list,scope)};
   return recentScope.data;
 }
-function allStats() {
-  const key=kind+$('bas').checked;
-  if (entireBook?.key!==key) entireBook={key,data:summarize(surahs)};
+function allStats(scope) {
+  const key=scope.kind+scope.basmala;
+  if (entireBook?.key!==key) entireBook={key,data:summarize(load(scope.kind),{...scope,juz:0})};
   return entireBook.data;
 }
 function vocabulary(map,rule='all',other) {

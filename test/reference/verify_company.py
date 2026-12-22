@@ -3,9 +3,9 @@ or every word as written in the simple text, the verses where it stands with the
 The rule is that of two words in one verse (verify_pairs.py): a place counts if it is apart from a place of the term, and with an
 order or a distance only if it keeps them with a place of the term. Without them every place in such a verse counts. Words are those
 of the simple text, and only verses count, not the opening basmalas.
-Usage: python -I build/verify_company.py "word=الصلاة&near=roots" "word=ر ح م&near=words&side=after&within=0&juz=30" ...
+Usage: python -I test/reference/verify_company.py "word=الصلاة&near=roots" "word=ر ح م&near=words&side=after&within=0&juz=30" ...
        for each link: the verses of the term in its scope, the number of rows, and one checksum over the rows in the page's order
-       python -I build/verify_company.py --top "word=الصلاة&near=roots"     the first rows themselves"""
+       python -I test/reference/verify_company.py --top "word=الصلاة&near=roots"     the first rows themselves"""
 import os, sys
 from collections import Counter, defaultdict
 from urllib.parse import parse_qs
