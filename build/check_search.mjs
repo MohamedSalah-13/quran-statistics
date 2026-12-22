@@ -65,6 +65,14 @@ export async function checkSearch(T, cases, exports, step) {
   assert(T.st.word.as === 'root' && T.st.word.root.name === 'رحم', 'explicit spaced root');
   output['spelling controls and links'] = 'ok';
 
+  // The roots and the lemmas of an exact Uthmani search need the words of each verse joined between the two texts. That is slow,
+  // so it is kept: worked out again on every search, a common word stops the page for seconds. The numbers would be the same
+  step('exact Uthmani search');
+  T.linked.clear();
+  const spots = T.search('من', 'whole', 'uthmani').whole.found.flat().filter(x => x.length).length;
+  assert(spots > 2000 && T.linked.size === spots, `kept verses ${T.linked.size} of ${spots}`);
+  output['exact Uthmani search'] = 'each verse is joined once';
+
   step('Arabic and Persian digits');
   go('');
   for (const q of ['١١٤', '۱۱۴', '114', '1١۴']) {

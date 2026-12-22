@@ -75,6 +75,11 @@ export async function checkTerms(T, step) {
   assert(JSON.stringify(key) === JSON.stringify([['«رحمة» أو «مغفرة»', false], ['«الله»', true]]), 'the colour key ' + JSON.stringify(key));
   const counts = [...document.querySelectorAll('#ayat .each')].map(e => [...e.children].map(c => c.title + (c.classList.contains('two') ? '2' : '1')).join());
   assert(counts.length && counts.every(c => /«الله»2$/.test(c) && /^«(رحمة|مغفرة)»1/.test(c) && !c.includes('عذاب')), 'the counts beside each verse');
+  // The gender chosen for the first word says nothing about the third: every «الناس» is masculine in the corpus
+  for (const gender of ['masculine', 'feminine']) {
+    go(`word=ق+و+ل&gender=${gender}&and=الله&and3=الناس`);
+    assert(hash().includes('gender=' + gender) && rows()[0].querySelector('.note').textContent === '', `the note of the third word: ${rows()[0].querySelector('.note').textContent}`);
+  }
   out['more terms, typing and links'] = wrong || 'the link, the history and the colours follow each word';
   go(''); remember(kept);
   return out;

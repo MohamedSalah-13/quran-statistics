@@ -27,10 +27,10 @@ function showReading(){
   }
   const example=el('p','sample',load(kind)[0].parts[0].t);
   bodyView.append(controls,example,el('p','hint','تُحفظ إعدادات القراءة في هذا المتصفح.'));
-  theme.onchange=size.onchange=()=>{
-    library.theme=theme.value;library.font=+size.value;
-    applyReading();persist();again();
-  };
+  // يُحفظ ما تغيّر وحده، فلا يعود الآخر إلى ما كان عليه قبل تغييره في تبويب آخر.
+  const change=edit=>{persist(edit);applyReading();again()};
+  theme.onchange=()=>change(()=>{library.theme=theme.value});
+  size.onchange=()=>change(()=>{library.font=+size.value});
 }
 $('zoom').onclick=()=>{
   const zoom=$('scrollPlot').classList.toggle('zoom');

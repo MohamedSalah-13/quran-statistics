@@ -32,7 +32,7 @@ function lemmaFor(q,whole,part){
   const {names,keys,at}=lemmas(),r=whole.n?whole:part,sums=new Map();let named=0;
   r.found.forEach((list,s)=>list.forEach((spots,i)=>{
     if(!spots.length)return;
-    const mine=at[s][i],pairs=r.level.src==='simple'?null:align(load('simple')[s].parts[i].t.split(' '),load('uthmani')[s].parts[i].t.split(' '));
+    const mine=at[s][i],pairs=r.level.src==='simple'?null:links(s,i);
     for(const [a,b] of spots){
       const ids=new Set((pairs?pairs.filter(x=>x[2]<b&&x[3]>a).flatMap(x=>mine.slice(x[0],x[1])):mine.slice(a,b)).flatMap(k=>keys[k]));
       if(ids.size)named++;

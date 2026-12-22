@@ -128,6 +128,7 @@ for path in sys.argv[1:]:
         'shares': all(abs((s[5] or 0) - (s[3] / s[4] if s[4] else 0)) < 1e-12 for s in surahs),
         'makki or madani': all((s[2] == 'مدنية') == (s[0] in MEDINAN) for s in surahs),
         'copyright notice': facts['مصدر نص القرآن الكريم'] == notice,
+        'filter buttons on every column': all(wb[n].auto_filter.ref == wb[n].dimensions for n in ('الآيات', 'السور')),
     }
     # Check recorded modes against the link. Read rows in order, even if both terms have the same label.
     query = parse_qs(urlsplit(facts['رابط النتيجة']).fragment)

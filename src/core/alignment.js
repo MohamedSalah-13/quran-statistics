@@ -9,8 +9,9 @@ function far(a,b){
 function align(ws,wu){
   const a=ws.map(bone),b=wu.map(bone);
   if(a.length===b.length&&a.every((x,i)=>x===b[i]))return ws.map((_,i)=>[i,i+1,i,i+1]);
-  const n=a.length,m=b.length,best=Array.from({length:n+1},()=>Array(m+1).fill(null));best[0][0]={c:0};
-  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const at=best[i][j];if(!at)continue;
+  /* لا يتقدم رسم على الآخر في آية بأكثر من كلمات معدودة، فتكفي المواضع القريبة من القطر، وهي تعطي الربط نفسه في كل آيات النصين */
+  const n=a.length,m=b.length,w=Math.abs(n-m)+2,best=Array.from({length:n+1},()=>Array(m+1).fill(null));best[0][0]={c:0};
+  for(let i=0;i<=n;i++)for(let j=Math.max(0,i-w);j<=Math.min(m,i+w);j++){const at=best[i][j];if(!at)continue;
     for(const [x,y] of [[1,1],[2,1],[1,2],[3,1],[1,3]]){if(i+x>n||j+y>m)continue;
       const c=at.c+far(a.slice(i,i+x).join(''),b.slice(j,j+y).join(''))+(x+y-2)*.6,to=best[i+x][j+y];
       if(!to||c<to.c)best[i+x][j+y]={c,i,j}}}

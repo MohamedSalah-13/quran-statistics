@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, flags, watch } from './browser.mjs';
-import { checkOverview, checkViews } from './check_overview.mjs';
+import { checkOverview, checkTabs, checkViews } from './check_overview.mjs';
 import { checkSearch } from './check_search.mjs';
 import { checkVerbs } from './check_verbs.mjs';
 import { checkExplain } from './check_explain.mjs';
@@ -19,6 +19,7 @@ import { checkLines } from './check_lines.mjs';
 import { checkTerms } from './check_terms.mjs';
 import { checkLemmas } from './check_lemmas.mjs';
 import { offline, should, wrongFiles } from './check_app.mjs';
+import { highContrast, seen } from './check_contrast.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), windows = process.platform === 'win32';
 const results = [];
@@ -69,9 +70,11 @@ expected.set('partial and full vowel searches', 18);
 expected.set('profiles and comparisons', 'ok');
 expected.set('saved searches and history', 'ok');
 expected.set('chart table and reading preferences', 'ok');
+expected.set('two open tabs', 'each keeps what the other saved');
 const spellings = JSON.parse(python('verify_spellings.py')[0]);
 expected.set('ambiguous spellings', 45);
 expected.set('spelling controls and links', 'ok');
+expected.set('exact Uthmani search', 'each verse is joined once');
 expected.set('Arabic and Persian digits', 'ok');
 for (const kind of ['simple', 'uthmani']) {
   const lines = python('verify_counts.py', join(root, 'source-text', 'quran-' + kind + '.txt'));
@@ -93,6 +96,8 @@ const workbooks = process.argv.includes('--excel') ? [
   'word=كتاب&match=lemma&text=uthmani', 'word=قال&match=lemma&verb=present&juz=1', 'word=الصلاة&and=زكاة&andmatch=lemma', 'word=ملك&match=lemma&and=مَلِك&andmatch=lemma&andop=or&and3=الله&and3op=not',
   'word=ع+ل+م&verb=present&person=first&number=plural', 'word=جنة&match=lemma&number=plural&text=uthmani', 'word=هم&number=singular', 'word=ق+و+ل&gender=feminine&and=الله',
   'word=الصلاة&and=الزكاة&and3=ح+ج+ج&and3match=root&and3op=not', 'word=رحمة&and=مغفرة&andop=or&and3=الله&text=uthmani', 'word=ر+ح+م&and=غ+ف+ر&andmatch=root&andop=or&and3=عذاب&and3match=part&and3op=not&and4=الله&juz=2&basmala=1',
+  // Four words shown, then five: the widest sheets, with 12 columns and 14
+  'word=الله&and=من&and3=في&and4=على', 'word=رحمة&and=مغفرة&andop=or&and3=عذاب&and3op=or&and4=نعمة&and4op=or&and5=الله&text=uthmani',
 ] : [];
 for (const line of python('verify_filters.py')) expected.set('letters, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
 for (const line of python('verify_press.py')) expected.set('root of every pressed word, ' + line.split(':')[0], line.match(/: (\d+)/)[1]);
@@ -603,14 +608,15 @@ expected.set('pressing words in the verses', 'each shows itself, opens its numbe
 compare('icons and preview picture', wrongFiles(root) || 'right', 'right');
 const installed = await offline(root);
 for (const [what, value] of Object.entries(should)) compare('installed page, ' + what, installed.error || installed[what], value);
+compare('high contrast', await highContrast(root), seen);
 
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
-const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,combine,isPair,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs,lemmas,lemmasAt,covers};' + end)
-  .replace('</body>', () => `<script>addEventListener('load',async()=>{let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
+const served = page.replace(end, () => '\nwindow.T={st,summarize,load,readLibrary,follow,countOf,LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company,concordance,label,wordSpots,result,combine,isPair,hits:()=>hits,kindText,ranking,chosen,surahs:()=>surahs,lemmas,lemmasAt,covers,linked};' + end)
+  .replace('</body>', () => `<script>addEventListener('load',async()=>{if(parent!==window)return;let r,n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     r=await (${checkSearch})(T,${JSON.stringify(spellings)},${JSON.stringify(workbooks)},step);
     step('overview counts and vowel marks');
-    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step),await (${checkLemmas})(T,${JSON.stringify(LEMMAS)},step));
+    Object.assign(r,(${checkOverview})(T,${JSON.stringify(overview)}),(${checkViews})(T,step),await (${checkTabs})(T,step),await (${checkVerbs})(T,step),await (${checkExplain})(T,${JSON.stringify(EXPLAINED)},step),await (${checkTerm})(T,step),await (${checkCompany})(T,${JSON.stringify(COMPANY)},step),await (${checkLines})(T,${JSON.stringify(LINES)},step),await (${checkTerms})(T,step),await (${checkLemmas})(T,${JSON.stringify(LEMMAS)},step));
     Object.assign(r,await (${inside})(T,${JSON.stringify(WORDS)},${JSON.stringify(PAIRS)},${JSON.stringify(NEAR)},${JSON.stringify(SORTED)},${JSON.stringify(FEATURED)},${JSON.stringify(FEATURES)},step));
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);
 
