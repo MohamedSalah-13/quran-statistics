@@ -261,6 +261,9 @@ main{background:var(--page);isolation:isolate}
   .btn[aria-pressed=true],.tops .btn[aria-pressed=true],.key[aria-pressed=true],.rank[aria-pressed=true]{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText;outline-color:CanvasText}
   .key[aria-pressed=true] b,.rank[aria-pressed=true] b,.rank[aria-pressed=true] small{color:HighlightText}
   .key[aria-pressed=true] span,.rank[aria-pressed=true] i{background:HighlightText}
+  /* وخانة البحث وزرها بلا حدود لأن لونهما يميزهما، فيأخذان هنا حدودًا كباقي الخانات. والحد الذي بينهما واحد */
+  .ask input,.ask button{border:1px solid CanvasText}
+  .ask button{border-inline-start:0}
   /* والرسم لا يغيّر المتصفح ألوانه، فقد يختفي ما كُتب فيه إذا اختلف مظهر الصفحة عن ألوان النظام.
      والسور غير المختارة بلون طرفها مخففًا، لأن اللون الرمادي في بعض السمات قريب من لون النص */
   .plot{--bar:CanvasText;--bar-off:color-mix(in srgb,CanvasText 40%,Canvas);--bar2:Highlight;--bar2-off:color-mix(in srgb,Highlight 40%,Canvas);--ink:CanvasText;--muted:CanvasText;--line:GrayText}
