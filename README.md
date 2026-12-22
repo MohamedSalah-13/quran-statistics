@@ -152,7 +152,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
 | `build/check.mjs` | Compares the page with the independent counts |
 | `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
-| `build/check_contrast.mjs` | Opens the page in the high contrast mode of the system, and checks that the marked words, the bars and the pressed buttons are still seen. `check.mjs` runs it |
+| `build/check_contrast.mjs` | Opens the page in the high contrast mode of the system, and checks that the marked words, the bars, the pressed buttons and the edges of the fields are still seen. `check.mjs` runs it |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
 | `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
 | `build/verify_kinds.py` | Reads the type of every word, the form of its verb and its person, gender and number from the corpus file, and the name its card shows, to compare the page with |

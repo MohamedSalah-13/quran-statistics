@@ -1,6 +1,6 @@
 // Checks the page in the high contrast mode of the system, where the browser replaces its colours.
 // The marks over a word become opaque there unless the page says otherwise, and hide the word itself.
-// The bars and the pressed buttons are seen by their background alone, and the browser takes it away. check.mjs runs it
+// The bars, the pressed buttons and the search box are seen by their background alone, and the browser takes it away. check.mjs runs it
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -58,11 +58,20 @@ async function driver() {
     return list.filter(b => b.getAttribute('aria-pressed') === 'true').length;
   };
   const all = selector => [...document.querySelectorAll(selector)];
-  step('high contrast, the bars and the pressed buttons');
+  step('high contrast, the bars, the pressed buttons and the fields');
   await go('letter=ق&with=ك&surah=2-20');
   if (bars('letter', all('.key'), 'span') !== 1) bad.push('not one pressed letter');
   const buttons = all('.btn[aria-pressed]');
   if (buttons.filter(b => button(b.textContent.trim(), b)).length < 3) bad.push('few pressed buttons');
+  // A field without an edge is an empty place in this mode. The button of the search box shares the edge of its field
+  const edge = (what, element, ...sides) => {
+    const c = getComputedStyle(element);
+    for (const side of sides) if (parseFloat(c[`border${side}Width`]) < 1 || c[`border${side}Style`] === 'none' || [system.Canvas, 'rgba(0, 0, 0, 0)'].includes(c[`border${side}Color`])) bad.push(`no edge at the ${side.toLowerCase()} of ${what}`);
+  };
+  const fields = all('input:not([type=checkbox],[type=radio]),select').filter(e => e.checkVisibility());
+  if (!fields.some(e => e.id === 'word')) bad.push('no search box');
+  for (const field of fields) edge('the field ' + field.id, field, 'Top', 'Right', 'Bottom', 'Left');
+  edge('the search button', document.querySelector('#ask button'), 'Top', 'Bottom', 'Left');
   // The chart: the two sides and their key, the columns outside the chosen surahs, and what is written in it
   const swatches = all('#legend i'), columns = all('#svg path');
   is('the key of the first', swatches[0], 'backgroundColor', 'CanvasText');
@@ -88,9 +97,9 @@ async function driver() {
   await go('word=' + document.querySelector('.rank b').textContent + '&match=root');
   if (bars('root', all('.rank'), 'i') !== 1) bad.push('not one pressed root');
   if (bad.length) return [...new Set(bad)].slice(0, 6).join('; ');
-  return 'the words, the bars and the pressed buttons are seen';
+  return 'the words, the bars, the pressed buttons and the fields are seen';
 }
-export const seen = 'the words, the bars and the pressed buttons are seen';
+export const seen = 'the words, the bars, the pressed buttons and the fields are seen';
 
 export async function highContrast(root) {
   const page = readFileSync(join(root, 'index.html'), 'utf8')
