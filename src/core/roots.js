@@ -22,7 +22,7 @@ function rootFor(q,whole,part){
   const {names,sizes,at}=roots(),r=whole.n?whole:part,sums=new Map(),ids=[];let rooted=0;
   r.found.forEach((list,s)=>list.forEach((spots,i)=>{
     if(!spots.length)return;
-    const mine=at[s][i],pairs=r.level.src==='simple'?null:align(load('simple')[s].parts[i].t.split(' '),load('uthmani')[s].parts[i].t.split(' '));
+    const mine=at[s][i],pairs=r.level.src==='simple'?null:links(s,i);
     for(const [a,b] of spots){
       const id=(pairs?pairs.filter(x=>x[2]<b&&x[3]>a).flatMap(x=>mine.slice(x[0],x[1])):mine.slice(a,b)).find(Boolean);
       if(id){rooted++;sums.set(id,(sums.get(id)||0)+1)}

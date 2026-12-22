@@ -24,15 +24,17 @@ const STYLES=XML+`<styleSheet ${MAIN}><fonts count="3"><font><sz val="11"/><name
   [[0,0,0,''],[0,1,2,'wrapText="1"'],[0,2,0,'wrapText="1" horizontal="right" indent="2" readingOrder="2"'],[10,0,0,''],[0,0,0,'wrapText="1" horizontal="right" readingOrder="2"'],[0,0,0,'wrapText="1" horizontal="left" readingOrder="1"']]
     .map(([n,f,b,a])=>`<xf numFmtId="${n}" fontId="${f}" fillId="${b}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" ${a}/></xf>`).join('')+
   '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+/* اسم العمود. أكثر الأعمدة 14، مع خمس كلمات في ورقة الآيات، فيكفيه حرف واحد */
+const columnName=c=>String.fromCharCode(65+c);
 /* cols: [العنوان، العرض، النمط]. الجدول يثبت صف العناوين ويضيف أزرار التصفية. الخلية قيمة، أو [قيمة، نمط] */
 function sheet(cols,rows,table){
-  const cell=(x,c,r,s)=>{const [v,style]=Array.isArray(x)?x:[x,s],at='ABCDEFGHIJ'[c]+r;
+  const cell=(x,c,r,s)=>{const [v,style]=Array.isArray(x)?x:[x,s],at=columnName(c)+r;
     return typeof v==='number'?`<c r="${at}" s="${style}"><v>${v}</v></c>`:`<c r="${at}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`};
   const all=table?[cols.map(c=>[c[0],HEAD]),...rows]:rows;
   return XML+`<worksheet ${MAIN}><sheetViews><sheetView rightToLeft="1" workbookViewId="0">${table?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>`+
     cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join('')+'</cols><sheetData>'+
     all.map((row,i)=>`<row r="${i+1}">`+row.map((x,c)=>cell(x,c,i+1,cols[c][2])).join('')+'</row>').join('')+'</sheetData>'+
-    (table?`<autoFilter ref="A1:${'ABCDEFGHIJ'[cols.length-1]}${all.length}"/>`:'')+'</worksheet>';
+    (table?`<autoFilter ref="A1:${columnName(cols.length-1)}${all.length}"/>`:'')+'</worksheet>';
 }
 function workbook(sheets){
   const rel=OOX+'officeDocument/2006/relationships',each=f=>sheets.map((x,i)=>f(x,i+1)).join(''),pk=OOX+'package/2006/';

@@ -10,8 +10,21 @@ function readLibrary(){
     font:[22,24,27,30,34,38].includes(value?.font)?value.font:0};
 }
 const library=readLibrary();
-function persist(){
-  try{localStorage.setItem(storageKey,JSON.stringify(library));localOnly=false}
+// قد تكون الصفحة مفتوحة في أكثر من تبويب، وكلها تكتب في مكان واحد. لذلك يُقرأ المحفوظ قبل كل تعديل،
+// ثم يُطبَّق التعديل وحده ويُكتب، فلا يمحو تبويب ما حفظه غيره. وما تعذّرت كتابته يبقى في هذه الصفحة،
+// ويُعاد تطبيقه على المحفوظ إلى أن تنجح كتابته.
+let unsaved=[];
+function reload(){
+  localOnly=false;
+  const saved=readLibrary();
+  if(localOnly)return;
+  Object.assign(library,saved);
+  for(const edit of unsaved)edit();
+  localOnly=unsaved.length>0;
+}
+function persist(edit){
+  reload();edit();unsaved.push(edit);
+  try{localStorage.setItem(storageKey,JSON.stringify(library));localOnly=false;unsaved=[]}
   catch{localOnly=true}
   $('storageNotice').textContent=localOnly?'الحفظ مؤقت في هذه الصفحة فقط.':'';
 }
@@ -21,9 +34,13 @@ function entry(){
     (st.word&&!analysed(st.word)?' · '+MODES.get(st.word.mode):'')};
 }
 function saveFavorite(){
-  const row=entry(),index=library.favorites.findIndex(x=>x.hash===row.hash);
-  if(index<0)library.favorites.unshift(row);else library.favorites.splice(index,1);
-  persist();markFavorite();
+  // المطلوب هو ما يقوله الزر، ولو تغيّرت المفضلة في تبويب آخر قبل الضغط بلحظة.
+  const row=entry(),saved=library.favorites.some(x=>x.hash===row.hash);
+  persist(()=>{
+    library.favorites=library.favorites.filter(x=>x.hash!==row.hash);
+    if(!saved)library.favorites.unshift(row);
+  });
+  markFavorite();
 }
 function markFavorite(){
   const hash=address(),saved=library.favorites.some(x=>x.hash===hash);
@@ -36,9 +53,22 @@ function rememberSearch(){
   clearTimeout(recordTimer);
   if(!library.remember||!hits.length)return;
   const row=entry();
-  library.history=[row,...library.history.filter(x=>x.hash!==row.hash)].slice(0,30);
-  persist();
+  persist(()=>{
+    // قد يكون السجل أوقف في تبويب آخر.
+    if(library.remember)library.history=[row,...library.history.filter(x=>x.hash!==row.hash)].slice(0,30);
+  });
 }
+// ما يتغير في تبويب آخر يظهر هنا دون إعادة فتح الصفحة.
+addEventListener('storage',e=>{
+  if(e.key!==storageKey&&e.key!==null)return;
+  const {theme,font}=library;
+  reload();markFavorite();
+  if(theme!==library.theme||font!==library.font){applyReading();again()}
+  // نافذة مفتوحة هنا تعرض ما صار محفوظًا. وإلا بقي فيها اختيار قديم لا يمكن اختياره من جديد.
+  if($('theme'))$('theme').value=library.theme;
+  if($('fontSize'))$('fontSize').value=library.font;
+  if($('remember'))$('remember').checked=library.remember;
+});
 function syncLibrary(){
   markFavorite();
   clearTimeout(recordTimer);
@@ -54,6 +84,7 @@ document.addEventListener('change',e=>{
   if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap,#join,.extra select'))rememberSearch();
 });
 function showLibrary(){
+  reload();
   const tabs=el('div','viewControls'),panel=el('div');
   const saved=action('المفضلة',()=>render('favorites')),recent=action('سجل البحث',()=>render('history'));
   tabs.append(saved,recent);
@@ -65,10 +96,10 @@ function showLibrary(){
     if(isHistory){
       const settings=el('div','viewControls'),lab=el('label'),box=el('input');
       box.type='checkbox';box.id='remember';box.checked=library.remember;
-      box.onchange=()=>{clearTimeout(recordTimer);library.remember=box.checked;persist()};
+      box.onchange=()=>{clearTimeout(recordTimer);persist(()=>{library.remember=box.checked})};
       lab.append(box,' حفظ آخر 30 بحثًا');settings.append(lab);
       if(library.history.length)settings.append(action('مسح السجل',()=>{
-        clearTimeout(recordTimer);library.history=[];persist();render(key);
+        clearTimeout(recordTimer);persist(()=>{library.history=[]});render(key);
       }));
       panel.append(settings);
     }
@@ -83,7 +114,7 @@ function showLibrary(){
         follow();$('result').scrollIntoView();
       },'as-text');
       const remove=action('إزالة',()=>{
-        library[key]=library[key].filter(x=>x.hash!==item.hash);persist();markFavorite();render(key);
+        persist(()=>{library[key]=library[key].filter(x=>x.hash!==item.hash)});markFavorite();render(key);
       });
       remove.setAttribute('aria-label','إزالة '+item.title);
       row.append(load,remove);panel.append(row);

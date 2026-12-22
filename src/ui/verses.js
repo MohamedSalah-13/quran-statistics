@@ -67,7 +67,7 @@ function ayat(from){
   /* مفتاح الألوان، ويذكر اجتماع اللونين إذا ظهرت كلمة تطابق الاثنتين */
   const d=st.duo,mixed=d&&[...box.querySelectorAll('p')].some(p=>spans.get(p).some(x=>x[3]));
   $('marks').hidden=!d||!hits.length;
-  $('marks').replaceChildren(...(d?[...colours(d),...mixed?['اللونان معًا: كلمة تطابق '+(isPair(d.terms)?'الاثنتين':'اللونين')]:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
+  $('marks').replaceChildren(...(d?[...colours(d),...mixed?[el('span','mixed','اللونان معًا: كلمة تطابق '+(isPair(d.terms)?'الاثنتين':'اللونين'))]:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
   const left=hits.length-st.shown;
   $('more').hidden=left<=0;$('more').textContent='عرض المزيد (بقي '+fmt(Math.max(left,0))+')';
 }

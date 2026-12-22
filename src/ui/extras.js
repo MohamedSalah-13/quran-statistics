@@ -22,11 +22,12 @@ function buildExtras(){
   });
   $('extras').replaceChildren(...extraRows.map(x=>x.row));
 }
-/* ما يتغير مع كل نتيجة: ملاحظة الكلمة التي لم ترد، والجذر الذي لا يُعرف، وزر الإضافة */
+/* ما يتغير مع كل نتيجة: ملاحظة الكلمة التي لم ترد، والجذر الذي لا يُعرف، وزر الإضافة.
+   لا نوع لهذه الكلمات ولا شخص ولا جنس ولا عدد، فلا تأخذ ملاحظتها ما اختير للأولى */
 function extraBar(){
   st.more.forEach((t,k)=>{
     const x=t.x,{note}=extraRows[k]||{};if(!note)return;
-    note.textContent=!x?'':!pick(x).n?label(x)+' '+missing(x)+' في القرآن الكريم.':notes(x,t.how,'');
+    note.textContent=!x?'':!pick(x).n?label(x)+' '+missing(x)+' في القرآن الكريم.':notes(x,t.how,'','');
   });
   $('addTerm').hidden=st.more.length>=EXTRA;
 }

@@ -208,6 +208,17 @@ main{background:var(--page);isolation:isolate}
 .wash.two{background:var(--mark2);border-bottom:3px solid var(--mark2-ink)}
 .tint{background:var(--mark-ink);mix-blend-mode:var(--blend)}
 .tint.two{background:var(--mark2-ink)}
+/* في وضع التباين العالي يجعل المتصفح الطبقة العليا معتمة فتختفي الكلمة نفسها.
+   لذلك يحل محل التظليل خط تحت الكلمة، ومزدوج تحت الثانية، وسميك تحت كلمة تطابق الاثنتين.
+   ويبقى الخط خلف النص، فلا يغطي حركة تحت الكلمة ولا فوق السطر التالي. ولا يظهر خلفه إلا إذا تُركت الخلفية التي يضعها المتصفح وراء كل نص في هذا الوضع */
+@media (forced-colors:active){
+  .wash{display:none}
+  .aya p{forced-color-adjust:none;color:CanvasText}
+  .tint,.tint.two{z-index:-1;box-sizing:content-box;background:none;mix-blend-mode:normal}
+  .tint,.hue{border-bottom:3px solid Highlight}
+  .tint.two,.hue.two{border-bottom:6px double Highlight}
+  .tint.two.both,.mixed{border-bottom:6px solid Highlight}
+}
 #marks{align-items:center}
 /* عدد مرات كل كلمة في الآية، وبجانبه لونها */
 .each{display:flex;flex-direction:column}

@@ -113,3 +113,80 @@ export function checkViews(T, step) {
   go('');
   return {'profiles and comparisons':'ok','saved searches and history':'ok','chart table and reading preferences':'ok'};
 }
+
+// The same page in two tabs, the second one a frame here. Both write to one store, and each must keep what the other saved
+export async function checkTabs(T, step) {
+  step('two open tabs');
+  const key = 'quran.statistics.v1', saved = () => T.readLibrary(), words = list => list.map(x => new URLSearchParams(x.hash).get('word') || x.hash).join();
+  const assert = (test, message) => {if(!test)throw new Error('two tabs: ' + message + ' | ' + localStorage.getItem(key))};
+  // The other tab hears of a change a moment after it is written
+  const until = async (test, message) => {for(let i=0;i<60&&!test();i++)await new Promise(done=>setTimeout(done,50));assert(test(),message)};
+  const frame = document.body.appendChild(document.createElement('iframe'));
+  await new Promise(done => {frame.onload=done;frame.src='/'});
+  const here = window, there = frame.contentWindow;
+  const $ = (tab, id) => tab.document.getElementById(id);
+  const go = (tab, hash) => {tab.history.replaceState(null, '', '#' + hash);(tab === here ? T : tab.T).follow()};
+  const open = (tab, name) => tab.document.querySelector('[data-view="' + name + '"]').click();
+  const change = (tab, id, value) => {$(tab,id).value=value;$(tab,id).dispatchEvent(new Event('change',{bubbles:true}))};
+  const letter = (tab, i) => tab.document.querySelectorAll('.key')[i].click();
+  // Removed from the frame, so that this page hears of it and starts empty too
+  const reset = async () => {
+    there.localStorage.setItem(key, JSON.stringify({favorites:[{title:'x',hash:address(here)}]}));
+    await until(() => $(here,'favorite').getAttribute('aria-pressed') === 'true', 'the button does not follow the other tab');
+    there.localStorage.removeItem(key);
+    await until(() => $(here,'favorite').getAttribute('aria-pressed') === 'false', 'the button does not follow an emptied store');
+  };
+  const address = tab => decodeURIComponent(tab.location.hash.slice(1));
+  go(here, 'surah=1');
+  await reset();
+  go(here, 'word=رحمة'); go(there, 'word=عذاب');
+  $(here,'favorite').click(); $(there,'favorite').click();
+  assert(words(saved().favorites) === 'عذاب,رحمة', 'a favourite saved in each');
+  letter(here, 2); letter(there, 3);
+  assert(words(saved().favorites) === 'عذاب,رحمة' && saved().history.length === 2, 'favourites and history after a search in each');
+  // Saved or removed in one while the other shows the same result
+  go(here, 'word=عذاب');
+  assert($(here,'favorite').getAttribute('aria-pressed') === 'true', 'the button of a favourite saved in the other');
+  go(there, 'word=عذاب'); $(there,'favorite').click();
+  await until(() => $(here,'favorite').getAttribute('aria-pressed') === 'false', 'the button of a favourite removed in the other');
+  assert(words(saved().favorites) === 'رحمة', 'a favourite removed in the other');
+  // A history emptied and paused in one does not come back from the other
+  open(there, 'saved');
+  [...$(there,'viewBody').querySelectorAll('button')].find(b => b.textContent === 'سجل البحث').click();
+  $(there,'remember').click();
+  [...$(there,'viewBody').querySelectorAll('button')].find(b => b.textContent === 'مسح السجل').click();
+  $(there,'closeView').click();
+  letter(here, 4);
+  assert(!saved().history.length && !saved().remember && words(saved().favorites) === 'رحمة', 'a history emptied and paused in the other');
+  // The size of the verses chosen in one and the theme in the other
+  open(there, 'reading'); change(there, 'fontSize', '34'); $(there,'closeView').click();
+  await until(() => document.documentElement.style.getPropertyValue('--verse-size') === '34px', 'the size of the verses follows the other');
+  open(here, 'reading'); change(here, 'theme', 'dark'); $(here,'closeView').click();
+  assert(saved().font === 34 && saved().theme === 'dark', 'the size and the theme');
+  // An open window follows the other tab, so that every choice in it can still be made
+  open(here, 'reading'); open(there, 'reading'); change(there, 'fontSize', '30'); change(there, 'theme', 'light');
+  await until(() => $(here,'fontSize').value === '30' && $(here,'theme').value === 'light', 'the open reading settings follow the other');
+  $(here,'closeView').click(); $(there,'closeView').click();
+  // A store that refuses to write for a while: what waited is added to what the other saved, and takes nothing from it
+  const write = Storage.prototype.setItem;
+  go(here, 'word=جنة');
+  try { Storage.prototype.setItem = () => {throw new Error('full')}; $(here,'favorite').click(); } finally { Storage.prototype.setItem = write; }
+  assert(words(saved().favorites) === 'رحمة' && $(here,'storageNotice').textContent, 'a store that refuses to write');
+  go(there, 'word=نار'); $(there,'favorite').click();
+  await until(() => words(saved().favorites) === 'نار,رحمة', 'the other tab writes');
+  go(here, 'word=نور'); $(here,'favorite').click();
+  assert(words(saved().favorites) === 'نور,جنة,نار,رحمة' && !$(here,'storageNotice').textContent, 'what waited is saved beside what the other saved');
+  // A damaged store: the first tab to save repairs it, and the other follows
+  there.localStorage.setItem(key, '{');
+  await new Promise(done => setTimeout(done, 200));
+  go(there, 'word=جنة'); go(here, 'word=نهر'); $(here,'favorite').click();
+  await until(() => $(there,'favorite').getAttribute('aria-pressed') === 'true', 'the other tab reads the repaired store');
+  go(there, 'word=بحر'); $(there,'favorite').click();
+  assert(words(saved().favorites) === 'بحر,نهر,نور,جنة,نار,رحمة', 'a repaired store');
+  go(here, 'surah=1');
+  await reset();
+  assert(document.documentElement.style.getPropertyValue('--verse-size') === '', 'an emptied store returns the size');
+  frame.remove();
+  go(here, '');
+  return {'two open tabs':'each keeps what the other saved'};
+}
