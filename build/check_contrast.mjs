@@ -1,5 +1,6 @@
-// Checks the verses in the high contrast mode of the system, where the browser replaces the colours of the page.
-// The marks over a word become opaque there unless the page says otherwise, and hide the word itself. check.mjs runs it
+// Checks the page in the high contrast mode of the system, where the browser replaces its colours.
+// The marks over a word become opaque there unless the page says otherwise, and hide the word itself.
+// The bars and the pressed buttons are seen by their background alone, and the browser takes it away. check.mjs runs it
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -33,9 +34,63 @@ async function driver() {
     }
     if ([...lines].sort().join() !== should) return `the lines in ${hash} are ${[...lines]} instead of ${should}`;
   }
-  return 'the words are seen, with a line under each';
+  // The colours of the system, as the browser gives them
+  const probe = document.body.appendChild(document.createElement('i')), system = {};
+  probe.style.forcedColorAdjust = 'none';
+  for (const name of ['Canvas', 'CanvasText', 'Highlight', 'HighlightText']) { probe.style.color = name; system[name] = getComputedStyle(probe).color; }
+  probe.remove();
+  const bad = [];
+  const is = (what, element, property, name) => { const colour = element && getComputedStyle(element)[property]; if (colour !== system[name]) bad.push(`${what} is ${colour} instead of ${name}`); };
+  const button = (what, b) => {
+    const on = b.getAttribute('aria-pressed') === 'true';
+    if (on) { is(what + ', pressed', b, 'backgroundColor', 'Highlight'); is('the text of ' + what + ', pressed', b.querySelector('b') || b, 'color', 'HighlightText'); is('the ring of ' + what + ', pressed', b, 'outlineColor', 'CanvasText'); }
+    else if (getComputedStyle(b).backgroundColor === system.Highlight) bad.push(what + ' looks pressed');
+    return on;
+  };
+  const bars = (what, list, bar) => {
+    if (!list.length) bad.push('no ' + what);
+    for (const b of list) {
+      const name = `${what} ${b.querySelector('b').textContent}`;
+      is('the bar of ' + name, b.querySelector(bar), 'backgroundColor', button(name, b) ? 'HighlightText' : 'CanvasText');
+      // The plate that the browser puts behind a letter covers the foot of its bar, and the whole of a short one
+      if (getComputedStyle(b.querySelector('b')).forcedColorAdjust !== 'none') bad.push('a plate behind ' + name);
+    }
+    return list.filter(b => b.getAttribute('aria-pressed') === 'true').length;
+  };
+  const all = selector => [...document.querySelectorAll(selector)];
+  step('high contrast, the bars and the pressed buttons');
+  await go('letter=ق&with=ك&surah=2-20');
+  if (bars('letter', all('.key'), 'span') !== 1) bad.push('not one pressed letter');
+  const buttons = all('.btn[aria-pressed]');
+  if (buttons.filter(b => button(b.textContent.trim(), b)).length < 3) bad.push('few pressed buttons');
+  // The chart: the two sides and their key, the columns outside the chosen surahs, and what is written in it
+  const swatches = all('#legend i'), columns = all('#svg path');
+  is('the key of the first', swatches[0], 'backgroundColor', 'CanvasText');
+  is('the key of the second', swatches[1], 'backgroundColor', 'Highlight');
+  // A column outside them has the colour of its own side, half way or more to the page. The grey of the system is near the colour of the text in some themes
+  const parts = colour => colour.match(/[\d.]+/g).slice(0, 3).map(n => colour.startsWith('color(') ? n * 255 : +n), page = parts(system.Canvas);
+  for (const [side, name] of [['--bar', 'CanvasText'], ['--bar2', 'Highlight']]) {
+    const [chosen, other] = [side, side + '-off'].map(v => columns.find(c => c.getAttribute('style').includes(`(${v})`)));
+    is('a chosen column of ' + side, chosen, 'fill', name);
+    const fill = other && getComputedStyle(other).fill, faded = fill && parts(system[name]).map((from, k) => [page[k] - from, parts(fill)[k] - from]).filter(([all]) => Math.abs(all) > 20).map(([all, some]) => some / all);
+    if (!faded || Math.min(...faded) < .5 || Math.max(...faded) > .8 || Math.max(...faded) - Math.min(...faded) > .05) bad.push(`a column of ${side} outside the chosen surahs is ${fill}`);
+  }
+  for (const text of all('#svg text')) is('the text of the chart', text, 'fill', 'CanvasText');
+  // The sign beside a count, before the buttons of a word and in the key is the line under that word
+  const line = (selector, pseudo) => { const e = document.querySelector(selector), c = e && getComputedStyle(e, pseudo); return c ? `${c.borderBottomWidth} ${c.borderBottomStyle} ${c.borderBottomColor}, top ${c.borderTopWidth}` : 'missing'; };
+  const same = (what, ...signs) => { const lines = signs.map(s => line(...s)); if (new Set(lines).size > 1 || lines[0] === 'missing') bad.push(`the signs of ${what} differ: ${lines.join(' / ')}`); return lines[0]; };
+  await go('word=الرحمن&and=ر+ح+م&surah=1');
+  const first = same('the first word', ['#ayat .tint:not(.two)'], ['#marks .hue:not(.two)'], ['.each span:not(.two) i'], ['#ways', '::before']);
+  const second = same('the second word', ['#ayat .tint.two:not(.both)'], ['#marks .hue.two'], ['.each .two i'], ['#ways2', '::before']);
+  if (first === second) bad.push('both words have one sign');
+  await go('word=الجنة&and=النار&andop=or&surah=2');
+  same('a word or another', ['#ayat .tint'], ['#ways', '::before'], ['#ways2', '::before']);
+  await go('word=' + document.querySelector('.rank b').textContent + '&match=root');
+  if (bars('root', all('.rank'), 'i') !== 1) bad.push('not one pressed root');
+  if (bad.length) return [...new Set(bad)].slice(0, 6).join('; ');
+  return 'the words, the bars and the pressed buttons are seen';
 }
-export const seen = 'the words are seen, with a line under each';
+export const seen = 'the words, the bars and the pressed buttons are seen';
 
 export async function highContrast(root) {
   const page = readFileSync(join(root, 'index.html'), 'utf8')
