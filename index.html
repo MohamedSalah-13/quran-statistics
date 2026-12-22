@@ -248,6 +248,22 @@ main{background:var(--page);isolation:isolate}
   .tint,.hue{border-bottom:3px solid Highlight}
   .tint.two,.hue.two{border-bottom:6px double Highlight}
   .tint.two.both,.mixed{border-bottom:6px solid Highlight}
+  /* والعلامة بجانب العدد وقبل الأزرار هي الخط نفسه الذي تحت كلمتها */
+  .pair .seg::before,.each i{border:0;border-bottom:3px solid Highlight;border-radius:0}
+  .pair #ways2::before,.each span.two i{border-bottom:6px double Highlight}
+  .pair.join-or #ways2::before{border-bottom:3px solid Highlight}
+  /* الأعمدة والزر المضغوط لا يظهران إلا بلون خلفيتهما، والمتصفح يزيله. فتأخذ الأعمدة لون النص في النظام، ويأخذ المضغوط لون التحديد.
+     وتُترك الخلفية التي يضعها المتصفح وراء الحرف، لأنها تغطي أسفل عموده فيختفي العمود القصير كله */
+  .key,.rank,.legend i{forced-color-adjust:none;color:CanvasText;outline-color:CanvasText}
+  .rank small{color:CanvasText}
+  .key span,.key:hover span,.rank i,.rank:hover i,.legend i{background:CanvasText}
+  .legend li+li i{background:Highlight}
+  .btn[aria-pressed=true],.tops .btn[aria-pressed=true],.key[aria-pressed=true],.rank[aria-pressed=true]{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText;outline-color:CanvasText}
+  .key[aria-pressed=true] b,.rank[aria-pressed=true] b,.rank[aria-pressed=true] small{color:HighlightText}
+  .key[aria-pressed=true] span,.rank[aria-pressed=true] i{background:HighlightText}
+  /* والرسم لا يغيّر المتصفح ألوانه، فقد يختفي ما كُتب فيه إذا اختلف مظهر الصفحة عن ألوان النظام.
+     والسور غير المختارة بلون طرفها مخففًا، لأن اللون الرمادي في بعض السمات قريب من لون النص */
+  .plot{--bar:CanvasText;--bar-off:color-mix(in srgb,CanvasText 40%,Canvas);--bar2:Highlight;--bar2-off:color-mix(in srgb,Highlight 40%,Canvas);--ink:CanvasText;--muted:CanvasText;--line:GrayText}
 }
 #marks{align-items:center}
 /* عدد مرات كل كلمة في الآية، وبجانبه لونها */
