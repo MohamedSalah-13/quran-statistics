@@ -2,13 +2,13 @@
 The tag of a stem decides, except for conditionals and questions, which hold nouns and particles together: there the lemma decides.
 A word may also be chosen by the person, gender and number that the corpus gives its stem, such as 1P for the first person plural.
 The stem must then carry all of them, and be of the sort chosen with them: in بئسما the verb is of the third person and the noun is not.
-Usage: python -I build/verify_classes.py          the words of each class, the words that the lemma decides, and three checksums: the class
+Usage: python -I test/reference/verify_classes.py          the words of each class, the words that the lemma decides, and three checksums: the class
                                                   of every word, the opening basmala included, then the nouns and particles of every root,
                                                   then the words of every root of each person, gender and number
-       python -I build/verify_classes.py 2:8      the words of one verse
-       python -I build/verify_classes.py ما ...   for each term: its nouns, verbs, past, present, imperative and particles. A part of a word
+       python -I test/reference/verify_classes.py 2:8      the words of one verse
+       python -I test/reference/verify_classes.py ما ...   for each term: its nouns, verbs, past, present, imperative and particles. A part of a word
                                                   goes after "part:", and a word of the Uthmani text after "uthmani:".
-       python -I build/verify_classes.py --features ما ...
+       python -I test/reference/verify_classes.py --features ما ...
                                                   for each term: its words of each person, gender and number, then one checksum over
                                                   these and the combinations in FEATURES, alone and with each sort"""
 import os, re, sys

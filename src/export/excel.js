@@ -53,12 +53,12 @@ function excel(){
   const matched=d?d.terms.map(t=>[t.x,,of(t)]):sides;
   const rows=hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
   const seen=new Map();for(const h of hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
-  const per=chosen().map(s=>{const n=countNow(s),all=sizeNow(s);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s).verses],...y?[countOf(s,y),all?countOf(s,y)/all:0]:[]]});
-  const noticeIn=k=>$('text-'+k).textContent.split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(kind);
-  const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',kind==='simple'?'الإملائي':'العثماني'],
+  const per=chosen(st).map(s=>{const n=countOf(s,main(),st),all=sizeOf(s,main(),st);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s,st).verses],...y?[countOf(s,y,st),all?countOf(s,y,st)/all:0]:[]]});
+  const noticeIn=k=>readText(k).split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(st.kind);
+  const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',st.kind==='simple'?'الإملائي':'العثماني'],
     ...w?matched.map(([x,,of])=>['المطابقة'+of,[analysed(x)?x.tense||x.feature?label(x)+'، كما في مصدر الجذور':isRoot(x)?'كل كلمات الجذر «'+x.root.name+'»':'كل كلمات المدخل المعجمي «'+x.lemma.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense||x.feature?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
     ...sides.flatMap(([x,,of,k])=>k<2&&shapesNow(x,k?'2':'')?[['الأوزان'+of,shapesNow(x,k?'2':'')]]:[]),
-    ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen())+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
+    ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen(st))+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],
     ['البسملة في أوائل السور',basmalaRule()],

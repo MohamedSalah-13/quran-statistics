@@ -25,7 +25,7 @@ function showReading(){
   for(const [title,select] of [['المظهر',theme],['خط الآيات',size]]){
     const label=el('label','',title+' ');label.append(select);controls.append(label);
   }
-  const example=el('p','sample',load(kind)[0].parts[0].t);
+  const example=el('p','sample',surahs[0].parts[0].t);
   bodyView.append(controls,example,el('p','hint','تُحفظ إعدادات القراءة في هذا المتصفح.'));
   // يُحفظ ما تغيّر وحده، فلا يعود الآخر إلى ما كان عليه قبل تغييره في تبويب آخر.
   const change=edit=>{persist(edit);applyReading();again()};
@@ -46,7 +46,7 @@ function showDistribution(){
   bodyView.append(el('p','hint','تظهر السور المتاحة ضمن الجزء ومكان النزول. اضغط على اسم السورة لعرض نتائجها.'),controls,area);
   function draw(){
     const read=x=>st.rate?x.r:x.n,display=x=>st.rate?pct(x.r):x.n;
-    const rows=surahs.filter(fits).map(s=>s.n-1);
+    const rows=surahs.filter(s=>fits(s,st)).map(s=>s.n-1);
     if(order.value!=='n'){
       const series=order.value==='other'?other:vals,dir=order.value==='low'?1:-1;
       rows.sort((a,b)=>dir*(read(series[a])-read(series[b]))||a-b);

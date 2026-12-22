@@ -11,7 +11,7 @@ function wordBar(list){
 /* end: '' للكلمة الأولى و'2' للثانية. والأعداد على الأزرار هي عدد النتيجة إذا اختيرت تلك الطريقة */
 function termBar(list,w,end){
   const id=k=>$(k+end),d=st.duo,phrase=isPhrase(w),names={whole:phrase?'عبارة كاملة':'كلمة كاملة',part:phrase?'مع حروف متصلة':'جزء من كلمة',root:w.root&&'الجذر '+w.root.name,lemma:w.lemma&&'المدخل '+w.lemma.name};
-  const total=(k,tense='',feature='')=>{const as={...w,as:k,tense,feature},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x):matches(s,pick(as))),0)};
+  const total=(k,tense='',feature='')=>{const as={...w,as:k,tense,feature},x=d&&swapTerm(d,end?1:0,as);return list.reduce((n,s)=>n+(d?countOf(s,x,st):matches(s,pick(as),st)),0)};
   const r=w[w.as],kept=t=>w.feature&&only(r,t,w.feature).n?w.feature:'';
   for(const k of HOW){const b=id(k),x=w[k];b.hidden=!x;if(!x)continue;
     b.textContent=names[k]+': '+(d?ayahs(total(k)):fmt(total(k)));b.disabled=!x.n;b.setAttribute('aria-pressed',w.as===k)}
@@ -41,7 +41,7 @@ function termBar(list,w,end){
   if(w.alternative&&w.as==='whole'){
     const other={...w,whole:w.alternative};
     const candidate=d?swapTerm(d,end?1:0,other):other;
-    const n=list.reduce((sum,s)=>sum+countOf(s,candidate),0);
+    const n=list.reduce((sum,s)=>sum+countOf(s,candidate,st),0);
     const b=el('button','as-text','جرّب المطابقة المرنة ('+(d?ayahs(n):times(n))+')');
     b.type='button';
     b.onclick=()=>{id('mode').value='flexible';id('mode').onchange();id('mode').focus({preventScroll:true})};

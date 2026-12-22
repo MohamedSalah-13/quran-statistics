@@ -21,7 +21,7 @@ const vowelRule=x=>({marked:'تُلزم الحركات المكتوبة فقط.'
 const part=(n,of,unit)=>fmt(n)+' من '+unit(of)+'، أي '+(n&&n/of<5e-5?'أقل من 0.01%':pct(n/of*100))+'.';
 /* كل صف: العنوان، ثم أسطره */
 function explain(){
-  const list=chosen(),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
+  const list=chosen(st),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
   const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...x.feature?[['الشخص والجنس والعدد',featureRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
   if(d){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],
@@ -32,14 +32,14 @@ function explain(){
   const names=st.sel.size>1&&st.sel.size<=10?' ('+list.map(s=>s.name).join('، ')+')':'';
   rows.push(['النطاق',scopeName()+names+': '+say(list.length,'سورة واحدة','سورتان','سور','سورة')+'، و'+ayahs(allVerses)+'.',
     ...st.juz?['تُعد آيات الجزء وحدها، ولو وقع جزء من السورة خارجه.']:[],...st.place?['مكان النزول على التقسيم المشهور: 86 سورة مكية و28 مدنية.']:[]]);
-  rows.push(['الرسم',(kind==='simple'?'الإملائي. ':'العثماني. ')+(w?'هو للعرض فقط، ولا يتغير العدد بتبديله.':'يتبع عدد الحروف الرسم المعروض، فقد يختلف في الرسم '+(kind==='simple'?'العثماني.':'الإملائي.'))]);
+  rows.push(['الرسم',(st.kind==='simple'?'الإملائي. ':'العثماني. ')+(w?'هو للعرض فقط، ولا يتغير العدد بتبديله.':'يتبع عدد الحروف الرسم المعروض، فقد يختلف في الرسم '+(st.kind==='simple'?'العثماني.':'الإملائي.'))]);
   if(!w&&(JOINED[st.letter.c]||SPLIT[st.letter.c]))rows.push(['الهمزة',hamzaRule()+'.']);
   const bas=hits.reduce((n,h)=>n+(h.p.a?0:h.n),0);
-  rows.push(['البسملة',$('bas').checked?basmalaRule()+'.'+(d?'':bas?' منها في هذا العدد: '+fmt(bas)+'.':' لم تُضف شيئًا إلى هذا العدد.'):'غير محتسبة في أوائل السور. أما بسملة الفاتحة فآية منها، وتُعد مع آياتها.']);
+  rows.push(['البسملة',st.basmala?basmalaRule()+'.'+(d?'':bas?' منها في هذا العدد: '+fmt(bas)+'.':' لم تُضف شيئًا إلى هذا العدد.'):'غير محتسبة في أوائل السور. أما بسملة الفاتحة فآية منها، وتُعد مع آياتها.']);
   if(total&&allVerses)rows.push(['النسبة',...d||phrase?[]:[w?'من الكلمات: '+part(total,all,n=>say(n,'كلمة واحدة','كلمتين','كلمات','كلمة'))+' المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر.':
     'من الحروف: '+part(total,all,n=>say(n,'حرف واحد','حرفين','أحرف','حرفًا'))+' المقام كل حروف النطاق بالرسم نفسه.'],'من الآيات: '+part(inVerses,allVerses,verses)]);
   if(y)rows.push(['المقارنة',label(y)+': '+sumUp(y,list)+'. تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.',...y.q&&!analysed(y)?['مطابقة الكتابة: '+spellingRule(y)]:[]]);
-  const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[kind];
+  const terms=[w,w&&y,...d?d.terms.slice(1).map(t=>t.x):[]].filter(Boolean),texts=w?['simple','uthmani'].filter(k=>k==='simple'||terms.some(x=>pick(x).level.src===k)):[st.kind];
   rows.push(['المصدر','نص مشروع تنزيل (Tanzil) '+texts.map(k=>k==='simple'?'الإملائي':'العثماني').join(' و')+'، النسخة 1.1.',
     ...terms.some(x=>analysed(x)||x.tense||x.feature)?['التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.']:[]]);
   return rows;

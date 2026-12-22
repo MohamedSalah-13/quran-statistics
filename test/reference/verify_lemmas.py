@@ -1,8 +1,8 @@
 """The lemma of every word of the simple text, by the rule in METHODOLOGY.ar.md, straight from the Quranic Arabic Corpus file without the page's code.
 Every stem has a lemma, apart from the pronouns and the separate letters: a word of two stems, such as مما, has both lemmas.
-Usage: python -I build/verify_lemmas.py            the totals, the lemma names of every word as a checksum, then the count of every lemma
+Usage: python -I test/reference/verify_lemmas.py            the totals, the lemma names of every word as a checksum, then the count of every lemma
                                                    in each surah with its number of verses
-       python -I build/verify_lemmas.py ملك ...    for each word: the lemma that the page chooses for it, the others it offers, and the count
+       python -I test/reference/verify_lemmas.py ملك ...    for each word: the lemma that the page chooses for it, the others it offers, and the count
                                                    of the lemma in the verses. A lemma written with all its marks, such as مُلْك, is that lemma"""
 import os, re, sys, unicodedata
 from collections import Counter, defaultdict

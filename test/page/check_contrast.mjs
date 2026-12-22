@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { browser, flags, watch } from './browser.mjs';
+import { browser, flags, watch } from '../../build/browser.mjs';
 
 // Runs in the page: a letter, a word, two words in one verse, a word that matches both, and a phrase with one word that matches both
 async function driver() {

@@ -7,13 +7,13 @@ function openTerm(root,name){
 }
 const termTitle=({root,name})=>(root?'صفحة الجذر «':'صفحة كلمة «')+name+'»';
 function showTerm(){
-  const {root,name}=term,d=termStats(root,name),open=(numbers,tense='')=>goToResult(numbers,name,root,tense);
+  const {root,name}=term,d=termStats(root,name,st.basmala),open=(numbers,tense='')=>goToResult(numbers,name,root,tense);
   $('viewTitle').textContent=termTitle(term);
   shareLink(new URLSearchParams({word:root?[...name].join(' '):name,page:'1'}));
   const measures=el('dl','measures'),buttons=el('div','viewControls');
   measures.append(...metrics([['المواضع',d.n],['الآيات',d.verses],['السور',d.surah.size],root?['الكتابات المختلفة',d.form.size]:['صور التشكيل',d.vowel.size]]));
   buttons.append(action(root?'عرض آياته':'عرض آياتها',()=>open([])));
-  bodyView.append(el('p','hint','القرآن كله · الكتابة بالإملائي · '+($('bas').checked?'مع البسملات الافتتاحية، ولا تدخل في عدد الآيات':'دون البسملات الافتتاحية')),measures,buttons);
+  bodyView.append(el('p','hint','القرآن كله · الكتابة بالإملائي · '+(st.basmala?'مع البسملات الافتتاحية، ولا تدخل في عدد الآيات':'دون البسملات الافتتاحية')),measures,buttons);
   if(!root){
     const mine=vocabulary(d.root).filter(([x])=>x);
     bodyView.append(el('h3','',mine.length>1?'جذورها':'جذرها'));
@@ -22,7 +22,7 @@ function showTerm(){
   }
   bodyView.append(el('h3','','أول موضع وآخر موضع بترتيب المصحف'));
   for(const [title,at] of d.first===d.last?[['الموضع الوحيد في الآيات',d.first]]:[['الأول',d.first],['الأخير',d.last]])bodyView.append(placeRow(title,at));
-  const words=wordsByPlace($('bas').checked),surahsOf=madani=>[...d.surah.keys()].filter(n=>MADANI.has(n)===madani).length;
+  const words=wordsByPlace(st.basmala),surahsOf=madani=>[...d.surah.keys()].filter(n=>MADANI.has(n)===madani).length;
   bodyView.append(el('h3','','المكي والمدني'),dataTable(['المقياس','السور المكية','السور المدنية'],[
     ['المواضع',...d.byPlace],['السور التي '+(root?'ورد':'وردت')+' فيها',surahsOf(false)+' من 86',surahsOf(true)+' من 28'],
     ['لكل ألف كلمة',...d.byPlace.map((n,i)=>(n*1000/words[i]).toFixed(2))]]));

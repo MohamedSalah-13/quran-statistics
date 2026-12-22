@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import re
 
-folder = Path(__file__).resolve().parent.parent / "source-text"
+folder = Path(__file__).resolve().parents[2] / "source-text"
 fold = str.maketrans("أإآؤئىة", "اااوييه")
 
 

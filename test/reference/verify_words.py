@@ -1,9 +1,9 @@
 """Counts words straight from the Tanzil simple text, independently of the page's code.
-Usage: python -I build/verify_words.py "word" "another" ...   (verses and the opening basmala of each surah apart)"""
+Usage: python -I test/reference/verify_words.py "word" "another" ...   (verses and the opening basmala of each surah apart)"""
 import sys, re, os
 here = os.path.dirname(os.path.abspath(__file__))
 rows = []
-for l in open(os.path.join(here, '..', 'source-text', 'quran-simple.txt'), encoding='utf-8'):
+for l in open(os.path.join(here, '..', '..', 'source-text', 'quran-simple.txt'), encoding='utf-8'):
     p = l.rstrip('\n').split('|')
     if len(p) == 3 and p[0].isdigit():
         w = [re.sub('[^ء-غف-ي]', '', x) for x in p[2].split()]

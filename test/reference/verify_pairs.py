@@ -12,10 +12,10 @@ More terms, or two joined otherwise, are written with a sign before each term af
 | for a term that may stand in place of the first, and - for a term that must not be in the verse, such as "الصلاة+الزكاة-الحج" or "رحمة|مغفرة".
 A verse counts when it has the first term or one in its place, and every + term, in places that share no word, and no - term.
 Two terms joined by + alone are the pair above. The marks are the first term and those in its place, then the + terms.
-Usage: python -I build/verify_pairs.py "الصلاة" "root:زكو"     the verses of one pair
-       python -I build/verify_pairs.py "الصلاة+root:زكو" ...    for each pair: verses in the whole Quran, then checksums over
+Usage: python -I test/reference/verify_pairs.py "الصلاة" "root:زكو"     the verses of one pair
+       python -I test/reference/verify_pairs.py "الصلاة+root:زكو" ...    for each pair: verses in the whole Quran, then checksums over
                                                                the surahs, juz and places, and over every marked word in both texts
-       python -I build/verify_pairs.py                          one checksum over every pair of the most frequent roots, then one
+       python -I test/reference/verify_pairs.py                          one checksum over every pair of the most frequent roots, then one
                                                                over every root before every root with at most 3 words between"""
 import os, re, sys
 from collections import Counter, defaultdict

@@ -134,38 +134,44 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `src/template.html` | Page markup and ordered source includes |
 | `src/styles/` | Colours, page and mobile styles |
 | `src/pages/` | Styles of the static pages |
-| `src/core/` | Text loading, alignment, spelling, roots and counts |
+| `src/core/` | Text loading, alignment, spelling, roots and counts. It knows nothing of the page: what to count, and in which surahs, is passed to it |
+| `src/state/` | What the reader has chosen: the search, the surahs, the script and the rules of counting |
+| `src/wording/` | Numbers, names and notes in Arabic, written once for the page, the links and the workbook |
 | `src/ui/` | Filters, search controls, links, charts and verses |
 | `src/export/excel.js` | Browser workbook generation |
-| `build/check_overview.mjs` and `build/verify_overview.py` | Check surah and juz summaries, vowels, dialogs and saved results |
-| `build/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
-| `build/check_verbs.mjs` | Checks the verbs of every root, and the buttons and links for word types and tenses on the page |
-| `build/check_explain.mjs` and `build/verify_explain.py` | The window that explains a result: its counts, what they are shares of, and its rules |
-| `build/check_term.mjs` and `build/verify_term.py` | The page of every root and every word, its buttons and its links |
-| `build/check_company.mjs` and `build/verify_company.py` | What stands with a result: its words and roots, its rows and its links |
-| `build/check_lines.mjs` and `build/verify_lines.py` | Every place in a line: the lines and their orders, the whole verse, the links |
-| `build/check_terms.mjs` and `build/verify_pairs.py` | Three words or more, «or» and «without»: the verses of each join, typing, the link, the history and the colours |
-| `build/check_lemmas.mjs` and `build/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
+| `test/core/` | Fast tests of the counting, without a browser. They also stop the counting code from using the page |
+| `test/page/check_overview.mjs` and `test/reference/verify_overview.py` | Check surah and juz summaries, vowels, dialogs and saved results |
+| `test/page/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
+| `test/page/check_verbs.mjs` | Checks the verbs of every root, and the buttons and links for word types and tenses on the page |
+| `test/page/check_explain.mjs` and `test/reference/verify_explain.py` | The window that explains a result: its counts, what they are shares of, and its rules |
+| `test/page/check_term.mjs` and `test/reference/verify_term.py` | The page of every root and every word, its buttons and its links |
+| `test/page/check_company.mjs` and `test/reference/verify_company.py` | What stands with a result: its words and roots, its rows and its links |
+| `test/page/check_lines.mjs` and `test/reference/verify_lines.py` | Every place in a line: the lines and their orders, the whole verse, the links |
+| `test/page/check_terms.mjs` and `test/reference/verify_pairs.py` | Three words or more, «or» and «without»: the verses of each join, typing, the link, the history and the colours |
+| `test/page/check_lemmas.mjs` and `test/reference/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
+| `build/core.mjs` | Runs the counting code in Node.js, for the static pages and the fast tests |
 | `build/pages.mjs` | Makes `_site`, the folder that is published: the page, a static page for each surah and each letter, the counting rules, and the sitemap. GitHub runs it when it publishes, and Git ignores the folder |
 | `build/roots.mjs` | Matches each word of the simple text to its root and dictionary word, and stops if the two sources disagree |
 | `build/morphology.mjs` | Packs the type of each word, the tense, form and voice of each verb, the person, gender and number of each stem, and the dictionary word of each word into the page. `src/core/morphology.js` and `src/core/lemmas.js` read it |
 | `manifest.webmanifest`, `sw.js` | The name and icons of the installed app, and the copy it keeps to open without a connection |
 | `images/` | The icons and the preview picture of the link. Drawn by `build/images.mjs` |
 | `build/images.mjs` | Draws the icons and the preview picture. Run it only after changing it |
-| `build/check.mjs` | Compares the page with the independent counts |
-| `build/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
-| `build/check_contrast.mjs` | Opens the page in the high contrast mode of the system, and checks that the marked words, the bars, the pressed buttons and the edges of the fields are still seen. `check.mjs` runs it |
-| `build/check_pages.mjs` and `build/verify_pages.py` | Every number on the static pages, their titles and links, and the sitemap. `check.mjs` runs them |
+| `test/check.mjs` | Compares the page with the independent counts |
+| `test/page/check_app.mjs` | Opens the page with the site up, down, changed, silent and failing. `check.mjs` runs it |
+| `test/page/check_contrast.mjs` | Opens the page in the high contrast mode of the system, and checks that the marked words, the bars, the pressed buttons and the edges of the fields are still seen. `check.mjs` runs it |
+| `test/page/check_pages.mjs` and `test/reference/verify_pages.py` | Every number on the static pages, their titles and links, and the sitemap. `check.mjs` runs them |
 | `build/browser.mjs` | Finds Chrome or Edge for the checks and the pictures, and says where a page stopped if it gives no answer |
-| `build/verify_methodology.py` | Works out every number in the tables of the methodology again |
-| `build/verify_kinds.py` | Reads the type of every word, the form of its verb and its person, gender and number from the corpus file, and the name its card shows, to compare the page with |
-| `build/verify_classes.py` | Sorts the words into nouns, verbs and particles from the corpus file, by the rule written in the methodology, and finds those of each person, gender and number, to compare the page with |
-| `build/verify_verbs.py` | Counts verbs by root and tense from the corpus file, to compare the page with |
-| `build/verify_*.py` | Independent checks of the texts and the counts |
+| `test/reference/verify_methodology.py` | Works out every number in the tables of the methodology again |
+| `test/reference/verify_kinds.py` | Reads the type of every word, the form of its verb and its person, gender and number from the corpus file, and the name its card shows, to compare the page with |
+| `test/reference/verify_classes.py` | Sorts the words into nouns, verbs and particles from the corpus file, by the rule written in the methodology, and finds those of each person, gender and number, to compare the page with |
+| `test/reference/verify_verbs.py` | Counts verbs by root and tense from the corpus file, to compare the page with |
+| `test/reference/verify_*.py` | Independent checks of the texts and the counts |
 | `source-text/` | The two Tanzil texts and the Quranic Arabic Corpus file, unchanged |
 | `source-font/` | The font of the verses and its licence, unchanged |
 | `docs/screenshots/` | The pictures in this file |
+
+The code goes in one direction: `core`, then `state`, `wording`, and `ui` with `export`. A file uses only the layers before it, except that the counting code reads the texts through `readText`, which `src/ui/dom.js` gives it in the page and `build/core.mjs` gives it in Node.js. A new file must be added to `src/template.html`, in the place of its layer, and the fast tests fail if it is not.
 
 ## Build
 
@@ -183,46 +189,59 @@ node build/pages.mjs
 
 ## Check the numbers
 
-One command opens the page in a hidden browser and compares what it shows with independent counts (Python 3 and Chrome or Edge needed):
+While you work, run the fast tests. They take a few seconds, need Node.js only, and read the texts from the built page, so build first:
 
 ```
-node build/check.mjs
+node build/build.mjs
+node --test "test/core/*.test.mjs"
+```
+
+One command opens the page in hidden browsers and compares what it shows with independent counts (Python 3 and Chrome or Edge needed):
+
+```
+node test/check.mjs
+```
+
+The page is checked in six parts, three at a time: `counts`, `verbs`, `windows`, `search`, `overview` and `terms`. To run some of them while you work on one place, name them. The checks of the other parts are counted as not run:
+
+```
+node test/check.mjs --only=search,terms
 ```
 
 For the full check, install openpyxl in the Python environment used by the checker. It captures the workbooks of many results from the download button and verifies them in a temporary directory.
 
 ```
 python -m pip install openpyxl==3.1.5
-node build/check.mjs --excel
+node test/check.mjs --excel
 ```
 
-GitHub runs the full check on every push, and a push to `main` is published only if it passes, a few minutes later. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
+GitHub runs the fast tests and the full check on every push, and a push to `main` is published only if it passes, a few minutes later. It also fails if a source text or the font was changed, or if `index.html` was not rebuilt.
 
 If the page in the browser stops answering, the check names the step it stopped at, how long it had been there and the steps before it. If the browser closes by itself, the check fails at once instead of waiting.
 
 The Python scripts behind it count straight from the texts, without using the page's code:
 
 ```
-python -I build/verify_counts.py source-text/quran-simple.txt
-python -I build/verify_counts.py source-text/quran-uthmani.txt
-python -I build/verify_filters.py
-python -I build/verify_spellings.py
-python -I build/verify_words.py "رحمة" "رب العالمين"
-python -I build/verify_roots.py رحم قول
-python -I build/verify_pairs.py الصلاة root:زكو
-python -I build/verify_pairs.py "part:غفور+part:رحيم@first,0"
-python -I build/verify_pairs.py "رحمة|مغفرة+الله-root:عذب"
-python -I build/verify_company.py --top "word=الصلاة&near=roots"
-python -I build/verify_lines.py --top "word=الصلاة"
-python -I build/verify_top.py 12
-python -I build/verify_press.py 20:94
-python -I build/verify_verbs.py علم
-python -I build/verify_kinds.py 20:94
-python -I build/verify_methodology.py
-python -I build/verify_pages.py
+python -I test/reference/verify_counts.py source-text/quran-simple.txt
+python -I test/reference/verify_counts.py source-text/quran-uthmani.txt
+python -I test/reference/verify_filters.py
+python -I test/reference/verify_spellings.py
+python -I test/reference/verify_words.py "رحمة" "رب العالمين"
+python -I test/reference/verify_roots.py رحم قول
+python -I test/reference/verify_pairs.py الصلاة root:زكو
+python -I test/reference/verify_pairs.py "part:غفور+part:رحيم@first,0"
+python -I test/reference/verify_pairs.py "رحمة|مغفرة+الله-root:عذب"
+python -I test/reference/verify_company.py --top "word=الصلاة&near=roots"
+python -I test/reference/verify_lines.py --top "word=الصلاة"
+python -I test/reference/verify_top.py 12
+python -I test/reference/verify_press.py 20:94
+python -I test/reference/verify_verbs.py علم
+python -I test/reference/verify_kinds.py 20:94
+python -I test/reference/verify_methodology.py
+python -I test/reference/verify_pages.py
 ```
 
-`build/verify_source.py` compares a text with a second online source, so it needs a connection. `build/verify_excel.py file.xlsx` checks a downloaded Excel file and needs the `openpyxl` package.
+`test/reference/verify_source.py` compares a text with a second online source, so it needs a connection. `test/reference/verify_excel.py file.xlsx` checks a downloaded Excel file and needs the `openpyxl` package.
 
 | Letters, without the 112 opening basmalas | Total |
 |---|---|

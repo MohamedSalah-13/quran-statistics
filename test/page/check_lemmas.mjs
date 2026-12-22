@@ -1,5 +1,5 @@
 // The lemma of every word, the lemma that the page chooses for a written word, and the ways the page offers lemmas.
-// This runs inside the page, where T holds the page's own functions. The numbers are compared with build/verify_lemmas.py
+// This runs inside the page, where T holds the page's own functions. The numbers are compared with test/reference/verify_lemmas.py
 export async function checkLemmas(T, TERMS, step) {
   const $ = id => document.getElementById(id), out = {}, mix = (h, x) => (h * 31 + x) % 1000000007, wait = ms => new Promise(done => setTimeout(done, ms));
   const go = hash => { history.replaceState(null, '', '#' + hash); T.follow(); }, hash = () => decodeURIComponent(location.hash.slice(1));

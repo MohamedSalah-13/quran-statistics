@@ -22,7 +22,7 @@ const DIFFER = new Map([['الليل', 'اليل'], ['والليل', 'واليل
 const TOOL_NOUNS = new Set(['أيها', 'أيتها', 'أى', 'ذو', 'ذا', 'كأين', 'كم', 'رب', 'هيهات']);
 
 // Conditionals and questions hold nouns and particles together, so the lemma tells them apart: these are the particles. مع is a noun,
-// though five places tag it as a preposition. The rule is in METHODOLOGY.ar.md, and build/verify_classes.py applies it on its own
+// though five places tag it as a preposition. The rule is in METHODOLOGY.ar.md, and test/reference/verify_classes.py applies it on its own
 const PARTICLES = { COND: ['<in', '<iyn', '<im~aA', '<il~am', 'law', 'lawolaA^', '>am~aA'], INTG: ['hal'] };
 const isNoun = (tag, lemma) => tag in PARTICLES ? !PARTICLES[tag].includes(lemma) : tag === 'P' && /^maE/.test(lemma);
 

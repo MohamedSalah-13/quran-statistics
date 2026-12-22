@@ -1,8 +1,8 @@
 """Counts verbs by root and tense straight from the Quranic Arabic Corpus file, before the page has such a search,
 and finds the word that carries each verb in both Tanzil texts. It uses none of the page's code.
-Usage: python -I build/verify_verbs.py              the totals, then the reference cases. It stops if a rule below does not hold
-       python -I build/verify_verbs.py علم          the verbs of a root: each tense, voice and lemma
-       python -I build/verify_verbs.py علم PERF     every place of one tense (PERF, IMPF or IMPV)"""
+Usage: python -I test/reference/verify_verbs.py              the totals, then the reference cases. It stops if a rule below does not hold
+       python -I test/reference/verify_verbs.py علم          the verbs of a root: each tense, voice and lemma
+       python -I test/reference/verify_verbs.py علم PERF     every place of one tense (PERF, IMPF or IMPV)"""
 import os, re, sys
 from collections import Counter, defaultdict
 here = os.path.dirname(os.path.abspath(__file__))
@@ -40,7 +40,7 @@ CASES = [
 def corpus():
     """Every word address of the corpus with its segments: [letters, tag, features]."""
     words = defaultdict(list)
-    for l in open(os.path.join(here, '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
         if l[0] != '(': continue
         where, form, tag, about = l.rstrip('\n').split('\t')
         s, a, w, _ = map(int, where.strip('()').split(':'))

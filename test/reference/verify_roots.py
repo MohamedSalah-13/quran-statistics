@@ -1,5 +1,5 @@
 """Counts roots straight from the Quranic Arabic Corpus file, independently of the page's code.
-Usage: python -I build/verify_roots.py [root ...]   With no root it prints checksums over every root:
+Usage: python -I test/reference/verify_roots.py [root ...]   With no root it prints checksums over every root:
 the count in each surah, and where each marked word starts and ends in the Uthmani verse (the opening basmala left out)."""
 import os, re, sys
 from collections import defaultdict
@@ -11,12 +11,12 @@ SPLIT = {(2, 181): 3, (8, 6): 4, (13, 37): 8, (37, 130): 3}
 
 def load():
     text, roots = {}, defaultdict(set)
-    for l in open(os.path.join(here, '..', 'source-text', 'quran-uthmani.txt'), encoding='utf-8'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quran-uthmani.txt'), encoding='utf-8'):
         p = l.rstrip('\n').split('|')
         if len(p) == 3 and p[0].isdigit():
             s, a, t = int(p[0]), int(p[1]), p[2]
             text[s, a] = ' '.join(t.split(' ')[4:]) if a == 1 and s not in (1, 9) else t
-    for l in open(os.path.join(here, '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
+    for l in open(os.path.join(here, '..', '..', 'source-text', 'quranic-corpus-morphology-0.4.txt'), encoding='ascii'):
         if l[0] != '(': continue
         where, _, _, about = l.rstrip('\n').split('\t')
         s, a, w, _ = map(int, where.strip('()').split(':'))

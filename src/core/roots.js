@@ -3,7 +3,7 @@ let table=null;
 function roots(){
   if(table)return table;
   const names=[''],sizes=[0],of=[];let next=0,tools=new Set();
-  $('text-roots').textContent.split('\n').forEach(line=>{
+  readText('roots').split('\n').forEach(line=>{
     if(line[0]==='*')tools=new Set(line.slice(2).split(' '));
     const m=/^([ء-ي]{3,4}) (.+)$/.exec(line);if(!m)return;
     const steps=m[2].split(' ');let at=-1;for(const d of steps)of[at+=parseInt(d,36)]=names.length;names.push(m[1]);sizes.push(steps.length);
@@ -37,5 +37,4 @@ function rootFor(q,whole,part){
   return {level:{src:'simple',key:bare,note:''},found,n,name:names[id],kin:rest.map(x=>names[x])};
 }
 const isRoot=x=>!!x.q&&x.as==='root';
-const missing=x=>x.q&&!analysed(x)?'لم ترد':'لم يرد';
 const isPhrase=x=>x.q.includes(' ');

@@ -71,7 +71,8 @@ function scan(level,q,whole){
   }));
   return {level,found,n};
 }
-function search(text,how=st.how,mode='auto',tense=st.tense,feature=st.feature){
+/* how: طريقة المطابقة whole أو part أو root أو lemma، وmode من MODES، وtense من SORTS، وfeature رموز من FEATURES */
+function search(text,how='whole',mode='auto',tense='',feature=''){
   const q=clean(text);if(!q)return null;
   const levels=levelsFor(q,mode);
   const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
@@ -87,7 +88,7 @@ function search(text,how=st.how,mode='auto',tense=st.tense,feature=st.feature){
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
 // يُترك النوع إذا لم ترد به الكلمة، أو كانت كل مواضعها من نوع واحد فلا يُعرض اختيار.
 // ويُترك الشخص والجنس والعدد إذا لم يرد بها شيء من النتيجة بعد اختيار النوع، ولا يكونان لعبارة.
-function suit(w,how=st.how,tense=st.tense,feature=st.feature){
+function suit(w,how,tense,feature){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
   else w.as=[how,'whole','part','root','lemma'].find(k=>w[k]&&w[k].n)||'whole';

@@ -1,5 +1,5 @@
 """Counts every letter in every surah straight from a Tanzil file, independently of the page's code.
-Usage: python -I build/verify_counts.py source-text/quran-simple.txt|quran-uthmani.txt"""
+Usage: python -I test/reference/verify_counts.py source-text/quran-simple.txt|quran-uthmani.txt"""
 import sys, re
 uth = 'uthmani' in sys.argv[1]
 H, V = 'ٔ', 'ً-ْ'

@@ -16,7 +16,7 @@ function showCompany(){
     const root=near.unit==='root',query=new URLSearchParams(address());tools.hidden=root;
     query.set('near',root?'roots':'words');if(near.order)query.set('side',SIDES[near.order]);if(near.gap>=0)query.set('within',near.gap);if(!root&&near.tools)query.set('tools','1');
     shareLink(query);
-    const {verses,rows}=company(w,near.unit,near.order,near.gap),shown=rows.filter(([x])=>root||near.tools||!roots().tools.has(x));
+    const {verses,rows}=company(w,near.unit,near.order,near.gap,st),shown=rows.filter(([x])=>root||near.tools||!roots().tools.has(x));
     const where=(near.order?(near.order==='first'?'بعد ':'قبل ')+name:'مع '+name+(near.gap<0?' في الآية نفسها':''))+(near.gap<0?'':near.gap?'، و'+gapText(near.gap):'، بلا كلمة بينهما');
     area.replaceChildren(el('h3','headline',name+': '+(verses?ayahs(verses):'لا آية')+' في '+scopeText()),
       el('p','hint',(root?'جذور الكلمات التي وردت ':'الكلمات التي وردت ')+where+'، بتقسيم النص الإملائي. «الآيات» عدد الآيات التي اجتمعا فيها، و«المواضع» عدد مرات '+(root?'كلمات الجذر':'الكلمة')+' فيها. '+

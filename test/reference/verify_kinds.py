@@ -1,8 +1,8 @@
 """The type of every word of the simple text, the tense, form and voice of its verbs, and the person, gender and number of each stem,
 straight from the Quranic Arabic Corpus file without the page's code.
-Usage: python -I build/verify_kinds.py          one checksum over every word, the opening basmala of each surah included, then the names
+Usage: python -I test/reference/verify_kinds.py          one checksum over every word, the opening basmala of each surah included, then the names
                                                 that the page shows for the words of each text, and words whose type is well known
-       python -I build/verify_kinds.py 20:94    the words of one verse"""
+       python -I test/reference/verify_kinds.py 20:94    the words of one verse"""
 import os, re, sys
 from collections import Counter, defaultdict
 here = os.path.dirname(os.path.abspath(__file__))

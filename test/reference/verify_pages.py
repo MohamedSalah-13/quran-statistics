@@ -1,5 +1,5 @@
 """Every number on the pages of the surahs and the letters, counted from the source files without the page's code.
-Usage: python -I build/verify_pages.py          one line of JSON, which check_pages.mjs compares with the pages"""
+Usage: python -I test/reference/verify_pages.py          one line of JSON, which check_pages.mjs compares with the pages"""
 import json, os, sys
 from collections import Counter
 here = os.path.dirname(os.path.abspath(__file__))

@@ -20,7 +20,7 @@ function metrics(rows){
   });
 }
 function showSummary(list){
-  const s=scopeStats(list);
+  const s=scopeStats(list,st);
   $('summaryTitle').textContent=scopeName();
   $('totals').replaceChildren(...metrics([['السور',list.length],['الآيات',s.verses],['الكلمات',s.words],
     ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
@@ -33,7 +33,7 @@ function validSurah(value){
   return Number.isInteger(n)&&n>0&&n<=114?n:0;
 }
 function openView(type,a,b){
-  const selected=chosen();
+  const selected=chosen(st);
   a=validSurah(a)||selected[0]?.n||1;
   b=validSurah(b)||selected.find(s=>s.n!==a)?.n||(a===1?2:1);
   if(a===b)b=a===1?2:1;
@@ -67,9 +67,9 @@ function shareStats(a,b){
   shareLink(query);
 }
 function shareLink(query){
-  if(kind==='uthmani')query.set('text',kind);
-  if($('bas').checked)query.set('basmala','1');
-  if(!$('ham').checked)query.set('hamza','apart');
+  if(st.kind==='uthmani')query.set('text',st.kind);
+  if(st.basmala)query.set('basmala','1');
+  if(!st.hamza)query.set('hamza','apart');
   const url=linkNow().split('#')[0]+'#'+query;
   const share=$('shareView');
   share.hidden=false;share.textContent='نسخ الرابط';
@@ -94,9 +94,11 @@ function goToResult(numbers,term,root=false,tense='',mode='auto'){
   }else refresh();
   $('result').scrollIntoView();
 }
+/* صفحة السورة والمقارنة لا تتبعان الجزء */
+const wholeSurah=s=>summarize([s],{...st,juz:0});
 function statsNote(){
-  return el('p','hint','السور كاملة · الحروف بالرسم '+(kind==='simple'?'الإملائي':'العثماني')+
-    ' · الكلمات بالإملائي دون تشكيل · '+($('bas').checked?'مع البسملات الافتتاحية':'دون البسملات الافتتاحية'));
+  return el('p','hint','السور كاملة · الحروف بالرسم '+(st.kind==='simple'?'الإملائي':'العثماني')+
+    ' · الكلمات بالإملائي دون تشكيل · '+(st.basmala?'مع البسملات الافتتاحية':'دون البسملات الافتتاحية'));
 }
 function chips(rows,click){
   const grid=el('div','chips');
@@ -115,9 +117,9 @@ function showProfile(n){
   bodyView.append(menu,area);
   function render(num){
     picker.value=num;prev.disabled=num===1;next.disabled=num===114;
-    const s=surahs[num-1], d=summarize([s]), stats=el('dl','measures');
+    const s=surahs[num-1], d=wholeSurah(s), stats=el('dl','measures');
     shareStats(num);
-    const unique=vocabulary(d.word,'exclusive',allStats().word);
+    const unique=vocabulary(d.word,'exclusive',allStats(st).word);
     stats.append(...metrics([['الآيات',d.verses],['الكلمات',d.words],['الحروف',d.letters],['الجذور المختلفة',d.root.size],
       ['الكلمات المختلفة',d.word.size],['الكلمات الحصرية',unique.length],['متوسط الكلمات للآية',+(d.verseWords/d.verses).toFixed(2)],
       ['متوسط الحروف للآية',+(d.verseLetters/d.verses).toFixed(2)]]));
@@ -136,9 +138,9 @@ function showProfile(n){
     }
     const letters=LETTERS.map(l=>{
       let count=0;
-      for(const ch of formsOf(l)){
+      for(const ch of formsOf(l,st)){
         const i=ch.charCodeAt(0)-BASE;
-        count+=s.aya[i]+($('bas').checked?s.bas[i]:0);
+        count+=s.aya[i]+(st.basmala?s.bas[i]:0);
       }
       return [l.c,count];
     });
@@ -173,7 +175,7 @@ function listVocabulary(area,entries,visitItem){
   area.append(search,count,page,more);draw(true);
 }
 function showRare(){
-  const list=chosen(),scope=scopeStats(list),controls=el('div','viewControls'),area=el('div');
+  const list=chosen(st),scope=scopeStats(list,st),controls=el('div','viewControls'),area=el('div');
   const unit=choice('rareUnit','نوع المفردات',[['word','كلمات'],['root','جذور']],'word');
   const options=[['once','مرة واحدة'],['twice','مرتان']];
   if(filtered())options.push(['exclusive','حصرية في النطاق']);
@@ -182,7 +184,7 @@ function showRare(){
   bodyView.append(el('h3','headline',scopeName()),controls,el('p','hint','حسب كتابة الإملائي دون تشكيل. اضغط لعرض الآيات ضمن النطاق نفسه.'),area);
   function render(){
     area.replaceChildren();
-    const items=vocabulary(scope[unit.value],rule.value,allStats()[unit.value]);
+    const items=vocabulary(scope[unit.value],rule.value,allStats(st)[unit.value]);
     listVocabulary(area,items,name=>goToResult(null,name,unit.value==='root'));
   }
   unit.onchange=rule.onchange=render;render();
@@ -208,7 +210,7 @@ function showComparison(a,b){
     const nums=[+left.value,+right.value],pair=nums.map(n=>surahs[n-1]);
     for(const select of [left,right])for(const o of select.options)o.disabled=o.value===(select===left?right:left).value;
     shareStats(...nums);
-    const [x,y]=pair.map(s=>summarize([s])),names=pair.map(s=>s.name);
+    const [x,y]=pair.map(wholeSurah),names=pair.map(s=>s.name);
     const metric=(title,get)=>[title,get(x),get(y)];
     area.replaceChildren(dataTable(['المقياس',...names],[
       ['النزول',...nums.map(n=>MADANI.has(n)?'مدنية':'مكية')],

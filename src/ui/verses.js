@@ -40,14 +40,14 @@ function give(hit,v,first){
   box.append(first,copy,send);return box;
 }
 function ayat(from){
-  const box=$('ayat'),forms=formsOf(st.letter);
+  const box=$('ayat'),forms=formsOf(st.letter,st);
   if(!from){unpeek();box.replaceChildren();around.clear();rows=[]}
   $('tapHint').hidden=!hits.length;
   const frag=document.createDocumentFragment(),ps=[];
   let prev=from?hits[from-1].s:null;
   hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit,k=rows.length;
     if(s!==prev){const mine=hits.filter(h=>h.s===s),v=mine.filter(h=>h.p.a).length,h=el('h3','surah','سورة '+s.name);
-      h.append(el('span','',hits[0].to?(v?ayahs(v)+' من '+fmt(tables(s).verses)+(tables(s).verses<s.verses?' في الجزء '+st.juz:''):'في البسملة'):times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s).verses)+(tables(s).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
+      h.append(el('span','',hits[0].to?(v?ayahs(v)+' من '+fmt(tables(s,st).verses)+(tables(s,st).verses<s.verses?' في الجزء '+st.juz:''):'في البسملة'):times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s,st).verses)+(tables(s,st).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
     const row=el('div','aya'),ref=el('div'),b=el('button','','السياق');rows.push(row);
     b.type='button';b.setAttribute('aria-expanded',false);
     /* عند الفتح تُرى الآية نفسها، أو أولها إن طالت، مهما طال ما قبلها. وعند الإغلاق تبقى في مكانها من الشاشة */
