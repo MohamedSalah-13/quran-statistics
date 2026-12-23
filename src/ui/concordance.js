@@ -1,9 +1,19 @@
+import {concordance} from '../core/concordance.js';
+import {st,result} from '../state/state.js';
+import {say} from '../wording/numbers.js';
+import {label,scopeText} from '../wording/labels.js';
+import {el,$} from './dom.js';
+import {address} from './links.js';
+import {wordSpots} from './highlights.js';
+import {unpeek} from './word-info.js';
+import {openView,choice,bodyView,shareLink,action} from './explore.js';
+
 /* نافذة «كل موضع في سطر»: الموضع في عمود ثابت، وما قبله وما بعده من الآية حوله. ولها رابط هو رابط النتيجة ومعه lines */
 let lineSort='';
-const LINE_SORTS=[['','بترتيب المصحف'],['before','بالكلمة التي قبله'],['after','بالكلمة التي بعده']],LINE_LINKS={'':'mushaf',before:'before',after:'after'};
+export const LINE_SORTS=[['','بترتيب المصحف'],['before','بالكلمة التي قبله'],['after','بالكلمة التي بعده']],LINE_LINKS={'':'mushaf',before:'before',after:'after'};
 const AROUND=8,LINES_PAGE=50;
-function openLines(sort){if(sort!==undefined)lineSort=sort;unpeek();openView('lines')}
-function showLines(){
+export function openLines(sort){if(sort!==undefined)lineSort=sort;unpeek();openView('lines')}
+export function showLines(){
   const name=label(st.word),controls=el('div','viewControls'),area=el('div');
   $('viewTitle').textContent='كل موضع في سطر: '+name;
   const sort=choice('lineSort','ترتيب السطور',LINE_SORTS,lineSort);
@@ -11,7 +21,7 @@ function showLines(){
   function render(){
     lineSort=sort.value;
     const query=new URLSearchParams(address());query.set('lines',LINE_LINKS[lineSort]);shareLink(query);
-    const rows=concordance(hits,result().level.src,lineSort),bas=rows.filter(x=>!x.p.a).length;
+    const rows=concordance(st.hits,result().level.src,lineSort),bas=rows.filter(x=>!x.p.a).length;
     area.replaceChildren(el('h3','headline',name+': '+say(rows.length,'موضع واحد','موضعان','مواضع','موضعًا')+' في '+scopeText()),
       el('p','hint','ما قبل كل موضع وما بعده من الآية نفسها بالرسم '+(st.kind==='simple'?'الإملائي':'العثماني')+'. '+
         (lineSort?'تُرتب السطور بالكلمات التي '+(lineSort==='after'?'تليه':'تسبقه')+'، الأقرب فالأقرب، بكتابتها الكاملة في الإملائي دون تشكيل. وعند التساوي يبقى ترتيب المصحف. ':'')+
@@ -43,8 +53,8 @@ function lineRow({s,p,i,at}){
   return tr;
 }
 /* زر النافذة تحت النتيجة: لكلمة أو عبارة أو جذر له مواضع في النطاق */
-function offerLines(){
-  const on=!!st.word&&!st.duo&&hits.length>0;
+export function offerLines(){
+  const on=!!st.word&&!st.duo&&st.hits.length>0;
   $('lines').hidden=!on;
 }
 $('lines').onclick=()=>openLines();

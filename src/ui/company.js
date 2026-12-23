@@ -1,8 +1,24 @@
+import {search} from '../core/search.js';
+import {roots} from '../core/roots.js';
+import {GAPS} from '../core/pairs.js';
+import {company} from '../core/company.js';
+import {st} from '../state/state.js';
+import {ayahs,fmt} from '../wording/numbers.js';
+import {label,gapText,scopeText} from '../wording/labels.js';
+import {el,$} from './dom.js';
+import {soon,plain} from './controls.js';
+import {address} from './links.js';
+import {refresh} from './results.js';
+import {buildExtras} from './extras.js';
+import {unpeek} from './word-info.js';
+import {openView,choice,bodyView,shareLink,viewer,dataTable,action} from './explore.js';
+import {rememberSearch} from './library.js';
+
 /* نافذة «ما يجتمع مع» نتيجة البحث. اختياراتها تبقى للمرة التالية، ولها رابط هو رابط النتيجة ومعه near */
 let near={unit:'root',order:'',gap:-1,tools:false};
 const SIDES={first:'after',second:'before'};
-function openCompany(choice={}){near={...near,...choice};unpeek();openView('company')}
-function showCompany(){
+export function openCompany(choice={}){near={...near,...choice};unpeek();openView('company')}
+export function showCompany(){
   const w=st.word,name=label(w),controls=el('div','viewControls'),area=el('div');
   $('viewTitle').textContent='ما يجتمع مع '+name;
   const unit=choice('nearUnit','الجذور أو الكلمات',[['root','الجذور'],['word','الكلمات']],near.unit);
@@ -51,7 +67,7 @@ function longTable(area,head,rows,open){
   area.append(search,count,table,more);draw(true);
 }
 /* زر النافذة تحت النتيجة: لكلمة أو عبارة أو جذر لها آيات في النطاق */
-function offerCompany(){
+export function offerCompany(){
   const on=!!st.word&&!st.duo&&st.sum.verses>0;
   $('company').hidden=!on;if(on)$('company').textContent='ما يجتمع مع '+label(st.word);
 }

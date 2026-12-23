@@ -1,7 +1,13 @@
+import {inSimple} from './alignment.js';
+import {roots} from './roots.js';
+import {pick} from './morphology.js';
+import {spellings} from './words.js';
+import {chosen,inJuz} from './statistics.js';
+
 /* ما يجتمع مع نتيجة البحث في آياتها: لكل كلمة بكتابتها الكاملة، أو لكل جذر، عدد الآيات التي اجتمع فيها معها وعدد مواضعه فيها.
    القاعدة قاعدة البحث بكلمتين نفسها، فيفتح كل صف بحثًا بكلمتين بالعددين أنفسهما: يُشترط موضع منفصل عن موضع للنتيجة،
    ومع الترتيب أو المسافة لا يُعد إلا ما حققهما مع موضع لها. الكلمات بتقسيم الإملائي، وتُعد الآيات وحدها دون البسملات الافتتاحية */
-function company(w,unit,order,gap,scope){
+export function company(w,unit,order,gap,scope){
   const r=pick(w),src=r.level.src,{names,at}=unit==='root'?roots():spellings(),bound=!!order||gap>=0;
   const near=(q,u)=>q<=u&&(gap<0||u-q<=gap),verses=new Uint32Array(names.length),places=new Uint32Array(names.length);
   let seen=0;

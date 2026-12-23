@@ -1,12 +1,23 @@
+import {MADANI,NAMES} from '../core/text.js';
+import {SORTS} from '../core/morphology.js';
+import {termStats,wordsByPlace,termOf} from '../core/term.js';
+import {vocabulary} from '../core/overview.js';
+import {st,surahs} from '../state/state.js';
+import {times} from '../wording/numbers.js';
+import {$,el} from './dom.js';
+import {wordSpots} from './highlights.js';
+import {unpeek} from './word-info.js';
+import {viewer,openView,goToResult,shareLink,metrics,action,bodyView,chips,dataTable,listVocabulary} from './explore.js';
+
 /* صفحة الجذر والكلمة. رابطها رابط البحث عنه ومعه page=1، فإذا أُغلقت ظهرت آياته */
 let term=null;
-function openTerm(root,name){
+export function openTerm(root,name){
   term={root,name};unpeek();
   const inside=viewer.open;openView('term');
   if(inside){$('viewTitle').tabIndex=-1;$('viewTitle').focus({preventScroll:true})}
 }
 const termTitle=({root,name})=>(root?'صفحة الجذر «':'صفحة كلمة «')+name+'»';
-function showTerm(){
+export function showTerm(){
   const {root,name}=term,d=termStats(root,name,st.basmala),open=(numbers,tense='')=>goToResult(numbers,name,root,tense);
   $('viewTitle').textContent=termTitle(term);
   shareLink(new URLSearchParams({word:root?[...name].join(' '):name,page:'1'}));
@@ -38,12 +49,12 @@ function showTerm(){
 }
 /* الآية بالرسم المعروض، والكلمة نفسها مظللة. التقسيم عند حدود الكلمات فقط، فلا يختل رسم الحروف */
 function placeRow(title,[s,i,w]){
-  const p=surahs[s].parts[i],[a,b]=wordSpots({s:surahs[s],p,i,at:[[w,w+1]]},'simple')[0],details=el('details'),text=el('p','sample');
+  const p=surahs()[s].parts[i],[a,b]=wordSpots({s:surahs()[s],p,i,at:[[w,w+1]]},'simple')[0],details=el('details'),text=el('p','sample');
   text.append(p.t.slice(0,a),el('mark','',p.t.slice(a,b)),p.t.slice(b));
   details.append(el('summary','',title+' · '+NAMES[s]+' '+p.a),text);return details;
 }
 /* زر الصفحة تحت النتيجة */
-function offerTerm(){
+export function offerTerm(){
   const mine=st.word&&!st.duo&&termOf(st.word);
   $('about').hidden=!mine;if(!mine)return;
   $('about').textContent=termTitle(mine);$('about').onclick=()=>openTerm(mine.root,mine.name);

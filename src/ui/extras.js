@@ -1,12 +1,21 @@
+import {clean,search} from '../core/search.js';
+import {pick} from '../core/morphology.js';
+import {st} from '../state/state.js';
+import {label,missing,notes} from '../wording/labels.js';
+import {el,$} from './dom.js';
+import {refresh} from './results.js';
+import {choice,action} from './explore.js';
+import {rememberSearch} from './library.js';
+
 /* الكلمة الثالثة فما بعدها: لكل منها علاقتها بالأولى وطريقة مطابقتها، وتُطابق كتابتها تلقائيًا.
    تُبنى خاناتها عند إضافتها أو حذفها أو فتح رابط، لا عند كل حرف، فلا تفقد الكتابة مكانها.
    وقبل إعادة بنائها تُطبَّق كتابة لم يمضِ عليها ربع ثانية، فلا تضيع من الخانة ولا يبقى انتظارها شرطًا لا يُرى */
-const JOINS=[['and','معها في الآية نفسها'],['or','أو بدلًا من الأولى'],['not','وليست في الآية']],WAYS=[['whole','كلمة كاملة'],['part','جزء من كلمة'],['root','الجذر'],['lemma','المدخل المعجمي']],EXTRA=3;
+export const JOINS=[['and','معها في الآية نفسها'],['or','أو بدلًا من الأولى'],['not','وليست في الآية']],WAYS=[['whole','كلمة كاملة'],['part','جزء من كلمة'],['root','الجذر'],['lemma','المدخل المعجمي']],EXTRA=3;
 const nth=k=>['الثالثة','الرابعة','الخامسة'][k];
 let extraRows=[];
 /* تطبّق ما كُتب ولم يُبحث عنه بعد، وتخبر هل تغيّر شيء */
 const settle=()=>extraRows.map(r=>r.settle()).some(Boolean);
-function buildExtras(){
+export function buildExtras(){
   for(const r of extraRows)r.stop();
   extraRows=st.more.map((t,k)=>{
     const row=el('div','extra join'),op=choice('','علاقة الكلمة '+nth(k)+' بالأولى',JOINS,t.op),box=el('input','find'),how=choice('','طريقة مطابقة الكلمة '+nth(k),WAYS,t.how);
@@ -24,7 +33,7 @@ function buildExtras(){
 }
 /* ما يتغير مع كل نتيجة: ملاحظة الكلمة التي لم ترد، والجذر الذي لا يُعرف، وزر الإضافة.
    لا نوع لهذه الكلمات ولا شخص ولا جنس ولا عدد، فلا تأخذ ملاحظتها ما اختير للأولى */
-function extraBar(){
+export function extraBar(){
   st.more.forEach((t,k)=>{
     const x=t.x,{note}=extraRows[k]||{};if(!note)return;
     note.textContent=!x?'':!pick(x).n?label(x)+' '+missing(x)+' في القرآن الكريم.':notes(x,t.how,'','');

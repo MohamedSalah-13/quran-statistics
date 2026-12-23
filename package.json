@@ -1,0 +1,17 @@
+{
+  "name": "quran-statistics",
+  "private": true,
+  "description": "Letters, words and roots of the Quran, counted in one offline page",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "build": "node build/build.mjs",
+    "test": "node --test \"test/core/*.test.mjs\"",
+    "check": "node test/check.mjs",
+    "pages": "node build/pages.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

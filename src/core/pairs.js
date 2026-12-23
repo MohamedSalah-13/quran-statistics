@@ -1,11 +1,14 @@
+import {load} from './text.js';
+import {inSimple} from './alignment.js';
+import {pick} from './morphology.js';
+
 /* كلمتان في آية واحدة: لكل كلمة طريقة مطابقتها. ولا تُعد الكلمة الواحدة عن الاثنتين، فلا بد من موضعين لا يشتركان في كلمة */
-const inSimple=(at,src,s,i)=>src==='simple'?at:at.map(([a,b])=>{const g=links(s,i).filter(x=>x[2]<b&&x[3]>a);return [g[0][0],g[g.length-1][1]]});
 /* هل المقطع آية؟ البسملة الافتتاحية تُعرض ولا تُعد آية */
-const isVerse=(s,i)=>load('simple')[s].parts[i].a>0;
+export const isVerse=(s,i)=>load('simple')[s].parts[i].a>0;
 /* قيد الترتيب: first الأولى قبل الثانية، وsecond عكسه. وقيد المسافة: أكثر عدد من الكلمات الفاصلة، و-1 بلا حد.
    تُعد الكلمات الفاصلة بتقسيم الإملائي دائمًا. ومع القيد لا يبقى من مواضع كل كلمة في الآية إلا ما حققه مع موضع للأخرى */
-const GAPS=[0,1,2,3,4,5,10,20];
-function together(x,y,order='',gap=-1){
+export const GAPS=[0,1,2,3,4,5,10,20];
+export function together(x,y,order='',gap=-1){
   const a=pick(x),b=pick(y),bound=!!order||gap>=0,simple=a.level.src==='simple'&&b.level.src==='simple';let n=0;
   const near=(q,u)=>q<=u&&(gap<0||u-q<=gap);
   const found=a.found.map((list,s)=>list.map((at,i)=>{
@@ -25,8 +28,8 @@ function together(x,y,order='',gap=-1){
 /* أكثر من كلمتين، أو كلمتان بـ«أو» أو «بدون». الأولى أولًا، ثم لكل طرف op: and يرد معها، أو or بديل منها، أو not لا يرد.
    تدخل الآية إذا ورد فيها الأولى أو أحد بدائلها، وكل طرف «و»، في مواضع لا يشترك اثنان منها في كلمة، ولم يرد فيها طرف «بدون».
    وكلمتان بـ«و» وحدهما بحث الكلمتين نفسه، ولهما وحدهما الترتيب والمسافة. by مواضع كل طرف في الآية، بكلمات نص مطابقته */
-const isPair=list=>list.length===2&&list[1].op==='and';
-function combine(list,order='',gap=-1){
+export const isPair=list=>list.length===2&&list[1].op==='and';
+export function combine(list,order='',gap=-1){
   if(isPair(list))return together(list[0].x,list[1].x,order,gap);
   const r=list.map(t=>pick(t.x));let n=0;
   const found=r[0].found.map((rows,s)=>rows.map((_,i)=>{
@@ -46,4 +49,4 @@ function noShared(groups,k=0,used=[]){
   return groups[k].some(([p,q])=>!used.some(([u,v])=>p<v&&u<q)&&noShared(groups,k+1,[...used,[p,q]]));
 }
 /* النتيجة نفسها إذا تغير طرف واحد من أطرافها */
-const swapTerm=(d,k,x)=>combine(d.terms.map((t,j)=>j===k?{...t,x}:t),d.order,d.gap);
+export const swapTerm=(d,k,x)=>combine(d.terms.map((t,j)=>j===k?{...t,x}:t),d.order,d.gap);

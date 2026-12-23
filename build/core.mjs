@@ -1,20 +1,19 @@
-// Runs the counting code of the page without a page, for the fast tests and for the pages of the surahs and letters.
-// The files and their order come from src/template.html, so there is no second list to keep
-import { readFileSync } from 'node:fs';
-const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-// The code under src/core, and the names of counts, which read nothing from the page either
-const files = [...read('src/template.html').matchAll(/^\/\*include ((?:core\/|wording\/numbers)[a-z/-]*\.js)\*\/$/gm)].map(m => m[1]);
-if (files.length < 2) throw new Error('core: no files found in the template');
+// The counting code of the page for Node.js: the fast tests, and the pages of the surahs and letters. The texts are read from index.html, so build it first
+import { readdirSync, readFileSync } from 'node:fs';
+import { readFrom } from '../src/core/source.js';
+const at = path => new URL('../' + path, import.meta.url);
 
-// names: the functions and values to give back. If the code reaches for the page or its state, it stops with an error that names what it wanted
-export function core(names) {
-  const page = read('index.html');
-  const readText = name => {
-    const text = page.match(new RegExp(`<script type="text/plain" id="text-${name}">([^]*?)</script>`));
-    if (!text) throw new Error(`core: the text ${name} is not in index.html`);
-    return text[1];
-  };
-  const absent = ['document', 'window', 'location', 'navigator', 'localStorage'];
-  return new Function('readText', ...absent, `'use strict';\n${files.map(name => read('src/' + name)).join('\n')}\nreturn {${names}};`)(readText);
+let page;
+readFrom(name => {
+  page ??= readFileSync(at('index.html'), 'utf8');
+  const text = page.match(new RegExp(`<script type="text/plain" id="text-${name}">([^]*?)</script>`));
+  if (!text) throw new Error(`core: the text ${name} is not in index.html`);
+  return text[1];
+});
+// Everything that src/core exports, and the names of counts, under one name: there is no second list of files to keep
+const files = readdirSync(at('src/core')).filter(name => name.endsWith('.js')).map(name => 'core/' + name).concat('wording/numbers.js');
+export const core = {};
+for (const file of files) for (const [name, value] of Object.entries(await import(at('src/' + file)))) {
+  if (name in core) throw new Error(`core: ${name} is exported twice, the second time by ${file}`);
+  core[name] = value;
 }
-export const coreFiles = files;

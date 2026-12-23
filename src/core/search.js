@@ -1,10 +1,12 @@
+import {load,VOWELS} from './text.js';
+import {bare,loose,spoken,exact} from './spelling.js';
+import {rootFor,isSpaced,isRoot,isPhrase} from './roots.js';
+import {sortable,only} from './morphology.js';
+import {lemmaFor} from './lemmas.js';
+
 /* البحث عن كلمة: تُجرب الكتابة كما هي أولًا، ثم كتابات أقرب فأقرب حتى ترد الكلمة */
-const exact=t=>t.replace(/\u0654/g,'ء').replace(/[\u0640\u06e5\u06e6]|(?!\u0670)\p{M}/gu,'').replace(/ٱ/g,'ا');
-const bare=t=>exact(t).replace(/\u0670/g,'');
-const loose=t=>bare(t).replace(/[أإآ]/g,'ا').replace(/ؤ/g,'و').replace(/[ئى]/g,'ي').replace(/ة/g,'ه');
-const spoken=t=>loose(exact(t).replace(/\u0670/g,'ا'));
 // مصدر المطابقة مستقل عن رسم العرض. لا تُدمج نتائج الرسمين كيلا تتكرر المواضع.
-const MODES=new Map([
+export const MODES=new Map([
   ['auto','تلقائية'],
   ['exact','دقيقة بالإملائي'],
   ['uthmani','دقيقة بالعثماني'],
@@ -30,7 +32,7 @@ function levelsFor(q,mode){
   return [...(dagger?[simple,uthmani]:[]),SIMPLE,UTHMANI,FLEX,SPOKEN];
 }
 /* الرقم ٢ ملتصقًا بآخر الكلمة يدل على المدخل الثاني من مدخلين بحروف واحدة وحركات واحدة، مثل «صَٰلِح٢» علمًا */
-const clean=t=>{
+export const clean=t=>{
   const n=t.normalize('NFC').replace(/ی/g,'ي').replace(/ک/g,'ك'),second=/[\u0621-\u065f\u0670\u0671\u06d6-\u06ed][2٢۲]\s*$/.test(n);
   const q=n.replace(/[^\u0621-\u065f\u0670\u0671\u06d6-\u06ed]+/g,' ').split(' ').filter(w=>bare(w)).join(' ');
   return q&&second?q+'٢':q;
@@ -72,7 +74,7 @@ function scan(level,q,whole){
   return {level,found,n};
 }
 /* how: طريقة المطابقة whole أو part أو root أو lemma، وmode من MODES، وtense من SORTS، وfeature رموز من FEATURES */
-function search(text,how='whole',mode='auto',tense='',feature=''){
+export function search(text,how='whole',mode='auto',tense='',feature=''){
   const q=clean(text);if(!q)return null;
   const levels=levelsFor(q,mode);
   const first=whole=>{let r;for(const l of levels)if((r=scan(l,q,whole)).n)break;return r};
@@ -88,7 +90,7 @@ function search(text,how='whole',mode='auto',tense='',feature=''){
 // في الوضع اليدوي تبقى «كلمة كاملة» على اختيار المستخدم حتى إن كان العدد صفرًا.
 // يُترك النوع إذا لم ترد به الكلمة، أو كانت كل مواضعها من نوع واحد فلا يُعرض اختيار.
 // ويُترك الشخص والجنس والعدد إذا لم يرد بها شيء من النتيجة بعد اختيار النوع، ولا يكونان لعبارة.
-function suit(w,how,tense,feature){
+export function suit(w,how,tense,feature){
   if(w.root&&isSpaced(bare(w.q)))w.as='root';
   else if(w.mode!=='auto')w.as=w[how]?how:'whole';
   else w.as=[how,'whole','part','root','lemma'].find(k=>w[k]&&w[k].n)||'whole';
@@ -97,4 +99,3 @@ function suit(w,how,tense,feature){
   w.feature=feature&&r.n&&(isRoot(w)||!isPhrase(w))&&only(r,w.tense,feature).n?feature:'';
   return w;
 }
-const pick=w=>w.tense||w.feature?only(w[w.as],w.tense,w.feature):w[w.as];

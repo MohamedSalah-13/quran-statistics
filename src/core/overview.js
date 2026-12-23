@@ -1,6 +1,10 @@
+import {JUZ,load} from './text.js';
+import {roots} from './roots.js';
+import {spellings} from './words.js';
+
 // الكلمات والجذور تتبع تقسيم الإملائي دائمًا. الحروف تتبع الرسم المعروض.
 // النطاق العام يحترم الجزء، أما صفحة السورة والمقارنة فتحسبان السورة كاملة.
-function summarize(list, {juz, basmala}) {
+export function summarize(list, {juz, basmala}) {
   const forms=spellings(), root=roots(), begin=JUZ[juz-1], end=JUZ[juz];
   const info={verses:0, words:0, letters:0, openings:0, verseWords:0, verseLetters:0,
     word:new Map(), root:new Map(), first:new Map(), last:new Map()};
@@ -30,17 +34,17 @@ function summarize(list, {juz, basmala}) {
   return info;
 }
 let recentScope, entireBook;
-function scopeStats(list, scope) {
+export function scopeStats(list, scope) {
   const key=[scope.kind,scope.juz,scope.basmala,...list.map(s=>s.n)].join('/');
   if (recentScope?.key!==key) recentScope={key,data:summarize(list,scope)};
   return recentScope.data;
 }
-function allStats(scope) {
+export function allStats(scope) {
   const key=scope.kind+scope.basmala;
   if (entireBook?.key!==key) entireBook={key,data:summarize(load(scope.kind),{...scope,juz:0})};
   return entireBook.data;
 }
-function vocabulary(map,rule='all',other) {
+export function vocabulary(map,rule='all',other) {
   return [...map].filter(([name,n])=>{
     switch(rule){
       case 'once': return n===1;

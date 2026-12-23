@@ -1,3 +1,5 @@
+import {$} from './dom.js';
+
 /* التثبيت كتطبيق: نافذة المتصفح إن أتاحها، وإلا فالشرح أسفل الصفحة. ولا تثبيت لنسخة محفوظة على الجهاز */
 let offer=null;
 $('install').hidden=$('setup').hidden=location.protocol==='file:';

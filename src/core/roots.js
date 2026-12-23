@@ -1,6 +1,11 @@
+import {readText} from './source.js';
+import {load} from './text.js';
+import {links} from './alignment.js';
+import {bare,loose} from './spelling.js';
+
 /* جذور كلمات النص الإملائي: لكل سورة ومقطع رقم جذر كل كلمة، و0 لما لا جذر له. تُقرأ عند أول بحث */
 let table=null;
-function roots(){
+export function roots(){
   if(table)return table;
   const names=[''],sizes=[0],of=[];let next=0,tools=new Set();
   readText('roots').split('\n').forEach(line=>{
@@ -16,8 +21,8 @@ function roots(){
 const hamza=t=>t.replace(/[إآؤئء]/g,'أ').replace(/ى/g,'ي');
 /* الحروف المتفرقة «ر ح م» تعني الجذر نفسه. وفي غيرها تُؤخذ جذور الكلمات المطابقة من الأكثر إلى الأقل، إلا إذا كان أكثرها بلا جذر،
    ويتقدم الجذر المكتوب بحروفه ما لم ترد الكلمة من جذر آخر أكثر منه: «وصل» جذر، أما «قيل» فمن «قول» */
-const isSpaced=q=>/^\S(?: \S){2,3}$/.test(q);
-function rootFor(q,whole,part){
+export const isSpaced=q=>/^\S(?: \S){2,3}$/.test(q);
+export function rootFor(q,whole,part){
   const apart=isSpaced(bare(q)),t=apart?bare(q).replace(/ /g,''):bare(q);if(t.includes(' '))return null;
   const {names,sizes,at}=roots(),r=whole.n?whole:part,sums=new Map(),ids=[];let rooted=0;
   r.found.forEach((list,s)=>list.forEach((spots,i)=>{
@@ -36,5 +41,5 @@ function rootFor(q,whole,part){
   let n=0;const found=at.map(list=>list.map(words=>{const out=[];words.forEach((x,i)=>{if(x===id)out.push([i,i+1])});n+=out.length;return out}));
   return {level:{src:'simple',key:bare,note:''},found,n,name:names[id],kin:rest.map(x=>names[x])};
 }
-const isRoot=x=>!!x.q&&x.as==='root';
-const isPhrase=x=>x.q.includes(' ');
+export const isRoot=x=>!!x.q&&x.as==='root';
+export const isPhrase=x=>x.q.includes(' ');

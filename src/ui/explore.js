@@ -1,25 +1,45 @@
+import {NAMES,MADANI,LETTERS,BASE} from '../core/text.js';
+import {GAPS} from '../core/pairs.js';
+import {termOf} from '../core/term.js';
+import {chosen,formsOf} from '../core/statistics.js';
+import {scopeStats,summarize,vocabulary,allStats} from '../core/overview.js';
+import {st,surahs,filtered} from '../state/state.js';
+import {fmt} from '../wording/numbers.js';
+import {scopeName} from '../wording/labels.js';
+import {$,el} from './dom.js';
+import {digits,keys,plain} from './controls.js';
+import {linkNow} from './links.js';
+import {refresh} from './results.js';
+import {visit} from './ranking.js';
+import {showCounting} from './explain.js';
+import {showTerm,openTerm} from './term.js';
+import {showCompany,openCompany} from './company.js';
+import {showLines,LINE_LINKS,openLines} from './concordance.js';
+import {showLibrary,rememberSearch} from './library.js';
+import {showReading,showDistribution} from './reading.js';
+
 // نوافذ الاستكشاف لا تغيّر نطاق البحث حتى يختار القارئ عرض نتيجة.
-const viewer=$('viewer'), bodyView=$('viewBody');
-function action(text,click,cls='btn'){
+export const viewer=$('viewer'), bodyView=$('viewBody');
+export function action(text,click,cls='btn'){
   const b=el('button',cls,text);
   b.type='button';b.onclick=click;
   return b;
 }
-function choice(id,title,entries,value){
+export function choice(id,title,entries,value){
   const select=el('select','btn');
   select.id=id;select.setAttribute('aria-label',title);
   for(const [k,name] of entries)select.add(new Option(name,k));
   select.value=value;
   return select;
 }
-function metrics(rows){
+export function metrics(rows){
   return rows.map(([name,n])=>{
     const box=el('div');
     box.append(el('dt','',name),el('dd','num',typeof n==='number'?fmt(n):n));
     return box;
   });
 }
-function showSummary(list){
+export function showSummary(list){
   const s=scopeStats(list,st);
   $('summaryTitle').textContent=scopeName();
   $('totals').replaceChildren(...metrics([['السور',list.length],['الآيات',s.verses],['الكلمات',s.words],
@@ -32,7 +52,7 @@ function validSurah(value){
   const n=Number(digits(String(value)));
   return Number.isInteger(n)&&n>0&&n<=114?n:0;
 }
-function openView(type,a,b){
+export function openView(type,a,b){
   const selected=chosen(st);
   a=validSurah(a)||selected[0]?.n||1;
   b=validSurah(b)||selected.find(s=>s.n!==a)?.n||(a===1?2:1);
@@ -48,7 +68,7 @@ function openView(type,a,b){
 }
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>openView(b.dataset.view);
 $('closeView').onclick=()=>viewer.close();
-function restoreView(params){
+export function restoreView(params){
   const a=validSurah(params.get('profile')),pair=(params.get('compare')||'').split('.').map(validSurah);
   if(a)openView('profile',a);
   else if(pair.length===2&&pair.every(Boolean)&&pair[0]!==pair[1])openView('compare',...pair);
@@ -57,7 +77,7 @@ function restoreView(params){
     const within=digits(params.get('within')||'');
     openCompany({unit:params.get('near')==='roots'?'root':'word',order:{after:'first',before:'second'}[params.get('side')]||'',gap:GAPS.map(String).includes(within)?+within:-1,tools:params.get('tools')==='1'});
   }
-  else if(Object.values(LINE_LINKS).includes(params.get('lines'))&&st.word&&!st.duo&&hits.length)
+  else if(Object.values(LINE_LINKS).includes(params.get('lines'))&&st.word&&!st.duo&&st.hits.length)
     openLines(Object.keys(LINE_LINKS).find(k=>LINE_LINKS[k]===params.get('lines')));
   else if(viewer.open)viewer.close();
 }
@@ -66,7 +86,7 @@ function shareStats(a,b){
   if(b)query.set('compare',a+'.'+b);else query.set('profile',a);
   shareLink(query);
 }
-function shareLink(query){
+export function shareLink(query){
   if(st.kind==='uthmani')query.set('text',st.kind);
   if(st.basmala)query.set('basmala','1');
   if(!st.hamza)query.set('hamza','apart');
@@ -83,7 +103,7 @@ function shareLink(query){
     }
   };
 }
-function goToResult(numbers,term,root=false,tense='',mode='auto'){
+export function goToResult(numbers,term,root=false,tense='',mode='auto'){
   viewer.close();
   if(numbers){
     st.sel=new Set(numbers);st.juz=0;st.place='';$('find').value='';
@@ -100,7 +120,7 @@ function statsNote(){
   return el('p','hint','السور كاملة · الحروف بالرسم '+(st.kind==='simple'?'الإملائي':'العثماني')+
     ' · الكلمات بالإملائي دون تشكيل · '+(st.basmala?'مع البسملات الافتتاحية':'دون البسملات الافتتاحية'));
 }
-function chips(rows,click){
+export function chips(rows,click){
   const grid=el('div','chips');
   for(const [name,value] of rows){
     const b=action('',()=>click(name),'chip');
@@ -117,7 +137,7 @@ function showProfile(n){
   bodyView.append(menu,area);
   function render(num){
     picker.value=num;prev.disabled=num===1;next.disabled=num===114;
-    const s=surahs[num-1], d=wholeSurah(s), stats=el('dl','measures');
+    const s=surahs()[num-1], d=wholeSurah(s), stats=el('dl','measures');
     shareStats(num);
     const unique=vocabulary(d.word,'exclusive',allStats(st).word);
     stats.append(...metrics([['الآيات',d.verses],['الكلمات',d.words],['الحروف',d.letters],['الجذور المختلفة',d.root.size],
@@ -154,7 +174,7 @@ function showProfile(n){
   render(n);
 }
 // لا نضع آلاف الأزرار في الصفحة دفعة واحدة.
-function listVocabulary(area,entries,visitItem){
+export function listVocabulary(area,entries,visitItem){
   const search=el('input','find'),count=el('p','hint'),page=el('div'),more=action('عرض المزيد',()=>draw(false));
   search.type='search';search.placeholder='ابحث في القائمة';search.setAttribute('aria-label',search.placeholder);
   count.setAttribute('role','status');
@@ -189,7 +209,7 @@ function showRare(){
   }
   unit.onchange=rule.onchange=render;render();
 }
-function dataTable(head,rows){
+export function dataTable(head,rows){
   const table=el('table','numbers'),tr=table.createTHead().insertRow(),body=table.createTBody();
   for(const name of head){const th=el('th','',name);th.scope='col';tr.append(th)}
   for(const values of rows){
@@ -207,7 +227,7 @@ function showComparison(a,b){
   controls.append(left,el('span','','مع'),right);
   bodyView.append(controls,statsNote(),area);
   function render(){
-    const nums=[+left.value,+right.value],pair=nums.map(n=>surahs[n-1]);
+    const nums=[+left.value,+right.value],pair=nums.map(n=>surahs()[n-1]);
     for(const select of [left,right])for(const o of select.options)o.disabled=o.value===(select===left?right:left).value;
     shareStats(...nums);
     const [x,y]=pair.map(wholeSurah),names=pair.map(s=>s.name);

@@ -1,8 +1,29 @@
-function refresh(){
+import {LETTERS} from '../core/text.js';
+import {isPhrase,isRoot} from '../core/roots.js';
+import {pick} from '../core/morphology.js';
+import {analysed} from '../core/lemmas.js';
+import {isPair,combine,together} from '../core/pairs.js';
+import {chosen,collect,formsOf,count,countOf} from '../core/statistics.js';
+import {st,termsNow,result,main,filtered,PAGE} from '../state/state.js';
+import {times,fmt,verses,pct,say,ayahs} from '../wording/numbers.js';
+import {nameOf,whoNow,scopeText,missing,scopeName,label,pairName} from '../wording/labels.js';
+import {$,el} from './dom.js';
+import {keys,items,places,sift} from './controls.js';
+import {topList} from './ranking.js';
+import {wordBar} from './terms.js';
+import {versus,numbers} from './charts.js';
+import {ayat} from './verses.js';
+import {showSummary} from './explore.js';
+import {offerTerm} from './term.js';
+import {offerCompany} from './company.js';
+import {offerLines} from './concordance.js';
+import {updateLetterPanel} from './reading.js';
+
+export function refresh(){
   /* الترتيب والمسافة لكلمتين بـ«و» وحدهما */
   if(st.word&&st.also&&!isPair(termsNow())){st.order='';st.gap=-1}
   const list=chosen(st),r=result(),d=st.duo=st.word&&st.also?combine(termsNow(),st.order,st.gap):null;
-  ({hits,sum:st.sum}=collect(main(),list,st));
+  Object.assign(st,collect(main(),list,st));
   const {total,all,verses:hitV,allVerses:allV}=st.sum;
   const per=LETTERS.map(l=>{const f=formsOf(l,st);let n=0;for(const s of list)n+=count(s,f,st);return n}),top=Math.max(...per);
   keys.forEach((b,i)=>{
@@ -24,7 +45,7 @@ function refresh(){
     const out=w?r.n:0;
     $('line2').textContent=!w?!list.length?'لا توجد '+scopeText().replace('السور ال','سور ')+'. غيّر الجزء أو مكان النزول.':'اختر حرفًا آخر، أو وسّع التصفية من القائمة.':out?(analysed(w)?'ورد':'وردت')+' في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله.':'تأكد من كتابتها، أو جرّب جزءًا منها.';
   }
-  $('excel').disabled=!hits.length;
+  $('excel').disabled=!st.hits.length;
   offerTerm();
   offerCompany();
   offerLines();
@@ -46,9 +67,9 @@ function refresh(){
 const hue=(x,two)=>el('span',two?'hue two':'hue',label(x));
 /* سطرا النتيجة لكلمتين معًا. البسملة في أوائل السور ليست آية، فتُذكر وحدها إذا كان احتسابها مفعّلًا */
 function tellPair(list,n,of,spelling){
-  const d=st.duo,bas=hits.length-n,both=pairName(d,hue),part=bas===1?'البسملة':'البسملة أول '+say(bas,'','سورتين','سور','سورة');
+  const d=st.duo,bas=st.hits.length-n,both=pairName(d,hue),part=bas===1?'البسملة':'البسملة أول '+say(bas,'','سورتين','سور','سورة');
   const limit=d.order&&d.gap>=0?'قيد الترتيب والمسافة':d.order?'قيد الترتيب':'قيد المسافة',loose=d.bound&&together(d.terms[0].x,d.terms[1].x,'',-1),free=()=>list.reduce((k,s)=>k+countOf(s,loose,st),0);
-  if(hits.length){
+  if(st.hits.length){
     $('line1').replaceChildren(...both,' في '+(n?verses(n)+(bas?'، وفي '+part:''):part));
     $('line2').textContent='في '+scopeText()+spelling+(!filtered()||!d.n?'':n?'، من '+verses(d.n)+' في القرآن كله':'، وفي القرآن كله '+ayahs(d.n))+'.'+(n?' نسبتها من الآيات '+pct(n/of*100)+'.':'')+(d.bound?' ودون '+limit+' تجمعهما '+ayahs(free())+' في النطاق نفسه.':'');
     return;

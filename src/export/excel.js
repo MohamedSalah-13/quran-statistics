@@ -1,3 +1,19 @@
+import {readText} from '../core/source.js';
+import {MADANI} from '../core/text.js';
+import {MODES} from '../core/search.js';
+import {isRoot} from '../core/roots.js';
+import {pick} from '../core/morphology.js';
+import {analysed} from '../core/lemmas.js';
+import {isPair} from '../core/pairs.js';
+import {chosen,countOf,sizeOf,tables} from '../core/statistics.js';
+import {st,rival,main} from '../state/state.js';
+import {label,scopeName,asWhat,hamzaRule,pairRule,basmalaRule,whoNow} from '../wording/labels.js';
+import {$,el} from '../ui/dom.js';
+import {linkNow} from '../ui/links.js';
+import {shapesNow,formsNow} from '../ui/terms.js';
+import {sumUp} from '../ui/charts.js';
+import {wordSpots} from '../ui/highlights.js';
+
 /* ملف Excel هو أرشيف zip فيه صفحات XML. يُبنى هنا كاملًا دون مكتبة ولا خادم */
 const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xedb88320:n>>>1;return n});
 function zip(files){
@@ -51,8 +67,8 @@ function excel(){
   /* لكل كلمة تظهر في الآيات عمودان. وما لا يرد فيها لا عمود له */
   const of=t=>'، '+(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),sides=d?d.terms.flatMap((t,k)=>t.op==='not'?[]:[[t.x,h=>h.by[k],of(t),k]]):w?[[w,h=>h.at,'',0]]:[];
   const matched=d?d.terms.map(t=>[t.x,,of(t)]):sides;
-  const rows=hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
-  const seen=new Map();for(const h of hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
+  const rows=st.hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
+  const seen=new Map();for(const h of st.hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
   const per=chosen(st).map(s=>{const n=countOf(s,main(),st),all=sizeOf(s,main(),st);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s,st).verses],...y?[countOf(s,y,st),all?countOf(s,y,st)/all:0]:[]]});
   const noticeIn=k=>readText(k).split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(st.kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',st.kind==='simple'?'الإملائي':'العثماني'],
