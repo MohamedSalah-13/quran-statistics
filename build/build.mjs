@@ -1,21 +1,26 @@
 // Puts both Tanzil texts, unchanged and with their copyright notices, the root of each word and the font of the verses inside the page: node build/build.mjs
-// With --check it changes nothing and only compares index.html with what it would write
+// With --check it changes nothing and only compares index.html with what it would write. It needs esbuild: run npm ci once
 import { readFileSync, writeFileSync } from 'node:fs';
+import { bundle } from './bundle.mjs';
 import { kindLines, lemmaLines } from './morphology.mjs';
 import { lemmaName, rootLines } from './roots.mjs';
 const at = p => new URL('../' + p, import.meta.url);
-// Keep the source files readable and ship one offline page. Includes are in
-// dependency order inside the template's private scope. Never expand corpus text.
+// Keep the source files readable and ship one offline page. The styles are put in the order of the template,
+// and the script is made of the modules that src/main.js imports. Never expand corpus text.
 const source = name => readFileSync(at('src/' + name), 'utf8');
 const included = new Set();
-let page = source('template.html').replace(/^\/\*include ([a-z0-9/-]+\.(?:css|js))\*\/$/gm, (_, name) => {
+let page = source('template.html').replace(/^\/\*include ([a-z0-9/-]+\.css)\*\/$/gm, (_, name) => {
   if (included.has(name)) throw new Error('duplicate include: ' + name);
   included.add(name);
   const body = source(name);
-  if (/<\/(script|style)\b/i.test(body)) throw new Error('unexpected closing tag in ' + name);
+  if (/<\/style\b/i.test(body)) throw new Error('unexpected closing tag in ' + name);
   return body.replace(/\n$/, '');
 });
 if (page.includes('/*include ')) throw new Error('invalid source include');
+const { code } = bundle(), script = page.split('/*SCRIPT*/');
+if (/<\/script\b|<!--/i.test(code)) throw new Error('script: the code would break out of its tag');
+if (script.length !== 2) throw new Error('script: placeholder must occur exactly once');
+page = script.join(code.trimEnd());
 for (const kind of ['simple', 'uthmani']) {
   const text = readFileSync(at(`source-text/quran-${kind}.txt`), 'utf8');
   if (/<\/script|<!--/i.test(text)) throw new Error(`${kind}: the text would break out of its script tag`);
@@ -43,10 +48,6 @@ const lemmas = lemmaLines(spelled, named, lemmaName), lemmaPlace = page.split('/
 if (lemmas.lemmas !== 4832 || named.filter(Boolean).length !== 74127) throw new Error(`lemmas: found ${lemmas.lemmas} lemmas on ${named.filter(Boolean).length} words`);
 if (lemmaPlace.length !== 2) throw new Error('lemmas: placeholder must occur exactly once');
 page = lemmaPlace.join('#  From the Quranic Arabic Corpus, morphology version 0.4. Its copyright notice is above the roots, and covers these lines too.\n#  The lemma of each word of the simple text: the lemmas, the pairs that one word joins, the lemma of each spelling, and the places that differ from it.\n' + lemmas.lines.join('\n') + '\n');
-// The page names the version of its counting rules, read from the document itself
-const version = readFileSync(at('METHODOLOGY.ar.md'), 'utf8').match(/^\*\*الإصدار (\d+\.\d+)\*\*/m)?.[1], rules = page.split('/*METHODOLOGY_VERSION*/');
-if (!version || rules.length !== 2) throw new Error('methodology: version or placeholder not found');
-page = rules.join(version);
 // The publisher's own font file. Its licence reserves the name, so it must not be converted or cut down
 const font = readFileSync(at('source-font/ScheherazadeNew-Regular.woff2')), face = page.split('/*QURAN_FONT*/');
 if (font.toString('latin1', 0, 4) !== 'wOF2') throw new Error('font: not a WOFF2 file');

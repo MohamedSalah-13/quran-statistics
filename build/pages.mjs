@@ -129,7 +129,7 @@ export function article(text) {
 
 // Every page and file that is made here, by its path in the folder
 export function pages() {
-  const q = core('LETTERS,MADANI,JUZ,WHOLE,load,roots,summarize,ranking,count,size,versesOf,formsOf,letterName,pct,say,times,verses,ayahs'), css = style(), simple = q.load('simple'), uthmani = q.load('uthmani'), out = new Map(), index = [];
+  const q = core, css = style(), simple = q.load('simple'), uthmani = q.load('uthmani'), out = new Map(), index = [];
   const page = p => { const file = p.path.endsWith('/') ? p.path.slice(1) + 'index.html' : p.path.slice(1); if (out.has(file)) throw new Error('pages: twice ' + file); out.set(file, layout(css, p)); if (p.path !== '/404.html') index.push(p.path); };
   const all = { words: 0, letters: 0, uthmani: 0, verses: 0 };
   const surahs = simple.map((s, i) => {

@@ -1,6 +1,6 @@
 // The counting code for the fast tests, without a page or a browser
-import { core } from '../../build/core.mjs';
-export const q = core('NAMES,MADANI,JUZ,LETTERS,MODES,SORTS,WHOLE,load,links,roots,lemmas,spellings,bare,search,suit,pick,only,sortable,isVerse,together,combine,count,size,fits,chosen,formsOf,letterName,countOf,versesOf,sizeOf,collect,tables,summarize,scopeStats,allStats,vocabulary,ranking,company,concordance,termStats,termOf,placesOf,wordsByPlace,kindName,verbAt,fmt,pct,times,verses,ayahs');
+import { core as q } from '../../build/core.mjs';
+export { q };
 // The scope of the page as it opens, with what differs
 export const scope = change => ({ ...q.WHOLE, ...change });
 export const letter = c => q.LETTERS.find(l => l.c === c);

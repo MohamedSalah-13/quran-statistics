@@ -1,7 +1,21 @@
+import {LETTERS} from '../core/text.js';
+import {clean,MODES,search} from '../core/search.js';
+import {SORTS,FEATURES} from '../core/morphology.js';
+import {GAPS} from '../core/pairs.js';
+import {fits} from '../core/statistics.js';
+import {st,rival,surahs} from '../state/state.js';
+import {$} from './dom.js';
+import {wait,digits,HOW,later,single} from './controls.js';
+import {refresh} from './results.js';
+import {EXTRA,buildExtras} from './extras.js';
+import {context} from './verses.js';
+import {restoreView} from './explore.js';
+import {syncLibrary} from './library.js';
+
 /* رابط النتيجة: يُكتب فيه ما يختلف عن الوضع الافتراضي فقط، وبعد علامة # فلا يصل ما يبحث عنه المستخدم إلى الخادم */
 const SITE='https://quran.hamzasoftware.com/';
 const PLACE=new Map([['makki','مكية'],['madani','مدنية']]);
-function address(){
+export function address(){
   const q=new URLSearchParams(),put=(k,v)=>{if(v)q.set(k,v)},runs=[];
   for(const n of [...st.sel].sort((a,b)=>a-b)){const r=runs[runs.length-1];if(r&&r[1]===n-1)r[1]=n;else runs.push([n,n])}
   const putMode=(name,w)=>{if(w&&w.mode!=='auto')put(name,w.mode)};
@@ -28,10 +42,10 @@ function address(){
   return q.toString();
 }
 /* يضبط الصفحة على ما في الرابط، ويتجاهل أي قيمة غير صحيحة فيه */
-function follow(){
+export function follow(){
   const q=new URLSearchParams(location.hash.slice(1)),get=k=>q.get(k)||'';
   clearTimeout(wait);
-  setKind(get('text')==='uthmani'?'uthmani':'simple');
+  st.kind=get('text')==='uthmani'?'uthmani':'simple';
   $('ham').checked=st.hamza=get('hamza')!=='apart';$('bas').checked=st.basmala=digits(get('basmala'))==='1';
   st.letter=LETTERS.find(l=>l.c===get('letter'))||LETTERS[1];
   const juz=digits(get('juz'));
@@ -39,7 +53,7 @@ function follow(){
   st.place=PLACE.get(get('place'))||'';
   st.sel=new Set();
   for(const run of digits(get('surah')).split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
-    for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs[n-1],st))st.sel.add(n)}
+    for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs()[n-1],st))st.sel.add(n)}
   st.how=HOW.includes(get('match'))?get('match'):'whole';st.rate=get('show')==='share';
   const sortOf=which=>['verb','type'].map(k=>[k,get(which+k)]).find(([k,t])=>SORTS.has(t)&&(SORTS.get(t).sort==='verb')===(k==='verb'))?.[1]||'';
   st.tense=sortOf('');
@@ -75,7 +89,8 @@ function follow(){
 }
 /* عند الانتقال من كلمة في آية يُحفظ مكانها، ليعود إليه زر الرجوع في المتصفح */
 let trail=null;
-function keep(){
+export const leaveTrail=place=>{trail=place};
+export function keep(){
   $('link').hidden=true;
   syncLibrary();
   const a=address(),url=a?'#'+a:location.pathname+location.search,from=trail;trail=null;if(a===location.hash.slice(1))return;
@@ -83,7 +98,7 @@ function keep(){
   try{if(from){history.replaceState(from,'');history.pushState(null,'',url)}else history.replaceState(null,'',url)}catch{}
 }
 addEventListener('hashchange',()=>{const was=history.state;follow();if(was&&was.shown){while(st.shown<was.shown)$('more').onclick();for(const c of was.near)context(...c);scrollTo(0,was.y)}});
-const linkNow=()=>{const a=address();return (location.protocol==='file:'?SITE:location.origin+location.pathname)+(a?'#'+a:'')};
+export const linkNow=()=>{const a=address();return (location.protocol==='file:'?SITE:location.origin+location.pathname)+(a?'#'+a:'')};
 let said=0;
 $('copy').onclick=async()=>{
   const url=linkNow();

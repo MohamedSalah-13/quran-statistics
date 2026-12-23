@@ -1,5 +1,20 @@
+import {load} from '../core/text.js';
+import {inSimple} from '../core/alignment.js';
+import {bare} from '../core/spelling.js';
+import {isPhrase,isRoot,isSpaced,roots} from '../core/roots.js';
+import {pick,only,sortable,SORTS,withFeature,FEATURES,verbAt,shapeOf} from '../core/morphology.js';
+import {isLemma,analysed} from '../core/lemmas.js';
+import {isPair,swapTerm} from '../core/pairs.js';
+import {countOf,matches} from '../core/statistics.js';
+import {st} from '../state/state.js';
+import {ayahs,fmt,times,say} from '../wording/numbers.js';
+import {label,notes} from '../wording/labels.js';
+import {$,el} from './dom.js';
+import {HOW,sortKeys,featureKeys,add,ask} from './controls.js';
+import {extraBar} from './extras.js';
+
 /* خيارات البحث عن الكلمة والكلمات التي طابقته */
-function wordBar(list){
+export function wordBar(list){
   const w=st.word,y=st.also;$('words').hidden=!w;if($('words').hidden)return;
   $('words').classList.toggle('pair',!!y);
   for(const op of ['or','not'])$('words').classList.toggle('join-'+op,!!y&&st.join===op);
@@ -60,18 +75,18 @@ function termBar(list,w,end){
   if(top.length>1||top.length&&top[0][0]!==w.q)show(false);else id('forms').textContent='';
 }
 /* كل كتابة من الكلمات المظللة وعدد مراتها، من الأكثر إلى الأقل */
-function formsNow(w,end){
+export function formsNow(w,end){
   /* end: '' للأولى و'2' للثانية، أو رقم الكلمة بين الأطراف */
   const k=typeof end==='number'?end:end?1:0;
   const forms=new Map(),text=load(pick(w).level.src);
-  for(const h of hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of h.by?h.by[k]:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
+  for(const h of st.hits){const line=text[h.s.n-1].parts[h.i].t,t=(pick(w).level.marks?line:bare(line)).split(' ');for(const [a,b] of h.by?h.by[k]:h.at){const f=t.slice(a,b).join(' ');forms.set(f,(forms.get(f)||0)+1)}}
   return [...forms].sort((a,b)=>b[1]-a[1]);
 }
 /* أوزان الأفعال المعروضة، فلا يختلط «عَلِمَ» و«عَلَّمَ» وكتابتهما واحدة. والمبني للمجهول داخل في العدد */
-function shapesNow(w,end){
+export function shapesNow(w,end){
   if(!w.tense||SORTS.get(w.tense).sort!=='verb')return '';
   const shapes=new Map();let passive=0;
-  for(const h of hits)for(const [a,b] of inSimple(end?h.to:h.at,pick(w).level.src,h.s.n-1,h.i)){
+  for(const h of st.hits)for(const [a,b] of inSimple(end?h.to:h.at,pick(w).level.src,h.s.n-1,h.i)){
     let k=a;while(k<b-1&&!verbAt(h.s.n-1,h.i,k))k++;
     const v=verbAt(h.s.n-1,h.i,k),name=shapeOf(v.form,roots().names[roots().at[h.s.n-1][h.i][k]]);shapes.set(name,(shapes.get(name)||0)+1);passive+=v.passive}
   if(!shapes.size)return '';

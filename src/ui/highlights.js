@@ -1,6 +1,12 @@
+import {isMark} from '../core/text.js';
+import {links} from '../core/alignment.js';
+import {pick} from '../core/morphology.js';
+import {st,result} from '../state/state.js';
+import {el} from './dom.js';
+
 /* عرض الآيات وتظليل الحرف مع حركاته */
-const spans=new WeakMap();
-function wordSpots({s,p,i,at},src){
+export const spans=new WeakMap();
+export function wordSpots({s,p,i,at},src){
   const mine=p.t.split(' '),spots=[];let pos=0;
   for(const w of mine){spots.push([pos,pos+w.length]);pos+=w.length+1}
   if(src!==st.kind){
@@ -9,7 +15,7 @@ function wordSpots({s,p,i,at},src){
   }
   return at.filter(([a],n)=>!n||a!==at[n-1][0]).map(([a,b])=>[spots[a][0],spots[b-1][1]]);
 }
-function verse(hit,forms){
+export function verse(hit,forms){
   const {t,k}=hit.p,p=el('p','',t),at=[];
   if(hit.by){
     /* الأولى وبدائلها بلون، وما يرد معها بلون آخر. ما طابق اللونين يأخذ الأول، والثاني في نصفه الأسفل */
@@ -41,7 +47,7 @@ function verse(hit,forms){
 }
 /* تقاس أماكن الحروف كلها أولًا ثم تضاف الطبقات، وتعاد عند تغير عرض الصفحة.
    يقرّب الخط ما بعد الراء والزاي والواو فوق ذيلها أحيانًا، كما في «دياركم»، فلا يبقى للحرف إلا مكان ضيق. عندها يمتد التظليل يسارًا مع الذيل */
-function shade(ps){
+export function shade(ps){
   const r=document.createRange();
   const boxes=ps.map(p=>{
     const o=p.getBoundingClientRect(),least=parseFloat(getComputedStyle(p).fontSize)*.3,out=[];

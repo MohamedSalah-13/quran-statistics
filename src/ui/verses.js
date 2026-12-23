@@ -1,8 +1,18 @@
+import {isPair} from '../core/pairs.js';
+import {formsOf,tables} from '../core/statistics.js';
+import {st} from '../state/state.js';
+import {ayahs,fmt,times,verses} from '../wording/numbers.js';
+import {label} from '../wording/labels.js';
+import {el,$} from './dom.js';
+import {linkNow} from './links.js';
+import {spans,verse,shade} from './highlights.js';
+import {unpeek,hitOf} from './word-info.js';
+
 /* سياق الآية رقم k في النتيجة: before آيات قبلها وafter بعدها من السورة نفسها. لا يُظلل السياق ولا يدخل في أي عدد */
-const NEAR=2,FURTHER=5,around=new Map();
+export const NEAR=2,FURTHER=5,around=new Map();
 let rows=[];
-function context(k,before,after){
-  const {s,i,p}=hits[k],row=rows[k],toggle=row.querySelector('button'),on=before+after>0,name=p.a?'الآية '+p.a:'البسملة';
+export function context(k,before,after){
+  const {s,i,p}=st.hits[k],row=rows[k],toggle=row.querySelector('button'),on=before+after>0,name=p.a?'الآية '+p.a:'البسملة';
   unpeek();
   if(around.has(k)){for(const e of around.get(k).added)e.remove();around.delete(k)}
   row.classList.toggle('amid',on);
@@ -39,15 +49,15 @@ function give(hit,v,first){
   send.target='_blank';send.rel='noopener noreferrer';send.setAttribute('aria-label','واتساب، إرسال '+name);
   box.append(first,copy,send);return box;
 }
-function ayat(from){
+export function ayat(from){
   const box=$('ayat'),forms=formsOf(st.letter,st);
   if(!from){unpeek();box.replaceChildren();around.clear();rows=[]}
-  $('tapHint').hidden=!hits.length;
+  $('tapHint').hidden=!st.hits.length;
   const frag=document.createDocumentFragment(),ps=[];
-  let prev=from?hits[from-1].s:null;
-  hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit,k=rows.length;
-    if(s!==prev){const mine=hits.filter(h=>h.s===s),v=mine.filter(h=>h.p.a).length,h=el('h3','surah','سورة '+s.name);
-      h.append(el('span','',hits[0].to?(v?ayahs(v)+' من '+fmt(tables(s,st).verses)+(tables(s,st).verses<s.verses?' في الجزء '+st.juz:''):'في البسملة'):times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s,st).verses)+(tables(s,st).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
+  let prev=from?st.hits[from-1].s:null;
+  st.hits.slice(from,st.shown).forEach(hit=>{const {s,p,n}=hit,k=rows.length;
+    if(s!==prev){const mine=st.hits.filter(h=>h.s===s),v=mine.filter(h=>h.p.a).length,h=el('h3','surah','سورة '+s.name);
+      h.append(el('span','',st.hits[0].to?(v?ayahs(v)+' من '+fmt(tables(s,st).verses)+(tables(s,st).verses<s.verses?' في الجزء '+st.juz:''):'في البسملة'):times(mine.reduce((k,x)=>k+x.n,0))+(v?' في '+verses(v)+' من '+fmt(tables(s,st).verses)+(tables(s,st).verses<s.verses?' في الجزء '+st.juz:''):' في البسملة')));frag.append(h);prev=s}
     const row=el('div','aya'),ref=el('div'),b=el('button','','السياق');rows.push(row);
     b.type='button';b.setAttribute('aria-expanded',false);
     /* عند الفتح تُرى الآية نفسها، أو أولها إن طالت، مهما طال ما قبلها. وعند الإغلاق تبقى في مكانها من الشاشة */
@@ -66,9 +76,9 @@ function ayat(from){
   box.append(frag);shade(ps);
   /* مفتاح الألوان، ويذكر اجتماع اللونين إذا ظهرت كلمة تطابق الاثنتين */
   const d=st.duo,mixed=d&&[...box.querySelectorAll('p')].some(p=>spans.get(p).some(x=>x[3]));
-  $('marks').hidden=!d||!hits.length;
+  $('marks').hidden=!d||!st.hits.length;
   $('marks').replaceChildren(...(d?[...colours(d),...mixed?[el('span','mixed','اللونان معًا: كلمة تطابق '+(isPair(d.terms)?'الاثنتين':'اللونين'))]:[]]:[]).map(x=>{const li=el('li');li.append(x);return li}));
-  const left=hits.length-st.shown;
+  const left=st.hits.length-st.shown;
   $('more').hidden=left<=0;$('more').textContent='عرض المزيد (بقي '+fmt(Math.max(left,0))+')';
 }
 /* مفتاح الألوان: الأولى وبدائلها بلون، وما يرد معها بلون آخر */

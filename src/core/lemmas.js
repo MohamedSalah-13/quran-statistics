@@ -1,8 +1,14 @@
+import {readText} from './source.js';
+import {load} from './text.js';
+import {links} from './alignment.js';
+import {bare} from './spelling.js';
+import {isRoot} from './roots.js';
+
 /* المدخل المعجمي لكل كلمة في النص الإملائي كما وضعه المصدر، أي الكلمة التي تُطلب بها في المعجم: «كِتَٰب» لكتابه والكتب، و«قَالَ» ليقولون وقل.
    يُقرأ عند أول حاجة إليه. names: أسماء المداخل بحروفها وحركاتها، وأولها ''. keys: لكل مفتاح مداخله، فكلمة «مما» لها مدخلان.
    at: لكل سورة ومقطع مفتاح كل كلمة. ويميز المصدر مدخلين متطابقين برقم، فيُكتب الثاني «صَٰلِح٢» */
 let lemmaTable=null;
-function lemmas(){
+export function lemmas(){
   if(lemmaTable)return lemmaTable;
   const names=[''],keys=[[]],usual=new Map(),others=new Map();let order='',next=0,serial=0;
   readText('lemmas').split('\n').forEach(line=>{
@@ -23,11 +29,11 @@ function lemmas(){
   return lemmaTable={names,keys,at};
 }
 /* مداخل كلمة من النص الإملائي: w رقمها في المقطع i من السورة s */
-const lemmasAt=(s,i,w)=>{const {keys,at}=lemmas();return keys[at[s][i][w]]};
+export const lemmasAt=(s,i,w)=>{const {keys,at}=lemmas();return keys[at[s][i][w]]};
 /* المدخل المطلوب: إذا كُتب اسم مدخل بحروفه وحركاته فهو هو. وإلا فمداخل الكلمات المطابقة من الأكثر إلى الأقل كما في الجذر:
    تكفي الكلمة الكاملة إذا كان لنصف مواضعها على الأقل مدخل، ويلزم في جزء الكلمة أن يجمع مدخل واحد أكثر من نصف مواضعها.
    والباقي مداخل أخرى لهذه الحروف يُختار منها */
-function lemmaFor(q,whole,part){
+export function lemmaFor(q,whole,part){
   if(q.includes(' '))return null;
   const {names,keys,at}=lemmas(),r=whole.n?whole:part,sums=new Map();let named=0;
   r.found.forEach((list,s)=>list.forEach((spots,i)=>{
@@ -46,6 +52,6 @@ function lemmaFor(q,whole,part){
   let n=0;const found=at.map(list=>list.map(words=>{const out=[];words.forEach((k,w)=>{if(keys[k].includes(id))out.push([w,w+1])});n+=out.length;return out}));
   return {level:{src:'simple',key:bare,note:''},found,n,name:names[id],kin:rest.slice(0,3).map(x=>names[x])};
 }
-const isLemma=x=>!!x.q&&x.as==='lemma';
+export const isLemma=x=>!!x.q&&x.as==='lemma';
 /* الجذر والمدخل يُعرفان من ملف التحليل لا من حروف الكلمة */
-const analysed=x=>isRoot(x)||isLemma(x);
+export const analysed=x=>isRoot(x)||isLemma(x);

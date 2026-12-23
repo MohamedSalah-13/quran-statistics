@@ -1,9 +1,19 @@
+import {bare} from '../core/spelling.js';
+import {isRoot} from '../core/roots.js';
+import {ranking} from '../core/words.js';
+import {chosen} from '../core/statistics.js';
+import {st} from '../state/state.js';
+import {times,fmt} from '../wording/numbers.js';
+import {scopeText} from '../wording/labels.js';
+import {$,el} from './dom.js';
+import {single,rematch,find} from './controls.js';
+
 /* الأكثر ورودًا في النطاق المختار. الكلمة بكتابتها الكاملة، فعددها هنا هو عددها في «كلمة كاملة» */
 const tops={kind:matchMedia('(max-width:860px)').matches?'':'root',all:false},FEW=10,MANY=50;
 /* يعرض آيات جذر أو أفعاله بصيغة، أو كلمة كاملة */
 /* root: true للجذر، و'lemma' للمدخل المعجمي، وfalse للكلمة */
-const visit=(root,name,tense='',mode='auto')=>{single();$('mode').value=mode;if(root==='lemma')st.how='lemma';else if(!root)st.how='whole';st.tense=tense;st.feature='';rematch();$('word').value=root===true?[...name].join(' '):name;find()};
-function topList(list){
+export const visit=(root,name,tense='',mode='auto')=>{single();$('mode').value=mode;if(root==='lemma')st.how='lemma';else if(!root)st.how='whole';st.tense=tense;st.feature='';rematch();$('word').value=root===true?[...name].join(' '):name;find()};
+export function topList(list){
   const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
   $('topsTitle').textContent='الأكثر ورودًا في '+scopeText();

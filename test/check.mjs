@@ -617,10 +617,10 @@ compare('high contrast', await highContrast(root), seen);
 // The pages of the surahs and the letters, for search engines
 for (const [what, answer] of checkPages(root, JSON.parse(python('verify_pages.py')[0]))) compare(what, answer, 'right');
 
-const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\nfollow();\n})();';
+const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\n  follow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
 // The functions of the page that the checks call. Those that take a scope get the one the reader has chosen
-const serve = calls => page.replace(end, () => '\nwindow.T={st,summarize:(list,juz,basmala)=>summarize(list,{juz,basmala}),load,readLibrary,follow,countOf:(s,x)=>countOf(s,x,st),LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company:(...all)=>company(...all,st),concordance:sort=>concordance(hits,result().level.src,sort),label,result,combine,isPair,hits:()=>hits,kindText,ranking:(...all)=>ranking(...all,st),chosen:()=>chosen(st),surahs:()=>surahs,lemmas,lemmasAt,covers,linked};' + end)
+const serve = calls => page.replace(end, () => '\nwindow.T={st,summarize:(list,juz,basmala)=>summarize(list,{juz,basmala}),load,readLibrary,follow,countOf:(s,x)=>countOf(s,x,st),LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company:(...all)=>company(...all,st),concordance:sort=>concordance(st.hits,result().level.src,sort),label,result,combine,isPair,hits:()=>st.hits,kindText,ranking:(...all)=>ranking(...all,st),chosen:()=>chosen(st),surahs,lemmas,lemmasAt,covers,linked};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{if(parent!==window)return;let r={},n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     ${calls.map(call => `Object.assign(r,await ${call});`).join('\n    ')}
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);

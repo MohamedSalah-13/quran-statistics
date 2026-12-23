@@ -1,3 +1,13 @@
+import {MODES} from '../core/search.js';
+import {analysed} from '../core/lemmas.js';
+import {rival,st} from '../state/state.js';
+import {whoNow,label,scopeName} from '../wording/labels.js';
+import {$,el} from './dom.js';
+import {address,follow} from './links.js';
+import {again} from './word-info.js';
+import {action,bodyView,viewer} from './explore.js';
+import {applyReading} from './reading.js';
+
 // نخزن روابط النتائج المحلية فقط. يبقى التطبيق صالحًا إذا منع المتصفح التخزين.
 const storageKey='quran.statistics.v1';
 let localOnly=false;
@@ -9,7 +19,7 @@ function readLibrary(){
     remember:value?.remember!==false,theme:['light','dark'].includes(value?.theme)?value.theme:'auto',
     font:[22,24,27,30,34,38].includes(value?.font)?value.font:0};
 }
-const library=readLibrary();
+export const library=readLibrary();
 // قد تكون الصفحة مفتوحة في أكثر من تبويب، وكلها تكتب في مكان واحد. لذلك يُقرأ المحفوظ قبل كل تعديل،
 // ثم يُطبَّق التعديل وحده ويُكتب، فلا يمحو تبويب ما حفظه غيره. وما تعذّرت كتابته يبقى في هذه الصفحة،
 // ويُعاد تطبيقه على المحفوظ إلى أن تنجح كتابته.
@@ -22,7 +32,7 @@ function reload(){
   for(const edit of unsaved)edit();
   localOnly=unsaved.length>0;
 }
-function persist(edit){
+export function persist(edit){
   reload();edit();unsaved.push(edit);
   try{localStorage.setItem(storageKey,JSON.stringify(library));localOnly=false;unsaved=[]}
   catch{localOnly=true}
@@ -49,9 +59,9 @@ function markFavorite(){
 }
 $('favorite').onclick=saveFavorite;
 let recordTimer;
-function rememberSearch(){
+export function rememberSearch(){
   clearTimeout(recordTimer);
-  if(!library.remember||!hits.length)return;
+  if(!library.remember||!st.hits.length)return;
   const row=entry();
   persist(()=>{
     // قد يكون السجل أوقف في تبويب آخر.
@@ -69,11 +79,11 @@ addEventListener('storage',e=>{
   if($('fontSize'))$('fontSize').value=library.font;
   if($('remember'))$('remember').checked=library.remember;
 });
-function syncLibrary(){
+export function syncLibrary(){
   markFavorite();
   clearTimeout(recordTimer);
   // لا تُضف الصفحة الافتراضية أو الروابط المفتوحة تلقائيًا إلى السجل.
-  if(library.remember&&hits.length&&document.activeElement?.matches('#word,#also,#withWord,.extra input')){
+  if(library.remember&&st.hits.length&&document.activeElement?.matches('#word,#also,#withWord,.extra input')){
     recordTimer=setTimeout(rememberSearch,1400);
   }
 }
@@ -83,7 +93,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.target.matches('#mode,#mode2,#withMode,#withLetter,#order,#gap,#join,.extra select'))rememberSearch();
 });
-function showLibrary(){
+export function showLibrary(){
   reload();
   const tabs=el('div','viewControls'),panel=el('div');
   const saved=action('المفضلة',()=>render('favorites')),recent=action('سجل البحث',()=>render('history'));

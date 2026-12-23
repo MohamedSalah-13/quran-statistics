@@ -1,8 +1,11 @@
+import {inSimple} from './alignment.js';
+import {spellings} from './words.js';
+
 /* كل موضع من مواضع النتيجة في سطر: موضعه بكلمات نص المطابقة، وبكلمات الإملائي. وهي مواضع العدد نفسه، ومعها البسملات إذا احتُسبت.
    تبدأ بترتيب المصحف، ثم تُرتب بالكلمات التي تلي الموضع (after) أو تسبقه (before) الأقرب فالأقرب: بكتابتها الكاملة في الإملائي
    دون تشكيل، وبترتيب ترميز الحروف، والسطر الذي تنتهي كلماته أولًا يتقدم. وعند التساوي يبقى ترتيب المصحف */
 /* hits مقاطع النتيجة كما يعطيها collect، وsrc نص مطابقتها */
-function concordance(hits,src,sort=''){
+export function concordance(hits,src,sort=''){
   const {names,at}=spellings(),rows=[];
   for(const h of hits)for(const spot of h.at){
     const [a,b]=inSimple([spot],src,h.s.n-1,h.i)[0],ids=at[h.s.n-1][h.i];

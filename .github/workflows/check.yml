@@ -20,6 +20,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/excel"
           "$RUNNER_TEMP/excel/bin/python" -m pip install openpyxl==3.1.5
           echo "PYTHON=$RUNNER_TEMP/excel/bin/python" >> "$GITHUB_ENV"
+      # The bundler alone, in the version and with the checksum of package-lock.json
+      - run: npm ci
       # A mistake in the counting shows here in seconds, before the browsers open
       - run: node --test test/core/*.test.mjs
       - run: node test/check.mjs --excel

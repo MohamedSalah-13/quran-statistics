@@ -120,7 +120,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 
 - **Page:** one HTML file with plain JavaScript and CSS, no libraries. The texts, the roots and the font are inside it, so it needs nothing else to work.
 - **Installed app:** a web app manifest and a small service worker, `sw.js`, that keeps the last copy of the page so it opens without a connection. With a connection the page always comes from the site.
-- **Build:** Node.js, no packages.
+- **Build:** Node.js and one package, [esbuild](https://esbuild.github.io), which joins the source files into one script. It is needed only to build: the page itself uses no library.
 - **Checks:** Python 3 scripts that count straight from the texts, and Node.js scripts that compare them with the page in headless Chrome or Edge and open the installed page with the site down, changed, silent and failing.
 - **CI and hosting:** GitHub Actions runs the checks on every push, and publishes the page on GitHub Pages only after they pass.
 
@@ -131,7 +131,8 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `METHODOLOGY.ar.md` | The counting rules with a version number, and why two counts may differ, in Arabic. The check works out the numbers in its tables again |
 | `ROADMAP.md` | Milestones, completed work, remaining tasks and proposed improvements in Arabic |
 | `index.html` | The finished page. It is generated, so do not edit it by hand |
-| `src/template.html` | Page markup and ordered source includes |
+| `src/template.html` | Page markup, and the order of the styles |
+| `src/main.js` | Where the script of the page starts: it imports the interface, then shows the result written in the link |
 | `src/styles/` | Colours, page and mobile styles |
 | `src/pages/` | Styles of the static pages |
 | `src/core/` | Text loading, alignment, spelling, roots and counts. It knows nothing of the page: what to count, and in which surahs, is passed to it |
@@ -150,7 +151,9 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `test/page/check_terms.mjs` and `test/reference/verify_pairs.py` | Three words or more, «or» and «without»: the verses of each join, typing, the link, the history and the colours |
 | `test/page/check_lemmas.mjs` and `test/reference/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
-| `build/core.mjs` | Runs the counting code in Node.js, for the static pages and the fast tests |
+| `build/bundle.mjs` | Joins the files that `src/main.js` imports into the script of the page. It stops if a file uses a name that nobody declared, or if the counting code reaches for the browser |
+| `build/core.mjs` | Gives the counting code its texts in Node.js, for the static pages and the fast tests |
+| `package.json`, `package-lock.json`, `.npmrc` | The commands of the project and the exact version of esbuild. No package may run a script when it is installed |
 | `build/pages.mjs` | Makes `_site`, the folder that is published: the page, a static page for each surah and each letter, the counting rules, and the sitemap. GitHub runs it when it publishes, and Git ignores the folder |
 | `build/roots.mjs` | Matches each word of the simple text to its root and dictionary word, and stops if the two sources disagree |
 | `build/morphology.mjs` | Packs the type of each word, the tense, form and voice of each verb, the person, gender and number of each stem, and the dictionary word of each word into the page. `src/core/morphology.js` and `src/core/lemmas.js` read it |
@@ -171,11 +174,17 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `source-font/` | The font of the verses and its licence, unchanged |
 | `docs/screenshots/` | The pictures in this file |
 
-The code goes in one direction: `core`, then `state`, `wording`, and `ui` with `export`. A file uses only the layers before it, except that the counting code reads the texts through `readText`, which `src/ui/dom.js` gives it in the page and `build/core.mjs` gives it in Node.js. A new file must be added to `src/template.html`, in the place of its layer, and the fast tests fail if it is not.
+The code goes in one direction: `core`, then `state`, `wording`, and `ui` with `export`. A file imports only from its own layer and those before it. Each file names what it takes from the others in the `import` lines at its top. The counting code takes its texts through `src/core/source.js`: `src/ui/dom.js` gives them in the page, and `build/core.mjs` in Node.js. A new file is in the page once another file imports it, and the fast tests fail if none does.
 
 ## Build
 
-Edit the files under `src/` and run the build with Node.js. It inlines the sources in template order and produces one offline HTML file without additional packages.
+Install the bundler once, with Node.js 20.11 or later. It goes into `node_modules`, which Git ignores:
+
+```
+npm ci
+```
+
+Then edit the files under `src/` and build. The build puts the sources, the texts and the font into one offline HTML file:
 
 ```
 node build/build.mjs
@@ -189,7 +198,7 @@ node build/pages.mjs
 
 ## Check the numbers
 
-While you work, run the fast tests. They take a few seconds, need Node.js only, and read the texts from the built page, so build first:
+While you work, run the fast tests. They take a few seconds and need no browser. They read the texts from the built page, so build first:
 
 ```
 node build/build.mjs
