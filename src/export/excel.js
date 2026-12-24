@@ -6,7 +6,7 @@ import {pick} from '../core/morphology.js';
 import {analysed} from '../core/lemmas.js';
 import {isPair} from '../core/pairs.js';
 import {chosen,countOf,sizeOf,tables} from '../core/statistics.js';
-import {st,rival,main} from '../state/state.js';
+import {st,word,rival,main} from '../state/state.js';
 import {label,scopeName,asWhat,hamzaRule,pairRule,basmalaRule,whoNow} from '../wording/labels.js';
 import {$,el} from '../ui/dom.js';
 import {linkNow} from '../ui/links.js';
@@ -62,9 +62,8 @@ function workbook(sheets){
     ['xl/styles.xml',STYLES],...sheets.map(([,text],i)=>[`xl/worksheets/sheet${i+1}.xml`,text])]);
 }
 function excel(){
-  const w=st.word,y=rival(),d=st.duo,inside=st.juz?' في الجزء '+st.juz:'',what=d?'آياتها':w?'كلماتها':'حروفها';
-  /* لكل كلمة عمودان: عدد مراتها في الآية، وما طابقها */
-  /* لكل كلمة تظهر في الآيات عمودان. وما لا يرد فيها لا عمود له */
+  const w=word(),y=rival(),d=st.duo,inside=st.juz?' في الجزء '+st.juz:'',what=d?'آياتها':w?'كلماتها':'حروفها';
+  /* لكل كلمة تظهر في الآيات عمودان: عدد مراتها في الآية، وما طابقها. وما لا يرد فيها لا عمود له */
   const of=t=>'، '+(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),sides=d?d.terms.flatMap((t,k)=>t.op==='not'?[]:[[t.x,h=>h.by[k],of(t),k]]):w?[[w,h=>h.at,'',0]]:[];
   const matched=d?d.terms.map(t=>[t.x,,of(t)]):sides;
   const rows=st.hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
@@ -73,7 +72,7 @@ function excel(){
   const noticeIn=k=>readText(k).split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(st.kind);
   const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',st.kind==='simple'?'الإملائي':'العثماني'],
     ...w?matched.map(([x,,of])=>['المطابقة'+of,[analysed(x)?x.tense||x.feature?label(x)+'، كما في مصدر الجذور':isRoot(x)?'كل كلمات الجذر «'+x.root.name+'»':'كل كلمات المدخل المعجمي «'+x.lemma.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense||x.feature?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
-    ...sides.flatMap(([x,,of,k])=>k<2&&shapesNow(x,k?'2':'')?[['الأوزان'+of,shapesNow(x,k?'2':'')]]:[]),
+    ...sides.flatMap(([x,,of,k])=>shapesNow(x,k)?[['الأوزان'+of,shapesNow(x,k)]]:[]),
     ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen(st))+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
     ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
     ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],

@@ -3,7 +3,7 @@ import {GAPS} from '../core/pairs.js';
 import {termOf} from '../core/term.js';
 import {chosen,formsOf} from '../core/statistics.js';
 import {scopeStats,summarize,vocabulary,allStats} from '../core/overview.js';
-import {st,surahs,filtered} from '../state/state.js';
+import {st,surahs,word,filtered} from '../state/state.js';
 import {fmt} from '../wording/numbers.js';
 import {scopeName} from '../wording/labels.js';
 import {$,el} from './dom.js';
@@ -72,12 +72,12 @@ export function restoreView(params){
   const a=validSurah(params.get('profile')),pair=(params.get('compare')||'').split('.').map(validSurah);
   if(a)openView('profile',a);
   else if(pair.length===2&&pair.every(Boolean)&&pair[0]!==pair[1])openView('compare',...pair);
-  else if(params.get('page')==='1'&&st.word&&!st.duo&&termOf(st.word)){const {root,name}=termOf(st.word);openTerm(root,name)}
-  else if(['words','roots'].includes(params.get('near'))&&st.word&&!st.duo&&st.sum.verses){
+  else if(params.get('page')==='1'&&word()&&!st.duo&&termOf(word())){const {root,name}=termOf(word());openTerm(root,name)}
+  else if(['words','roots'].includes(params.get('near'))&&word()&&!st.duo&&st.sum.verses){
     const within=digits(params.get('within')||'');
     openCompany({unit:params.get('near')==='roots'?'root':'word',order:{after:'first',before:'second'}[params.get('side')]||'',gap:GAPS.map(String).includes(within)?+within:-1,tools:params.get('tools')==='1'});
   }
-  else if(Object.values(LINE_LINKS).includes(params.get('lines'))&&st.word&&!st.duo&&st.hits.length)
+  else if(Object.values(LINE_LINKS).includes(params.get('lines'))&&word()&&!st.duo&&st.hits.length)
     openLines(Object.keys(LINE_LINKS).find(k=>LINE_LINKS[k]===params.get('lines')));
   else if(viewer.open)viewer.close();
 }
@@ -110,7 +110,7 @@ export function goToResult(numbers,term,root=false,tense='',mode='auto'){
   }
   if(term){
     st.rivalWord=null;$('withWord').value='';$('withMode').value='auto';
-    st.how=root?'root':'whole';visit(root,term,tense,mode);rememberSearch();
+    visit(root,term,{tense,mode,how:'root'});rememberSearch();
   }else refresh();
   $('result').scrollIntoView();
 }

@@ -2,7 +2,7 @@ import {MADANI,NAMES} from '../core/text.js';
 import {SORTS} from '../core/morphology.js';
 import {termStats,wordsByPlace,termOf} from '../core/term.js';
 import {vocabulary} from '../core/overview.js';
-import {st,surahs} from '../state/state.js';
+import {st,surahs,word} from '../state/state.js';
 import {times} from '../wording/numbers.js';
 import {$,el} from './dom.js';
 import {wordSpots} from './highlights.js';
@@ -55,7 +55,7 @@ function placeRow(title,[s,i,w]){
 }
 /* زر الصفحة تحت النتيجة */
 export function offerTerm(){
-  const mine=st.word&&!st.duo&&termOf(st.word);
+  const mine=word()&&!st.duo&&termOf(word());
   $('about').hidden=!mine;if(!mine)return;
   $('about').textContent=termTitle(mine);$('about').onclick=()=>openTerm(mine.root,mine.name);
 }

@@ -3,7 +3,7 @@ import {featureText,SORTS,only,pick} from '../core/morphology.js';
 import {isLemma,analysed} from '../core/lemmas.js';
 import {isPair} from '../core/pairs.js';
 import {letterName} from '../core/statistics.js';
-import {st,surahs} from '../state/state.js';
+import {st,surahs,word} from '../state/state.js';
 import {say} from './numbers.js';
 
 /* أسماء النتائج المعروضة وقواعدها بالعربية، كما تظهر في سطر النتيجة والنوافذ وملف Excel */
@@ -46,7 +46,7 @@ export const notes=(x,how,tense,feature)=>[x.mode==='auto'&&x.as==='part'&&!x.wh
   tense&&!x.tense&&(isRoot(x)||!isPhrase(x))&&x[x.as].n&&!only(x[x.as],tense).n?analysed(x)?'لم يرد '+SORTS.get(tense).name+' من هذا '+(isRoot(x)?'الجذر':'المدخل')+'، فعُرضت كل كلماته.':'لم ترد '+SORTS.get(tense).as+'، فعُرضت كل مواضعها.':'',
   feature&&!x.feature&&(isRoot(x)||!isPhrase(x))&&x[x.as].n?'لم يرد فيها ما وسمه المصدر: '+featureText(feature)+'، فعُرضت دون هذا القيد.':'',pick(x).level.marks&&!pick(x).n?'راجع الحركات أو غيّر مطابقة الكتابة.':pick(x).n?pick(x).level.note:''].filter(Boolean).join(' ');
 /* ما هو معروض، وفي أي نطاق */
-export const whoNow=()=>{const w=st.word;return st.duo?label(st.duo):w?analysed(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»'+asWhat(w):({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
+export const whoNow=()=>{const w=word();return st.duo?label(st.duo):w?analysed(w)?label(w):(w.q.includes(' ')?'عبارة «':'كلمة «')+w.q+'»'+asWhat(w):({'ء':'','ة':'','ى':''}[st.letter.c]??'حرف ')+nameOf(st.letter)};
 export const scopeName=()=>scopeText().replace('سورتين مختارتين','سورتان مختارتان');
 export function scopeText(){
   const juz=st.juz?'الجزء '+st.juz:'';

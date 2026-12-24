@@ -6,7 +6,7 @@ import {verbAt,kindName,SORTS} from '../core/morphology.js';
 import {lemmas,isLemma,lemmasAt} from '../core/lemmas.js';
 import {spellings} from '../core/words.js';
 import {chosen,counted} from '../core/statistics.js';
-import {st,surahs,filtered} from '../state/state.js';
+import {st,surahs,word,filtered} from '../state/state.js';
 import {times} from '../wording/numbers.js';
 import {scopeText} from '../wording/labels.js';
 import {el,$} from './dom.js';
@@ -55,9 +55,9 @@ function peek(p,x,y){
   /* صف للجذر، وصف لأفعاله بصيغة الكلمة إن كانت فعلًا، وصف لمدخلها المعجمي، وصف للكلمة نفسها. unit: root أو lemma أو word */
   const way=(unit,at,id,name,tense='')=>{
     const root=unit==='root',lemma=unit==='lemma',has=lemma?x=>l.keys[x].includes(id):x=>x===id;
-    const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,has,surahs(),q=>q.a||st.basmala,tag),row=el('div','way'),text=el('div'),b=el('button','btn',unit==='word'?'عرض آياتها':'عرض آياته'),w=st.word;
+    const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,has,surahs(),q=>q.a||st.basmala,tag),row=el('div','way'),text=el('div'),b=el('button','btn',unit==='word'?'عرض آياتها':'عرض آياته'),w=word();
     text.append(el('b','',(tense?verb+' من ':'')+{root:'الجذر «',lemma:'المدخل «',word:'كلمة «'}[unit]+name+'»'),...filtered()?[el('small','',times(occurs(at,has,list,q=>counted(q,st),tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
-    b.type='button';b.onclick=()=>{leaveTrail({shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])});visit(lemma?'lemma':root,name,tense);$('result').scrollIntoView()};
+    b.type='button';b.onclick=()=>{leaveTrail({shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])});visit(lemma?'lemma':root,name,{tense});$('result').scrollIntoView()};
     if(!tense&&!lemma){const page=el('button','as-text',root?'صفحة الجذر':'صفحة الكلمة');page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
     const here=w&&!st.duo&&!w.feature&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
     row.append(text,here?el('small','','معروض الآن'):b);box.append(row);

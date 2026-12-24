@@ -5,7 +5,7 @@ import {isRoot,isPhrase} from '../core/roots.js';
 import {SORTS,featureText,pick} from '../core/morphology.js';
 import {isLemma,analysed} from '../core/lemmas.js';
 import {chosen} from '../core/statistics.js';
-import {st,rival,main} from '../state/state.js';
+import {st,word,rival,main} from '../state/state.js';
 import {fmt,pct,say,ayahs,verses} from '../wording/numbers.js';
 import {whoNow,pairRule,label,scopeName,hamzaRule,basmalaRule} from '../wording/labels.js';
 import {el,$} from './dom.js';
@@ -35,7 +35,7 @@ const vowelRule=x=>({marked:'تُلزم الحركات المكتوبة فقط.'
 const part=(n,of,unit)=>fmt(n)+' من '+unit(of)+'، أي '+(n&&n/of<5e-5?'أقل من 0.01%':pct(n/of*100))+'.';
 /* كل صف: العنوان، ثم أسطره */
 function explain(){
-  const list=chosen(st),w=st.word,d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
+  const list=chosen(st),w=word(),d=st.duo,y=rival(),phrase=w&&isPhrase(w)&&!isRoot(w),{total,all,verses:inVerses,allVerses}=st.sum,rows=[];
   const about=x=>[['المطابقة',unitOf(x)],...x.tense?[['النوع',sortRule(x)]]:[],...x.feature?[['الشخص والجنس والعدد',featureRule(x)]]:[],...!x.q?[]:analysed(x)?[['الكتابة والتشكيل','لا أثر لهما، '+(isRoot(x)?'فالجذر':'فالمدخل')+' من ملف التحليل لا من حروف الكلمة.']]:[['مطابقة الكتابة',spellingRule(x)],['التشكيل',vowelRule(x)]]];
   if(d){
     rows.push(['وحدة العد','الآية، لا عدد المرات. '+pairRule()+'.',...d.order?['الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.']:[],

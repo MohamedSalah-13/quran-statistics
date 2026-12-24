@@ -41,11 +41,11 @@ export async function checkVerbs(T, step) {
   assert(line() === 'الفعل الماضي من الجذر «علم»: 60 مرة في 57 آية', 'the past of علم');
   assert($('shapes').textContent === 'أوزان الفعل: المجرد (35)، فعّل (25). المبني للمجهول منها: 3.', $('shapes').textContent);
   go('word=ق+ش+ع+ر&verb=present'); assert($('shapes').textContent.includes('افعللّ'), 'a root of four letters');
-  go('word=ر+ح+م&verb=wrong'); assert(T.st.tense === '' && !hash().includes('verb') && key('').getAttribute('aria-pressed') === 'true', 'a wrong tense in the link');
+  go('word=ر+ح+م&verb=wrong'); assert(T.st.terms[0].tense === '' && !hash().includes('verb') && key('').getAttribute('aria-pressed') === 'true', 'a wrong tense in the link');
   // A root without such a verb shows all its words, and says so
-  go('word=أ+ر+ض&verb=past'); assert($('sorts').hidden && $('note').textContent.includes('لم يرد الفعل الماضي من هذا الجذر') && T.st.word.tense === '', 'a root without verbs');
+  go('word=أ+ر+ض&verb=past'); assert($('sorts').hidden && $('note').textContent.includes('لم يرد الفعل الماضي من هذا الجذر') && T.word().tense === '', 'a root without verbs');
   // The tense goes with a new way of matching, a result of the lists, and an empty search
-  go('word=علم&match=root&verb=past'); $('root').click(); assert(T.st.tense === '' && number(line().split(': ')[1]) === 854, 'back to the root');
+  go('word=علم&match=root&verb=past'); $('root').click(); assert(T.st.terms[0].tense === '' && number(line().split(': ')[1]) === 854, 'back to the root');
   go('word=علم&match=root&verb=past&with=قول');
   assert(T.st.rivalWord.tense === 'past' && $('legend').textContent.includes('الفعل الماضي من الجذر «قول»'), 'the compared word follows the tense');
   $('swap').click(); assert(line().startsWith('الفعل الماضي من الجذر «قول»') && hash().includes('verb=past'), 'swapping verbs');
@@ -53,13 +53,13 @@ export async function checkVerbs(T, step) {
   document.querySelector('.rank[data-name=كون]').click();
   const shown = line() + $('legend').textContent, link = hash(); assert(!link.includes('verb=') && T.st.rivalWord.tense === '', 'a root of the list has all its words');
   go('x=1'); go(link.slice(1)); assert(line() + $('legend').textContent === shown, 'its link');
-  go('word=ع+ل+م&verb=past'); $('word').value = ''; $('ask').requestSubmit(); assert(T.st.tense === '' && hash() === '', 'an empty search');
+  go('word=ع+ل+م&verb=past'); $('word').value = ''; $('ask').requestSubmit(); assert(T.st.terms[0].tense === '' && hash() === '', 'an empty search');
   // Emptying the search, or pressing a letter, gives the compared word all its words again, as the link of the next search says
   for (const [what, leave] of [['an empty search', () => { $('word').value = ''; $('ask').requestSubmit(); }], ['a letter', () => document.querySelector('#keys .key').click()]]) {
     go('word=علم&match=root&verb=past&with=قول'); leave();
     $('word').value = 'علم'; $('ask').requestSubmit();
     const shown = line() + $('legend').textContent, link = hash();
-    assert(T.st.word.tense === '' && T.st.rivalWord.tense === '' && !link.includes('verb='), 'the compared word after ' + what);
+    assert(T.word().tense === '' && T.st.rivalWord.tense === '' && !link.includes('verb='), 'the compared word after ' + what);
     go('x=1'); go(link.slice(1)); assert(line() + $('legend').textContent === shown, 'the link after ' + what);
   }
   step('nouns and particles of a word');
@@ -67,14 +67,14 @@ export async function checkVerbs(T, step) {
   go('word=ع+ل+م&type=noun'); assert(line().startsWith('الاسم من الجذر «علم»: 429 مرة') && $('shapes').textContent === '', 'the nouns of علم');
   go('word=علم&verb=past'); assert(line().startsWith('كلمة «علم» فعلًا ماضيًا: 12 مرة') && /المجرد \(\d+\)، فعّل \(\d+\)/.test($('shapes').textContent), 'the past of one spelling ' + $('shapes').textContent);
   // A word of one sort has nothing to choose, and a link that names that sort changes nothing. One that names another says so
-  go('word=الرحمن&type=noun'); assert($('sorts').hidden && T.st.word.tense === '' && $('note').textContent === '' && !line().includes('اسمًا'), 'a word of one sort');
-  go('word=الرحمن&verb=past'); assert(T.st.word.tense === '' && $('note').textContent.includes('لم ترد فعلًا ماضيًا'), 'a word without verbs');
-  go('word=ما&verb=noun&type=past'); assert(T.st.tense === '' && !/verb|type/.test(hash()), 'sorts under the wrong name');
-  go('word=قال+الله&type=noun'); assert($('sorts').hidden && T.st.word.tense === '' && $('note').textContent === '', 'a phrase has no sort');
+  go('word=الرحمن&type=noun'); assert($('sorts').hidden && T.word().tense === '' && $('note').textContent === '' && !line().includes('اسمًا'), 'a word of one sort');
+  go('word=الرحمن&verb=past'); assert(T.word().tense === '' && $('note').textContent.includes('لم ترد فعلًا ماضيًا'), 'a word without verbs');
+  go('word=ما&verb=noun&type=past'); assert(T.st.terms[0].tense === '' && !/verb|type/.test(hash()), 'sorts under the wrong name');
+  go('word=قال+الله&type=noun'); assert($('sorts').hidden && T.word().tense === '' && $('note').textContent === '', 'a phrase has no sort');
   // The choice belongs to its word: another word starts with all its places, and the same word keeps it
-  go('word=ما&type=particle&and=من&andtype=noun'); $('ask').requestSubmit(); assert(T.st.word.tense === 'particle' && T.st.also.tense === 'noun', 'the same words again');
-  $('also').value = 'إلا'; $('also').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); assert(T.st.tense2 === '' && T.st.tense === 'particle', 'another second word');
-  $('word').value = 'من'; $('ask').requestSubmit(); assert(T.st.tense === '' && !hash().includes('type='), 'another word');
+  go('word=ما&type=particle&and=من&andtype=noun'); $('ask').requestSubmit(); assert(T.word().tense === 'particle' && T.st.terms[1].x.tense === 'noun', 'the same words again');
+  $('also').value = 'إلا'; $('also').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); assert(T.st.terms[1].tense === '' && T.st.terms[0].tense === 'particle', 'another second word');
+  $('word').value = 'من'; $('ask').requestSubmit(); assert(T.st.terms[0].tense === '' && !hash().includes('type='), 'another word');
   // Favourites keep the tense
   go('word=ع+ل+م&verb=command'); $('favorite').click();
   assert(T.readLibrary().favorites[0].hash.includes('verb=command') && T.readLibrary().favorites[0].title.includes('فعل الأمر'), 'a saved verb');
@@ -91,9 +91,9 @@ export async function checkVerbs(T, step) {
   let card = tap(0, first);
   assert(card.sort === `نوعها: فعل مضارع، ثلاثي مجرد، ${{ 'يَعْلَمُونَ': 'للغائب، مذكر، جمع', 'تَعْلَمُونَ': 'للمخاطب، مذكر، جمع' }[first] || 'للغائب، مذكر، مفرد'}.`, card.sort); assert(card.ways.length === 4 && !card.ways[0].querySelector('.btn'), 'the root on the screen');
   const promised = number(card.ways[1].querySelectorAll('small')[0].textContent); card.ways[1].querySelector('.btn').click();
-  assert(line().startsWith('الفعل المضارع من الجذر «علم»') && number(line().split(': ')[1]) === promised && T.st.tense === 'present' && hash().includes('verb=present'), 'the verbs opened from the card');
+  assert(line().startsWith('الفعل المضارع من الجذر «علم»') && number(line().split(': ')[1]) === promised && T.st.terms[0].tense === 'present' && hash().includes('verb=present'), 'the verbs opened from the card');
   card = tap(0, first); assert(!card.ways[1].querySelector('.btn') && card.ways[0].querySelector('.btn'), 'the verbs on the screen');
-  card.ways[0].querySelector('.btn').click(); assert(T.st.tense === '' && line().startsWith('الجذر «علم»'), 'the root opened from the card');
+  card.ways[0].querySelector('.btn').click(); assert(T.st.terms[0].tense === '' && line().startsWith('الجذر «علم»'), 'the root opened from the card');
   // The row after the root and its verbs is the lemma of the word, and opens all its words
   card = tap(0, first); const lemma = card.ways[2].querySelector('b').textContent, times = number(card.ways[2].querySelectorAll('small')[0].textContent);
   card.ways[2].querySelector('.btn').click();
@@ -119,8 +119,8 @@ export async function checkVerbs(T, step) {
       // Then one of another group, then the first again to take it away
       const group = c => /[123]/.test(c) ? 0 : /[MF]/.test(c) ? 1 : 2, other = [...'123MFSDP'].find(c => group(c) !== group(code) && open(c, end));
       if (other) opens(open(other, end), end, code + other);
-      const before = T.st[end ? 'also' : 'word'].feature; fkey(code, end).click();
-      assert(T.st[end ? 'also' : 'word'].feature === before.replace(code, '') && !hash().includes((end ? 'and' : '') + NAMES[code]) && fkey(code, end).getAttribute('aria-pressed') !== 'true', code + ': a second press takes it away');
+      const before = T.st.terms[end ? 1 : 0].x.feature; fkey(code, end).click();
+      assert(T.st.terms[end ? 1 : 0].x.feature === before.replace(code, '') && !hash().includes((end ? 'and' : '') + NAMES[code]) && fkey(code, end).getAttribute('aria-pressed') !== 'true', code + ': a second press takes it away');
       assert(!/undefined/.test($('words').textContent), 'a feature without a name');
     }
   step('person, gender and number, other rules');
@@ -128,17 +128,17 @@ export async function checkVerbs(T, step) {
   assert(line() === 'الفعل المضارع من الجذر «علم» (للمتكلم، جمع): 14 مرة في 14 آية' && $('note').textContent === '' && $('features').querySelectorAll('.feature-group:not([hidden])').length === 2, 'the present of علم for we');
   go('word=جنة&match=lemma&number=dual'); assert(line() === 'المدخل «جَنَّة» (مثنى): 8 مرات في 7 آيات', 'the dual of a lemma');
   // A choice that the result does not have is left, and the note says so. A phrase has none, and a wrong name in the link is not read
-  go('word=ع+ل+م&verb=command&person=first'); assert(T.st.word.feature === '' && T.st.feature === '1' && $('note').textContent.includes('لم يرد فيها ما وسمه المصدر: للمتكلم') && !line().includes('('), 'a choice without places');
-  go('word=رب+العالمين&number=plural'); assert($('features').hidden && T.st.word.feature === '' && $('note').textContent === '', 'a phrase has no person, gender or number');
-  go('word=ع+ل+م&person=fourth&number=dual'); assert(T.st.feature === 'D' && !hash().includes('person'), 'a wrong name in the link');
+  go('word=ع+ل+م&verb=command&person=first'); assert(T.word().feature === '' && T.st.terms[0].feature === '1' && $('note').textContent.includes('لم يرد فيها ما وسمه المصدر: للمتكلم') && !line().includes('('), 'a choice without places');
+  go('word=رب+العالمين&number=plural'); assert($('features').hidden && T.word().feature === '' && $('note').textContent === '', 'a phrase has no person, gender or number');
+  go('word=ع+ل+م&person=fourth&number=dual'); assert(T.st.terms[0].feature === 'D' && !hash().includes('person'), 'a wrong name in the link');
   // A sort keeps the choice when its words have it. Another way of matching, another word or an empty search take it away, and the same word keeps it
-  go('word=ع+ل+م&person=first'); key('past').click(); assert(T.st.word.feature === '1' && T.st.word.tense === 'past' && line().startsWith('الفعل الماضي من الجذر «علم» (للمتكلم)'), 'a sort after the person');
-  go('word=علم&match=root&person=first'); $('whole').click(); assert(T.st.feature === '' && !hash().includes('person'), 'another way of matching');
-  go('word=ع+ل+م&person=first'); $('ask').requestSubmit(); assert(T.st.word.feature === '1', 'the same word again');
-  $('word').value = 'ق ل و'; $('ask').requestSubmit(); assert(T.st.feature === '' && !hash().includes('person'), 'another word');
+  go('word=ع+ل+م&person=first'); key('past').click(); assert(T.word().feature === '1' && T.word().tense === 'past' && line().startsWith('الفعل الماضي من الجذر «علم» (للمتكلم)'), 'a sort after the person');
+  go('word=علم&match=root&person=first'); $('whole').click(); assert(T.st.terms[0].feature === '' && !hash().includes('person'), 'another way of matching');
+  go('word=ع+ل+م&person=first'); $('ask').requestSubmit(); assert(T.word().feature === '1', 'the same word again');
+  $('word').value = 'ق ل و'; $('ask').requestSubmit(); assert(T.st.terms[0].feature === '' && !hash().includes('person'), 'another word');
   // The second word has its own, and the compared word follows the first
-  go('word=الله&and=ق+و+ل&andperson=third&andgender=feminine'); assert(T.st.also.feature === '3F' && T.st.word.feature === '' && line().includes('الجذر «قول» (للغائب، مؤنث)'), 'the second word');
-  $('also').value = 'ع ل م'; $('also').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); assert(T.st.feature2 === '' && !hash().includes('andperson'), 'another second word');
+  go('word=الله&and=ق+و+ل&andperson=third&andgender=feminine'); assert(T.st.terms[1].x.feature === '3F' && T.word().feature === '' && line().includes('الجذر «قول» (للغائب، مؤنث)'), 'the second word');
+  $('also').value = 'ع ل م'; $('also').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); assert(T.st.terms[1].feature === '' && !hash().includes('andperson'), 'another second word');
   go('word=ع+ل+م&person=first&with=ق+و+ل'); assert(T.st.rivalWord.feature === '1' && $('legend').textContent.includes('الجذر «قول» (للمتكلم)'), 'the compared word follows');
   // A pressed word of one person opens its root with all its words
   go('word=ع+ل+م&verb=present&person=first'); const we = document.querySelector('.aya p').firstChild.data.split(' ').find(w => /^[نأ]َعْلَمُ/.test(w));

@@ -47,7 +47,7 @@ export async function checkLines(T, LINKS, step) {
     ['word=الصلاة&and=الزكاة', false], ['letter=ق&lines=after', false], ['word=الصلاة&and=الزكاة&lines=after', false], ['word=الصلاة&lines=sideways', true],
     ['word=الرحيم&basmala=1&surah=108&lines=before', true, true], ['word=الرحيم&surah=108&lines=before', false]]) {
     go(hash); assert($('lines').hidden === !on && $('viewer').open === !!opens, 'the button for ' + (hash || 'a letter')); if (opens) close();
-    if (on) { $('lines').click(); assert($('viewer').open && $('viewTitle').textContent === 'كل موضع في سطر: ' + T.label(T.st.word), 'the button opens ' + hash); close(); }
+    if (on) { $('lines').click(); assert($('viewer').open && $('viewTitle').textContent === 'كل موضع في سطر: ' + T.label(T.word()), 'the button opens ' + hash); close(); }
   }
   go(''); out['lines, the verse, links and the button'] = wrong || 'each line is a place of the count';
   return out;

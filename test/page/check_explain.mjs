@@ -16,7 +16,7 @@ export async function checkExplain(T, LINKS, step) {
   let off = '';
   for (const link of LINKS) {
     step('explaining ' + link); go(link);
-    const rows = read(), letter = !T.st.word, count = share(rows, letter ? 'من الحروف' : 'من الكلمات'), verses = share(rows, 'من الآيات'), title = $('line1').textContent;
+    const rows = read(), letter = !T.word(), count = share(rows, letter ? 'من الحروف' : 'من الكلمات'), verses = share(rows, 'من الآيات'), title = $('line1').textContent;
     const surahs = amount(/: ([^:]+)، و[^،]+\.$/.exec(rows.get('النطاق').split('\n')[0])[1]), bas = number(/في هذا العدد: ([\d,]+)/.exec(rows.get('البسملة'))?.[1] || '0');
     out['explained, ' + link] = `${count ? `count ${count[0]} of ${count[1]} | ` : ''}verses ${verses[0]} of ${verses[1]}${T.st.duo ? '' : ` | basmala ${bas}`} | surahs ${surahs}`;
     // The window repeats the result: its title, and the same shares as the line under it

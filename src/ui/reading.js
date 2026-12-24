@@ -1,6 +1,6 @@
 import {NAMES} from '../core/text.js';
 import {fits} from '../core/statistics.js';
-import {st,surahs,main,rival} from '../state/state.js';
+import {st,surahs,word,main,rival} from '../state/state.js';
 import {pct} from '../wording/numbers.js';
 import {label} from '../wording/labels.js';
 import {$,el} from './dom.js';
@@ -17,8 +17,8 @@ function foldLetters(fold){
   $('fold').setAttribute('aria-expanded',!fold);
 }
 export function updateLetterPanel(){
-  if(lastSearch!==!!st.word)foldLetters(!!st.word);
-  lastSearch=!!st.word;
+  if(lastSearch!==!!word())foldLetters(!!word());
+  lastSearch=!!word();
 }
 $('fold').onclick=()=>foldLetters(!$('letterPanel').classList.contains('folded'));
 const systemDark=matchMedia('(prefers-color-scheme:dark)');

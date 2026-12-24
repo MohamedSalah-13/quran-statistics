@@ -1,6 +1,6 @@
 import {MODES} from '../core/search.js';
 import {analysed} from '../core/lemmas.js';
-import {rival,st} from '../state/state.js';
+import {rival,st,word} from '../state/state.js';
 import {whoNow,label,scopeName} from '../wording/labels.js';
 import {$,el} from './dom.js';
 import {address,follow} from './links.js';
@@ -41,7 +41,7 @@ export function persist(edit){
 function entry(){
   const y=rival();
   return {hash:address(),title:whoNow()+(y?' مع '+label(y):'')+' · '+scopeName()+
-    (st.word&&!analysed(st.word)?' · '+MODES.get(st.word.mode):'')};
+    (word()&&!analysed(word())?' · '+MODES.get(word().mode):'')};
 }
 function saveFavorite(){
   // المطلوب هو ما يقوله الزر، ولو تغيّرت المفضلة في تبويب آخر قبل الضغط بلحظة.
