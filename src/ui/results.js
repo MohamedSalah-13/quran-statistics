@@ -4,7 +4,7 @@ import {pick} from '../core/morphology.js';
 import {analysed} from '../core/lemmas.js';
 import {isPair,combine,together} from '../core/pairs.js';
 import {chosen,collect,formsOf,count,countOf} from '../core/statistics.js';
-import {st,termsNow,result,main,filtered,PAGE} from '../state/state.js';
+import {st,word,termsNow,result,main,filtered,PAGE} from '../state/state.js';
 import {times,fmt,verses,pct,say,ayahs} from '../wording/numbers.js';
 import {nameOf,whoNow,scopeText,missing,scopeName,label,pairName} from '../wording/labels.js';
 import {$,el} from './dom.js';
@@ -21,20 +21,21 @@ import {updateLetterPanel} from './reading.js';
 
 export function refresh(){
   /* الترتيب والمسافة لكلمتين بـ«و» وحدهما */
-  if(st.word&&st.also&&!isPair(termsNow())){st.order='';st.gap=-1}
-  const list=chosen(st),r=result(),d=st.duo=st.word&&st.also?combine(termsNow(),st.order,st.gap):null;
+  const terms=termsNow().map(({x,op})=>({x,op})),more=terms.length>1;
+  if(more&&!isPair(terms)){st.order='';st.gap=-1}
+  const list=chosen(st),r=result(),d=st.duo=more?combine(terms,st.order,st.gap):null;
   Object.assign(st,collect(main(),list,st));
   const {total,all,verses:hitV,allVerses:allV}=st.sum;
   const per=LETTERS.map(l=>{const f=formsOf(l,st);let n=0;for(const s of list)n+=count(s,f,st);return n}),top=Math.max(...per);
   keys.forEach((b,i)=>{
-    b.setAttribute('aria-pressed',!st.word&&LETTERS[i]===st.letter);
+    b.setAttribute('aria-pressed',!word()&&LETTERS[i]===st.letter);
     b.setAttribute('aria-label',nameOf(LETTERS[i])+'، '+(per[i]?times(per[i]):'لم يرد'));
     b.title=nameOf(LETTERS[i])+': '+fmt(per[i]);
     b.firstChild.style.height=(top?per[i]/top*100:0)+'%';
   });
-  $('initial').textContent=st.letter.c;$('initial').hidden=!!st.word;
+  $('initial').textContent=st.letter.c;$('initial').hidden=!!word();
   for(const id of ['simple','uthmani'])$(id).setAttribute('aria-pressed',id===st.kind);
-  const w=st.word,who=whoNow();
+  const w=word(),who=whoNow();
   const spelling=st.kind==='simple'?' بالرسم الإملائي':' بالرسم العثماني';
   if(d)tellPair(list,hitV,allV,spelling);
   else if(total){

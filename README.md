@@ -136,11 +136,11 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `src/styles/` | Colours, page and mobile styles |
 | `src/pages/` | Styles of the static pages |
 | `src/core/` | Text loading, alignment, spelling, roots and counts. It knows nothing of the page: what to count, and in which surahs, is passed to it |
-| `src/state/` | What the reader has chosen: the search, the surahs, the script and the rules of counting |
+| `src/state/` | What the reader has chosen: the search, the surahs, the script and the rules of counting. In `terms.js`, the model of a search term and how it is written in a link |
 | `src/wording/` | Numbers, names and notes in Arabic, written once for the page, the links and the workbook |
 | `src/ui/` | Filters, search controls, links, charts and verses |
 | `src/export/excel.js` | Browser workbook generation |
-| `test/core/` | Fast tests of the counting, without a browser. They also stop the counting code from using the page |
+| `test/core/` | Fast tests of the counting, and of the search terms and their links, without a browser. They also stop the counting code from using the page |
 | `test/page/check_overview.mjs` and `test/reference/verify_overview.py` | Check surah and juz summaries, vowels, dialogs and saved results |
 | `test/page/check_search.mjs` | Browser checks for spellings, digits, links and workbook downloads |
 | `test/page/check_verbs.mjs` | Checks the verbs of every root, and the buttons and links for word types and tenses on the page |
@@ -174,7 +174,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `source-font/` | The font of the verses and its licence, unchanged |
 | `docs/screenshots/` | The pictures in this file |
 
-The code goes in one direction: `core`, then `state`, `wording`, and `ui` with `export`. A file imports only from its own layer and those before it. Each file names what it takes from the others in the `import` lines at its top. The counting code takes its texts through `src/core/source.js`: `src/ui/dom.js` gives them in the page, and `build/core.mjs` in Node.js. A new file is in the page once another file imports it, and the fast tests fail if none does.
+The code goes in one direction: `core`, then `state`, `wording`, and `ui` with `export`. A file imports only from its own layer and those before it. Each file names what it takes from the others in the `import` lines at its top. The counting code takes its texts through `src/core/source.js`: `src/ui/dom.js` gives them in the page, and `build/core.mjs` in Node.js. The words of a search are one list, `st.terms`, and every one of them has the same fields: a new choice is added to `newTerm`, `putTerms` and `readTerms` in `src/state/terms.js`, and then to the boxes that show it. The order of the keys in a link may not change, because favourites and the history compare its text. A new file is in the page once another file imports it, and the fast tests fail if none does.
 
 ## Build
 

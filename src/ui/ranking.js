@@ -2,19 +2,22 @@ import {bare} from '../core/spelling.js';
 import {isRoot} from '../core/roots.js';
 import {ranking} from '../core/words.js';
 import {chosen} from '../core/statistics.js';
-import {st} from '../state/state.js';
+import {st,word} from '../state/state.js';
+import {newTerm} from '../state/terms.js';
 import {times,fmt} from '../wording/numbers.js';
 import {scopeText} from '../wording/labels.js';
 import {$,el} from './dom.js';
-import {single,rematch,find} from './controls.js';
+import {setTerms} from './controls.js';
+import {refresh} from './results.js';
 
 /* الأكثر ورودًا في النطاق المختار. الكلمة بكتابتها الكاملة، فعددها هنا هو عددها في «كلمة كاملة» */
 const tops={kind:matchMedia('(max-width:860px)').matches?'':'root',all:false},FEW=10,MANY=50;
-/* يعرض آيات جذر أو أفعاله بصيغة، أو كلمة كاملة */
-/* root: true للجذر، و'lemma' للمدخل المعجمي، وfalse للكلمة */
-export const visit=(root,name,tense='',mode='auto')=>{single();$('mode').value=mode;if(root==='lemma')st.how='lemma';else if(!root)st.how='whole';st.tense=tense;st.feature='';rematch();$('word').value=root===true?[...name].join(' '):name;find()};
+/* يعرض آيات جذر أو أفعاله بصيغة، أو كلمة كاملة. root: true للجذر، و'lemma' للمدخل المعجمي، وfalse للكلمة. والجذر المفرّق جذر مهما كانت how، فتبقى كما اختارها القارئ */
+export function visit(root,name,{tense='',mode='auto',how=st.terms[0].how}={}){
+  setTerms(0,newTerm({op:'',q:root===true?[...name].join(' '):name,how:root==='lemma'?'lemma':root?how:'whole',mode,tense}));refresh();
+}
 export function topList(list){
-  const {kind,all}=tops,root=kind==='root',w=st.word,held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
+  const {kind,all}=tops,root=kind==='root',w=word(),held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
   $('topsTitle').textContent='الأكثر ورودًا في '+scopeText();
   $('topRoot').setAttribute('aria-pressed',root);$('topWord').setAttribute('aria-pressed',kind==='word');

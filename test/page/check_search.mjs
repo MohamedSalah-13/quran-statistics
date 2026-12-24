@@ -32,11 +32,11 @@ export async function checkSearch(T, cases, exports, step) {
   go('word=صلوة');
   const verse = (s, a) => document.querySelector('.surah')?.firstChild.data === 'سورة ' + s &&
     document.querySelector('.aya b')?.textContent === 'آية ' + a;
-  assert(verse('النور', 58) && T.st.word.root.name === 'صلو' && $('whole').textContent.endsWith(' 2'), 'Uthmani match');
+  assert(verse('النور', 58) && T.word().root.name === 'صلو' && $('whole').textContent.endsWith(' 2'), 'Uthmani match');
   $('uthmani').click();
   assert(document.querySelectorAll('.aya .wash').length === 2, 'two shaded words');
   $('note').querySelector('button').click();
-  assert(verse('الحاقة', 31) && T.st.word.root.name === 'صلي' && location.hash.includes('mode=flexible'), 'alternative');
+  assert(verse('الحاقة', 31) && T.word().root.name === 'صلي' && location.hash.includes('mode=flexible'), 'alternative');
   choose('mode', 'exact');
   assert($('excel').disabled && !$('words').hidden && !$('ayat').childElementCount, 'strict zero');
   choose('mode', 'uthmani');
@@ -46,13 +46,13 @@ export async function checkSearch(T, cases, exports, step) {
   go('word=إيمان&mode=exact');
   assert($('excel').disabled && !$('part').disabled, 'strict whole word should not use partial matches');
   $('part').click();
-  assert(!$('excel').disabled && T.st.word.as === 'part', 'explicit partial match');
+  assert(!$('excel').disabled && T.word().as === 'part', 'explicit partial match');
   go('word=رحمة&mode=exact&with=رحمه&withmode=flexible');
-  assert(T.st.word.whole.n === 34 && T.st.rivalWord.whole.n === 35, 'independent comparison');
+  assert(T.word().whole.n === 34 && T.st.rivalWord.whole.n === 35, 'independent comparison');
   $('swap').click();
   assert($('mode').value === 'flexible' && $('withMode').value === 'exact', 'swapping spelling modes');
   go(location.hash.slice(1));
-  assert(T.st.word.whole.n === 35 && T.st.rivalWord.whole.n === 34, 'comparison link');
+  assert(T.word().whole.n === 35 && T.st.rivalWord.whole.n === 34, 'comparison link');
   go('word=الفجر&and=صلوة&mode=exact&andmode=uthmani');
   assert(verse('النور', 58) && $('mode2').value === 'uthmani', 'mixed spelling pair');
   choose('mode2', 'flexible');
@@ -60,9 +60,9 @@ export async function checkSearch(T, cases, exports, step) {
   $('alone').click();
   assert($('mode2').value === 'auto' && !location.hash.includes('andmode'), 'second term reset');
   go('word=يومنون');
-  assert(T.st.word.whole.n === 86 && $('note').textContent.includes('المرنة'), 'folded hamza');
+  assert(T.word().whole.n === 86 && $('note').textContent.includes('المرنة'), 'folded hamza');
   go('word=ر+ح+م&mode=exact');
-  assert(T.st.word.as === 'root' && T.st.word.root.name === 'رحم', 'explicit spaced root');
+  assert(T.word().as === 'root' && T.word().root.name === 'رحم', 'explicit spaced root');
   output['spelling controls and links'] = 'ok';
 
   // The roots and the lemmas of an exact Uthmani search need the words of each verse joined between the two texts. That is slow,

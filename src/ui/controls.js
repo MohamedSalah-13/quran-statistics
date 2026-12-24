@@ -1,9 +1,10 @@
 import {LETTERS,JUZ,NAMES} from '../core/text.js';
-import {search,clean,suit,MODES} from '../core/search.js';
+import {search,MODES} from '../core/search.js';
 import {SORTS,FEATURES,withFeature} from '../core/morphology.js';
 import {GAPS} from '../core/pairs.js';
 import {fits,chosen} from '../core/statistics.js';
-import {st,surahs,suitFirst,PAGE} from '../state/state.js';
+import {st,surahs,word,PAGE} from '../state/state.js';
+import {newTerm,lookUp,write,fit,HOW} from '../state/terms.js';
 import {gapText} from '../wording/labels.js';
 import {$,el} from './dom.js';
 import {refresh} from './results.js';
@@ -16,7 +17,7 @@ import {rememberSearch} from './library.js';
 export const keys=LETTERS.map((l,i)=>{
   if(i===28)$('keys').append(el('i','gap'));
   const b=el('button','key');b.type='button';b.append(el('span'),el('b','',l.c));
-  b.onclick=()=>{clearTimeout(wait);st.letter=l;st.word=null;allWords();$('mode').value='auto';$('word').value='';single();refresh()};$('keys').append(b);return b;
+  b.onclick=()=>{st.letter=l;setTerms(0,newTerm({op:'',how:st.terms[0].how}));refresh()};$('keys').append(b);return b;
 });
 /* قائمة السور */
 export const digits=t=>t.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
@@ -42,50 +43,65 @@ $('open').onclick=()=>{const on=$('side').classList.toggle('on');$('open').setAt
 $('ham').onchange=()=>{st.hamza=$('ham').checked;refresh()};
 $('bas').onchange=()=>{st.basmala=$('bas').checked;refresh()};
 for(const id of ['simple','uthmani'])$(id).onclick=()=>{st.kind=id;refresh()};
-export let wait=0;
-/* الكلمة الثانية تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
-export let soon=0;
-export const single=()=>{clearTimeout(soon);st.also=null;st.how2='whole';st.tense2='';st.feature2='';st.order='';st.gap=-1;st.join='and';st.more=[];$('also').value='';$('mode2').value='auto';$('join').value='and';buildExtras()};
-export const find=()=>{clearTimeout(wait);st.word=search($('word').value,st.how,$('mode').value,st.tense,st.feature);if(!st.word){single();allWords();$('mode').value='auto'}refresh()};
-/* النوع المختار يخص كلمته، فيُترك عند كتابة غيرها */
-export const ask=()=>{if(st.word&&clean($('word').value)!==st.word.q)allWords();find()};
+let wait=0;
+let soon=0;
+/* الطرفان الأول والثاني خاناتهما ثابتة في الصفحة: خانة الكتابة، وعناصر تنتهي أسماؤها بلاحقة الطرف في ENDS. وما بعدهما تبني ui/extras.js خاناته */
+const BOXES=['word','also'];
+export const ENDS=['','2'];
+/* يضع أطرافًا مكان كل ما في الصفحة من الطرف k فما بعده، ويبحث عنها ويكتبها في خاناتها. الترتيب والمسافة كانا لما أزيل */
+export function setTerms(k,...terms){
+  clearTimeout(soon);if(!k)clearTimeout(wait);
+  st.terms=[...st.terms.slice(0,k),...terms];st.order='';st.gap=-1;
+  while(st.terms.length<BOXES.length)st.terms.push(newTerm(st.terms.length?{}:{op:''}));
+  st.terms.forEach((t,i)=>{if(i<k)return;lookUp(t);if(i<BOXES.length){$(BOXES[i]).value=t.q;$('mode'+ENDS[i]).value=t.mode}});
+  $('join').value=st.terms[1].op;if(!k)fit(st.terms[0],st.rivalWord);
+  buildExtras();
+}
+/* الكلمة الثانية وما بعدها تتبع الأولى: تبقى عند تعديلها، وتُلغى إذا مُسحت */
+export function ask(){
+  const t=st.terms[0];clearTimeout(wait);t.mode=$('mode').value;
+  if(!write(t,$('word').value)){setTerms(1);$('mode').value=t.mode='auto'}
+  fit(t,st.rivalWord);refresh();
+}
 $('word').oninput=()=>{clearTimeout(wait);wait=setTimeout(ask,250)};
-$('ask').onsubmit=e=>{e.preventDefault();ask();if(st.word){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
-export const HOW=['whole','part','root','lemma'];
-export const rematch=()=>{for(const w of [st.word,st.rivalWord])if(w)suitFirst(w)};
-const allWords=()=>{st.tense='';st.feature='';rematch()};
-for(const k of HOW)$(k).onclick=()=>{st.how=k;allWords();refresh()};
-for(const k of HOW)$(k+'2').onclick=()=>{st.how2=k;st.tense2='';st.feature2='';suit(st.also,k,'','');refresh()};
+$('ask').onsubmit=e=>{e.preventDefault();ask();if(word()){rememberSearch();$('word').blur();$('result').scrollIntoView()}};
+/* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها. وإذا مُسحت الكلمة الثانية ذهب معها الترتيب والمسافة */
+export function add(){
+  const t=st.terms[1],box=$('also'),y=box.getBoundingClientRect().top;clearTimeout(soon);t.mode=$('mode2').value;
+  if(!write(t,box.value)){st.order='';st.gap=-1}
+  refresh();scrollBy(0,box.getBoundingClientRect().top-y);
+}
+$('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
+$('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.terms[1].x){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
+/* اختيار للطرف k من أزراره. وما يُختار للكلمة الأولى يتبعه الطرف الثاني في المقارنة */
+const choose=(k,change)=>{const t=Object.assign(st.terms[k],change);fit(t);if(!k)fit(t,st.rivalWord);refresh()};
+ENDS.forEach((end,k)=>{for(const how of HOW)$(how+end).onclick=()=>choose(k,{how,tense:'',feature:''})});
 /* أزرار نوع الكلمة وصيغة الفعل، وأولها يعيد كل النتيجة */
-export const sortKeys=['','2'].map(end=>['',...SORTS.keys()].map(t=>{
+export const sortKeys=ENDS.map((end,k)=>['',...SORTS.keys()].map(t=>{
   const b=el('button','btn');b.type='button';b.dataset.tense=t;
-  b.onclick=()=>{if(end){st.tense2=t;suit(st.also,st.how2,t,st.feature2)}else{st.tense=t;rematch()}refresh()};
+  b.onclick=()=>choose(k,{tense:t});
   $('sorts'+end).append(b);return b;
 }));
 /* أزرار الشخص والجنس والعدد: مجموعة لكل منها، ويُختار من كل مجموعة واحد أو لا شيء. الضغط على المختار يلغيه */
-export const featureKeys=['','2'].map(end=>FEATURES.map((g,k)=>{
+export const featureKeys=ENDS.map((end,k)=>FEATURES.map((g,i)=>{
   const box=el('span','feature-group');box.setAttribute('role','group');box.setAttribute('aria-label',g.name);$('features'+end).append(box);
   return g.values.map(v=>{
     const b=el('button','btn');b.type='button';b.dataset.code=v.code;
-    b.onclick=()=>{const w=end?st.also:st.word,f=withFeature(w.feature,k,w.feature.includes(v.code)?'':v.code);if(end){st.feature2=f;suit(st.also,st.how2,st.tense2,f)}else{st.feature=f;rematch()}refresh()};
+    b.onclick=()=>{const {feature}=st.terms[k].x;choose(k,{feature:withFeature(feature,i,feature.includes(v.code)?'':v.code)})};
     box.append(b);return b;
   });
 }));
-/* تبقى الخانة في مكانها من الشاشة أثناء الكتابة مهما تغير طول ما فوقها. وإذا مُسحت الكلمة الثانية ذهب معها الترتيب والمسافة */
-export const add=()=>{clearTimeout(soon);const box=$('also'),y=box.getBoundingClientRect().top;if(!st.also||clean(box.value)!==st.also.q){st.tense2='';st.feature2=''}st.also=search(box.value,st.how2,$('mode2').value,st.tense2,st.feature2);if(!st.also){st.order='';st.gap=-1}refresh();scrollBy(0,box.getBoundingClientRect().top-y)};
-$('also').oninput=()=>{clearTimeout(soon);soon=setTimeout(add,250)};
-$('also').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();if(st.also){rememberSearch();$('also').blur();$('result').scrollIntoView()}}};
 /* الترتيب والمسافة بين الكلمتين. أسماء اختيارات الترتيب تتبع الكلمتين، فتُكتب مع كل نتيجة */
 $('gap').add(new Option('بأي مسافة',''));for(const g of GAPS)$('gap').add(new Option(gapText(g),g));
 $('order').onchange=()=>{st.order=$('order').value;refresh()};
 $('gap').onchange=()=>{st.gap=$('gap').value===''?-1:+$('gap').value;refresh()};
-$('alone').onclick=()=>{single();add();$('also').focus({preventScroll:true})};
+$('alone').onclick=()=>{setTerms(1);add();$('also').focus({preventScroll:true})};
 /* المقارنة تغير الرسم وحده، فلا يعاد بناء الآيات ولا تتحرك الصفحة أثناء الكتابة */
 const compare=()=>{versus(chosen(st));numbers()};
 LETTERS.forEach(l=>{const o=el('option');o.value=l.c;$('withLetter').append(o)});
 $('withLetter').onchange=()=>{st.rivalLetter=LETTERS.find(l=>l.c===$('withLetter').value)||null;compare()};
 export let later=0;
-const face=()=>{clearTimeout(later);st.rivalWord=search($('withWord').value,st.how,$('withMode').value,st.tense,st.feature);compare()};
+const face=()=>{clearTimeout(later);const {how,tense,feature}=st.terms[0];st.rivalWord=search($('withWord').value,how,$('withMode').value,tense,feature);compare()};
 for(const [id,change] of [['mode',ask],['mode2',add],['withMode',face]]){
   const select=$(id);
   for(const [value,name] of MODES)select.add(new Option(name,value));
@@ -94,7 +110,10 @@ for(const [id,change] of [['mode',ask],['mode2',add],['withMode',face]]){
 $('withWord').oninput=()=>{clearTimeout(later);later=setTimeout(face,250)};
 $('withWord').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();face();rememberSearch();$('withWord').blur()}};
 $('swap').onclick=()=>{
-  if(st.word){[st.word,st.rivalWord]=[suitFirst(st.rivalWord),suitFirst(st.word)];$('word').value=st.word.q;$('withWord').value=st.rivalWord.q;$('mode').value=st.word.mode;$('withMode').value=st.rivalWord.mode}
+  if(word()){
+    const t=st.terms[0],x=st.rivalWord;st.rivalWord=t.x;Object.assign(t,{x,q:x.q,mode:x.mode});fit(t);fit(t,st.rivalWord);
+    $('word').value=t.q;$('withWord').value=st.rivalWord.q;$('mode').value=t.mode;$('withMode').value=st.rivalWord.mode;
+  }
   else [st.letter,st.rivalLetter]=[st.rivalLetter,st.letter];
   refresh();
 };

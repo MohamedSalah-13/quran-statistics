@@ -1,5 +1,5 @@
 import {concordance} from '../core/concordance.js';
-import {st,result} from '../state/state.js';
+import {st,word,result} from '../state/state.js';
 import {say} from '../wording/numbers.js';
 import {label,scopeText} from '../wording/labels.js';
 import {el,$} from './dom.js';
@@ -14,7 +14,7 @@ export const LINE_SORTS=[['','بترتيب المصحف'],['before','بالكل�
 const AROUND=8,LINES_PAGE=50;
 export function openLines(sort){if(sort!==undefined)lineSort=sort;unpeek();openView('lines')}
 export function showLines(){
-  const name=label(st.word),controls=el('div','viewControls'),area=el('div');
+  const name=label(word()),controls=el('div','viewControls'),area=el('div');
   $('viewTitle').textContent='كل موضع في سطر: '+name;
   const sort=choice('lineSort','ترتيب السطور',LINE_SORTS,lineSort);
   controls.append(sort);bodyView.append(controls,area);
@@ -54,7 +54,7 @@ function lineRow({s,p,i,at}){
 }
 /* زر النافذة تحت النتيجة: لكلمة أو عبارة أو جذر له مواضع في النطاق */
 export function offerLines(){
-  const on=!!st.word&&!st.duo&&st.hits.length>0;
+  const on=!!word()&&!st.duo&&st.hits.length>0;
   $('lines').hidden=!on;
 }
 $('lines').onclick=()=>openLines();

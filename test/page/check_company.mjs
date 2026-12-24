@@ -7,10 +7,10 @@ export async function checkCompany(T, LINKS, step) {
   // Every row of each link, in the order of verify_company.py. The link opens the window with its choices
   for (const link of LINKS) {
     step('company, ' + link);
-    go(link); const q = new URLSearchParams(link), { unit, order, gap } = choices(q), { verses, rows } = T.company(T.st.word, unit, order, gap); let h = 0;
+    go(link); const q = new URLSearchParams(link), { unit, order, gap } = choices(q), { verses, rows } = T.company(T.word(), unit, order, gap); let h = 0;
     for (const [name, v, n] of rows) { for (const c of name) h = mix(h, c.codePointAt(0)); h = mix(h, v); h = mix(h, n); }
     out['company, ' + link] = `${verses} verses, ${rows.length} rows, ${h}`;
-    assert($('viewer').open && $('viewTitle').textContent === 'ما يجتمع مع ' + T.label(T.st.word) && $('nearUnit').value === unit && $('nearSide').value === order && $('nearGap').value === (gap < 0 ? '' : String(gap)), 'the window of the link');
+    assert($('viewer').open && $('viewTitle').textContent === 'ما يجتمع مع ' + T.label(T.word()) && $('nearUnit').value === unit && $('nearSide').value === order && $('nearGap').value === (gap < 0 ? '' : String(gap)), 'the window of the link');
     const shown = [...document.querySelectorAll('#viewBody .terms tbody tr')].map(r => [...r.cells].map(c => c.textContent).join(' '));
     const tools = unit === 'word' && !$('nearTools').checked ? T.roots().tools : new Set();
     assert(shown.join('|') === rows.filter(([x]) => !tools.has(x)).slice(0, 30).map(([x, v, n]) => `${x} ${v.toLocaleString('en')} ${n.toLocaleString('en')}`).join('|'), 'the rows shown');
@@ -25,8 +25,8 @@ export async function checkCompany(T, LINKS, step) {
       const [name, v, n] = [...row.cells].map(c => c.textContent), scope = [T.st.juz, T.st.place, [...T.st.sel].join()];
       row.querySelector('button').click(); opened++;
       const hits = T.hits().filter(h => h.p.a), places = hits.reduce((x, h) => x + h.to.length, 0);
-      assert(!$('viewer').open && T.st.also && hits.length === +v.replace(/,/g, '') && places === +n.replace(/,/g, '') && T.st.order === order && T.st.gap === gap, `${link}: ${name} ${v} ${n} opens ${hits.length} ${places}`);
-      assert(String([T.st.juz, T.st.place, [...T.st.sel].join()]) === String(scope) && new URLSearchParams(location.hash.slice(1)).get('and') === (T.st.how2 === 'root' ? [...name].join(' ') : name), `${link}: ${name} keeps the scope and the link`);
+      assert(!$('viewer').open && T.st.terms[1].x && hits.length === +v.replace(/,/g, '') && places === +n.replace(/,/g, '') && T.st.order === order && T.st.gap === gap, `${link}: ${name} ${v} ${n} opens ${hits.length} ${places}`);
+      assert(String([T.st.juz, T.st.place, [...T.st.sel].join()]) === String(scope) && new URLSearchParams(location.hash.slice(1)).get('and') === (T.st.terms[1].how === 'root' ? [...name].join(' ') : name), `${link}: ${name} keeps the scope and the link`);
     }
   }
   // The copied link opens the same window

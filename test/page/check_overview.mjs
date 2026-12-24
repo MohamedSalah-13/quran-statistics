@@ -73,7 +73,7 @@ export function checkViews(T, step) {
   assert(num()===5,'words exclusive to Fatiha');
   change('rareUnit','root');change('rareRule','once');
   click('#viewBody .chip');
-  assert(!$('viewer').open && T.st.word.as==='root' && T.st.sel.has(1),'root drill-down');
+  assert(!$('viewer').open && T.word().as==='root' && T.st.sel.has(1),'root drill-down');
   step('vowels, saved searches and reading settings');
   go('word=مُلْك&mode=marked');
   assert($('whole').textContent.endsWith(' 21'),'partial vowel control');
@@ -88,7 +88,7 @@ export function checkViews(T, step) {
   assert(T.readLibrary().history[0].hash.endsWith('order=second&gap=0') && T.readLibrary().history[0].title.startsWith('«رحيم» قبل «غفور» مباشرة'),'history of an order and a distance');
   open('saved');
   click('.savedRow .as-text');
-  assert(T.st.word.mode==='marked' && $('whole').textContent.endsWith(' 21'),'restore favorite');
+  assert(T.word().mode==='marked' && $('whole').textContent.endsWith(' 21'),'restore favorite');
   $('favorite').click();
   assert(!T.readLibrary().favorites.length,'remove favorite');
   open('saved');
