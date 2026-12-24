@@ -502,7 +502,7 @@ body:has(#viewer[open]){overflow:hidden}
     <button class="btn open" id="open" type="button" aria-expanded="false" aria-controls="panel"><span id="openText"></span><span id="openAct">تغيير</span></button>
     <div class="panel" id="panel">
       <div class="quick"><button class="btn" id="all" type="button">القرآن كله</button><select class="btn" id="juz" aria-label="الجزء"><option value="0">كل الأجزاء</option></select></div>
-      <div class="seg place" role="group" aria-label="مكان النزول"><button class="btn" data-place="" type="button">الكل</button><button class="btn" data-place="مكية" type="button">مكية</button><button class="btn" data-place="مدنية" type="button">مدنية</button></div>
+      <div class="seg place" role="group" aria-label="مكان النزول"><button class="btn" data-place="" type="button">الكل</button><button class="btn" data-place="makki" type="button">مكية</button><button class="btn" data-place="madani" type="button">مدنية</button></div>
       <input class="find" id="find" type="search" placeholder="اسم السورة أو رقمها مثل ٢ أو 2" aria-label="ابحث عن سورة بالاسم أو الرقم">
       <ul class="list" id="list"></ul>
       <fieldset class="rules"><legend>قواعد العد</legend>
@@ -15297,10 +15297,10 @@ z PN/F
   var isMark = (ch) => /\p{M}/u.test(ch);
   var VOWELS = /[\u064b-\u0652]/;
   function isYaa(t, i) {
-    let after = "", before = "";
+    let after = "", before2 = "";
     for (let j = i + 1; j < t.length && isMark(t[j]); j++) after += t[j];
-    for (let j = i - 1; j >= 0 && isMark(t[j]); j--) before += t[j];
-    return VOWELS.test(after) || !after.includes("ٰ") && !/[\u064e\u064b]/.test(before);
+    for (let j = i - 1; j >= 0 && isMark(t[j]); j--) before2 += t[j];
+    return VOWELS.test(after) || !after.includes("ٰ") && !/[\u064e\u064b]/.test(before2);
   }
   function classify(t, uthmani) {
     let k = "";
@@ -15443,7 +15443,7 @@ z PN/F
     const [id, ...rest] = new Set(ids);
     if (!id) return null;
     let n = 0;
-    const found = at2.map((list) => list.map((words) => {
+    const found2 = at2.map((list) => list.map((words) => {
       const out = [];
       words.forEach((x, i) => {
         if (x === id) out.push([i, i + 1]);
@@ -15451,7 +15451,7 @@ z PN/F
       n += out.length;
       return out;
     }));
-    return { level: { src: "simple", key: bare, note: "" }, found, n, name: names[id], kin: rest.map((x) => names[x]) };
+    return { level: { src: "simple", key: bare, note: "" }, found: found2, n, name: names[id], kin: rest.map((x) => names[x]) };
   }
   var isRoot = (x) => !!x.q && x.as === "root";
   var isPhrase = (x) => x.q.includes(" ");
@@ -15486,20 +15486,19 @@ z PN/F
     return wordKinds = { kinds, at: at2 };
   }
   var SORTS = /* @__PURE__ */ new Map([
-    ["noun", { sort: "noun", name: "الاسم", as: "اسمًا", button: "الأسماء" }],
-    ["all", { sort: "verb", name: "الفعل", as: "فعلًا", button: "الأفعال" }],
-    ["past", { sort: "verb", tag: "PERF", name: "الفعل الماضي", as: "فعلًا ماضيًا", button: "الماضي" }],
-    ["present", { sort: "verb", tag: "IMPF", name: "الفعل المضارع", as: "فعلًا مضارعًا", button: "المضارع" }],
-    ["command", { sort: "verb", tag: "IMPV", name: "فعل الأمر", as: "فعل أمر", button: "الأمر" }],
-    ["particle", { sort: "particle", name: "الحرف", as: "حرفًا", button: "الحروف" }]
+    ["noun", { sort: "noun" }],
+    ["all", { sort: "verb" }],
+    ["past", { sort: "verb", tag: "PERF" }],
+    ["present", { sort: "verb", tag: "IMPF" }],
+    ["command", { sort: "verb", tag: "IMPV" }],
+    ["particle", { sort: "particle" }]
   ]);
   var NOUNS = new Set("N PN ADJ PRON DEM REL T LOC IMPN".split(" "));
   var FEATURES = [
-    { key: "person", name: "الشخص", values: [{ code: "1", link: "first", button: "المتكلم", name: "للمتكلم" }, { code: "2", link: "second", button: "المخاطب", name: "للمخاطب" }, { code: "3", link: "third", button: "الغائب", name: "للغائب" }] },
-    { key: "gender", name: "الجنس", values: [{ code: "M", link: "masculine", button: "المذكر", name: "مذكر" }, { code: "F", link: "feminine", button: "المؤنث", name: "مؤنث" }] },
-    { key: "number", name: "العدد", values: [{ code: "S", link: "singular", button: "المفرد", name: "مفرد" }, { code: "D", link: "dual", button: "المثنى", name: "مثنى" }, { code: "P", link: "plural", button: "الجمع", name: "جمع" }] }
+    { key: "person", values: [{ code: "1", link: "first" }, { code: "2", link: "second" }, { code: "3", link: "third" }] },
+    { key: "gender", values: [{ code: "M", link: "masculine" }, { code: "F", link: "feminine" }] },
+    { key: "number", values: [{ code: "S", link: "singular" }, { code: "D", link: "dual" }, { code: "P", link: "plural" }] }
   ];
-  var featureText = (f) => FEATURES.flatMap((g) => g.values.filter((v) => f.includes(v.code)).map((v) => v.name)).join("، ");
   var withFeature = (f, group, code) => FEATURES.map((g, k) => k === group ? code : g.values.find((v) => f.includes(v.code))?.code || "").join("");
   var kindAt = (s, i, w) => {
     const { kinds, at: at2 } = morphology();
@@ -15515,7 +15514,7 @@ z PN/F
     const saved = r.sorts ||= {}, key = tense + "/" + feature;
     if (saved[key]) return saved[key];
     let n = 0;
-    const found = r.found.map((list, s) => list.map((spots, i) => {
+    const found2 = r.found.map((list, s) => list.map((spots, i) => {
       if (!spots.length) return spots;
       const simple = inSimple(spots, r.level.src, s, i), out = spots.filter((_, x) => {
         const [a, b] = simple[x];
@@ -15525,7 +15524,7 @@ z PN/F
       n += out.length;
       return out;
     }));
-    return saved[key] = { level: r.level, name: r.name, kin: r.kin, found, n };
+    return saved[key] = { level: r.level, name: r.name, kin: r.kin, found: found2, n };
   }
   var sortable = (w) => {
     const r = w[w.as];
@@ -15534,52 +15533,6 @@ z PN/F
       return n && n < r.n;
     }));
   };
-  var SHAPES = { I: "المجرد", II: "فعّل", III: "فاعل", IV: "أفعل", V: "تفعّل", VI: "تفاعل", VII: "انفعل", VIII: "افتعل", IX: "افعلّ", X: "استفعل", XII: "افعللّ" };
-  var shapeOf = (form, root) => root.length === 4 ? { I: "فعلل", IV: "افعللّ" }[form] : SHAPES[form];
-  var KINDS = {
-    N: "اسم",
-    PN: "اسم علم",
-    ADJ: "صفة",
-    IMPN: "اسم فعل أمر",
-    PRON: "ضمير",
-    DEM: "اسم إشارة",
-    REL: "اسم موصول",
-    T: "ظرف زمان",
-    LOC: "ظرف مكان",
-    P: "حرف جر",
-    CONJ: "حرف عطف",
-    SUB: "حرف مصدري",
-    ACC: "حرف ناسخ",
-    AMD: "حرف استدراك",
-    ANS: "حرف جواب",
-    AVR: "حرف ردع",
-    CERT: "حرف تحقيق",
-    COND: "أداة شرط",
-    EXH: "حرف تحضيض",
-    EXL: "حرف تفصيل",
-    EXP: "أداة استثناء",
-    FUT: "حرف استقبال",
-    INC: "حرف ابتداء أو استفتاح",
-    INL: "حروف مقطعة",
-    INT: "حرف تفسير",
-    INTG: "أداة استفهام",
-    NEG: "حرف نفي",
-    PREV: "ما الكافة",
-    PRO: "حرف نهي",
-    RES: "أداة حصر",
-    RET: "حرف إضراب",
-    SUP: "حرف زائد في الإعراب",
-    SUR: "حرف فجاءة",
-    VOC: "حرف نداء"
-  };
-  var BROAD = { "SUR إذا": "حرف", "VOC ها": "حرف", "IMPN مساس": "اسم", "COND الذين": "اسم", "COND والذين": "اسم", "COND واللاتي": "اسم", "REL أولاء": "اسم", "REL هؤلاء": "اسم", "CERT إلا": "أداة", "P مع": "ظرف مكان", "P معكم": "ظرف مكان", "P معهم": "ظرف مكان" };
-  var verbName = ({ tense, form, passive }, root) => ({ PERF: "فعل ماضٍ", IMPF: "فعل مضارع", IMPV: "فعل أمر" })[tense] + (passive ? " مبني للمجهول" : "") + (form === "I" && root.length === 3 ? "، ثلاثي مجرد" : "، من وزن " + shapeOf(form, root));
-  var featureName = (f) => featureText(f) + (/[MF]/.test(f) && !/[SDP]/.test(f) ? "، العدد غير محدد" : "");
-  function kindName(s, i, w, full = false) {
-    const { kinds, at: at2 } = morphology(), { tags, verb, features } = kinds[at2[s][i][w]], text = load("simple")[s].parts[i].t.split(" ")[w];
-    const key = bare(text), name = (tag) => tag === "V" ? verbName(verb, roots().names[roots().at[s][i][w]]) : (tag !== "SUR" || text.includes("ً")) && BROAD[tag + " " + key.replace(/^[فو](?=إذا$)/, "")] || KINDS[tag];
-    return tags.map((tag, k) => name(tag) + (full && features[k] ? "، " + featureName(features[k]) : "")).join(" + ");
-  }
   var pick = (w) => w.tense || w.feature ? only(w[w.as], w.tense, w.feature) : w[w.as];
 
   // src/core/lemmas.js
@@ -15637,7 +15590,7 @@ z PN/F
     const [id, ...rest] = new Set(ids);
     if (!id) return null;
     let n = 0;
-    const found = at2.map((list) => list.map((words) => {
+    const found2 = at2.map((list) => list.map((words) => {
       const out = [];
       words.forEach((k, w) => {
         if (keys2[k].includes(id)) out.push([w, w + 1]);
@@ -15645,32 +15598,22 @@ z PN/F
       n += out.length;
       return out;
     }));
-    return { level: { src: "simple", key: bare, note: "" }, found, n, name: names[id], kin: rest.slice(0, 3).map((x) => names[x]) };
+    return { level: { src: "simple", key: bare, note: "" }, found: found2, n, name: names[id], kin: rest.slice(0, 3).map((x) => names[x]) };
   }
   var isLemma = (x) => !!x.q && x.as === "lemma";
   var analysed = (x) => isRoot(x) || isLemma(x);
 
   // src/core/search.js
-  var MODES = /* @__PURE__ */ new Map([
-    ["auto", "تلقائية"],
-    ["exact", "دقيقة بالإملائي"],
-    ["uthmani", "دقيقة بالعثماني"],
-    ["flexible", "مرنة بالإملائي"],
-    ["marked", "بالحركات المكتوبة"],
-    ["vocalized", "بالتشكيل الكامل"]
-  ]);
-  var SIMPLE = { src: "simple", key: bare, note: "" };
-  var UTHMANI = { src: "uthmani", key: bare, note: "المطابقة في النص العثماني." };
-  var FLEX = { src: "simple", key: loose, note: "المطابقة المرنة تجمع أ، إ، آ مع ا، وؤ مع و، وئ وى مع ي، وة مع ه." };
-  var SPOKEN = { ...FLEX, key: spoken, note: "حُسبت الألف الخنجرية ألفًا. " + FLEX.note };
+  var MODES = /* @__PURE__ */ new Set(["auto", "exact", "uthmani", "flexible", "marked", "vocalized"]);
+  var SIMPLE = { src: "simple", key: bare };
+  var UTHMANI = { src: "uthmani", key: bare };
+  var FLEX = { src: "simple", key: loose };
+  var SPOKEN = { src: "simple", key: spoken };
   function levelsFor(q, mode) {
     const dagger = q.includes("ٰ");
     const simple = dagger ? { ...SIMPLE, key: exact } : SIMPLE;
     const uthmani = dagger ? { ...UTHMANI, key: exact } : UTHMANI;
-    if (mode === "marked" || mode === "vocalized") {
-      const rule = mode === "marked" ? "تُلزم الحركات المكتوبة فقط." : "يلزم تطابق كل الحركات، حتى في آخر الكلمة.";
-      return [simple, uthmani].map((level) => ({ ...level, marks: mode, note: rule + " " + level.note }));
-    }
+    if (mode === "marked" || mode === "vocalized") return [simple, uthmani].map((level) => ({ ...level, marks: mode }));
     if (mode === "exact") return [simple];
     if (mode === "uthmani") return [uthmani];
     if (mode === "flexible") return [FLEX];
@@ -15700,7 +15643,7 @@ z PN/F
     const k = level.key(q), len = k.split(" ").length, pat = whole ? " " + k + " " : k;
     let n = 0;
     const marks = level.marks && vowelsByLetter(q, level.key);
-    const found = lines(level).map((list, s) => list.map((line, index) => {
+    const found2 = lines(level).map((list, s) => list.map((line, index) => {
       let actual;
       const out = [];
       let i = line.indexOf(pat), from = 0, w = -1;
@@ -15716,7 +15659,7 @@ z PN/F
       n += out.length;
       return out;
     }));
-    return { level, found, n };
+    return { level, found: found2, n };
   }
   function search(text, how = "whole", mode = "auto", tense = "", feature = "") {
     const q = clean(text);
@@ -15752,7 +15695,7 @@ z PN/F
     const a = pick(x), b = pick(y), bound = !!order || gap >= 0, simple = a.level.src === "simple" && b.level.src === "simple";
     let n = 0;
     const near2 = (q, u) => q <= u && (gap < 0 || u - q <= gap);
-    const found = a.found.map((list, s) => list.map((at2, i) => {
+    const found2 = a.found.map((list, s) => list.map((at2, i) => {
       const to = b.found[s][i];
       if (!at2.length || !to.length) return false;
       const apart = bound ? !simple : a.level.src !== b.level.src, one = apart ? inSimple(at2, a.level.src, s, i) : at2, two = apart ? inSimple(to, b.level.src, s, i) : to;
@@ -15770,14 +15713,14 @@ z PN/F
       if (on && isVerse(s, i)) n++;
       return on;
     }));
-    return { terms: [{ x, op: "" }, { x: y, op: "and" }], found, n, order, gap, bound };
+    return { terms: [{ x, op: "" }, { x: y, op: "and" }], found: found2, n, order, gap, bound };
   }
   var isPair = (list) => list.length === 2 && list[1].op === "and";
   function combine(list, order = "", gap = -1) {
     if (isPair(list)) return together(list[0].x, list[1].x, order, gap);
     const r = list.map((t) => pick(t.x));
     let n = 0;
-    const found = r[0].found.map((rows2, s) => rows2.map((_, i) => {
+    const found2 = r[0].found.map((rows2, s) => rows2.map((_, i) => {
       const by = r.map((x) => x.found[s][i]);
       if (list.some((t, k) => t.op === "not" && by[k].length)) return false;
       const simple = (k) => inSimple(by[k], r[k].level.src, s, i), groups = [list.flatMap((t, k) => k && t.op !== "or" ? [] : simple(k))];
@@ -15788,7 +15731,7 @@ z PN/F
       if (isVerse(s, i)) n++;
       return { by: list.map((t, k) => t.op === "not" ? [] : by[k]) };
     }));
-    return { terms: list, found, n, order: "", gap: -1, bound: false };
+    return { terms: list, found: found2, n, order: "", gap: -1, bound: false };
   }
   function noShared(groups, k = 0, used = []) {
     if (k === groups.length) return true;
@@ -15800,7 +15743,6 @@ z PN/F
   var WHOLE = { kind: "simple", juz: 0, place: "", sel: /* @__PURE__ */ new Set(), hamza: true, basmala: false };
   var inJuz = (p, { juz }) => !juz || p.o >= JUZ[juz - 1] && p.o < JUZ[juz];
   var formsOf = (l, { hamza: hamza2 }) => (hamza2 ? JOINED[l.c] : SPLIT[l.c]) || l.c;
-  var letterName = (l, { hamza: hamza2 }) => l.c === "ء" && hamza2 ? "الهمزة على السطر" : l.name;
   var cut = /* @__PURE__ */ new WeakMap();
   function tables(s, scope) {
     const { juz } = scope;
@@ -15831,7 +15773,8 @@ z PN/F
     for (let i = 0; i < SPAN; i++) n += t.aya[i] + (scope.basmala ? t.bas[i] : 0);
     return n;
   };
-  var fits = (s, scope) => (!scope.place || scope.place === "مدنية" === MADANI.has(s.n)) && (!scope.juz || s.parts.some((p) => inJuz(p, scope)));
+  var placeOf = (n) => MADANI.has(n) ? "madani" : "makki";
+  var fits = (s, scope) => (!scope.place || scope.place === placeOf(s.n)) && (!scope.juz || s.parts.some((p) => inJuz(p, scope)));
   var chosen = (scope) => load(scope.kind).filter((s) => fits(s, scope) && (!scope.sel.size || scope.sel.has(s.n)));
   var counted = (p, scope) => (p.a || scope.basmala) && inJuz(p, scope);
   var matches = (s, r, scope) => r.found[s.n - 1].reduce((n, x, i) => n + (counted(s.parts[i], scope) ? x.length : 0), 0);
@@ -15934,6 +15877,113 @@ z PN/F
   var times = (n) => say(n, "مرة واحدة", "مرتان", "مرات", "مرة");
   var verses = (n) => say(n, "آية واحدة", "آيتين", "آيات", "آية");
   var ayahs = (n) => say(n, "آية واحدة", "آيتان", "آيات", "آية");
+  var share = (n, of) => n && n / of < 5e-5 ? "أقل من 0.01%" : pct(n / of * 100);
+  var comma = "، ";
+  var listed = (items2) => items2.join(comma);
+
+  // src/wording/page.js
+  var profileTitle = "إحصائيات السورة";
+  var compareTitle = "مقارنة السور";
+  var rareTitle = "الكلمات والجذور الفريدة";
+  var savedTitle = "المفضلة والسجل";
+  var readingTitle = "إعدادات القراءة";
+  var theLetters = "الحروف";
+  var theRoots = "الجذور";
+  var theWords = "الكلمات";
+  var withTools = "مع الأدوات والضمائر، مثل «من» و«هو»";
+  var copyLink = "نسخ الرابط";
+  var close = "إغلاق";
+  var theSurahs = "السور";
+  var change = "تغيير";
+  var wholeQuran = "القرآن كله";
+  var makki = "مكية";
+  var madani = "مدنية";
+  var countingTitle = "كيف حُسب هذا الرقم؟";
+  var joinAnd = "معها في الآية نفسها";
+  var joinNot = "وليست في الآية";
+  var dropWord = "إزالتها";
+  var theCount = "العدد";
+  var zoomIn = "تكبير الرسم";
+  var theVerses = "الآيات";
+  var copyAddress = "نسخ العنوان";
+
+  // src/wording/names.js
+  var SPELLING_NAMES = { simple: "الإملائي", uthmani: "العثماني" };
+  var PLACE_NAMES = { makki, madani };
+  var letterName = (l, { hamza: hamza2 }) => l.c === "ء" && hamza2 ? "الهمزة على السطر" : l.name;
+  var MODE_NAMES = { auto: "تلقائية", exact: "دقيقة بالإملائي", uthmani: "دقيقة بالعثماني", flexible: "مرنة بالإملائي", marked: "بالحركات المكتوبة", vocalized: "بالتشكيل الكامل" };
+  var MARK_RULES = { marked: "تُلزم الحركات المكتوبة فقط.", vocalized: "يلزم تطابق كل الحركات، حتى في آخر الكلمة." };
+  var FLEXIBLE = "المطابقة المرنة تجمع أ، إ، آ مع ا، وؤ مع و، وئ وى مع ي، وة مع ه.";
+  function levelNote({ src, key, marks }) {
+    const note = src === "uthmani" ? "المطابقة في النص العثماني." : key === loose ? FLEXIBLE : key === spoken ? "حُسبت الألف الخنجرية ألفًا. " + FLEXIBLE : "";
+    return marks ? MARK_RULES[marks] + " " + note : note;
+  }
+  var SORT_NAMES = {
+    noun: { name: "الاسم", as: "اسمًا", button: "الأسماء" },
+    all: { name: "الفعل", as: "فعلًا", button: "الأفعال" },
+    past: { name: "الفعل الماضي", as: "فعلًا ماضيًا", button: "الماضي" },
+    present: { name: "الفعل المضارع", as: "فعلًا مضارعًا", button: "المضارع" },
+    command: { name: "فعل الأمر", as: "فعل أمر", button: "الأمر" },
+    particle: { name: "الحرف", as: "حرفًا", button: "الحروف" }
+  };
+  var FEATURE_GROUPS = { person: "الشخص", gender: "الجنس", number: "العدد" };
+  var FEATURE_NAMES = {
+    1: { name: "للمتكلم", button: "المتكلم" },
+    2: { name: "للمخاطب", button: "المخاطب" },
+    3: { name: "للغائب", button: "الغائب" },
+    M: { name: "مذكر", button: "المذكر" },
+    F: { name: "مؤنث", button: "المؤنث" },
+    S: { name: "مفرد", button: "المفرد" },
+    D: { name: "مثنى", button: "المثنى" },
+    P: { name: "جمع", button: "الجمع" }
+  };
+  var featureText = (f) => FEATURES.flatMap((g) => g.values.filter((v) => f.includes(v.code)).map((v) => FEATURE_NAMES[v.code].name)).join("، ");
+  var SHAPES = { I: "المجرد", II: "فعّل", III: "فاعل", IV: "أفعل", V: "تفعّل", VI: "تفاعل", VII: "انفعل", VIII: "افتعل", IX: "افعلّ", X: "استفعل", XII: "افعللّ" };
+  var shapeOf = (form, root) => root.length === 4 ? { I: "فعلل", IV: "افعللّ" }[form] : SHAPES[form];
+  var KINDS = {
+    N: "اسم",
+    PN: "اسم علم",
+    ADJ: "صفة",
+    IMPN: "اسم فعل أمر",
+    PRON: "ضمير",
+    DEM: "اسم إشارة",
+    REL: "اسم موصول",
+    T: "ظرف زمان",
+    LOC: "ظرف مكان",
+    P: "حرف جر",
+    CONJ: "حرف عطف",
+    SUB: "حرف مصدري",
+    ACC: "حرف ناسخ",
+    AMD: "حرف استدراك",
+    ANS: "حرف جواب",
+    AVR: "حرف ردع",
+    CERT: "حرف تحقيق",
+    COND: "أداة شرط",
+    EXH: "حرف تحضيض",
+    EXL: "حرف تفصيل",
+    EXP: "أداة استثناء",
+    FUT: "حرف استقبال",
+    INC: "حرف ابتداء أو استفتاح",
+    INL: "حروف مقطعة",
+    INT: "حرف تفسير",
+    INTG: "أداة استفهام",
+    NEG: "حرف نفي",
+    PREV: "ما الكافة",
+    PRO: "حرف نهي",
+    RES: "أداة حصر",
+    RET: "حرف إضراب",
+    SUP: "حرف زائد في الإعراب",
+    SUR: "حرف فجاءة",
+    VOC: "حرف نداء"
+  };
+  var BROAD = { "SUR إذا": "حرف", "VOC ها": "حرف", "IMPN مساس": "اسم", "COND الذين": "اسم", "COND والذين": "اسم", "COND واللاتي": "اسم", "REL أولاء": "اسم", "REL هؤلاء": "اسم", "CERT إلا": "أداة", "P مع": "ظرف مكان", "P معكم": "ظرف مكان", "P معهم": "ظرف مكان" };
+  var verbName = ({ tense, form, passive }, root) => ({ PERF: "فعل ماضٍ", IMPF: "فعل مضارع", IMPV: "فعل أمر" })[tense] + (passive ? " مبني للمجهول" : "") + (form === "I" && root.length === 3 ? "، ثلاثي مجرد" : "، من وزن " + shapeOf(form, root));
+  var featureName = (f) => featureText(f) + (/[MF]/.test(f) && !/[SDP]/.test(f) ? "، العدد غير محدد" : "");
+  function kindName(s, i, w, full = false) {
+    const { tags, verb, features } = kindAt(s, i, w), text = load("simple")[s].parts[i].t.split(" ")[w];
+    const key = bare(text), name = (tag) => tag === "V" ? verbName(verb, roots().names[roots().at[s][i][w]]) : (tag !== "SUR" || text.includes("ً")) && BROAD[tag + " " + key.replace(/^[فو](?=إذا$)/, "")] || KINDS[tag];
+    return tags.map((tag, k) => name(tag) + (full && features[k] ? "، " + featureName(features[k]) : "")).join(" + ");
+  }
 
   // src/wording/labels.js
   var nameOf = (l) => letterName(l, st);
@@ -15946,8 +15996,8 @@ z PN/F
   var hamzaRule = () => st.hamza ? "مضمومة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)" : "مفصولة عن حرفها";
   var basmalaRule = () => st.basmala ? st.duo ? "معروضة إذا " + (isPair(st.duo.terms) ? "وردت فيها الكلمتان" : "تحققت فيها الشروط") + "، ولا تدخل في عدد الآيات" : "محتسبة في العدد، ولا تدخل في عدد الآيات" : "غير محتسبة، وغير مكتوبة في نص الآية الأولى";
   var featureAs = (x) => x.feature ? " (" + featureText(x.feature) + ")" : "";
-  var asWhat = (x) => (x.tense ? " " + SORTS.get(x.tense).as : "") + featureAs(x);
-  var label = (x) => x.terms ? pairName(x).join("") : isRoot(x) ? (x.tense ? SORTS.get(x.tense).name + " من " : "") + "الجذر «" + x.root.name + "»" + featureAs(x) : isLemma(x) ? "المدخل «" + x.lemma.name + "»" + asWhat(x) : x.q ? "«" + x.q + "»" + asWhat(x) : nameOf(x);
+  var asWhat = (x) => (x.tense ? " " + SORT_NAMES[x.tense].as : "") + featureAs(x);
+  var label = (x) => x.terms ? pairName(x).join("") : isRoot(x) ? (x.tense ? SORT_NAMES[x.tense].name + " من " : "") + "الجذر «" + x.root.name + "»" + featureAs(x) : isLemma(x) ? "المدخل «" + x.lemma.name + "»" + asWhat(x) : x.q ? "«" + x.q + "»" + asWhat(x) : nameOf(x);
   var gapText = (g) => g ? "بينهما " + say(g, "كلمة واحدة", "كلمتان", "كلمات", "كلمة") + " على الأكثر" : "متجاورتان، لا كلمة بينهما";
   function pairName(d, show = label) {
     if (!isPair(d.terms)) return termsName(d, show);
@@ -15963,6 +16013,7 @@ z PN/F
       ...nots.length ? [alts.length + ands.length > 1 ? "، بدون " : " بدون ", ...join(nots, " ولا ", label)] : []
     ].filter(Boolean);
   }
+  var comparedWith = (name) => " مع " + name;
   var missing = (x) => x.q && !analysed(x) ? "لم ترد" : "لم يرد";
   var notes = (x, how, tense, feature) => [
     x.mode === "auto" && x.as === "part" && !x.whole.n ? "لم ترد منفصلة، فعُرضت الكلمات التي تحتوي عليها." : "",
@@ -15970,21 +16021,128 @@ z PN/F
     how === "lemma" && !x.lemma ? isPhrase(x) ? "البحث بالمدخل المعجمي لكلمة واحدة لا لعبارة." : "لم يُعرف لها مدخل في المصدر." : "",
     isRoot(x) && how !== "root" && !isPhrase(x) ? "لم ترد كلمة بهذه الحروف، فعُرضت كلمات الجذر." : "",
     isLemma(x) && how !== "lemma" ? "لم ترد كلمة بهذه الحروف، فعُرضت كلمات المدخل." : "",
-    tense && !x.tense && (isRoot(x) || !isPhrase(x)) && x[x.as].n && !only(x[x.as], tense).n ? analysed(x) ? "لم يرد " + SORTS.get(tense).name + " من هذا " + (isRoot(x) ? "الجذر" : "المدخل") + "، فعُرضت كل كلماته." : "لم ترد " + SORTS.get(tense).as + "، فعُرضت كل مواضعها." : "",
+    tense && !x.tense && (isRoot(x) || !isPhrase(x)) && x[x.as].n && !only(x[x.as], tense).n ? analysed(x) ? "لم يرد " + SORT_NAMES[tense].name + " من هذا " + (isRoot(x) ? "الجذر" : "المدخل") + "، فعُرضت كل كلماته." : "لم ترد " + SORT_NAMES[tense].as + "، فعُرضت كل مواضعها." : "",
     feature && !x.feature && (isRoot(x) || !isPhrase(x)) && x[x.as].n ? "لم يرد فيها ما وسمه المصدر: " + featureText(feature) + "، فعُرضت دون هذا القيد." : "",
-    pick(x).level.marks && !pick(x).n ? "راجع الحركات أو غيّر مطابقة الكتابة." : pick(x).n ? pick(x).level.note : ""
+    pick(x).level.marks && !pick(x).n ? "راجع الحركات أو غيّر مطابقة الكتابة." : pick(x).n ? levelNote(pick(x).level) : ""
   ].filter(Boolean).join(" ");
   var whoNow = () => {
     const w = word();
     return st.duo ? label(st.duo) : w ? analysed(w) ? label(w) : (w.q.includes(" ") ? "عبارة «" : "كلمة «") + w.q + "»" + asWhat(w) : ({ "ء": "", "ة": "", "ى": "" }[st.letter.c] ?? "حرف ") + nameOf(st.letter);
   };
+  var scopeBrief = () => scopeText().replace(" كله", "");
+  var noSurahs = () => "لا توجد " + scopeText().replace("السور ال", "سور ") + ". غيّر الجزء أو مكان النزول.";
   var scopeName = () => scopeText().replace("سورتين مختارتين", "سورتان مختارتان");
   function scopeText() {
     const juz = st.juz ? "الجزء " + st.juz : "";
     if (st.sel.size) return (st.sel.size === 1 ? "سورة " + surahs()[[...st.sel][0] - 1].name : say(st.sel.size, "", "سورتين مختارتين", "سور مختارة", "سورة مختارة")) + (juz ? " ضمن " + juz : "");
-    if (st.place) return "السور ال" + st.place + (juz ? " ضمن " + juz : "");
+    if (st.place) return "السور ال" + PLACE_NAMES[st.place] + (juz ? " ضمن " + juz : "");
     return juz || "القرآن الكريم كله";
   }
+
+  // src/wording/results.js
+  var letterCount = (name, n) => name + comma + (n ? times(n) : "لم يرد");
+  var countIn = (n, v) => times(n) + (v ? " في " + verses(v) : " في البسملة");
+  var found = (who, n, v) => who + ": " + countIn(n, v);
+  var notFound = (who, missing2, scope) => who + ": " + missing2 + " في " + scope;
+  var inScope = (scope, kind) => "في " + scope + " بالرسم " + SPELLING_NAMES[kind];
+  var letterShare = (part2, ofVerses3) => ". يمثل " + pct(part2) + " من الحروف، ويظهر في " + pct(ofVerses3) + " من الآيات.";
+  var wordShare = (kind, n, all, ofVerses3) => ". " + (kind === "phrase" ? "تظهر في " : { word: "تمثل ", analysed: "كلماته تمثل ", narrowed: "مواضعه تمثل " }[kind] + share(n, all) + " من الكلمات، وتظهر في ") + pct(ofVerses3) + " من الآيات.";
+  var otherLetter = "اختر حرفًا آخر، أو وسّع التصفية من القائمة.";
+  var widen = "وسّع التصفية من القائمة، أو اختر القرآن كله.";
+  var elsewhere = (analysed2) => (analysed2 ? "ورد" : "وردت") + " في مواضع أخرى من القرآن الكريم. " + widen;
+  var checkWriting = "تأكد من كتابتها، أو جرّب جزءًا منها.";
+  var scopeButton = (scope) => "النطاق: " + scope;
+  var basmalas = (bas) => bas === 1 ? "البسملة" : "البسملة أول " + say(bas, "", "سورتين", "سور", "سورة");
+  var foundTogether = (both, v, bas) => [...both, " في " + (v ? verses(v) + (bas ? "، وفي " + basmalas(bas) : "") : basmalas(bas))];
+  var limitName = (order, gap) => order && gap ? "قيد الترتيب والمسافة" : order ? "قيد الترتيب" : "قيد المسافة";
+  var togetherShare = ({ v, of, whole, order, gap, free }) => (!whole ? "" : v ? "، من " + verses(whole) + " في القرآن كله" : "، وفي القرآن كله " + ayahs(whole)) + "." + (v ? " نسبتها من الآيات " + pct(v / of * 100) + "." : "") + (free === void 0 ? "" : " ودون " + limitName(order, gap) + " تجمعهما " + ayahs(free) + " في النطاق نفسه.");
+  var noneTogether = (both, scope) => ["لا آية فيها ", ...both, " في " + scope];
+  var absent = (name, missing2) => name + " " + missing2 + " في القرآن الكريم.";
+  var togetherElsewhere = (v, plain2) => "في القرآن كله " + ayahs(v) + (plain2 ? " فيها الاثنتان" : " تحقق ذلك") + ". " + widen;
+  var togetherFree = (v, order, gap) => "تجمعهما " + ayahs(v) + " في القرآن كله، لكن ليس مع " + limitName(order, gap) + ". " + (order && gap ? "غيّر الترتيب أو زد المسافة." : order ? "غيّر الترتيب." : "زد المسافة.");
+  var noneMeets = "لا آية تحقق هذه الشروط معًا. احذف شرطًا أو غيّر طريقة مطابقة كلمة.";
+  var neverTogether = "وردت كل منهما، لكن ليس في آية واحدة.";
+  var tryWider = " جرّب الجذر أو جزءًا من الكلمة.";
+  var topTitle = (scope) => "الأكثر ورودًا في " + scope;
+  var showLess = "عرض أقل";
+  var showAll = (n) => "عرض الكل (" + n + ")";
+  var showFirst = (n) => "عرض أول " + n;
+  var rankLabel = (root, name, n) => (root ? "الجذر " : "كلمة ") + name + comma + times(n);
+  var juzOption = (n, from, to) => "الجزء " + n + ": " + from + " – " + to;
+  var copied = "تم النسخ";
+  var mailSubject = "ملاحظة على صفحة حروف القرآن الكريم وكلماته";
+  var mailResult = "النتيجة المعروضة:";
+  var wayWhole = "كلمة كاملة";
+  var wayPart = "جزء من كلمة";
+  var phraseWhole = "عبارة كاملة";
+  var phrasePart = "مع حروف متصلة";
+  var wayRoot = (name) => "الجذر " + name;
+  var wayLemma = (name) => "المدخل " + name;
+  var everySort = "الكل";
+  var tryFlexible = (count2) => "جرّب المطابقة المرنة (" + count2 + ")";
+  var otherKin = (lemma, many) => lemma ? many ? "مداخل أخرى لهذه الحروف: " : "مدخل آخر لهذه الحروف: " : many ? "جذور أخرى لهذه الحروف: " : "جذر آخر لهذه الحروف: ";
+  var formsTitle = (what, together2) => ({ noun: "كتابات الاسم", verb: "كتابات الفعل", particle: "كتابات الحرف", root: "كلمات الجذر", lemma: "كلمات المدخل", word: "الكلمات المطابقة" })[what] + (together2 ? " في هذه الآيات: " : ": ");
+  var formsAnd = "، و";
+  var moreForms = (n) => say(n, "كتابة أخرى", "كتابتان أخريان", "كتابات أخرى", "كتابة أخرى");
+  var shapesLine = (shapes, passive) => "أوزان الفعل: " + listed(shapes) + "." + (passive ? " المبني للمجهول منها: " + fmt(passive) + "." : "");
+  var anyOrder = "بأي ترتيب";
+  var before = (x, y) => x + " قبل " + y;
+  var anyGap = "بأي مسافة";
+  var nth = (n) => ({ 3: "الثالثة", 4: "الرابعة", 5: "الخامسة" })[n];
+  var rowName = (n) => nth(n).replace("ال", "") + ":";
+  var wordName = (n) => "الكلمة " + nth(n);
+  var joinOfWord = (n) => "علاقة الكلمة " + nth(n) + " بالأولى";
+  var wayOfWord = (n) => "طريقة مطابقة الكلمة " + nth(n);
+  var wordOrRoot = "كلمة أو جذر";
+  var joinOrFirst = "أو بدلًا من الأولى";
+  var anyRoot = "الجذر";
+  var anyLemma = "المدخل المعجمي";
+  var legendLine = (name, part2, above, sum) => name + (part2 ? " جزءًا من كلمة، " : " ") + (above ? "فوق الخط" : "تحت الخط") + ": " + sum;
+  var showVersesOf = (name) => "عرض آيات " + name;
+  var chartHint = (first) => "اضغط على عمود لعرض آيات سورته وحدها. " + (first ? "الأعداد بجانب أسماء السور، والآيات أدناه، تخص " + first + " فقط." : "الأعداد كلها مكتوبة بجانب أسماء السور في القائمة.");
+  var rateButton = (what) => "النسبة من " + { verses: "آيات", words: "كلمات", letters: "حروف" }[what] + " السورة";
+  var chartTitle = (name, other2, inVerses) => "توزيع " + (inVerses ? "الآيات التي فيها " : "") + name + (other2 ? " و" + other2 : "") + " على السور";
+  var chartLabel = ({ first, second, most, secondMost }) => "أعمدة لكل سورة بترتيب المصحف" + (second ? "، " + first + " فوق الخط و" + second + " تحته" : "") + "." + (most ? " أعلى عدد " + (second ? "فوق الخط " : "") + "في سورة " + most + "." : "") + (secondMost ? " وأعلى عدد تحته في سورة " + secondMost + "." : "");
+  var tipVerses = (v, part2) => ayahs(v) + comma + pct(part2) + " من آياتها";
+  var tipNoVerse = (plain2) => plain2 ? "لا آية فيها الاثنتان" : "لا آية تحقق ذلك";
+  var tipTimes = (n, part2, words) => times(n) + comma + pct(part2) + (words ? " من كلماتها" : " من حروفها");
+  var tipNone = (missing2) => missing2 + " فيها";
+  var tipOutside = "خارج التصفية";
+  var verseName = (a) => a ? "الآية " + a : "البسملة";
+  var verseMark = (a) => a ? "آية " + a : "البسملة";
+  var verseOf = (a, surah) => verseName(a) + " من سورة " + surah;
+  var surahName = (name) => "سورة " + name;
+  var ofVerses = (all, juz) => " من " + fmt(all) + (juz ? " في الجزء " + juz : "");
+  var surahVerses = (v, all, juz) => v ? ayahs(v) + ofVerses(all, juz) : "في البسملة";
+  var surahTimes = (n, v, all, juz) => times(n) + (v ? " في " + verses(v) + ofVerses(all, juz) : " في البسملة");
+  var showAround = "السياق";
+  var hideAround = "إخفاء السياق";
+  var surahStart = "أول السورة";
+  var surahEnd = "آخر السورة";
+  var versesBefore = "آيات أخرى قبلها";
+  var versesAfter = "آيات أخرى بعدها";
+  var aroundLabel = (text, verse2) => text + " من السياق حول " + verse2;
+  var quotation = (text, surah, a) => "﴿" + text + "﴾\n[" + (a ? "سورة " + surah + ": " + a : "البسملة، أول سورة " + surah) + "]";
+  var copyVerse = "نسخ";
+  var verseCopied = "تم";
+  var sendVerse = "واتساب";
+  var copyVerseOf = (verse2) => "نسخ " + verse2;
+  var copiedVerseOf = (verse2) => "نُسخت " + verse2;
+  var sendVerseOf = (verse2) => "واتساب، إرسال " + verse2;
+  var showMore = (left) => "عرض المزيد (بقي " + fmt(left) + ")";
+  var orWord = " أو ";
+  var andWord = " و";
+  var bothColours = (pair) => "اللونان معًا: كلمة تطابق " + (pair ? "الاثنتين" : "اللونين");
+  var cardLabel = (text) => "الكلمة " + text;
+  var kindLine = (kind) => "نوعها: " + kind + ".";
+  var cardName = (unit, name, sort) => (sort ? sort + " من " : "") + { root: "الجذر «", lemma: "المدخل «", word: "كلمة «" }[unit] + name + "»";
+  var timesInScope = (n, scope) => times(n) + " في " + scope;
+  var timesInAll = (n) => times(n) + " في القرآن كله";
+  var showItsVerses = (word2) => word2 ? "عرض آياتها" : "عرض آياته";
+  var pageButton = (root) => root ? "صفحة الجذر" : "صفحة الكلمة";
+  var shownNow = "معروض الآن";
+  var toolWithoutRoot = "من الأدوات والضمائر، فلا جذر لها.";
+  var noRoot = "ليس لها جذر في المصدر.";
 
   // src/ui/dom.js
   var $ = (id) => document.getElementById(id);
@@ -16030,19 +16188,19 @@ z PN/F
   function topList(list) {
     const { kind, all } = tops, root = kind === "root", w = word(), held = $("ranks").contains(document.activeElement) && document.activeElement.dataset.name;
     $("tops").hidden = !list.length;
-    $("topsTitle").textContent = "الأكثر ورودًا في " + scopeText();
+    $("topsTitle").textContent = topTitle(scopeText());
     $("topRoot").setAttribute("aria-pressed", root);
     $("topWord").setAttribute("aria-pressed", kind === "word");
     $("toolsBox").hidden = kind !== "word";
     const full = kind ? ranking(kind, $("tools").checked, list, st) : [], most = Math.min(MANY, full.length);
     $("topAll").hidden = most <= FEW;
-    $("topAll").textContent = all ? "عرض أقل" : "عرض " + (most < MANY ? "الكل (" + most + ")" : "أول " + MANY);
+    $("topAll").textContent = all ? showLess : most < MANY ? showAll(most) : showFirst(MANY);
     $("ranks").replaceChildren(...full.slice(0, all ? MANY : FEW).map(([name, n]) => {
       const li = el("li"), b = el("button", "rank"), bar = el("i");
       b.type = "button";
       b.dataset.name = name;
       b.setAttribute("aria-pressed", !!w && !st.duo && (root ? isRoot(w) && !w.tense && !w.feature && w.root.name === name : w.as === "whole" && !w.tense && !w.feature && bare(w.q) === name));
-      b.setAttribute("aria-label", (root ? "الجذر " : "كلمة ") + name + "، " + times(n));
+      b.setAttribute("aria-label", rankLabel(root, name, n));
       bar.style.width = n / full[0][1] * 100 + "%";
       b.append(el("b", "", name), el("small", "num", fmt(n)), bar);
       li.append(b);
@@ -16080,7 +16238,7 @@ z PN/F
     for (const p of s.parts) if (p.a || bas) sum[+MADANI.has(s.n)] += p.t.split(" ").length;
     return sum;
   }, [0, 0]);
-  function termStats(root, name, bas = false) {
+  function termStats(root, name, bas, typeOf) {
     const { ids, list } = placesOf(root);
     if (!ids.has(name)) return null;
     const simple = load("simple"), verses2 = /* @__PURE__ */ new Set(), maps = { form: /* @__PURE__ */ new Map(), vowel: /* @__PURE__ */ new Map(), kind: /* @__PURE__ */ new Map(), root: /* @__PURE__ */ new Map(), surah: /* @__PURE__ */ new Map() };
@@ -16099,7 +16257,7 @@ z PN/F
       }
       count2(maps.form, spellings().names[spellings().at[s][i][w]]);
       count2(maps.vowel, voweled(p.t.split(" ")[w]));
-      count2(maps.kind, kindName(s, i, w));
+      count2(maps.kind, typeOf(s, i, w));
       count2(maps.root, roots().names[roots().at[s][i][w]]);
       count2(maps.surah, s + 1);
       for (const t of SORTS.keys()) if (isSort(kind, t)) sorts.set(t, sorts.get(t) + 1);
@@ -16113,7 +16271,7 @@ z PN/F
   }
 
   // src/core/overview.js
-  function summarize(list, { juz, basmala }) {
+  function summarize(list, { juz, basmala: basmala2 }) {
     const forms = spellings(), root = roots(), begin = JUZ[juz - 1], end = JUZ[juz];
     const info = {
       verses: 0,
@@ -16131,7 +16289,7 @@ z PN/F
     for (const s of list) {
       const index = s.n - 1;
       s.parts.forEach((p, i) => {
-        if (!basmala && !p.a || juz && (p.o < begin || p.o >= end)) return;
+        if (!basmala2 && !p.a || juz && (p.o < begin || p.o >= end)) return;
         const words = forms.at[index][i], letters = p.k.replace(/ /g, "").length;
         info.words += words.length;
         info.letters += letters;
@@ -16185,6 +16343,143 @@ z PN/F
       }
     }).sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0));
   }
+
+  // src/wording/windows.js
+  var distributionTitle = "توزيع النتائج على السور";
+  var theSurah = "السورة";
+  var theVerse = "الآية";
+  var theWord = "الكلمة";
+  var theRoot = "الجذر";
+  var thePlaces = "المواضع";
+  var measure = "المقياس";
+  var differentWords = "الكلمات المختلفة";
+  var differentRoots = "الجذور المختلفة";
+  var perThousand = "لكل ألف كلمة";
+  var vocabularyUnit = "نوع المفردات";
+  var linkLabel = "رابط الإحصائيات";
+  var moreRows = "عرض المزيد";
+  var searchList = "ابحث في القائمة";
+  var shownOf = (n, of) => "عرض " + fmt(n) + " من " + fmt(of);
+  var noResults = "لا توجد نتائج.";
+  var basmalaNote = (basmala2) => (basmala2 ? "مع" : "دون") + " البسملات الافتتاحية";
+  var surahsNote = (kind, basmala2) => "السور كاملة · الحروف بالرسم " + SPELLING_NAMES[kind] + " · الكلمات بالإملائي دون تشكيل · " + basmalaNote(basmala2);
+  var previous = "السابقة";
+  var following = "التالية";
+  var surahHeading = (name, place) => "سورة " + name + " · " + place;
+  var ownWords = "الكلمات الحصرية";
+  var wordsPerVerse = "متوسط الكلمات للآية";
+  var lettersPerVerse = "متوسط الحروف للآية";
+  var surahResults = "عرض نتائج البحث في السورة";
+  var compareSurah = "قارن بسورة أخرى";
+  var verseLengths = "أطوال الآيات";
+  var lengthsNote = "تُستبعد البسملة الافتتاحية من المتوسطات وأطوال الآيات. عند التساوي تظهر أول آية.";
+  var mostWords = "الأطول بالكلمات";
+  var fewestWords = "الأقصر بالكلمات";
+  var mostLetters = "الأطول بالحروف";
+  var fewestLetters = "الأقصر بالحروف";
+  var lengthLine = (title, a, words, letters) => title + " · آية " + a + " · " + words + " كلمة · " + letters + " حرفًا";
+  var topWords = "أكثر الكلمات ورودًا";
+  var topRoots = "أكثر الجذور ورودًا";
+  var firstWords = "أكثر بدايات الآيات";
+  var lastWords = "أكثر خواتيم الآيات";
+  var lettersHeading = "توزيع الحروف";
+  var ownWordsHeading = "الكلمات التي اختصت بها السورة";
+  var someWords = "كلمات";
+  var someRoots = "جذور";
+  var repetition = "التكرار";
+  var once = "مرة واحدة";
+  var twice = "مرتان";
+  var exclusive = "حصرية في النطاق";
+  var rareNote = "حسب كتابة الإملائي دون تشكيل. اضغط لعرض الآيات ضمن النطاق نفسه.";
+  var firstSurah = "السورة الأولى";
+  var secondSurah = "السورة الثانية";
+  var withSurah = "مع";
+  var revelation = "النزول";
+  var wordsOfVerse = "متوسط كلمات الآية";
+  var wordsAlone = "كلمات تنفرد بها عن الأخرى";
+  var rootsAlone = "جذور تنفرد بها عن الأخرى";
+  var compareGroup = "المجموعة";
+  var shared = "المشتركة";
+  var onlyIn = (name) => name + " فقط";
+  var measureUnit = "وحدة القياس";
+  var compareNote = (first, second) => "ترتيب العددين من اليمين: " + first + " ثم " + second + ". اضغط لعرض الآيات.";
+  var twoCounts = (x, y) => x + " ‏/‏ " + y;
+  var termTitle = (root, name) => (root ? "صفحة الجذر «" : "صفحة كلمة «") + name + "»";
+  var termNote = (basmala2) => "القرآن كله · الكتابة بالإملائي · " + basmalaNote(basmala2) + (basmala2 ? "، ولا تدخل في عدد الآيات" : "");
+  var differentForms = "الكتابات المختلفة";
+  var vowelForms = "صور التشكيل";
+  var itsRoots = (many) => many ? "جذورها" : "جذرها";
+  var timesWithoutRoot = (n) => times(n) + " بلا جذر في المصدر.";
+  var firstAndLast = "أول موضع وآخر موضع بترتيب المصحف";
+  var onlyPlace = "الموضع الوحيد في الآيات";
+  var firstPlace = "الأول";
+  var lastPlace = "الأخير";
+  var placesHeading = "المكي والمدني";
+  var makkiSurahs = "السور المكية";
+  var madaniSurahs = "السور المدنية";
+  var surahsWithIt = (root) => "السور التي " + (root ? "ورد" : "وردت") + " فيها";
+  var outOf = (n, all) => n + " من " + all;
+  var theSort = "النوع";
+  var taggedSort = "النوع كما وسمه المصدر";
+  var placesCount = "عدد المواضع";
+  var rootForms = "كتابات الجذر";
+  var rootFormsNote = "دون تشكيل، ومع ما اتصل بالكلمة. اضغط على كتابة لفتح صفحتها.";
+  var vowelFormsNote = "كما كُتبت في الإملائي حتى آخر الكلمة. قد تختلف صورتان بشدة الإدغام في أولهما، مثل «مَا» و«مَّا». اضغط على صورة لعرض آياتها.";
+  var termSurahsNote = "من الأكثر إلى الأقل. اضغط على سورة لعرض آياتها فيها.";
+  var companyTitle = (name) => "ما يجتمع مع " + name;
+  var companyUnit = "الجذور أو الكلمات";
+  var companySide = "الموضع من الآية";
+  var anySide = "في أي موضع من الآية";
+  var afterIt = (name) => "بعد " + name;
+  var beforeIt = (name) => "قبل " + name;
+  var theGap = "المسافة";
+  var companyHeading = (name, verses2, scope) => name + ": " + (verses2 ? ayahs(verses2) : "لا آية") + " في " + scope;
+  function companyNote(name, root, order, gap) {
+    const where = (order ? order === "first" ? afterIt(name) : beforeIt(name) : "مع " + name + (gap < 0 ? " في الآية نفسها" : "")) + (gap < 0 ? "" : gap ? "، و" + gapText(gap) : "، بلا كلمة بينهما");
+    return (root ? "جذور الكلمات التي وردت " : "الكلمات التي وردت ") + where + "، بتقسيم النص الإملائي. «الآيات» عدد الآيات التي اجتمعا فيها، و«المواضع» عدد مرات " + (root ? "كلمات الجذر" : "الكلمة") + " فيها. " + (root ? "لا تدخل الكلمات التي لا جذر لها. " : "الكلمة بكتابتها الكاملة دون تشكيل، مع ما اتصل بها. ") + "تُعد الآيات وحدها دون البسملات الافتتاحية. اضغط على " + (root ? "جذر" : "كلمة") + " لعرض الآيات التي اجتمعا فيها.";
+  }
+  var emptyList = "لا شيء في القائمة";
+  var places = (n) => say(n, "موضع واحد", "موضعان", "مواضع", "موضعًا");
+  var linesTitle = (name) => "كل موضع في سطر: " + name;
+  var linesOrder = "ترتيب السطور";
+  var inOrder = "بترتيب المصحف";
+  var byWordBefore = "بالكلمة التي قبله";
+  var byWordAfter = "بالكلمة التي بعده";
+  var linesHeading = (name, n, scope) => name + ": " + places(n) + " في " + scope;
+  var linesNote = (kind, sort, bas) => "ما قبل كل موضع وما بعده من الآية نفسها بالرسم " + SPELLING_NAMES[kind] + ". " + (sort ? "تُرتب السطور بالكلمات التي " + (sort === "after" ? "تليه" : "تسبقه") + "، الأقرب فالأقرب، بكتابتها الكاملة في الإملائي دون تشكيل. وعند التساوي يبقى ترتيب المصحف. " : "") + (bas ? "منها " + places(bas) + " في البسملة أول السور، لأن احتسابها مفعّل. " : "") + "اضغط على اسم السورة لعرض الآية كاملة.";
+  var wordsBefore = "قبله";
+  var itself = "اللفظ";
+  var wordsAfter = "بعده";
+  var placeIn = (surah, a) => a ? surah + " " + a : "بسملة " + surah;
+  var savedNote = "هذه البيانات محفوظة في متصفحك فقط.";
+  var noStorage = "التخزين غير متاح. تبقى النتائج حتى إغلاق الصفحة.";
+  var storageNotice = "الحفظ مؤقت في هذه الصفحة فقط.";
+  var addFavorite = "☆ حفظ في المفضلة";
+  var dropFavorite = "★ إزالة من المفضلة";
+  var favorites = "المفضلة";
+  var searchHistory = "سجل البحث";
+  var rememberSearches = " حفظ آخر 30 بحثًا";
+  var clearHistory = "مسح السجل";
+  var noHistory = "لا توجد عمليات بحث مسجلة.";
+  var noFavorites = "اضغط «حفظ في المفضلة» تحت النتيجة لإضافتها هنا.";
+  var drop = "إزالة";
+  var dropOf = (title) => "إزالة " + title;
+  var theme = "المظهر";
+  var themeAuto = "حسب الجهاز";
+  var themeLight = "فاتح";
+  var themeDark = "داكن";
+  var verseSize = "حجم خط الآيات";
+  var verseFont = "خط الآيات";
+  var sizeAuto = "تلقائي";
+  var pixels = (n) => n + " بكسل";
+  var readingNote = "تُحفظ إعدادات القراءة في هذا المتصفح.";
+  var zoomOut = "تصغير الرسم";
+  var surahsOrder = "ترتيب السور";
+  var mushafOrder = "ترتيب المصحف";
+  var mostFirst = "الأكثر أولًا";
+  var leastFirst = "الأقل أولًا";
+  var mostInOther = "الأكثر في المقارنة";
+  var distributionNote = "تظهر السور المتاحة ضمن الجزء ومكان النزول. اضغط على اسم السورة لعرض نتائجها.";
 
   // src/ui/highlights.js
   var spans = /* @__PURE__ */ new WeakMap();
@@ -16299,51 +16594,50 @@ z PN/F
   function openTerm(root, name) {
     term = { root, name };
     unpeek();
-    const inside = viewer.open;
+    const inside2 = viewer.open;
     openView("term");
-    if (inside) {
+    if (inside2) {
       $("viewTitle").tabIndex = -1;
       $("viewTitle").focus({ preventScroll: true });
     }
   }
-  var termTitle = ({ root, name }) => (root ? "صفحة الجذر «" : "صفحة كلمة «") + name + "»";
   function showTerm() {
-    const { root, name } = term, d = termStats(root, name, st.basmala), open2 = (numbers3, tense = "") => goToResult(numbers3, name, root, tense);
-    $("viewTitle").textContent = termTitle(term);
+    const { root, name } = term, d = termStats(root, name, st.basmala, kindName), open2 = (numbers3, tense = "") => goToResult(numbers3, name, root, tense);
+    $("viewTitle").textContent = termTitle(root, name);
     shareLink(new URLSearchParams({ word: root ? [...name].join(" ") : name, page: "1" }));
     const measures = el("dl", "measures"), buttons = el("div", "viewControls");
-    measures.append(...metrics([["المواضع", d.n], ["الآيات", d.verses], ["السور", d.surah.size], root ? ["الكتابات المختلفة", d.form.size] : ["صور التشكيل", d.vowel.size]]));
-    buttons.append(action(root ? "عرض آياته" : "عرض آياتها", () => open2([])));
-    bodyView.append(el("p", "hint", "القرآن كله · الكتابة بالإملائي · " + (st.basmala ? "مع البسملات الافتتاحية، ولا تدخل في عدد الآيات" : "دون البسملات الافتتاحية")), measures, buttons);
+    measures.append(...metrics([[thePlaces, d.n], [theVerses, d.verses], [theSurahs, d.surah.size], root ? [differentForms, d.form.size] : [vowelForms, d.vowel.size]]));
+    buttons.append(action(showItsVerses(!root), () => open2([])));
+    bodyView.append(el("p", "hint", termNote(st.basmala)), measures, buttons);
     if (!root) {
       const mine = vocabulary(d.root).filter(([x]) => x);
-      bodyView.append(el("h3", "", mine.length > 1 ? "جذورها" : "جذرها"));
+      bodyView.append(el("h3", "", itsRoots(mine.length > 1)));
       if (mine.length) bodyView.append(chips(mine, (x) => openTerm(true, x)));
-      if (d.root.has("")) bodyView.append(el("p", "hint", mine.length ? times(d.root.get("")) + " بلا جذر في المصدر." : "ليس لها جذر في المصدر."));
+      if (d.root.has("")) bodyView.append(el("p", "hint", mine.length ? timesWithoutRoot(d.root.get("")) : noRoot));
     }
-    bodyView.append(el("h3", "", "أول موضع وآخر موضع بترتيب المصحف"));
-    for (const [title, at2] of d.first === d.last ? [["الموضع الوحيد في الآيات", d.first]] : [["الأول", d.first], ["الأخير", d.last]]) bodyView.append(placeRow(title, at2));
-    const words = wordsByPlace(st.basmala), surahsOf = (madani) => [...d.surah.keys()].filter((n) => MADANI.has(n) === madani).length;
-    bodyView.append(el("h3", "", "المكي والمدني"), dataTable(["المقياس", "السور المكية", "السور المدنية"], [
-      ["المواضع", ...d.byPlace],
-      ["السور التي " + (root ? "ورد" : "وردت") + " فيها", surahsOf(false) + " من 86", surahsOf(true) + " من 28"],
-      ["لكل ألف كلمة", ...d.byPlace.map((n, i) => (n * 1e3 / words[i]).toFixed(2))]
+    bodyView.append(el("h3", "", firstAndLast));
+    for (const [title, at2] of d.first === d.last ? [[onlyPlace, d.first]] : [[firstPlace, d.first], [lastPlace, d.last]]) bodyView.append(placeRow(title, at2));
+    const words = wordsByPlace(st.basmala), surahsOf = (madani2) => [...d.surah.keys()].filter((n) => MADANI.has(n) === madani2).length;
+    bodyView.append(el("h3", "", placesHeading), dataTable([measure, makkiSurahs, madaniSurahs], [
+      [thePlaces, ...d.byPlace],
+      [surahsWithIt(root), outOf(surahsOf(false), 86), outOf(surahsOf(true), 28)],
+      [perThousand, ...d.byPlace.map((n, i) => (n * 1e3 / words[i]).toFixed(2))]
     ]));
     const sorts = [...d.sorts].filter(([, n]) => n);
-    if (sorts.length) bodyView.append(el("h3", "", "النوع"), chips(sorts.map(([t, n]) => [SORTS.get(t).button, n]), (button) => {
-      const t = sorts.find(([t2]) => SORTS.get(t2).button === button)[0];
+    if (sorts.length) bodyView.append(el("h3", "", theSort), chips(sorts.map(([t, n]) => [SORT_NAMES[t].button, n]), (button) => {
+      const t = sorts.find(([t2]) => SORT_NAMES[t2].button === button)[0];
       open2([], t);
     }));
-    bodyView.append(dataTable(["النوع كما وسمه المصدر", "عدد المواضع"], vocabulary(d.kind)));
+    bodyView.append(dataTable([taggedSort, placesCount], vocabulary(d.kind)));
     if (root) {
-      bodyView.append(el("h3", "", "كتابات الجذر"), el("p", "hint", "دون تشكيل، ومع ما اتصل بالكلمة. اضغط على كتابة لفتح صفحتها."));
+      bodyView.append(el("h3", "", rootForms), el("p", "hint", rootFormsNote));
       listVocabulary(bodyView, vocabulary(d.form), (x) => openTerm(false, x));
     } else {
-      bodyView.append(el("h3", "", "صور التشكيل"), el("p", "hint", "كما كُتبت في الإملائي حتى آخر الكلمة. قد تختلف صورتان بشدة الإدغام في أولهما، مثل «مَا» و«مَّا». اضغط على صورة لعرض آياتها."));
+      bodyView.append(el("h3", "", vowelForms), el("p", "hint", vowelFormsNote));
       listVocabulary(bodyView, vocabulary(d.vowel), (x) => goToResult([], x, false, "", "vocalized"));
     }
     const numbers2 = new Map(NAMES.map((x, i) => [x, i + 1]));
-    bodyView.append(el("h3", "", "السور"), el("p", "hint", "من الأكثر إلى الأقل. اضغط على سورة لعرض آياتها فيها."));
+    bodyView.append(el("h3", "", theSurahs), el("p", "hint", termSurahsNote));
     listVocabulary(bodyView, [...d.surah].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([n, x]) => [NAMES[n - 1], x]), (x) => open2([numbers2.get(x)]));
   }
   function placeRow(title, [s, i, w]) {
@@ -16356,7 +16650,7 @@ z PN/F
     const mine = word() && !st.duo && termOf(word());
     $("about").hidden = !mine;
     if (!mine) return;
-    $("about").textContent = termTitle(mine);
+    $("about").textContent = termTitle(mine.root, mine.name);
     $("about").onclick = () => openTerm(mine.root, mine.name);
   }
 
@@ -16407,21 +16701,21 @@ z PN/F
     open = null;
   }
   function peek(p, x, y) {
-    const found = wordAt(p, x, y), same = open && found && open.p === p && open.i === found.i;
+    const found2 = wordAt(p, x, y), same = open && found2 && open.p === p && open.i === found2.i;
     unpeek();
-    if (!found || same) return;
+    if (!found2 || same) return;
     const hit = hitOf.get(p), box = el("div", "peek"), shut = el("button", "shut", "×"), r = roots(), f = spellings(), l = lemmas(), list = chosen(st);
     box.tabIndex = -1;
     box.setAttribute("role", "dialog");
-    box.setAttribute("aria-label", "الكلمة " + found.text);
+    box.setAttribute("aria-label", cardLabel(found2.text));
     shut.type = "button";
-    shut.setAttribute("aria-label", "إغلاق");
+    shut.setAttribute("aria-label", close);
     shut.onclick = unpeek;
-    box.append(el("h4", "", found.text), shut, el("p", "sort", "نوعها: " + kindText(hit, found.i) + "."));
+    box.append(el("h4", "", found2.text), shut, el("p", "sort", kindLine(kindText(hit, found2.i))));
     const way = (unit, at2, id, name, tense = "") => {
       const root = unit === "root", lemma = unit === "lemma", has = lemma ? (x2) => l.keys[x2].includes(id) : (x2) => x2 === id;
-      const { tag, name: verb } = SORTS.get(tense) || {}, all2 = occurs(at2, has, surahs(), (q2) => q2.a || st.basmala, tag), row = el("div", "way"), text = el("div"), b = el("button", "btn", unit === "word" ? "عرض آياتها" : "عرض آياته"), w = word();
-      text.append(el("b", "", (tense ? verb + " من " : "") + { root: "الجذر «", lemma: "المدخل «", word: "كلمة «" }[unit] + name + "»"), ...filtered() ? [el("small", "", times(occurs(at2, has, list, (q2) => counted(q2, st), tag)) + " في " + scopeText())] : [], el("small", "", times(all2) + " في القرآن كله"));
+      const { tag } = SORTS.get(tense) || {}, all2 = occurs(at2, has, surahs(), (q2) => q2.a || st.basmala, tag), row = el("div", "way"), text = el("div"), b = el("button", "btn", showItsVerses(unit === "word")), w = word();
+      text.append(el("b", "", cardName(unit, name, tense && SORT_NAMES[tense].name)), ...filtered() ? [el("small", "", timesInScope(occurs(at2, has, list, (q2) => counted(q2, st), tag), scopeText()))] : [], el("small", "", timesInAll(all2)));
       b.type = "button";
       b.onclick = () => {
         leaveTrail({ shown: st.shown, y: scrollY, near: [...around].map(([k, c]) => [k, c.before, c.after]) });
@@ -16429,24 +16723,24 @@ z PN/F
         $("result").scrollIntoView();
       };
       if (!tense && !lemma) {
-        const page = el("button", "as-text", root ? "صفحة الجذر" : "صفحة الكلمة");
+        const page = el("button", "as-text", pageButton(root));
         page.type = "button";
         page.onclick = () => openTerm(root, name);
         text.append(page);
       }
       const here = w && !st.duo && !w.feature && (root ? isRoot(w) && w.tense === tense && w.root.name === name : lemma ? isLemma(w) && !w.tense && w.lemma.name === name : w.as === "whole" && !w.tense && bare(w.q) === name);
-      row.append(text, here ? el("small", "", "معروض الآن") : b);
+      row.append(text, here ? el("small", "", shownNow) : b);
       box.append(row);
     };
-    const all = meaning(hit, found.i);
+    const all = meaning(hit, found2.i);
     for (const { root, form, tense } of all) {
       if (root) way("root", r.at, root, r.names[root]);
-      else box.append(el("p", "", r.tools.has(f.names[form]) ? "من الأدوات والضمائر، فلا جذر لها." : "ليس لها جذر في المصدر."));
+      else box.append(el("p", "", r.tools.has(f.names[form]) ? toolWithoutRoot : noRoot));
       if (tense) way("root", r.at, root, r.names[root], [...SORTS].find(([, t]) => t.tag === tense)[0]);
     }
-    for (const id of new Set(covers(hit, found.i).flatMap((k) => lemmasAt(hit.s.n - 1, hit.i, k)))) way("lemma", l.at, id, l.names[id]);
+    for (const id of new Set(covers(hit, found2.i).flatMap((k) => lemmasAt(hit.s.n - 1, hit.i, k)))) way("lemma", l.at, id, l.names[id]);
     for (const { form } of all) way("word", f.at, form, f.names[form]);
-    const o = p.getBoundingClientRect(), a = $("ayat").getBoundingClientRect(), q = found.boxes, left = Math.min(...q.map((b) => b.left)), right = Math.max(...q.map((b) => b.right)), top = Math.min(...q.map((b) => b.top)), bottom = Math.max(...q.map((b) => b.bottom));
+    const o = p.getBoundingClientRect(), a = $("ayat").getBoundingClientRect(), q = found2.boxes, left = Math.min(...q.map((b) => b.left)), right = Math.max(...q.map((b) => b.right)), top = Math.min(...q.map((b) => b.top)), bottom = Math.max(...q.map((b) => b.bottom));
     const mark = el("i", "aim");
     mark.style.cssText = `left:${left - o.left}px;top:${top - o.top}px;width:${right - left}px;height:${bottom - top}px`;
     p.append(mark);
@@ -16454,7 +16748,7 @@ z PN/F
     const h = box.offsetHeight, up = bottom + 8 + h > innerHeight && top - 8 - h > 0;
     box.style.left = Math.max(0, Math.min(right - a.left - box.offsetWidth, a.width - box.offsetWidth)) + "px";
     box.style.top = (up ? top - 8 - h : bottom + 8) - a.top + "px";
-    open = { box, mark, p, i: found.i };
+    open = { box, mark, p, i: found2.i };
     box.focus({ preventScroll: true });
   }
   addEventListener("click", (e) => {
@@ -16486,23 +16780,23 @@ z PN/F
   var FURTHER = 5;
   var around = /* @__PURE__ */ new Map();
   var rows = [];
-  function context(k, before, after) {
-    const { s, i, p } = st.hits[k], row = rows[k], toggle = row.querySelector("button"), on = before + after > 0, name = p.a ? "الآية " + p.a : "البسملة";
+  function context(k, before2, after) {
+    const { s, i, p } = st.hits[k], row = rows[k], toggle = row.querySelector("button"), on = before2 + after > 0, name = verseName(p.a);
     unpeek();
     if (around.has(k)) {
       for (const e of around.get(k).added) e.remove();
       around.delete(k);
     }
     row.classList.toggle("amid", on);
-    toggle.textContent = on ? "إخفاء السياق" : "السياق";
+    toggle.textContent = on ? hideAround : showAround;
     toggle.setAttribute("aria-expanded", on);
     if (!on) return;
-    const from = Math.max(0, i - before), to = Math.min(s.parts.length - 1, i + after);
+    const from = Math.max(0, i - before2), to = Math.min(s.parts.length - 1, i + after);
     const list = (a, b) => s.parts.slice(a, b).map((q, j) => {
       const e = el("div", "aya near"), ref = el("div"), t = el("p", "", q.t);
       spans.set(t, []);
       hitOf.set(t, { s, p: q, i: a + j });
-      ref.append(el("b", "", q.a ? "آية " + q.a : "البسملة"));
+      ref.append(el("b", "", verseMark(q.a)));
       e.append(ref, t);
       return e;
     });
@@ -16514,25 +16808,25 @@ z PN/F
       }
       const m = el("button", "", text);
       m.type = "button";
-      m.setAttribute("aria-label", text + " من السياق حول " + name);
+      m.setAttribute("aria-label", aroundLabel(text, name));
       e.append(m);
       m.onclick = () => {
-        context(k, before + b, after + a);
+        context(k, before2 + b, after + a);
         const g = around.get(k).added;
         (g[b ? 0 : g.length - 1].querySelector("button") || toggle).focus({ preventScroll: true });
       };
       return e;
     };
-    const above = [edge(from === 0, "أول السورة", "آيات أخرى قبلها", FURTHER, 0), ...list(from, i)], below = [...list(i + 1, to + 1), edge(to === s.parts.length - 1, "آخر السورة", "آيات أخرى بعدها", 0, FURTHER)];
+    const above = [edge(from === 0, surahStart, versesBefore, FURTHER, 0), ...list(from, i)], below = [...list(i + 1, to + 1), edge(to === s.parts.length - 1, surahEnd, versesAfter, 0, FURTHER)];
     row.before(...above);
     row.after(...below);
-    around.set(k, { before, after, added: [...above, ...below] });
+    around.set(k, { before: before2, after, added: [...above, ...below] });
   }
-  var quote = ({ s, p }) => "﴿" + p.t + "﴾\n[" + (p.a ? "سورة " + s.name + ": " + p.a : "البسملة، أول سورة " + s.name) + "]";
+  var quote = ({ s, p }) => quotation(p.t, s.name, p.a);
   function give(hit, v, first) {
-    const { s, p } = hit, box = el("span", "give"), copy = el("button", "", "نسخ"), send = el("a", "", "واتساب"), name = (p.a ? "الآية " + p.a : "البسملة") + " من سورة " + s.name;
+    const { s, p } = hit, box = el("span", "give"), copy = el("button", "", copyVerse), send = el("a", "", sendVerse), name = verseOf(p.a, s.name);
     copy.type = "button";
-    copy.setAttribute("aria-label", "نسخ " + name);
+    copy.setAttribute("aria-label", copyVerseOf(name));
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(quote(hit));
@@ -16541,17 +16835,17 @@ z PN/F
         return;
       }
       copy.style.minWidth = copy.getBoundingClientRect().width + "px";
-      copy.textContent = "تم";
-      $("copied").textContent = "نُسخت " + name;
+      copy.textContent = verseCopied;
+      $("copied").textContent = copiedVerseOf(name);
       setTimeout(() => {
-        copy.textContent = "نسخ";
+        copy.textContent = copyVerse;
         $("copied").textContent = "";
       }, 2e3);
     };
     send.href = "https://wa.me/?text=" + encodeURIComponent(quote(hit) + "\n\n" + linkNow().split("#")[0]);
     send.target = "_blank";
     send.rel = "noopener noreferrer";
-    send.setAttribute("aria-label", "واتساب، إرسال " + name);
+    send.setAttribute("aria-label", sendVerseOf(name));
     box.append(first, copy, send);
     return box;
   }
@@ -16569,12 +16863,12 @@ z PN/F
     st.hits.slice(from, st.shown).forEach((hit) => {
       const { s, p, n } = hit, k = rows.length;
       if (s !== prev) {
-        const mine = st.hits.filter((h2) => h2.s === s), v2 = mine.filter((h2) => h2.p.a).length, h = el("h3", "surah", "سورة " + s.name);
-        h.append(el("span", "", st.hits[0].to ? v2 ? ayahs(v2) + " من " + fmt(tables(s, st).verses) + (tables(s, st).verses < s.verses ? " في الجزء " + st.juz : "") : "في البسملة" : times(mine.reduce((k2, x) => k2 + x.n, 0)) + (v2 ? " في " + verses(v2) + " من " + fmt(tables(s, st).verses) + (tables(s, st).verses < s.verses ? " في الجزء " + st.juz : "") : " في البسملة")));
+        const mine = st.hits.filter((h2) => h2.s === s), v2 = mine.filter((h2) => h2.p.a).length, h = el("h3", "surah", surahName(s.name)), all = tables(s, st).verses, juz = all < s.verses ? st.juz : 0;
+        h.append(el("span", "", st.hits[0].to ? surahVerses(v2, all, juz) : surahTimes(mine.reduce((k2, x) => k2 + x.n, 0), v2, all, juz)));
         frag.append(h);
         prev = s;
       }
-      const row = el("div", "aya"), ref = el("div"), b = el("button", "", "السياق");
+      const row = el("div", "aya"), ref = el("div"), b = el("button", "", showAround);
       rows.push(row);
       b.type = "button";
       b.setAttribute("aria-expanded", false);
@@ -16596,7 +16890,7 @@ z PN/F
         e.append(el("i"), times(hit.by[j].length));
         return e;
       })()]));
-      ref.append(el("b", "", p.a ? "آية " + p.a : "البسملة"), each);
+      ref.append(el("b", "", verseMark(p.a)), each);
       const v = verse(hit, forms);
       hitOf.set(v, hit);
       ref.append(give(hit, v, b));
@@ -16608,14 +16902,14 @@ z PN/F
     shade(ps);
     const d = st.duo, mixed = d && [...box.querySelectorAll("p")].some((p) => spans.get(p).some((x) => x[3]));
     $("marks").hidden = !d || !st.hits.length;
-    $("marks").replaceChildren(...(d ? [...colours(d), ...mixed ? [el("span", "mixed", "اللونان معًا: كلمة تطابق " + (isPair(d.terms) ? "الاثنتين" : "اللونين"))] : []] : []).map((x) => {
+    $("marks").replaceChildren(...(d ? [...colours(d), ...mixed ? [el("span", "mixed", bothColours(isPair(d.terms)))] : []] : []).map((x) => {
       const li = el("li");
       li.append(x);
       return li;
     }));
     const left = st.hits.length - st.shown;
     $("more").hidden = left <= 0;
-    $("more").textContent = "عرض المزيد (بقي " + fmt(Math.max(left, 0)) + ")";
+    $("more").textContent = showMore(Math.max(left, 0));
   }
   function colours(d) {
     const one = d.terms.filter((t, k) => !k || t.op === "or"), two = d.terms.filter((t) => t.op === "and"), out = [];
@@ -16623,15 +16917,15 @@ z PN/F
       const e = el("span", second ? "hue two" : "hue", list.map((t) => label(t.x)).join(word2));
       return e;
     };
-    out.push(box(one, " أو ", false));
-    if (two.length) out.push(box(two, " و", true));
+    out.push(box(one, orWord, false));
+    if (two.length) out.push(box(two, andWord, true));
     return out;
   }
 
   // src/ui/charts.js
   var sumUp = (x, list) => {
     const n = list.reduce((k, s) => k + countOf(s, x, st), 0), v = list.reduce((k, s) => k + versesOf(s, x, st), 0);
-    return n ? times(n) + (v ? " في " + verses(v) : " في البسملة") : missing(x);
+    return n ? countIn(n, v) : missing(x);
   };
   var notesFirst = (x) => {
     const { how, tense, feature } = st.terms[0];
@@ -16653,15 +16947,15 @@ z PN/F
     $("withLetter").value = !word() && y ? y.c : "";
     $("legend").hidden = !y;
     $("plot").classList.toggle("duo", !!y);
-    $("legend").replaceChildren(...(y ? [[x, "فوق الخط"], [y, "تحت الخط"]] : []).map(([z, where]) => {
+    $("legend").replaceChildren(...(y ? [x, y] : []).map((z) => {
       const li = el("li");
-      li.append(el("i"), el("span", "", label(z) + (z.as === "part" ? " جزءًا من كلمة، " : " ") + where + ": " + sumUp(z, list)));
+      li.append(el("i"), el("span", "", legendLine(label(z), z.as === "part", z === x, sumUp(z, list))));
       return li;
     }));
     $("withNote").textContent = y && y.q && pick(y).n && notesFirst(y) ? label(y) + ": " + notesFirst(y) : "";
     $("swap").hidden = !y || !list.some((s) => countOf(s, y, st));
-    if (y) $("swap").textContent = "عرض آيات " + label(y);
-    $("hint").textContent = "اضغط على عمود لعرض آيات سورته وحدها. " + (y ? "الأعداد بجانب أسماء السور، والآيات أدناه، تخص " + label(x) + " فقط." : "الأعداد كلها مكتوبة بجانب أسماء السور في القائمة.");
+    if (y) $("swap").textContent = showVersesOf(label(y));
+    $("hint").textContent = chartHint(y && label(x));
   }
   var vals = [];
   var other = null;
@@ -16677,8 +16971,8 @@ z PN/F
     });
     $("byCount").setAttribute("aria-pressed", !st.rate);
     $("byRate").setAttribute("aria-pressed", st.rate);
-    $("byRate").textContent = st.duo ? "النسبة من آيات السورة" : word() ? "النسبة من كلمات السورة" : "النسبة من حروف السورة";
-    $("distTitle").textContent = "توزيع " + (st.duo ? "الآيات التي فيها " : "") + label(main()) + (y ? " و" + label(y) : "") + " على السور";
+    $("byRate").textContent = rateButton(st.duo ? "verses" : word() ? "words" : "letters");
+    $("distTitle").textContent = chartTitle(label(main()), y && label(y), !!st.duo);
     $("dist").hidden = !y && ![...vals, ...other || []].some((v) => v.n);
     $("tip").hidden = true;
     chart();
@@ -16722,7 +17016,7 @@ z PN/F
     const best = side(v, 1, "--bar"), worst = u ? side(u, -1, "--bar2") : "";
     [1, 20, 40, 60, 80, 100, 114].forEach((n) => out.push(mk("text", { x: x(n - 1) + bw / 2, y: H - 5, "text-anchor": n === 114 ? "start" : "middle", direction: "ltr" }, n)));
     svg.replaceChildren(...out);
-    svg.setAttribute("aria-label", "أعمدة لكل سورة بترتيب المصحف" + (u ? "، " + label(main()) + " فوق الخط و" + label(rival()) + " تحته" : "") + "." + (best ? " أعلى عدد " + (u ? "فوق الخط " : "") + "في سورة " + best + "." : "") + (worst ? " وأعلى عدد تحته في سورة " + worst + "." : ""));
+    svg.setAttribute("aria-label", chartLabel({ first: label(main()), second: u && label(rival()), most: best, secondMost: worst }));
   }
   var at = (e) => {
     const r = $("svg").getBoundingClientRect(), i = Math.floor((geo.W - geo.R - (e.clientX - r.left)) / geo.slot);
@@ -16732,8 +17026,8 @@ z PN/F
     const i = at(e), tip = $("tip");
     tip.hidden = i < 0;
     if (i < 0) return;
-    const line = (v, x) => st.duo ? v.n ? ayahs(v.n) + "، " + pct(v.r) + " من آياتها" : st.duo.bound || !isPair(st.duo.terms) ? "لا آية تحقق ذلك" : "لا آية فيها الاثنتان" : v.n ? times(v.n) + "، " + pct(v.r) + (word() ? " من كلماتها" : " من حروفها") : missing(x) + " فيها";
-    const rows2 = !fits(surahs()[i], st) ? ["خارج التصفية"] : other ? [label(main()) + ": " + line(vals[i], main()), label(rival()) + ": " + line(other[i], rival())] : [line(vals[i], main())];
+    const line = (v, x) => st.duo ? v.n ? tipVerses(v.n, v.r) : tipNoVerse(!st.duo.bound && isPair(st.duo.terms)) : v.n ? tipTimes(v.n, v.r, !!word()) : tipNone(missing(x));
+    const rows2 = !fits(surahs()[i], st) ? [tipOutside] : other ? [label(main()) + ": " + line(vals[i], main()), label(rival()) + ": " + line(other[i], rival())] : [line(vals[i], main())];
     tip.replaceChildren(el("b", "", i + 1 + ". " + NAMES[i]), ...rows2.flatMap((t) => [el("br"), t]));
     const c = geo.x(i), w = tip.offsetWidth;
     tip.style.left = Math.max(0, c > w + 12 ? c - w - 8 : Math.min(c + geo.bw + 8, geo.W - w)) + "px";
@@ -16772,45 +17066,45 @@ z PN/F
   }
   systemDark.addEventListener?.("change", applyReading);
   function showReading() {
-    const theme = choice("theme", "المظهر", [["auto", "حسب الجهاز"], ["light", "فاتح"], ["dark", "داكن"]], library.theme);
-    const size2 = choice("fontSize", "حجم خط الآيات", [[0, "تلقائي"], ...[22, 24, 27, 30, 34, 38].map((n) => [n, n + " بكسل"])], library.font);
+    const theme2 = choice("theme", theme, [["auto", themeAuto], ["light", themeLight], ["dark", themeDark]], library.theme);
+    const size2 = choice("fontSize", verseSize, [[0, sizeAuto], ...[22, 24, 27, 30, 34, 38].map((n) => [n, pixels(n)])], library.font);
     const controls = el("div", "viewControls");
-    for (const [title, select] of [["المظهر", theme], ["خط الآيات", size2]]) {
+    for (const [title, select] of [[theme, theme2], [verseFont, size2]]) {
       const label2 = el("label", "", title + " ");
       label2.append(select);
       controls.append(label2);
     }
     const example = el("p", "sample", surahs()[0].parts[0].t);
-    bodyView.append(controls, example, el("p", "hint", "تُحفظ إعدادات القراءة في هذا المتصفح."));
-    const change = (edit) => {
+    bodyView.append(controls, example, el("p", "hint", readingNote));
+    const change2 = (edit) => {
       persist(edit);
       applyReading();
       again();
     };
-    theme.onchange = () => change(() => {
-      library.theme = theme.value;
+    theme2.onchange = () => change2(() => {
+      library.theme = theme2.value;
     });
-    size2.onchange = () => change(() => {
+    size2.onchange = () => change2(() => {
       library.font = +size2.value;
     });
   }
   $("zoom").onclick = () => {
     const zoom = $("scrollPlot").classList.toggle("zoom");
     $("zoom").setAttribute("aria-pressed", zoom);
-    $("zoom").textContent = zoom ? "تصغير الرسم" : "تكبير الرسم";
+    $("zoom").textContent = zoom ? zoomOut : zoomIn;
     $("tip").hidden = true;
     chart();
   };
   function showDistribution() {
-    const order = choice("tableOrder", "ترتيب السور", [
-      ["n", "ترتيب المصحف"],
-      ["high", "الأكثر أولًا"],
-      ["low", "الأقل أولًا"],
-      ...other ? [["other", "الأكثر في المقارنة"]] : []
+    const order = choice("tableOrder", surahsOrder, [
+      ["n", mushafOrder],
+      ["high", mostFirst],
+      ["low", leastFirst],
+      ...other ? [["other", mostInOther]] : []
     ], "n");
     const area = el("div"), controls = el("div", "viewControls");
     controls.append(order);
-    bodyView.append(el("p", "hint", "تظهر السور المتاحة ضمن الجزء ومكان النزول. اضغط على اسم السورة لعرض نتائجها."), controls, area);
+    bodyView.append(el("p", "hint", distributionNote), controls, area);
     function draw() {
       const read2 = (x) => st.rate ? x.r : x.n, display = (x) => st.rate ? pct(x.r) : x.n;
       const rows2 = surahs().filter((s) => fits(s, st)).map((s) => s.n - 1);
@@ -16818,7 +17112,7 @@ z PN/F
         const series = order.value === "other" ? other : vals, dir = order.value === "low" ? 1 : -1;
         rows2.sort((a, b) => dir * (read2(series[a]) - read2(series[b])) || a - b);
       }
-      const head = ["السورة", label(main()), ...other ? [label(rival())] : []];
+      const head = [theSurah, label(main()), ...other ? [label(rival())] : []];
       area.replaceChildren(dataTable(head, rows2.map((i) => [
         action(i + 1 + " · " + NAMES[i], () => {
           viewer.close();
@@ -16882,11 +17176,11 @@ z PN/F
     } catch {
       localOnly = true;
     }
-    $("storageNotice").textContent = localOnly ? "الحفظ مؤقت في هذه الصفحة فقط." : "";
+    $("storageNotice").textContent = localOnly ? storageNotice : "";
   }
   function entry() {
     const y = rival();
-    return { hash: address(), title: whoNow() + (y ? " مع " + label(y) : "") + " · " + scopeName() + (word() && !analysed(word()) ? " · " + MODES.get(word().mode) : "") };
+    return { hash: address(), title: whoNow() + (y ? comparedWith(label(y)) : "") + " · " + scopeName() + (word() && !analysed(word()) ? " · " + MODE_NAMES[word().mode] : "") };
   }
   function saveFavorite() {
     const row = entry(), saved = library.favorites.some((x) => x.hash === row.hash);
@@ -16899,7 +17193,7 @@ z PN/F
   function markFavorite() {
     const hash = address(), saved = library.favorites.some((x) => x.hash === hash);
     $("favorite").setAttribute("aria-pressed", saved);
-    $("favorite").textContent = saved ? "★ إزالة من المفضلة" : "☆ حفظ في المفضلة";
+    $("favorite").textContent = saved ? dropFavorite : addFavorite;
   }
   $("favorite").onclick = saveFavorite;
   var recordTimer;
@@ -16913,10 +17207,10 @@ z PN/F
   }
   addEventListener("storage", (e) => {
     if (e.key !== storageKey && e.key !== null) return;
-    const { theme, font } = library;
+    const { theme: theme2, font } = library;
     reload();
     markFavorite();
-    if (theme !== library.theme || font !== library.font) {
+    if (theme2 !== library.theme || font !== library.font) {
       applyReading();
       again();
     }
@@ -16940,14 +17234,14 @@ z PN/F
   function showLibrary() {
     reload();
     const tabs = el("div", "viewControls"), panel = el("div");
-    const saved = action("المفضلة", () => render("favorites")), recent = action("سجل البحث", () => render("history"));
+    const saved = action(favorites, () => render("favorites")), recent = action(searchHistory, () => render("history"));
     tabs.append(saved, recent);
     bodyView.append(tabs, panel);
     function render(key) {
       const isHistory = key === "history";
       saved.setAttribute("aria-pressed", !isHistory);
       recent.setAttribute("aria-pressed", isHistory);
-      panel.replaceChildren(el("p", "hint", localOnly ? "التخزين غير متاح. تبقى النتائج حتى إغلاق الصفحة." : "هذه البيانات محفوظة في متصفحك فقط."));
+      panel.replaceChildren(el("p", "hint", localOnly ? noStorage : savedNote));
       if (isHistory) {
         const settings = el("div", "viewControls"), lab = el("label"), box = el("input");
         box.type = "checkbox";
@@ -16959,9 +17253,9 @@ z PN/F
             library.remember = box.checked;
           });
         };
-        lab.append(box, " حفظ آخر 30 بحثًا");
+        lab.append(box, rememberSearches);
         settings.append(lab);
-        if (library.history.length) settings.append(action("مسح السجل", () => {
+        if (library.history.length) settings.append(action(clearHistory, () => {
           clearTimeout(recordTimer);
           persist(() => {
             library.history = [];
@@ -16970,7 +17264,7 @@ z PN/F
         }));
         panel.append(settings);
       }
-      if (!library[key].length) panel.append(el("p", "", isHistory ? "لا توجد عمليات بحث مسجلة." : "اضغط «حفظ في المفضلة» تحت النتيجة لإضافتها هنا."));
+      if (!library[key].length) panel.append(el("p", "", isHistory ? noHistory : noFavorites));
       for (const item of library[key]) {
         const row = el("div", "savedRow");
         const load2 = action(item.title, () => {
@@ -16984,14 +17278,14 @@ z PN/F
           follow();
           $("result").scrollIntoView();
         }, "as-text");
-        const remove = action("إزالة", () => {
+        const remove = action(drop, () => {
           persist(() => {
             library[key] = library[key].filter((x) => x.hash !== item.hash);
           });
           markFavorite();
           render(key);
         });
-        remove.setAttribute("aria-label", "إزالة " + item.title);
+        remove.setAttribute("aria-label", dropOf(item.title));
         row.append(load2, remove);
         panel.append(row);
       }
@@ -17001,7 +17295,7 @@ z PN/F
 
   // src/ui/links.js
   var SITE = "https://quran.hamzasoftware.com/";
-  var PLACE = /* @__PURE__ */ new Map([["makki", "مكية"], ["madani", "مدنية"]]);
+  var PLACES = ["makki", "madani"];
   function address() {
     const q = new URLSearchParams(), put = (k, v) => {
       if (v) q.set(k, v);
@@ -17021,7 +17315,7 @@ z PN/F
     put("withmode", y && y.q && y.mode !== "auto" && y.mode);
     put("surah", runs.map(([a, b]) => a === b ? a : a + "-" + b).join("."));
     put("juz", st.juz);
-    put("place", [...PLACE.keys()].find((k) => PLACE.get(k) === st.place));
+    put("place", st.place);
     put("text", st.kind === "uthmani" && st.kind);
     put("hamza", !st.hamza && "apart");
     put("basmala", st.basmala && "1");
@@ -17036,7 +17330,7 @@ z PN/F
     st.letter = LETTERS.find((l) => l.c === get("letter")) || LETTERS[1];
     const juz = digits(get("juz"));
     st.juz = /^([1-9]|[12]\d|30)$/.test(juz) ? +juz : 0;
-    st.place = PLACE.get(get("place")) || "";
+    st.place = PLACES.find((k) => k === get("place")) || "";
     st.sel = /* @__PURE__ */ new Set();
     for (const run of digits(get("surah")).split(".")) {
       const m = /^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);
@@ -17096,10 +17390,10 @@ z PN/F
     const url = linkNow();
     try {
       await navigator.clipboard.writeText(url);
-      $("copyText").textContent = "تم النسخ";
+      $("copyText").textContent = copied;
       clearTimeout(said);
       said = setTimeout(() => {
-        $("copyText").textContent = "نسخ الرابط";
+        $("copyText").textContent = copyLink;
       }, 2e3);
     } catch {
       const l = $("link");
@@ -17111,70 +17405,112 @@ z PN/F
   };
   var MAIL = $("mail").href;
   $("mail").onclick = () => {
-    const plain2 = MAIL + "?subject=" + encodeURIComponent("ملاحظة على صفحة حروف القرآن الكريم وكلماته");
-    const full = plain2 + "&body=" + encodeURIComponent("\r\n\r\n\r\nالنتيجة المعروضة:\r\n" + linkNow());
+    const plain2 = MAIL + "?subject=" + encodeURIComponent(mailSubject);
+    const full = plain2 + "&body=" + encodeURIComponent("\r\n\r\n\r\n" + mailResult + "\r\n" + linkNow());
     $("mail").href = address() && full.length < 1900 ? full : plain2;
   };
   var told = 0;
   $("copyMail").onclick = async () => {
     try {
       await navigator.clipboard.writeText($("mail").textContent);
-      $("copyMailText").textContent = "تم النسخ";
+      $("copyMailText").textContent = copied;
       clearTimeout(told);
       told = setTimeout(() => {
-        $("copyMailText").textContent = "نسخ العنوان";
+        $("copyMailText").textContent = copyAddress;
       }, 2e3);
     } catch {
       getSelection().selectAllChildren($("mail"));
     }
   };
 
+  // src/wording/explain.js
+  var rulesPage = "https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md";
+  var rulesLink = (version) => "منهجية العد، الإصدار " + version;
+  var unitRow = "وحدة العد";
+  var matchRow = "المطابقة";
+  var sortRow = "النوع";
+  var featureRow = "الشخص والجنس والعدد";
+  var writingRow = "الكتابة والتشكيل";
+  var modeRow = "مطابقة الكتابة";
+  var vowelRow = "التشكيل";
+  var scopeRow = "النطاق";
+  var spellingRow = "الرسم";
+  var hamzaRow = "الهمزة";
+  var basmalaRow = "البسملة";
+  var shareRow = "النسبة";
+  var rivalRow = "المقارنة";
+  var sourceRow = "المصدر";
+  var rulesRow = "القواعد كاملة";
+  var letterUnit = "الحرف المكتوب.";
+  var phraseUnit = "موضع العبارة.";
+  var wordUnit = "الكلمة، وهي ما بين مسافتين في النص الإملائي.";
+  var verseUnit = (rule) => "الآية، لا عدد المرات. " + rule + ".";
+  var orderNote = "الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا.";
+  var gapsNote = "المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب.";
+  var shadeNote = "المظلل في كل آية هو المواضع التي تحقق ذلك وحدها.";
+  var joinedName = (op, name) => (op === "or" ? "أو " : op === "not" ? "بدون " : "") + name;
+  var everyLetter = (name) => "كل موضع فيه " + name + ". الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية.";
+  var everyOfRoot = (name) => "كل كلمة ينسبها المصدر إلى الجذر «" + name + "»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي.";
+  var everyOfLemma = (name) => "كل كلمة ينسبها المصدر إلى المدخل المعجمي «" + name + "»، مهما اختلفت صيغتها واتصل بها من حروف وضمائر. رد الكلمة إلى مدخلها اجتهاد لغوي.";
+  var everyPhrase = (part2) => "كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة" + (part2 ? "، ولو اتصلت بأولها أو آخرها حروف أخرى." : ".");
+  var everyPart = (q) => "كل كلمة تحتوي على «" + q + "». تُعد الكلمة مرة واحدة ولو تكرر فيها هذا الجزء.";
+  var everyWhole = (q) => "كل كلمة تطابق «" + q + "» من أولها إلى آخرها. لا تدخل الكلمة إذا اتصل بها حرف آخر، مثل الواو أو الباء أو الضمير.";
+  var sortNote = (sort, verb, tag) => ({ noun: "الأسماء وحدها", all: "الأفعال وحدها", past: "الأفعال الماضية وحدها", present: "الأفعال المضارعة وحدها", command: "أفعال الأمر وحدها", particle: "الحروف وحدها" })[sort] + "، حسب أصل الكلمة دون ما اتصل به. " + (verb ? "وسمها المصدر أفعالًا" + (tag ? "، والمقصود صيغة الفعل لا زمن المعنى." : ".") : "التقسيم من وسوم المصدر ومن قاعدة في المنهجية لم يراجعها متخصص بعد.");
+  var featureNote = (features) => "المواضع التي وسم المصدر أصلها: " + features + "، دون ما اتصل به من ضمائر. لا يُستنتج ما لم يوسم، فالاسم الموسوم بالجنس وحده لا يُعد مفردًا ولا مثنى ولا جمعًا.";
+  var writingNote = (root) => "لا أثر لهما، " + (root ? "فالجذر" : "فالمدخل") + " من ملف التحليل لا من حروف الكلمة.";
+  var triedAll = "جُرّب الرسم الإملائي ثم العثماني ثم المطابقة المرنة، ولم ترد.";
+  var notWritten = "لم ترد بهذه الكتابة.";
+  var matchedAs = (src, dagger) => "طابقت حروفها النص " + SPELLING_NAMES[src] + " كما كُتبت" + (dagger ? "، ومعها الألف الخنجرية." : ".");
+  var vowelsNote = "لا أثر له. الكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها.";
+  var scopeNote = (scope, names, n, v) => scope + (names.length ? " (" + listed(names) + ")" : "") + ": " + say(n, "سورة واحدة", "سورتان", "سور", "سورة") + "، و" + ayahs(v) + ".";
+  var juzNote = "تُعد آيات الجزء وحدها، ولو وقع جزء من السورة خارجه.";
+  var placeNote = "مكان النزول على التقسيم المشهور: 86 سورة مكية و28 مدنية.";
+  var spellingNote = (kind, word2) => SPELLING_NAMES[kind] + ". " + (word2 ? "هو للعرض فقط، ولا يتغير العدد بتبديله." : "يتبع عدد الحروف الرسم المعروض، فقد يختلف في الرسم " + SPELLING_NAMES[kind === "simple" ? "uthmani" : "simple"] + ".");
+  var basmalasIn = (n) => n ? " منها في هذا العدد: " + fmt(n) + "." : " لم تُضف شيئًا إلى هذا العدد.";
+  var basmalasOut = "غير محتسبة في أوائل السور. أما بسملة الفاتحة فآية منها، وتُعد مع آياتها.";
+  var part = (n, of, all) => fmt(n) + " من " + all + "، أي " + share(n, of) + ".";
+  var ofWords = (n, of) => "من الكلمات: " + part(n, of, say(of, "كلمة واحدة", "كلمتين", "كلمات", "كلمة")) + " المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر.";
+  var ofLetters = (n, of) => "من الحروف: " + part(n, of, say(of, "حرف واحد", "حرفين", "أحرف", "حرفًا")) + " المقام كل حروف النطاق بالرسم نفسه.";
+  var ofVerses2 = (n, of) => "من الآيات: " + part(n, of, verses(of));
+  var rivalNote = (name, sum) => name + ": " + sum + ". تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.";
+  var rivalMode = (rule) => modeRow + ": " + rule;
+  var textSource = (kinds) => "نص مشروع تنزيل (Tanzil) " + kinds.map((kind) => SPELLING_NAMES[kind]).join(" و") + "، النسخة 1.1.";
+  var corpusSource = "التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4.";
+
   // src/ui/explain.js
-  var RULES = { version: "1.11", url: "https://github.com/MohamedSalah-13/quran-statistics/blob/main/METHODOLOGY.ar.md" };
-  var unitOf = (x) => !x.q ? "كل موضع فيه " + whoNow() + ". الحرف المشدد حرف واحد، ولا تُعد الحركات ولا الحروف الصغيرة مثل الألف الخنجرية." : isRoot(x) ? "كل كلمة ينسبها المصدر إلى الجذر «" + x.root.name + "»، مهما اتصل بها من حروف وضمائر. رد الكلمة إلى جذرها اجتهاد لغوي." : isLemma(x) ? "كل كلمة ينسبها المصدر إلى المدخل المعجمي «" + x.lemma.name + "»، مهما اختلفت صيغتها واتصل بها من حروف وضمائر. رد الكلمة إلى مدخلها اجتهاد لغوي." : isPhrase(x) ? x.as === "part" ? "كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة، ولو اتصلت بأولها أو آخرها حروف أخرى." : "كل موضع وردت فيه هذه الكلمات متتالية في آية واحدة." : x.as === "part" ? "كل كلمة تحتوي على «" + x.q + "». تُعد الكلمة مرة واحدة ولو تكرر فيها هذا الجزء." : "كل كلمة تطابق «" + x.q + "» من أولها إلى آخرها. لا تدخل الكلمة إذا اتصل بها حرف آخر، مثل الواو أو الباء أو الضمير.";
-  var ONLY = { noun: "الأسماء وحدها", all: "الأفعال وحدها", past: "الأفعال الماضية وحدها", present: "الأفعال المضارعة وحدها", command: "أفعال الأمر وحدها", particle: "الحروف وحدها" };
-  var sortRule = (x) => ONLY[x.tense] + "، حسب أصل الكلمة دون ما اتصل به. " + (SORTS.get(x.tense).sort === "verb" ? "وسمها المصدر أفعالًا" + (SORTS.get(x.tense).tag ? "، والمقصود صيغة الفعل لا زمن المعنى." : ".") : "التقسيم من وسوم المصدر ومن قاعدة في المنهجية لم يراجعها متخصص بعد.");
-  var featureRule = (x) => "المواضع التي وسم المصدر أصلها: " + featureText(x.feature) + "، دون ما اتصل به من ضمائر. لا يُستنتج ما لم يوسم، فالاسم الموسوم بالجنس وحده لا يُعد مفردًا ولا مثنى ولا جمعًا.";
+  var unitOf = (x) => !x.q ? everyLetter(whoNow()) : isRoot(x) ? everyOfRoot(x.root.name) : isLemma(x) ? everyOfLemma(x.lemma.name) : isPhrase(x) ? everyPhrase(x.as === "part") : x.as === "part" ? everyPart(x.q) : everyWhole(x.q);
+  var sortRule = (x) => {
+    const { sort, tag } = SORTS.get(x.tense);
+    return sortNote(x.tense, sort === "verb", !!tag);
+  };
   function spellingRule(x) {
-    const { level, n } = pick(x), mode = MODES.get(x.mode) + ". ";
-    if (!n) return mode + (x.mode === "auto" ? "جُرّب الرسم الإملائي ثم العثماني ثم المطابقة المرنة، ولم ترد." : "لم ترد بهذه الكتابة.");
-    if (level.key === loose || level.key === spoken) return mode + level.note;
-    return mode + "طابقت حروفها النص " + (level.src === "simple" ? "الإملائي" : "العثماني") + " كما كُتبت" + (level.key === exact ? "، ومعها الألف الخنجرية." : ".");
+    const { level, n } = pick(x), mode = MODE_NAMES[x.mode] + ". ";
+    if (!n) return mode + (x.mode === "auto" ? triedAll : notWritten);
+    return mode + (level.key === loose || level.key === spoken ? levelNote(level) : matchedAs(level.src, level.key === exact));
   }
-  var vowelRule = (x) => ({ marked: "تُلزم الحركات المكتوبة فقط.", vocalized: "يلزم تطابق كل الحركات، حتى في آخر الكلمة." })[pick(x).level.marks] || "لا أثر له. الكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها.";
-  var part = (n, of, unit) => fmt(n) + " من " + unit(of) + "، أي " + (n && n / of < 5e-5 ? "أقل من 0.01%" : pct(n / of * 100)) + ".";
+  var vowelRule = (x) => MARK_RULES[pick(x).level.marks] || vowelsNote;
   function explain() {
     const list = chosen(st), w = word(), d = st.duo, y = rival(), phrase = w && isPhrase(w) && !isRoot(w), { total, all, verses: inVerses, allVerses } = st.sum, rows2 = [];
-    const about = (x) => [["المطابقة", unitOf(x)], ...x.tense ? [["النوع", sortRule(x)]] : [], ...x.feature ? [["الشخص والجنس والعدد", featureRule(x)]] : [], ...!x.q ? [] : analysed(x) ? [["الكتابة والتشكيل", "لا أثر لهما، " + (isRoot(x) ? "فالجذر" : "فالمدخل") + " من ملف التحليل لا من حروف الكلمة."]] : [["مطابقة الكتابة", spellingRule(x)], ["التشكيل", vowelRule(x)]]];
+    const about = (x) => [
+      [matchRow, unitOf(x)],
+      ...x.tense ? [[sortRow, sortRule(x)]] : [],
+      ...x.feature ? [[featureRow, featureNote(featureText(x.feature))]] : [],
+      ...!x.q ? [] : analysed(x) ? [[writingRow, writingNote(isRoot(x))]] : [[modeRow, spellingRule(x)], [vowelRow, vowelRule(x)]]
+    ];
     if (d) {
-      rows2.push([
-        "وحدة العد",
-        "الآية، لا عدد المرات. " + pairRule() + ".",
-        ...d.order ? ["الترتيب: يكفي أن يسبق موضعٌ للسابقة موضعًا للاحقة في الآية، ولو وردت اللاحقة قبله أيضًا."] : [],
-        ...d.gap >= 0 ? ["المسافة: عدد الكلمات الفاصلة بين الموضعين في الآية نفسها، بتقسيم النص الإملائي مهما كان الرسم المعروض. وتُحسب للعبارة من طرفها الأقرب."] : [],
-        ...d.bound ? ["المظلل في كل آية هو المواضع التي تحقق ذلك وحدها."] : []
-      ]);
-      for (const t of d.terms) rows2.push([(t.op === "or" ? "أو " : t.op === "not" ? "بدون " : "") + label(t.x), ...about(t.x).map(([name, text]) => name + ": " + text)]);
-    } else rows2.push(["وحدة العد", !w ? "الحرف المكتوب." : phrase ? "موضع العبارة." : "الكلمة، وهي ما بين مسافتين في النص الإملائي."], ...about(main()));
-    const names = st.sel.size > 1 && st.sel.size <= 10 ? " (" + list.map((s) => s.name).join("، ") + ")" : "";
-    rows2.push([
-      "النطاق",
-      scopeName() + names + ": " + say(list.length, "سورة واحدة", "سورتان", "سور", "سورة") + "، و" + ayahs(allVerses) + ".",
-      ...st.juz ? ["تُعد آيات الجزء وحدها، ولو وقع جزء من السورة خارجه."] : [],
-      ...st.place ? ["مكان النزول على التقسيم المشهور: 86 سورة مكية و28 مدنية."] : []
-    ]);
-    rows2.push(["الرسم", (st.kind === "simple" ? "الإملائي. " : "العثماني. ") + (w ? "هو للعرض فقط، ولا يتغير العدد بتبديله." : "يتبع عدد الحروف الرسم المعروض، فقد يختلف في الرسم " + (st.kind === "simple" ? "العثماني." : "الإملائي."))]);
-    if (!w && (JOINED[st.letter.c] || SPLIT[st.letter.c])) rows2.push(["الهمزة", hamzaRule() + "."]);
+      rows2.push([unitRow, verseUnit(pairRule()), ...d.order ? [orderNote] : [], ...d.gap >= 0 ? [gapsNote] : [], ...d.bound ? [shadeNote] : []]);
+      for (const t of d.terms) rows2.push([joinedName(t.op, label(t.x)), ...about(t.x).map(([name, text]) => name + ": " + text)]);
+    } else rows2.push([unitRow, !w ? letterUnit : phrase ? phraseUnit : wordUnit], ...about(main()));
+    const names = st.sel.size > 1 && st.sel.size <= 10 ? list.map((s) => s.name) : [];
+    rows2.push([scopeRow, scopeNote(scopeName(), names, list.length, allVerses), ...st.juz ? [juzNote] : [], ...st.place ? [placeNote] : []]);
+    rows2.push([spellingRow, spellingNote(st.kind, !!w)]);
+    if (!w && (JOINED[st.letter.c] || SPLIT[st.letter.c])) rows2.push([hamzaRow, hamzaRule() + "."]);
     const bas = st.hits.reduce((n, h) => n + (h.p.a ? 0 : h.n), 0);
-    rows2.push(["البسملة", st.basmala ? basmalaRule() + "." + (d ? "" : bas ? " منها في هذا العدد: " + fmt(bas) + "." : " لم تُضف شيئًا إلى هذا العدد.") : "غير محتسبة في أوائل السور. أما بسملة الفاتحة فآية منها، وتُعد مع آياتها."]);
-    if (total && allVerses) rows2.push(["النسبة", ...d || phrase ? [] : [w ? "من الكلمات: " + part(total, all, (n) => say(n, "كلمة واحدة", "كلمتين", "كلمات", "كلمة")) + " المقام كل كلمات النطاق في النص الإملائي، مع الأدوات والضمائر." : "من الحروف: " + part(total, all, (n) => say(n, "حرف واحد", "حرفين", "أحرف", "حرفًا")) + " المقام كل حروف النطاق بالرسم نفسه."], "من الآيات: " + part(inVerses, allVerses, verses)]);
-    if (y) rows2.push(["المقارنة", label(y) + ": " + sumUp(y, list) + ". تُحسب في النطاق نفسه، ولا تدخل في العدد أعلاه.", ...y.q && !analysed(y) ? ["مطابقة الكتابة: " + spellingRule(y)] : []]);
-    const terms = [w, w && y, ...d ? d.terms.slice(1).map((t) => t.x) : []].filter(Boolean), texts = w ? ["simple", "uthmani"].filter((k) => k === "simple" || terms.some((x) => pick(x).level.src === k)) : [st.kind];
-    rows2.push([
-      "المصدر",
-      "نص مشروع تنزيل (Tanzil) " + texts.map((k) => k === "simple" ? "الإملائي" : "العثماني").join(" و") + "، النسخة 1.1.",
-      ...terms.some((x) => analysed(x) || x.tense || x.feature) ? ["التحليل الصرفي من Quranic Arabic Corpus، الإصدار 0.4."] : []
-    ]);
+    rows2.push([basmalaRow, st.basmala ? basmalaRule() + "." + (d ? "" : basmalasIn(bas)) : basmalasOut]);
+    if (total && allVerses) rows2.push([shareRow, ...d || phrase ? [] : [w ? ofWords(total, all) : ofLetters(total, all)], ofVerses2(inVerses, allVerses)]);
+    if (y) rows2.push([rivalRow, rivalNote(label(y), sumUp(y, list)), ...y.q && !analysed(y) ? [rivalMode(spellingRule(y))] : []]);
+    const terms = [w, w && y, ...d ? d.terms.slice(1).map((t) => t.x) : []].filter(Boolean), kinds = w ? ["simple", "uthmani"].filter((k) => k === "simple" || terms.some((x) => pick(x).level.src === k)) : [st.kind];
+    rows2.push([sourceRow, textSource(kinds), ...terms.some((x) => analysed(x) || x.tense || x.feature) ? [corpusSource] : []]);
     return rows2;
   }
   function showCounting() {
@@ -17185,21 +17521,21 @@ z PN/F
       box.append(row);
     };
     for (const [name, ...lines2] of explain()) add2(name, ...lines2.map((t) => el("p", "", t)));
-    const link = el("a", "", "منهجية العد، الإصدار " + RULES.version);
-    link.href = RULES.url;
-    add2("القواعد كاملة", link);
+    const link = el("a", "", rulesLink("1.11"));
+    link.href = rulesPage;
+    add2(rulesRow, link);
     bodyView.append(el("p", "headline", $("line1").textContent), box);
   }
 
   // src/core/company.js
   function company(w, unit, order, gap, scope) {
     const r = pick(w), src = r.level.src, { names, at: at2 } = unit === "root" ? roots() : spellings(), bound = !!order || gap >= 0;
-    const near2 = (q, u) => q <= u && (gap < 0 || u - q <= gap), verses2 = new Uint32Array(names.length), places2 = new Uint32Array(names.length);
+    const near2 = (q, u) => q <= u && (gap < 0 || u - q <= gap), verses2 = new Uint32Array(names.length), places3 = new Uint32Array(names.length);
     let seen = 0;
     for (const s of chosen(scope)) s.parts.forEach((p, i) => {
-      const found = r.found[s.n - 1][i];
-      if (!p.a || !inJuz(p, scope) || !found.length) return;
-      const mine = src === "simple" ? found : inSimple(found, src, s.n - 1, i), fit2 = /* @__PURE__ */ new Map(), apart = /* @__PURE__ */ new Set(), all = /* @__PURE__ */ new Map();
+      const found2 = r.found[s.n - 1][i];
+      if (!p.a || !inJuz(p, scope) || !found2.length) return;
+      const mine = src === "simple" ? found2 : inSimple(found2, src, s.n - 1, i), fit2 = /* @__PURE__ */ new Map(), apart = /* @__PURE__ */ new Set(), all = /* @__PURE__ */ new Map();
       seen++;
       at2[s.n - 1][i].forEach((id, k) => {
         if (!names[id]) return;
@@ -17213,12 +17549,12 @@ z PN/F
       if (!bound) for (const id of apart) fit2.set(id, all.get(id));
       for (const [id, n] of fit2) {
         verses2[id]++;
-        places2[id] += n;
+        places3[id] += n;
       }
     });
     const rows2 = [];
     verses2.forEach((n, id) => {
-      if (n) rows2.push([names[id], n, places2[id]]);
+      if (n) rows2.push([names[id], n, places3[id]]);
     });
     return { verses: seen, rows: rows2.sort((a, b) => b[1] - a[1] || b[2] - a[2] || (a[0] < b[0] ? -1 : 1)) };
   }
@@ -17233,15 +17569,15 @@ z PN/F
   }
   function showCompany() {
     const w = word(), name = label(w), controls = el("div", "viewControls"), area = el("div");
-    $("viewTitle").textContent = "ما يجتمع مع " + name;
-    const unit = choice("nearUnit", "الجذور أو الكلمات", [["root", "الجذور"], ["word", "الكلمات"]], near.unit);
-    const side = choice("nearSide", "الموضع من الآية", [["", "في أي موضع من الآية"], ["first", "بعد " + name], ["second", "قبل " + name]], near.order);
-    const gap = choice("nearGap", "المسافة", [["", "بأي مسافة"], ...GAPS.map((g) => [g, gapText(g)])], near.gap < 0 ? "" : near.gap);
+    $("viewTitle").textContent = companyTitle(name);
+    const unit = choice("nearUnit", companyUnit, [["root", theRoots], ["word", theWords]], near.unit);
+    const side = choice("nearSide", companySide, [["", anySide], ["first", afterIt(name)], ["second", beforeIt(name)]], near.order);
+    const gap = choice("nearGap", theGap, [["", anyGap], ...GAPS.map((g) => [g, gapText(g)])], near.gap < 0 ? "" : near.gap);
     const tools = el("label"), box = el("input");
     box.type = "checkbox";
     box.id = "nearTools";
     box.checked = near.tools;
-    tools.append(box, "مع الأدوات والضمائر، مثل «من» و«هو»");
+    tools.append(box, withTools);
     controls.append(unit, side, gap, tools);
     bodyView.append(controls, area);
     function render() {
@@ -17254,12 +17590,8 @@ z PN/F
       if (!root && near.tools) query.set("tools", "1");
       shareLink(query);
       const { verses: verses2, rows: rows2 } = company(w, near.unit, near.order, near.gap, st), shown = rows2.filter(([x]) => root || near.tools || !roots().tools.has(x));
-      const where = (near.order ? (near.order === "first" ? "بعد " : "قبل ") + name : "مع " + name + (near.gap < 0 ? " في الآية نفسها" : "")) + (near.gap < 0 ? "" : near.gap ? "، و" + gapText(near.gap) : "، بلا كلمة بينهما");
-      area.replaceChildren(
-        el("h3", "headline", name + ": " + (verses2 ? ayahs(verses2) : "لا آية") + " في " + scopeText()),
-        el("p", "hint", (root ? "جذور الكلمات التي وردت " : "الكلمات التي وردت ") + where + "، بتقسيم النص الإملائي. «الآيات» عدد الآيات التي اجتمعا فيها، و«المواضع» عدد مرات " + (root ? "كلمات الجذر" : "الكلمة") + " فيها. " + (root ? "لا تدخل الكلمات التي لا جذر لها. " : "الكلمة بكتابتها الكاملة دون تشكيل، مع ما اتصل بها. ") + "تُعد الآيات وحدها دون البسملات الافتتاحية. اضغط على " + (root ? "جذر" : "كلمة") + " لعرض الآيات التي اجتمعا فيها.")
-      );
-      longTable(area, [root ? "الجذر" : "الكلمة", "الآيات", "المواضع"], shown, (x) => pairWith(x, root));
+      area.replaceChildren(el("h3", "headline", companyHeading(name, verses2, scopeText())), el("p", "hint", companyNote(name, root, near.order, near.gap)));
+      longTable(area, [root ? theRoot : theWord, theVerses, thePlaces], shown, (x) => pairWith(x, root));
     }
     unit.onchange = side.onchange = gap.onchange = box.onchange = render;
     render();
@@ -17274,9 +17606,9 @@ z PN/F
     $("result").scrollIntoView();
   }
   function longTable(area, head, rows2, open2) {
-    const search2 = el("input", "find"), count2 = el("p", "hint"), table2 = dataTable(head, []), more = action("عرض المزيد", () => draw(false));
+    const search2 = el("input", "find"), count2 = el("p", "hint"), table2 = dataTable(head, []), more = action(moreRows, () => draw(false));
     search2.type = "search";
-    search2.placeholder = "ابحث في القائمة";
+    search2.placeholder = searchList;
     search2.setAttribute("aria-label", search2.placeholder);
     count2.setAttribute("role", "status");
     search2.hidden = rows2.length <= 12;
@@ -17298,7 +17630,7 @@ z PN/F
       }
       offset += 30;
       more.hidden = offset >= shown.length;
-      count2.textContent = shown.length ? "عرض " + fmt(Math.min(offset, shown.length)) + " من " + fmt(shown.length) : "لا شيء في القائمة";
+      count2.textContent = shown.length ? shownOf(Math.min(offset, shown.length), shown.length) : emptyList;
     }
     search2.oninput = () => draw(true);
     area.append(search2, count2, table2, more);
@@ -17307,7 +17639,7 @@ z PN/F
   function offerCompany() {
     const on = !!word() && !st.duo && st.sum.verses > 0;
     $("company").hidden = !on;
-    if (on) $("company").textContent = "ما يجتمع مع " + label(word());
+    if (on) $("company").textContent = companyTitle(label(word()));
   }
   $("company").onclick = () => openCompany();
 
@@ -17330,7 +17662,6 @@ z PN/F
 
   // src/ui/concordance.js
   var lineSort = "";
-  var LINE_SORTS = [["", "بترتيب المصحف"], ["before", "بالكلمة التي قبله"], ["after", "بالكلمة التي بعده"]];
   var LINE_LINKS = { "": "mushaf", before: "before", after: "after" };
   var AROUND = 8;
   var LINES_PAGE = 50;
@@ -17341,8 +17672,8 @@ z PN/F
   }
   function showLines() {
     const name = label(word()), controls = el("div", "viewControls"), area = el("div");
-    $("viewTitle").textContent = "كل موضع في سطر: " + name;
-    const sort = choice("lineSort", "ترتيب السطور", LINE_SORTS, lineSort);
+    $("viewTitle").textContent = linesTitle(name);
+    const sort = choice("lineSort", linesOrder, [["", inOrder], ["before", byWordBefore], ["after", byWordAfter]], lineSort);
     controls.append(sort);
     bodyView.append(controls, area);
     function render() {
@@ -17351,12 +17682,9 @@ z PN/F
       query.set("lines", LINE_LINKS[lineSort]);
       shareLink(query);
       const rows2 = concordance(st.hits, result().level.src, lineSort), bas = rows2.filter((x) => !x.p.a).length;
-      area.replaceChildren(
-        el("h3", "headline", name + ": " + say(rows2.length, "موضع واحد", "موضعان", "مواضع", "موضعًا") + " في " + scopeText()),
-        el("p", "hint", "ما قبل كل موضع وما بعده من الآية نفسها بالرسم " + (st.kind === "simple" ? "الإملائي" : "العثماني") + ". " + (lineSort ? "تُرتب السطور بالكلمات التي " + (lineSort === "after" ? "تليه" : "تسبقه") + "، الأقرب فالأقرب، بكتابتها الكاملة في الإملائي دون تشكيل. وعند التساوي يبقى ترتيب المصحف. " : "") + (bas ? "منها " + say(bas, "موضع واحد", "موضعان", "مواضع", "موضعًا") + " في البسملة أول السور، لأن احتسابها مفعّل. " : "") + "اضغط على اسم السورة لعرض الآية كاملة.")
-      );
-      const table2 = el("table", "numbers lines"), body = table2.createTBody(), more = action("عرض المزيد", () => draw());
-      table2.createTHead().insertRow().append(...["الآية", "قبله", "اللفظ", "بعده"].map((x) => {
+      area.replaceChildren(el("h3", "headline", linesHeading(name, rows2.length, scopeText())), el("p", "hint", linesNote(st.kind, lineSort, bas)));
+      const table2 = el("table", "numbers lines"), body = table2.createTBody(), more = action(moreRows, () => draw());
+      table2.createTHead().insertRow().append(...[theVerse, wordsBefore, itself, wordsAfter].map((x) => {
         const th = el("th", "", x);
         th.scope = "col";
         return th;
@@ -17375,8 +17703,8 @@ z PN/F
   }
   function lineRow({ s, p, i, at: at2 }) {
     const [x, y] = wordSpots({ s, p, i, at: [at2] }, result().level.src)[0], t = p.t, tr = el("tr"), th = el("th"), mark = el("td", "term");
-    const before = t.slice(0, x).split(" ").slice(-AROUND - 1).join(" "), after = t.slice(y).split(" ").slice(0, AROUND + 1).join(" ");
-    const where = p.a ? s.name + " " + p.a : "بسملة " + s.name, open2 = action(where, () => {
+    const before2 = t.slice(0, x).split(" ").slice(-AROUND - 1).join(" "), after = t.slice(y).split(" ").slice(0, AROUND + 1).join(" ");
+    const where = placeIn(s.name, p.a), open2 = action(where, () => {
       const next = tr.nextElementSibling;
       if (next?.classList.contains("whole")) {
         next.remove();
@@ -17395,7 +17723,7 @@ z PN/F
     th.scope = "row";
     th.append(open2);
     mark.append(el("mark", "", t.slice(x, y)));
-    tr.append(th, el("td", "before", before), mark, el("td", "after", after));
+    tr.append(th, el("td", "before", before2), mark, el("td", "after", after));
     return tr;
   }
   function offerLines() {
@@ -17432,26 +17760,15 @@ z PN/F
     const s = scopeStats(list, st);
     $("summaryTitle").textContent = scopeName();
     $("totals").replaceChildren(...metrics([
-      ["السور", list.length],
-      ["الآيات", s.verses],
-      ["الكلمات", s.words],
-      ["الحروف", s.letters],
-      ["الكلمات المختلفة", s.word.size],
-      ["الجذور المختلفة", s.root.size]
+      [theSurahs, list.length],
+      [theVerses, s.verses],
+      [theWords, s.words],
+      [theLetters, s.letters],
+      [differentWords, s.word.size],
+      [differentRoots, s.root.size]
     ]));
   }
-  var viewTitles = {
-    profile: "إحصائيات السورة",
-    compare: "مقارنة السور",
-    rare: "الكلمات والجذور الفريدة",
-    saved: "المفضلة والسجل",
-    reading: "إعدادات القراءة",
-    distribution: "توزيع النتائج على السور",
-    counting: "كيف حُسب هذا الرقم؟",
-    term: "",
-    company: "",
-    lines: ""
-  };
+  var viewTitles = { profile: profileTitle, compare: compareTitle, rare: rareTitle, saved: savedTitle, reading: readingTitle, distribution: distributionTitle, counting: countingTitle };
   var surahChoices = NAMES.map((name, i) => [i + 1, i + 1 + " · " + name]);
   function validSurah(value) {
     const n = Number(digits(String(value)));
@@ -17462,7 +17779,7 @@ z PN/F
     a = validSurah(a) || selected[0]?.n || 1;
     b = validSurah(b) || selected.find((s) => s.n !== a)?.n || (a === 1 ? 2 : 1);
     if (a === b) b = a === 1 ? 2 : 1;
-    $("viewTitle").textContent = viewTitles[type];
+    $("viewTitle").textContent = viewTitles[type] || "";
     viewer.dataset.panel = type;
     $("shareView").hidden = true;
     bodyView.replaceChildren();
@@ -17498,19 +17815,19 @@ z PN/F
     if (st.basmala) query.set("basmala", "1");
     if (!st.hamza) query.set("hamza", "apart");
     const url = linkNow().split("#")[0] + "#" + query;
-    const share = $("shareView");
-    share.hidden = false;
-    share.textContent = "نسخ الرابط";
-    share.onclick = async () => {
+    const share2 = $("shareView");
+    share2.hidden = false;
+    share2.textContent = copyLink;
+    share2.onclick = async () => {
       try {
         await navigator.clipboard.writeText(url);
-        share.textContent = "تم النسخ";
+        share2.textContent = copied;
       } catch {
         const input = el("input", "find");
         input.readOnly = true;
         input.dir = "ltr";
         input.value = url;
-        input.setAttribute("aria-label", "رابط الإحصائيات");
+        input.setAttribute("aria-label", linkLabel);
         bodyView.querySelector("input[readonly]")?.remove();
         bodyView.prepend(input);
         input.select();
@@ -17536,7 +17853,7 @@ z PN/F
   }
   var wholeSurah = (s) => summarize([s], { ...st, juz: 0 });
   function statsNote() {
-    return el("p", "hint", "السور كاملة · الحروف بالرسم " + (st.kind === "simple" ? "الإملائي" : "العثماني") + " · الكلمات بالإملائي دون تشكيل · " + (st.basmala ? "مع البسملات الافتتاحية" : "دون البسملات الافتتاحية"));
+    return el("p", "hint", surahsNote(st.kind, st.basmala));
   }
   function chips(rows2, click) {
     const grid = el("div", "chips");
@@ -17548,8 +17865,8 @@ z PN/F
     return grid;
   }
   function showProfile(n) {
-    const menu = el("div", "viewControls"), picker = choice("profileSelect", "السورة", surahChoices, n), area = el("div");
-    const prev = action("السابقة", () => render(+picker.value - 1)), next = action("التالية", () => render(+picker.value + 1));
+    const menu = el("div", "viewControls"), picker = choice("profileSelect", theSurah, surahChoices, n), area = el("div");
+    const prev = action(previous, () => render(+picker.value - 1)), next = action(following, () => render(+picker.value + 1));
     picker.onchange = () => render(+picker.value);
     menu.append(prev, picker, next);
     bodyView.append(menu, area);
@@ -17561,28 +17878,28 @@ z PN/F
       shareStats(num);
       const unique = vocabulary(d.word, "exclusive", allStats(st).word);
       stats.append(...metrics([
-        ["الآيات", d.verses],
-        ["الكلمات", d.words],
-        ["الحروف", d.letters],
-        ["الجذور المختلفة", d.root.size],
-        ["الكلمات المختلفة", d.word.size],
-        ["الكلمات الحصرية", unique.length],
-        ["متوسط الكلمات للآية", +(d.verseWords / d.verses).toFixed(2)],
-        ["متوسط الحروف للآية", +(d.verseLetters / d.verses).toFixed(2)]
+        [theVerses, d.verses],
+        [theWords, d.words],
+        [theLetters, d.letters],
+        [differentRoots, d.root.size],
+        [differentWords, d.word.size],
+        [ownWords, unique.length],
+        [wordsPerVerse, +(d.verseWords / d.verses).toFixed(2)],
+        [lettersPerVerse, +(d.verseLetters / d.verses).toFixed(2)]
       ]));
-      area.replaceChildren(el("h3", "headline", "سورة " + s.name + " · " + (MADANI.has(num) ? "مدنية" : "مكية")), statsNote(), stats);
+      area.replaceChildren(el("h3", "headline", surahHeading(s.name, PLACE_NAMES[placeOf(num)])), statsNote(), stats);
       const buttons = el("div", "viewControls");
-      buttons.append(action("عرض نتائج البحث في السورة", () => goToResult([num])), action("قارن بسورة أخرى", () => openView("compare", num)));
-      area.append(buttons, el("h3", "", "أطوال الآيات"), el("p", "hint", "تُستبعد البسملة الافتتاحية من المتوسطات وأطوال الآيات. عند التساوي تظهر أول آية."));
-      for (const [key, title] of [["maxwords", "الأطول بالكلمات"], ["minwords", "الأقصر بالكلمات"], ["maxletters", "الأطول بالحروف"], ["minletters", "الأقصر بالحروف"]]) {
+      buttons.append(action(surahResults, () => goToResult([num])), action(compareSurah, () => openView("compare", num)));
+      area.append(buttons, el("h3", "", verseLengths), el("p", "hint", lengthsNote));
+      for (const [key, title] of [["maxwords", mostWords], ["minwords", fewestWords], ["maxletters", mostLetters], ["minletters", fewestLetters]]) {
         const row = d[key], details = el("details");
         details.append(
-          el("summary", "", title + " · آية " + row.p.a + " · " + row.words + " كلمة · " + row.letters + " حرفًا"),
+          el("summary", "", lengthLine(title, row.p.a, row.words, row.letters)),
           el("p", "sample", row.p.t)
         );
         area.append(details);
       }
-      for (const [title, map] of [["أكثر الكلمات ورودًا", d.word], ["أكثر الجذور ورودًا", d.root], ["أكثر بدايات الآيات", d.first], ["أكثر خواتيم الآيات", d.last]]) {
+      for (const [title, map] of [[topWords, d.word], [topRoots, d.root], [firstWords, d.first], [lastWords, d.last]]) {
         area.append(el("h3", "", title), chips(vocabulary(map).slice(0, 8), (name) => goToResult([num], name, map === d.root)));
       }
       const letters = LETTERS.map((l) => {
@@ -17593,7 +17910,7 @@ z PN/F
         }
         return [l.c, count2];
       });
-      area.append(el("h3", "", "توزيع الحروف"), chips(letters, (name) => {
+      area.append(el("h3", "", lettersHeading), chips(letters, (name) => {
         viewer.close();
         st.sel = /* @__PURE__ */ new Set([num]);
         st.place = "";
@@ -17602,15 +17919,15 @@ z PN/F
         keys[LETTERS.findIndex((l) => l.c === name)].click();
         $("result").scrollIntoView();
       }));
-      area.append(el("h3", "", "الكلمات التي اختصت بها السورة"));
+      area.append(el("h3", "", ownWordsHeading));
       listVocabulary(area, unique, (name) => goToResult([num], name));
     }
     render(n);
   }
   function listVocabulary(area, entries, visitItem) {
-    const search2 = el("input", "find"), count2 = el("p", "hint"), page = el("div"), more = action("عرض المزيد", () => draw(false));
+    const search2 = el("input", "find"), count2 = el("p", "hint"), page = el("div"), more = action(moreRows, () => draw(false));
     search2.type = "search";
-    search2.placeholder = "ابحث في القائمة";
+    search2.placeholder = searchList;
     search2.setAttribute("aria-label", search2.placeholder);
     count2.setAttribute("role", "status");
     search2.hidden = count2.hidden = entries.length <= 12;
@@ -17625,7 +17942,7 @@ z PN/F
       page.append(chips(rows2.slice(offset, offset + 36), visitItem));
       offset += 36;
       more.hidden = offset >= rows2.length;
-      count2.textContent = rows2.length ? "عرض " + fmt(Math.min(offset, rows2.length)) + " من " + fmt(rows2.length) : "لا توجد نتائج.";
+      count2.textContent = rows2.length ? shownOf(Math.min(offset, rows2.length), rows2.length) : noResults;
     }
     search2.oninput = () => draw(true);
     area.append(search2, count2, page, more);
@@ -17633,12 +17950,12 @@ z PN/F
   }
   function showRare() {
     const list = chosen(st), scope = scopeStats(list, st), controls = el("div", "viewControls"), area = el("div");
-    const unit = choice("rareUnit", "نوع المفردات", [["word", "كلمات"], ["root", "جذور"]], "word");
-    const options = [["once", "مرة واحدة"], ["twice", "مرتان"]];
-    if (filtered()) options.push(["exclusive", "حصرية في النطاق"]);
-    const rule = choice("rareRule", "التكرار", options, "once");
+    const unit = choice("rareUnit", vocabularyUnit, [["word", someWords], ["root", someRoots]], "word");
+    const options = [["once", once], ["twice", twice]];
+    if (filtered()) options.push(["exclusive", exclusive]);
+    const rule = choice("rareRule", repetition, options, "once");
     controls.append(unit, rule);
-    bodyView.append(el("h3", "headline", scopeName()), controls, el("p", "hint", "حسب كتابة الإملائي دون تشكيل. اضغط لعرض الآيات ضمن النطاق نفسه."), area);
+    bodyView.append(el("h3", "headline", scopeName()), controls, el("p", "hint", rareNote), area);
     function render() {
       area.replaceChildren();
       const items2 = vocabulary(scope[unit.value], rule.value, allStats(st)[unit.value]);
@@ -17667,8 +17984,8 @@ z PN/F
   }
   function showComparison(a, b) {
     const controls = el("div", "viewControls"), area = el("div");
-    const left = choice("compareA", "السورة الأولى", surahChoices, a), right = choice("compareB", "السورة الثانية", surahChoices, b);
-    controls.append(left, el("span", "", "مع"), right);
+    const left = choice("compareA", firstSurah, surahChoices, a), right = choice("compareB", secondSurah, surahChoices, b);
+    controls.append(left, el("span", "", withSurah), right);
     bodyView.append(controls, statsNote(), area);
     function render() {
       const nums = [+left.value, +right.value], pair = nums.map((n) => surahs()[n - 1]);
@@ -17676,32 +17993,32 @@ z PN/F
       shareStats(...nums);
       const [x, y] = pair.map(wholeSurah), names = pair.map((s) => s.name);
       const metric = (title, get) => [title, get(x), get(y)];
-      area.replaceChildren(dataTable(["المقياس", ...names], [
-        ["النزول", ...nums.map((n) => MADANI.has(n) ? "مدنية" : "مكية")],
-        metric("الآيات", (d) => d.verses),
-        metric("الكلمات", (d) => d.words),
-        metric("الحروف", (d) => d.letters),
-        metric("الكلمات المختلفة", (d) => d.word.size),
-        metric("الجذور المختلفة", (d) => d.root.size),
-        metric("متوسط كلمات الآية", (d) => +(d.verseWords / d.verses).toFixed(2)),
-        ["كلمات تنفرد بها عن الأخرى", vocabulary(x.word, "only", y.word).length, vocabulary(y.word, "only", x.word).length],
-        ["جذور تنفرد بها عن الأخرى", vocabulary(x.root, "only", y.root).length, vocabulary(y.root, "only", x.root).length]
+      area.replaceChildren(dataTable([measure, ...names], [
+        [revelation, ...nums.map((n) => PLACE_NAMES[placeOf(n)])],
+        metric(theVerses, (d) => d.verses),
+        metric(theWords, (d) => d.words),
+        metric(theLetters, (d) => d.letters),
+        metric(differentWords, (d) => d.word.size),
+        metric(differentRoots, (d) => d.root.size),
+        metric(wordsOfVerse, (d) => +(d.verseWords / d.verses).toFixed(2)),
+        [wordsAlone, vocabulary(x.word, "only", y.word).length, vocabulary(y.word, "only", x.word).length],
+        [rootsAlone, vocabulary(x.root, "only", y.root).length, vocabulary(y.root, "only", x.root).length]
       ]));
       const options = el("div", "viewControls"), results = el("div");
-      const unit = choice("compareUnit", "نوع المفردات", [["word", "الكلمات"], ["root", "الجذور"]], "word");
-      const rule = choice("compareRule", "المجموعة", [["shared", "المشتركة"], ["a", names[0] + " فقط"], ["b", names[1] + " فقط"]], "shared");
-      const rate = choice("compareRate", "وحدة القياس", [["n", "العدد"], ["r", "لكل ألف كلمة"]], "n");
+      const unit = choice("compareUnit", vocabularyUnit, [["word", theWords], ["root", theRoots]], "word");
+      const rule = choice("compareRule", compareGroup, [["shared", shared], ["a", onlyIn(names[0])], ["b", onlyIn(names[1])]], "shared");
+      const rate = choice("compareRate", measureUnit, [["n", theCount], ["r", perThousand]], "n");
       options.append(unit, rule, rate);
       area.append(options, results);
       function renderList() {
-        results.replaceChildren(el("p", "hint", "ترتيب العددين من اليمين: " + names.join(" ثم ") + ". اضغط لعرض الآيات."));
+        results.replaceChildren(el("p", "hint", compareNote(...names)));
         const first = x[unit.value], second = y[unit.value], group = rule.value;
         const rows2 = group === "b" ? vocabulary(second, "only", first) : vocabulary(first, group === "a" ? "only" : "shared", second);
         const value = (d, name) => {
           const n = d[unit.value].get(name) || 0;
           return rate.value === "n" ? n : +(n * 1e3 / d.words).toFixed(2);
         };
-        listVocabulary(results, rows2.map(([name]) => [name, value(x, name) + " ‏/‏ " + value(y, name)]), (name) => goToResult(nums, name, unit.value === "root"));
+        listVocabulary(results, rows2.map(([name]) => [name, twoCounts(value(x, name), value(y, name))]), (name) => goToResult(nums, name, unit.value === "root"));
       }
       unit.onchange = rule.onchange = rate.onchange = renderList;
       renderList();
@@ -17711,18 +18028,17 @@ z PN/F
   }
 
   // src/ui/extras.js
-  var JOINS = [["and", "معها في الآية نفسها"], ["or", "أو بدلًا من الأولى"], ["not", "وليست في الآية"]];
-  var WAYS = [["whole", "كلمة كاملة"], ["part", "جزء من كلمة"], ["root", "الجذر"], ["lemma", "المدخل المعجمي"]];
+  var JOINS = [["and", joinAnd], ["or", joinOrFirst], ["not", joinNot]];
+  var WAYS = [["whole", wayWhole], ["part", wayPart], ["root", anyRoot], ["lemma", anyLemma]];
   var FROM = 2;
-  var nth = (k) => ["الثالثة", "الرابعة", "الخامسة"][k - FROM];
   var extraRows = [];
   var settle = () => extraRows.map((r) => r.settle()).some(Boolean);
   function buildExtras() {
     for (const r of extraRows) r.stop();
     extraRows = st.terms.slice(FROM).map((t, i) => {
-      const k = i + FROM;
-      const row = el("div", "extra join"), op = choice("", "علاقة الكلمة " + nth(k) + " بالأولى", JOINS, t.op), box = el("input", "find"), how = choice("", "طريقة مطابقة الكلمة " + nth(k), WAYS, t.how);
-      const drop = action("إزالتها", () => {
+      const k = i + FROM, n = k + 1;
+      const row = el("div", "extra join"), op = choice("", joinOfWord(n), JOINS, t.op), box = el("input", "find"), how = choice("", wayOfWord(n), WAYS, t.how);
+      const drop2 = action(dropWord, () => {
         settle();
         st.terms.splice(k, 1);
         buildExtras();
@@ -17731,10 +18047,10 @@ z PN/F
       let soon2 = 0;
       box.type = "search";
       box.value = t.q;
-      box.placeholder = "كلمة أو جذر";
+      box.placeholder = wordOrRoot;
       box.autocomplete = "off";
       box.enterKeyHint = "search";
-      box.setAttribute("aria-label", "الكلمة " + nth(k));
+      box.setAttribute("aria-label", wordName(n));
       const take = () => {
         clearTimeout(soon2);
         soon2 = 0;
@@ -17766,7 +18082,7 @@ z PN/F
         Object.assign(t, { how: how.value, tense: "", feature: "" });
         look();
       };
-      row.append(el("span", "", nth(k).replace("ال", "") + ":"), op, box, how, drop, note);
+      row.append(el("span", "", rowName(n)), op, box, how, drop2, note);
       return { row, note, how, stop: () => {
         clearTimeout(soon2);
         soon2 = 0;
@@ -17778,7 +18094,7 @@ z PN/F
     st.terms.slice(FROM).forEach((t, i) => {
       const x = t.x, { note } = extraRows[i] || {};
       if (!note) return;
-      note.textContent = !x ? "" : !pick(x).n ? label(x) + " " + missing(x) + " في القرآن الكريم." : notes(x, t.how, t.tense, t.feature);
+      note.textContent = !x ? "" : !pick(x).n ? absent(label(x), missing(x)) : notes(x, t.how, t.tense, t.feature);
     });
     $("addTerm").hidden = st.terms.length >= MOST;
   }
@@ -17810,13 +18126,14 @@ z PN/F
     $("join").value = join;
     $("between").hidden = !isPair(st.duo.terms);
     extraBar();
-    $("order").replaceChildren(new Option("بأي ترتيب", ""), new Option(label(w) + " قبل " + label(y), "first"), new Option(label(y) + " قبل " + label(w), "second"));
+    $("order").replaceChildren(new Option(anyOrder, ""), new Option(before(label(w), label(y)), "first"), new Option(before(label(y), label(w)), "second"));
     $("order").value = st.order;
     $("gap").value = st.gap < 0 ? "" : st.gap;
     $("nearNote").hidden = !st.duo.bound;
   }
   function termBar(list, k) {
-    const t = st.terms[k], w = t.x, id = (name) => $(name + ENDS[k]), d = st.duo, phrase = isPhrase(w), names = { whole: phrase ? "عبارة كاملة" : "كلمة كاملة", part: phrase ? "مع حروف متصلة" : "جزء من كلمة", root: w.root && "الجذر " + w.root.name, lemma: w.lemma && "المدخل " + w.lemma.name };
+    const t = st.terms[k], w = t.x, id = (name) => $(name + ENDS[k]), d = st.duo, phrase = isPhrase(w);
+    const names = { whole: phrase ? phraseWhole : wayWhole, part: phrase ? phrasePart : wayPart, root: w.root && wayRoot(w.root.name), lemma: w.lemma && wayLemma(w.lemma.name) };
     const total = (how, tense = "", feature = "") => {
       const as = { ...w, as: how, tense, feature }, x = d && swapTerm(d, k, as);
       return list.reduce((n, s) => n + (d ? countOf(s, x, st) : matches(s, pick(as), st)), 0);
@@ -17838,7 +18155,7 @@ z PN/F
       b.hidden = !!t2 && !only(w[w.as], t2).n;
       if (b.hidden) continue;
       const n = total(w.as, t2, kept(t2));
-      b.textContent = (t2 ? SORTS.get(t2).button : "الكل") + ": " + (d ? ayahs(n) : fmt(n));
+      b.textContent = (t2 ? SORT_NAMES[t2].button : everySort) + ": " + (d ? ayahs(n) : fmt(n));
       b.setAttribute("aria-pressed", w.tense === t2);
     }
     const can = (isRoot(w) || !isPhrase(w)) && r.n > 0;
@@ -17852,7 +18169,7 @@ z PN/F
         if (on || all && all < base) some2 = true;
         if (b.hidden) continue;
         const n = total(w.as, w.tense, f);
-        b.textContent = FEATURES[g].values.find((v) => v.code === b.dataset.code).button + ": " + (d ? ayahs(n) : fmt(n));
+        b.textContent = FEATURE_NAMES[b.dataset.code].button + ": " + (d ? ayahs(n) : fmt(n));
         b.setAttribute("aria-pressed", on);
       }
       buttons[0].parentNode.hidden = !some2;
@@ -17866,7 +18183,7 @@ z PN/F
       const other2 = { ...w, whole: w.alternative };
       const candidate = d ? swapTerm(d, k, other2) : other2;
       const n = list.reduce((sum, s) => sum + countOf(s, candidate, st), 0);
-      const b = el("button", "as-text", "جرّب المطابقة المرنة (" + (d ? ayahs(n) : times(n)) + ")");
+      const b = el("button", "as-text", tryFlexible(d ? ayahs(n) : times(n)));
       b.type = "button";
       b.onclick = () => {
         id("mode").value = "flexible";
@@ -17877,7 +18194,7 @@ z PN/F
     }
     const lemma = isLemma(w), kin = isRoot(w) ? w.root.kin : lemma ? w.lemma.kin : [];
     id("kin").hidden = !kin.length;
-    id("kin").replaceChildren(lemma ? kin.length > 1 ? "مداخل أخرى لهذه الحروف: " : "مدخل آخر لهذه الحروف: " : kin.length > 1 ? "جذور أخرى لهذه الحروف: " : "جذر آخر لهذه الحروف: ", ...kin.flatMap((name, i) => {
+    id("kin").replaceChildren(otherKin(lemma, kin.length > 1), ...kin.flatMap((name, i) => {
       const b = el("button", "as-text", name);
       b.type = "button";
       b.onclick = () => {
@@ -17885,15 +18202,15 @@ z PN/F
         if (lemma) t.how = "lemma";
         (k ? add : ask)();
       };
-      return i ? ["، ", b] : [b];
+      return i ? [comma, b] : [b];
     }), ".");
-    const top = formsNow(w, k), more = top.length - 12, show = (all) => {
-      id("forms").textContent = (analysed(w) ? w.tense ? "كتابات " + { noun: "الاسم", verb: "الفعل", particle: "الحرف" }[SORTS.get(w.tense).sort] : isRoot(w) ? "كلمات الجذر" : "كلمات المدخل" : "الكلمات المطابقة") + (d ? " في هذه الآيات: " : ": ") + (all ? top : top.slice(0, 12)).map(([f, n]) => f + " (" + fmt(n) + ")").join("، ");
+    const what = !analysed(w) ? "word" : w.tense ? SORTS.get(w.tense).sort : w.as, top = formsNow(w, k), more = top.length - 12, show = (all) => {
+      id("forms").textContent = formsTitle(what, !!d) + listed((all ? top : top.slice(0, 12)).map(([f, n]) => f + " (" + fmt(n) + ")"));
       if (all || more <= 0) return id("forms").append(".");
-      const b = el("button", "as-text", say(more, "كتابة أخرى", "كتابتان أخريان", "كتابات أخرى", "كتابة أخرى"));
+      const b = el("button", "as-text", moreForms(more));
       b.type = "button";
       b.onclick = () => show(true);
-      id("forms").append("، و", b, ".");
+      id("forms").append(formsAnd, b, ".");
     };
     if (top.length > 1 || top.length && top[0][0] !== w.q) show(false);
     else id("forms").textContent = "";
@@ -17921,7 +18238,7 @@ z PN/F
       passive += v.passive;
     }
     if (!shapes.size) return "";
-    return "أوزان الفعل: " + [...shapes].sort((a, b) => b[1] - a[1]).map(([name, n]) => name + " (" + fmt(n) + ")").join("، ") + "." + (passive ? " المبني للمجهول منها: " + fmt(passive) + "." : "");
+    return shapesLine([...shapes].sort((a, b) => b[1] - a[1]).map(([name, n]) => name + " (" + fmt(n) + ")"), passive);
   }
 
   // src/ui/results.js
@@ -17942,7 +18259,7 @@ z PN/F
     }), top = Math.max(...per);
     keys.forEach((b, i) => {
       b.setAttribute("aria-pressed", !word() && LETTERS[i] === st.letter);
-      b.setAttribute("aria-label", nameOf(LETTERS[i]) + "، " + (per[i] ? times(per[i]) : "لم يرد"));
+      b.setAttribute("aria-label", letterCount(nameOf(LETTERS[i]), per[i]));
       b.title = nameOf(LETTERS[i]) + ": " + fmt(per[i]);
       b.firstChild.style.height = (top ? per[i] / top * 100 : 0) + "%";
     });
@@ -17950,15 +18267,14 @@ z PN/F
     $("initial").hidden = !!word();
     for (const id of ["simple", "uthmani"]) $(id).setAttribute("aria-pressed", id === st.kind);
     const w = word(), who = whoNow();
-    const spelling = st.kind === "simple" ? " بالرسم الإملائي" : " بالرسم العثماني";
-    if (d) tellPair(list, hitV, allV, spelling);
+    if (d) tellPair(list, hitV, allV);
     else if (total) {
-      $("line1").textContent = who + ": " + times(total) + (hitV ? " في " + verses(hitV) : " في البسملة");
-      $("line2").textContent = "في " + scopeText() + spelling + ". " + (w ? isPhrase(w) && !isRoot(w) ? "تظهر في " : (analysed(w) ? w.tense || w.feature ? "مواضعه تمثل " : "كلماته تمثل " : "تمثل ") + (total / all < 5e-5 ? "أقل من 0.01%" : pct(total / all * 100)) + " من الكلمات، وتظهر في " : "يمثل " + pct(total / all * 100) + " من الحروف، ويظهر في ") + pct(hitV / allV * 100) + " من الآيات.";
+      $("line1").textContent = found(who, total, hitV);
+      const ofVerses3 = hitV / allV * 100, kind = w && (isPhrase(w) && !isRoot(w) ? "phrase" : !analysed(w) ? "word" : w.tense || w.feature ? "narrowed" : "analysed");
+      $("line2").textContent = inScope(scopeText(), st.kind) + (w ? wordShare(kind, total, all, ofVerses3) : letterShare(total / all * 100, ofVerses3));
     } else {
-      $("line1").textContent = who + ": " + missing(main()) + " في " + scopeText().replace(" كله", "");
-      const out = w ? r.n : 0;
-      $("line2").textContent = !w ? !list.length ? "لا توجد " + scopeText().replace("السور ال", "سور ") + ". غيّر الجزء أو مكان النزول." : "اختر حرفًا آخر، أو وسّع التصفية من القائمة." : out ? (analysed(w) ? "ورد" : "وردت") + " في مواضع أخرى من القرآن الكريم. وسّع التصفية من القائمة، أو اختر القرآن كله." : "تأكد من كتابتها، أو جرّب جزءًا منها.";
+      $("line1").textContent = notFound(who, missing(main()), scopeBrief());
+      $("line2").textContent = !w ? !list.length ? noSurahs() : otherLetter : r.n ? elsewhere(analysed(w)) : checkWriting;
     }
     $("excel").disabled = !st.hits.length;
     offerTerm();
@@ -17974,8 +18290,8 @@ z PN/F
     });
     $("all").setAttribute("aria-pressed", !filtered());
     $("juz").value = st.juz;
-    places.forEach((b) => b.setAttribute("aria-pressed", b.dataset.place === st.place));
-    $("openText").textContent = "النطاق: " + (filtered() ? scopeName() : "القرآن كله");
+    places2.forEach((b) => b.setAttribute("aria-pressed", b.dataset.place === st.place));
+    $("openText").textContent = scopeButton(filtered() ? scopeName() : wholeQuran);
     sift();
     numbers();
     st.shown = PAGE;
@@ -17983,17 +18299,17 @@ z PN/F
     if ($("result").getBoundingClientRect().top < 0 && document.activeElement !== $("also")) $("result").scrollIntoView();
   }
   var hue = (x, two) => el("span", two ? "hue two" : "hue", label(x));
-  function tellPair(list, n, of, spelling) {
-    const d = st.duo, bas = st.hits.length - n, both = pairName(d, hue), part2 = bas === 1 ? "البسملة" : "البسملة أول " + say(bas, "", "سورتين", "سور", "سورة");
-    const limit = d.order && d.gap >= 0 ? "قيد الترتيب والمسافة" : d.order ? "قيد الترتيب" : "قيد المسافة", loose2 = d.bound && together(d.terms[0].x, d.terms[1].x, "", -1), free = () => list.reduce((k, s) => k + countOf(s, loose2, st), 0);
+  function tellPair(list, n, of) {
+    const d = st.duo, both = pairName(d, hue), gap = d.gap >= 0;
+    const loose2 = d.bound && together(d.terms[0].x, d.terms[1].x, "", -1), free = () => list.reduce((k, s) => k + countOf(s, loose2, st), 0);
     if (st.hits.length) {
-      $("line1").replaceChildren(...both, " في " + (n ? verses(n) + (bas ? "، وفي " + part2 : "") : part2));
-      $("line2").textContent = "في " + scopeText() + spelling + (!filtered() || !d.n ? "" : n ? "، من " + verses(d.n) + " في القرآن كله" : "، وفي القرآن كله " + ayahs(d.n)) + "." + (n ? " نسبتها من الآيات " + pct(n / of * 100) + "." : "") + (d.bound ? " ودون " + limit + " تجمعهما " + ayahs(free()) + " في النطاق نفسه." : "");
+      $("line1").replaceChildren(...foundTogether(both, n, st.hits.length - n));
+      $("line2").textContent = inScope(scopeText(), st.kind) + togetherShare({ v: n, of, whole: filtered() ? d.n : 0, order: d.order, gap, free: d.bound ? free() : void 0 });
       return;
     }
     const pair = isPair(d.terms), lost = (d.terms.every((t, k) => k && t.op !== "or" || !pick(t.x).n) ? d.terms[0].x : null) || d.terms.find((t) => t.op === "and" && !pick(t.x).n)?.x;
-    $("line1").replaceChildren("لا آية فيها ", ...both, " في " + scopeText().replace(" كله", ""));
-    $("line2").textContent = !list.length ? "لا توجد " + scopeText().replace("السور ال", "سور ") + ". غيّر الجزء أو مكان النزول." : lost ? label(lost) + " " + missing(lost) + " في القرآن الكريم. تأكد من كتابتها، أو جرّب جزءًا منها." : d.n ? "في القرآن كله " + ayahs(d.n) + (d.bound || !pair ? " تحقق ذلك" : " فيها الاثنتان") + ". وسّع التصفية من القائمة، أو اختر القرآن كله." : d.bound && loose2.n ? "تجمعهما " + ayahs(loose2.n) + " في القرآن كله، لكن ليس مع " + limit + ". " + (d.order && d.gap >= 0 ? "غيّر الترتيب أو زد المسافة." : d.order ? "غيّر الترتيب." : "زد المسافة.") : !pair ? "لا آية تحقق هذه الشروط معًا. احذف شرطًا أو غيّر طريقة مطابقة كلمة." : "وردت كل منهما، لكن ليس في آية واحدة." + (d.terms.every((t) => analysed(t.x) || isPhrase(t.x)) ? "" : " جرّب الجذر أو جزءًا من الكلمة.");
+    $("line1").replaceChildren(...noneTogether(both, scopeBrief()));
+    $("line2").textContent = !list.length ? noSurahs() : lost ? absent(label(lost), missing(lost)) + " " + checkWriting : d.n ? togetherElsewhere(d.n, !d.bound && pair) : d.bound && loose2.n ? togetherFree(loose2.n, d.order, gap) : !pair ? noneMeets : neverTogether + (d.terms.every((t) => analysed(t.x) || isPhrase(t.x)) ? "" : tryWider);
   }
 
   // src/ui/controls.js
@@ -18031,11 +18347,11 @@ z PN/F
     });
   };
   $("find").oninput = sift;
-  var places = [...document.querySelectorAll("[data-place]")];
+  var places2 = [...document.querySelectorAll("[data-place]")];
   JUZ.slice(0, 30).forEach((o, i) => {
     const b = JUZ[i + 1], at2 = (k) => NAMES[Math.floor(k / 1e3) - 1] + " " + k % 1e3;
     const end = b % 1e3 > 1 ? at2(b - 1) : NAMES[Math.floor(b / 1e3) - 2] + " " + surahs()[Math.floor(b / 1e3) - 2].verses;
-    const op = el("option", "", "الجزء " + (i + 1) + ": " + at2(o) + " – " + end);
+    const op = el("option", "", juzOption(i + 1, at2(o), end));
     op.value = i + 1;
     $("juz").append(op);
   });
@@ -18048,7 +18364,7 @@ z PN/F
     st.juz = +$("juz").value;
     narrow();
   };
-  places.forEach((b) => {
+  places2.forEach((b) => {
     b.onclick = () => {
       st.place = b.dataset.place;
       narrow();
@@ -18063,7 +18379,7 @@ z PN/F
   $("open").onclick = () => {
     const on = $("side").classList.toggle("on");
     $("open").setAttribute("aria-expanded", on);
-    $("openAct").textContent = on ? "إغلاق" : "تغيير";
+    $("openAct").textContent = on ? close : change;
   };
   $("ham").onchange = () => {
     st.hamza = $("ham").checked;
@@ -18150,8 +18466,8 @@ z PN/F
       }
     }
   };
-  var choose = (k, change) => {
-    const t = Object.assign(st.terms[k], change);
+  var choose = (k, change2) => {
+    const t = Object.assign(st.terms[k], change2);
     fit(t);
     if (!k) fit(t, st.rivalWord);
     refresh();
@@ -18170,7 +18486,7 @@ z PN/F
   var featureKeys = ENDS.map((end, k) => FEATURES.map((g, i) => {
     const box = el("span", "feature-group");
     box.setAttribute("role", "group");
-    box.setAttribute("aria-label", g.name);
+    box.setAttribute("aria-label", FEATURE_GROUPS[g.key]);
     $("features" + end).append(box);
     return g.values.map((v) => {
       const b = el("button", "btn");
@@ -18184,7 +18500,7 @@ z PN/F
       return b;
     });
   }));
-  $("gap").add(new Option("بأي مسافة", ""));
+  $("gap").add(new Option(anyGap, ""));
   for (const g of GAPS) $("gap").add(new Option(gapText(g), g));
   $("order").onchange = () => {
     st.order = $("order").value;
@@ -18219,10 +18535,10 @@ z PN/F
     st.rivalWord = search($("withWord").value, how, $("withMode").value, tense, feature);
     compare();
   };
-  for (const [id, change] of [["mode", ask], ["mode2", add], ["withMode", face]]) {
+  for (const [id, change2] of [["mode", ask], ["mode2", add], ["withMode", face]]) {
     const select = $(id);
-    for (const [value, name] of MODES) select.add(new Option(name, value));
-    select.onchange = change;
+    for (const mode of MODES) select.add(new Option(MODE_NAMES[mode], mode));
+    select.onchange = change2;
   }
   $("withWord").oninput = () => {
     clearTimeout(later);
@@ -18264,6 +18580,44 @@ z PN/F
     ayat(from);
   };
 
+  // src/wording/workbook.js
+  var ofTerm = (op, name) => comma + joinedName(op, name);
+  var basmala = verseName();
+  var aboutSheet = "عن النتيجة";
+  var NOUNS2 = { verses: "آياتها", words: "كلماتها", letters: "حروفها" };
+  var inside = (juz) => juz ? " في الجزء " + juz : "";
+  var surahNumber = "رقم السورة";
+  var timesColumn = (of = "") => "عدد المرات" + of;
+  var matchedColumn = (of) => "الكلمات المطابقة" + of;
+  var verseText = "نص الآية";
+  var placeColumn = "مكية أو مدنية";
+  var togetherColumn = (pair) => pair ? "عدد الآيات التي فيها الكلمتان" : "عدد الآيات التي تحققت فيها الشروط";
+  var totalColumn = (what, juz) => "مجموع " + NOUNS2[what] + inside(juz);
+  var shareColumn = (what) => "النسبة من " + NOUNS2[what];
+  var versesColumn = (written) => "عدد الآيات التي " + (written ? "وردت" : "ورد") + " فيها";
+  var rivalTimes = (name) => "عدد " + name;
+  var rivalShare = (name) => "نسبة " + name;
+  var wordColumn = (of) => "الكلمة" + of;
+  var resultRow = "النتيجة";
+  var scopeRow2 = "النطاق";
+  var spellingRow2 = "الرسم";
+  var matchRow2 = (of) => "المطابقة" + of;
+  var hamzaRow2 = "الهمزة";
+  var shapesRow = (of) => "الأوزان" + of;
+  var rivalRow2 = "المقارنة مع";
+  var rivalModeRow = "مطابقة كتابة المقارنة";
+  var ruleRow = "طريقة العد";
+  var basmalaRow2 = "البسملة في أوائل السور";
+  var linkRow = "رابط النتيجة";
+  var textRow = "مصدر نص القرآن الكريم";
+  var rootsRow = "مصدر الجذور";
+  var taggedName = (name) => name + "، كما في مصدر الجذور";
+  var everyRootWord = (root) => "كل كلمات الجذر «" + root + "»";
+  var everyLemmaWord = (lemma) => "كل كلمات المدخل المعجمي «" + lemma + "»";
+  var wordWay = (part2, as) => (part2 ? "جزء من كلمة" : "كلمة كاملة") + (as ? as + " كما في مصدر الجذور" : "");
+  var rivalLine = (name, part2, sum, note) => name + (part2 ? " جزءًا من كلمة" : "") + ": " + sum + ". أعدادها في آخر عمودين من ورقة «السور»" + (note ? ". " + note : "");
+  var gapsLine = ". تُعد الكلمات الفاصلة بتقسيم النص الإملائي";
+
   // src/export/excel.js
   var CRC = Uint32Array.from({ length: 256 }, (_, n) => {
     for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 3988292384 : n >>> 1;
@@ -18271,7 +18625,7 @@ z PN/F
   });
   function zip(files) {
     const enc = new TextEncoder(), body = [], index = [];
-    let at2 = 0, listed = 0;
+    let at2 = 0, listed2 = 0;
     const pack = (list) => {
       const v = new DataView(new ArrayBuffer(list.reduce((n, x) => n + x[0], 0)));
       let i = 0;
@@ -18290,9 +18644,9 @@ z PN/F
       body.push(head, n, d);
       index.push(entry2, n);
       at2 += head.byteLength + n.length + d.length;
-      listed += entry2.byteLength + n.length;
+      listed2 += entry2.byteLength + n.length;
     }
-    return new Blob([...body, ...index, pack([[4, 101010256], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listed], [4, at2], [2, 0]])], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    return new Blob([...body, ...index, pack([[4, 101010256], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listed2], [4, at2], [2, 0]])], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   }
   var XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   var OOX = "http://schemas.openxmlformats.org/";
@@ -18321,43 +18675,53 @@ z PN/F
     ]);
   }
   function excel() {
-    const w = word(), y = rival(), d = st.duo, inside = st.juz ? " في الجزء " + st.juz : "", what = d ? "آياتها" : w ? "كلماتها" : "حروفها";
-    const of = (t) => "، " + (t.op === "or" ? "أو " : t.op === "not" ? "بدون " : "") + label(t.x), sides = d ? d.terms.flatMap((t, k) => t.op === "not" ? [] : [[t.x, (h) => h.by[k], of(t), k]]) : w ? [[w, (h) => h.at, "", 0]] : [];
+    const w = word(), y = rival(), d = st.duo, what = d ? "verses" : w ? "words" : "letters";
+    const of = (t) => ofTerm(t.op, label(t.x)), sides = d ? d.terms.flatMap((t, k) => t.op === "not" ? [] : [[t.x, (h) => h.by[k], of(t), k]]) : w ? [[w, (h) => h.at, "", 0]] : [];
     const matched = d ? d.terms.map((t) => [t.x, , of(t)]) : sides;
-    const rows2 = st.hits.map((h) => [h.s.n, h.s.name, h.p.a || "البسملة", ...w ? sides.flatMap(([x, at2]) => [at2(h).length, wordSpots({ ...h, at: at2(h) }, pick(x).level.src).map(([a, b]) => h.p.t.slice(a, b)).join("، ")]) : [h.n], h.p.t]);
+    const rows2 = st.hits.map((h) => [h.s.n, h.s.name, h.p.a || basmala, ...w ? sides.flatMap(([x, at2]) => [at2(h).length, wordSpots({ ...h, at: at2(h) }, pick(x).level.src).map(([a, b]) => h.p.t.slice(a, b)).join(comma)]) : [h.n], h.p.t]);
     const seen = /* @__PURE__ */ new Map();
     for (const h of st.hits) if (h.p.a) seen.set(h.s.n, (seen.get(h.s.n) || 0) + 1);
     const per = chosen(st).map((s) => {
       const n = countOf(s, main(), st), all = sizeOf(s, main(), st);
-      return [s.n, s.name, MADANI.has(s.n) ? "مدنية" : "مكية", n, all, all ? n / all : 0, ...d ? [] : [seen.get(s.n) || 0, tables(s, st).verses], ...y ? [countOf(s, y, st), all ? countOf(s, y, st) / all : 0] : []];
+      return [s.n, s.name, PLACE_NAMES[placeOf(s.n)], n, all, all ? n / all : 0, ...d ? [] : [seen.get(s.n) || 0, tables(s, st).verses], ...y ? [countOf(s, y, st), all ? countOf(s, y, st) / all : 0] : []];
     });
     const noticeIn = (k) => readText(k).split("\n").filter((l) => l[0] === "#").join("\n"), notice = noticeIn(st.kind);
+    const matching = (x) => analysed(x) ? x.tense || x.feature ? taggedName(label(x)) : isRoot(x) ? everyRootWord(x.root.name) : everyLemmaWord(x.lemma.name) : wordWay(x.as === "part", asWhat(x));
     const facts = [
-      ["النتيجة", $("line1").textContent],
-      ["النطاق", scopeName() + (st.sel.size > 1 ? ": " + per.map((x) => x[1]).join("، ") : "")],
-      ["الرسم", st.kind === "simple" ? "الإملائي" : "العثماني"],
-      ...w ? matched.map(([x, , of2]) => ["المطابقة" + of2, [analysed(x) ? x.tense || x.feature ? label(x) + "، كما في مصدر الجذور" : isRoot(x) ? "كل كلمات الجذر «" + x.root.name + "»" : "كل كلمات المدخل المعجمي «" + x.lemma.name + "»" : (x.as === "part" ? "جزء من كلمة" : "كلمة كاملة") + (x.tense || x.feature ? asWhat(x) + " كما في مصدر الجذور" : ""), MODES.get(x.mode), pick(x).level.note].filter(Boolean).join(". ")]) : [["الهمزة", hamzaRule()]],
-      ...sides.flatMap(([x, , of2, k]) => shapesNow(x, k) ? [["الأوزان" + of2, shapesNow(x, k)]] : []),
-      ...y ? [["المقارنة مع", label(y) + (y.as === "part" ? " جزءًا من كلمة" : "") + ": " + sumUp(y, chosen(st)) + ". أعدادها في آخر عمودين من ورقة «السور»" + (y.q && pick(y).level.note ? ". " + pick(y).level.note : "")]] : [],
-      ...y && y.q ? [["مطابقة كتابة المقارنة", MODES.get(y.mode)]] : [],
-      ...d ? [["طريقة العد", pairRule() + (d.gap >= 0 ? ". تُعد الكلمات الفاصلة بتقسيم النص الإملائي" : "")]] : [],
-      ["البسملة في أوائل السور", basmalaRule()],
-      ["رابط النتيجة", [linkNow(), LATIN]],
-      ["مصدر نص القرآن الكريم", [notice, LATIN]],
-      ...w && [w, y, ...d ? d.terms.map((t) => t.x) : []].some((x) => x && (analysed(x) || x.tense || x.feature)) ? [["مصدر الجذور", [noticeIn("roots"), LATIN]]] : []
+      [resultRow, $("line1").textContent],
+      [scopeRow2, scopeName() + (st.sel.size > 1 ? ": " + listed(per.map((x) => x[1])) : "")],
+      [spellingRow2, SPELLING_NAMES[st.kind]],
+      ...w ? matched.map(([x, , of2]) => [matchRow2(of2), [matching(x), MODE_NAMES[x.mode], levelNote(pick(x).level)].filter(Boolean).join(". ")]) : [[hamzaRow2, hamzaRule()]],
+      ...sides.flatMap(([x, , of2, k]) => shapesNow(x, k) ? [[shapesRow(of2), shapesNow(x, k)]] : []),
+      ...y ? [[rivalRow2, rivalLine(label(y), y.as === "part", sumUp(y, chosen(st)), y.q && levelNote(pick(y).level))]] : [],
+      ...y && y.q ? [[rivalModeRow, MODE_NAMES[y.mode]]] : [],
+      ...d ? [[ruleRow, pairRule() + (d.gap >= 0 ? gapsLine : "")]] : [],
+      [basmalaRow2, basmalaRule()],
+      [linkRow, [linkNow(), LATIN]],
+      [textRow, [notice, LATIN]],
+      ...w && [w, y, ...d ? d.terms.map((t) => t.x) : []].some((x) => x && (analysed(x) || x.tense || x.feature)) ? [[rootsRow, [noticeIn("roots"), LATIN]]] : []
     ];
+    const surah = [[surahNumber, 13, PLAIN], [theSurah, 14, PLAIN]];
     return workbook([
-      ["الآيات", sheet([["رقم السورة", 13, PLAIN], ["السورة", 14, PLAIN], ["الآية", 10, PLAIN], ...w ? sides.flatMap(([, , of2]) => [["عدد المرات" + of2, of2 ? 18 : 13, PLAIN], ["الكلمات المطابقة" + of2, 24, AYA]]) : [["عدد المرات", 13, PLAIN]], ["نص الآية", 100, AYA]], rows2, true)],
-      ["السور", sheet([["رقم السورة", 13, PLAIN], ["السورة", 14, PLAIN], ["مكية أو مدنية", 16, PLAIN], [d ? isPair(d.terms) ? "عدد الآيات التي فيها الكلمتان" : "عدد الآيات التي تحققت فيها الشروط" : "عدد المرات", d ? 20 : 13, PLAIN], ["مجموع " + what + inside, 17, PLAIN], ["النسبة من " + what, 18, SHARE], ...d ? [] : [["عدد الآيات التي " + (w && !analysed(w) ? "وردت" : "ورد") + " فيها", 20, PLAIN], ["مجموع آياتها" + inside, 17, PLAIN]], ...y ? [["عدد " + label(y), 18, PLAIN], ["نسبة " + label(y), 18, SHARE]] : []], per, true)],
-      ...sides.flatMap(([x, , of2, k], i) => analysed(x) ? [["الكلمات" + (of2 && " " + (i + 1)), sheet([["الكلمة" + of2, 24, AYA], ["عدد المرات", 13, PLAIN]], formsNow(x, k), true)]] : []),
-      ["عن النتيجة", sheet([["", 26, HEAD], ["", 90, LONG]], facts, false)]
+      [theVerses, sheet([...surah, [theVerse, 10, PLAIN], ...w ? sides.flatMap(([, , of2]) => [[timesColumn(of2), of2 ? 18 : 13, PLAIN], [matchedColumn(of2), 24, AYA]]) : [[timesColumn(), 13, PLAIN]], [verseText, 100, AYA]], rows2, true)],
+      [theSurahs, sheet([
+        ...surah,
+        [placeColumn, 16, PLAIN],
+        [d ? togetherColumn(isPair(d.terms)) : timesColumn(), d ? 20 : 13, PLAIN],
+        [totalColumn(what, st.juz), 17, PLAIN],
+        [shareColumn(what), 18, SHARE],
+        ...d ? [] : [[versesColumn(w && !analysed(w)), 20, PLAIN], [totalColumn("verses", st.juz), 17, PLAIN]],
+        ...y ? [[rivalTimes(label(y)), 18, PLAIN], [rivalShare(label(y)), 18, SHARE]] : []
+      ], per, true)],
+      ...sides.flatMap(([x, , of2, k], i) => analysed(x) ? [[theWords + (of2 && " " + (i + 1)), sheet([[wordColumn(of2), 24, AYA], [timesColumn(), 13, PLAIN]], formsNow(x, k), true)]] : []),
+      [aboutSheet, sheet([["", 26, HEAD], ["", 90, LONG]], facts, false)]
     ]);
   }
   $("excel").onclick = () => {
     const a = el("a");
     a.href = URL.createObjectURL(excel());
     const y = rival(), short = (t) => t.replace(/[«»]/g, "").slice(0, 60);
-    a.download = short(whoNow()) + (y ? " مع " + short(label(y)) : "") + " - " + scopeName() + ".xlsx";
+    a.download = short(whoNow()) + (y ? comparedWith(short(label(y))) : "") + " - " + scopeName() + ".xlsx";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
   };

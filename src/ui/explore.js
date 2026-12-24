@@ -1,11 +1,13 @@
-import {NAMES,MADANI,LETTERS,BASE} from '../core/text.js';
+import {NAMES,LETTERS,BASE} from '../core/text.js';
 import {GAPS} from '../core/pairs.js';
 import {termOf} from '../core/term.js';
-import {chosen,formsOf} from '../core/statistics.js';
+import {chosen,formsOf,placeOf} from '../core/statistics.js';
 import {scopeStats,summarize,vocabulary,allStats} from '../core/overview.js';
 import {st,surahs,word,filtered} from '../state/state.js';
 import {fmt} from '../wording/numbers.js';
+import {PLACE_NAMES} from '../wording/names.js';
 import {scopeName} from '../wording/labels.js';
+import * as texts from '../wording/windows.js';
 import {$,el} from './dom.js';
 import {digits,keys,plain} from './controls.js';
 import {linkNow} from './links.js';
@@ -42,11 +44,11 @@ export function metrics(rows){
 export function showSummary(list){
   const s=scopeStats(list,st);
   $('summaryTitle').textContent=scopeName();
-  $('totals').replaceChildren(...metrics([['السور',list.length],['الآيات',s.verses],['الكلمات',s.words],
-    ['الحروف',s.letters],['الكلمات المختلفة',s.word.size],['الجذور المختلفة',s.root.size]]));
+  $('totals').replaceChildren(...metrics([[texts.theSurahs,list.length],[texts.theVerses,s.verses],[texts.theWords,s.words],
+    [texts.theLetters,s.letters],[texts.differentWords,s.word.size],[texts.differentRoots,s.root.size]]));
 }
-const viewTitles={profile:'إحصائيات السورة',compare:'مقارنة السور',rare:'الكلمات والجذور الفريدة',
-  saved:'المفضلة والسجل',reading:'إعدادات القراءة',distribution:'توزيع النتائج على السور',counting:'كيف حُسب هذا الرقم؟',term:'',company:'',lines:''};
+/* للنوافذ الباقية عنوان فيه اسم النتيجة، تكتبه كل منها */
+const viewTitles={profile:texts.profileTitle,compare:texts.compareTitle,rare:texts.rareTitle,saved:texts.savedTitle,reading:texts.readingTitle,distribution:texts.distributionTitle,counting:texts.countingTitle};
 const surahChoices=NAMES.map((name,i)=>[i+1,(i+1)+' · '+name]);
 function validSurah(value){
   const n=Number(digits(String(value)));
@@ -57,7 +59,7 @@ export function openView(type,a,b){
   a=validSurah(a)||selected[0]?.n||1;
   b=validSurah(b)||selected.find(s=>s.n!==a)?.n||(a===1?2:1);
   if(a===b)b=a===1?2:1;
-  $('viewTitle').textContent=viewTitles[type];
+  $('viewTitle').textContent=viewTitles[type]||'';
   viewer.dataset.panel=type;
   $('shareView').hidden=true;
   bodyView.replaceChildren();
@@ -92,12 +94,12 @@ export function shareLink(query){
   if(!st.hamza)query.set('hamza','apart');
   const url=linkNow().split('#')[0]+'#'+query;
   const share=$('shareView');
-  share.hidden=false;share.textContent='نسخ الرابط';
+  share.hidden=false;share.textContent=texts.copyLink;
   share.onclick=async()=>{
-    try{await navigator.clipboard.writeText(url);share.textContent='تم النسخ'}
+    try{await navigator.clipboard.writeText(url);share.textContent=texts.copied}
     catch{
       const input=el('input','find');input.readOnly=true;input.dir='ltr';input.value=url;
-      input.setAttribute('aria-label','رابط الإحصائيات');
+      input.setAttribute('aria-label',texts.linkLabel);
       bodyView.querySelector('input[readonly]')?.remove();
       bodyView.prepend(input);input.select();
     }
@@ -117,8 +119,7 @@ export function goToResult(numbers,term,root=false,tense='',mode='auto'){
 /* صفحة السورة والمقارنة لا تتبعان الجزء */
 const wholeSurah=s=>summarize([s],{...st,juz:0});
 function statsNote(){
-  return el('p','hint','السور كاملة · الحروف بالرسم '+(st.kind==='simple'?'الإملائي':'العثماني')+
-    ' · الكلمات بالإملائي دون تشكيل · '+(st.basmala?'مع البسملات الافتتاحية':'دون البسملات الافتتاحية'));
+  return el('p','hint',texts.surahsNote(st.kind,st.basmala));
 }
 export function chips(rows,click){
   const grid=el('div','chips');
@@ -130,8 +131,8 @@ export function chips(rows,click){
   return grid;
 }
 function showProfile(n){
-  const menu=el('div','viewControls'),picker=choice('profileSelect','السورة',surahChoices,n),area=el('div');
-  const prev=action('السابقة',()=>render(+picker.value-1)),next=action('التالية',()=>render(+picker.value+1));
+  const menu=el('div','viewControls'),picker=choice('profileSelect',texts.theSurah,surahChoices,n),area=el('div');
+  const prev=action(texts.previous,()=>render(+picker.value-1)),next=action(texts.following,()=>render(+picker.value+1));
   picker.onchange=()=>render(+picker.value);
   menu.append(prev,picker,next);
   bodyView.append(menu,area);
@@ -140,20 +141,20 @@ function showProfile(n){
     const s=surahs()[num-1], d=wholeSurah(s), stats=el('dl','measures');
     shareStats(num);
     const unique=vocabulary(d.word,'exclusive',allStats(st).word);
-    stats.append(...metrics([['الآيات',d.verses],['الكلمات',d.words],['الحروف',d.letters],['الجذور المختلفة',d.root.size],
-      ['الكلمات المختلفة',d.word.size],['الكلمات الحصرية',unique.length],['متوسط الكلمات للآية',+(d.verseWords/d.verses).toFixed(2)],
-      ['متوسط الحروف للآية',+(d.verseLetters/d.verses).toFixed(2)]]));
-    area.replaceChildren(el('h3','headline','سورة '+s.name+' · '+(MADANI.has(num)?'مدنية':'مكية')),statsNote(),stats);
+    stats.append(...metrics([[texts.theVerses,d.verses],[texts.theWords,d.words],[texts.theLetters,d.letters],[texts.differentRoots,d.root.size],
+      [texts.differentWords,d.word.size],[texts.ownWords,unique.length],[texts.wordsPerVerse,+(d.verseWords/d.verses).toFixed(2)],
+      [texts.lettersPerVerse,+(d.verseLetters/d.verses).toFixed(2)]]));
+    area.replaceChildren(el('h3','headline',texts.surahHeading(s.name,PLACE_NAMES[placeOf(num)])),statsNote(),stats);
     const buttons=el('div','viewControls');
-    buttons.append(action('عرض نتائج البحث في السورة',()=>goToResult([num])),action('قارن بسورة أخرى',()=>openView('compare',num)));
-    area.append(buttons,el('h3','','أطوال الآيات'),el('p','hint','تُستبعد البسملة الافتتاحية من المتوسطات وأطوال الآيات. عند التساوي تظهر أول آية.'));
-    for(const [key,title] of [['maxwords','الأطول بالكلمات'],['minwords','الأقصر بالكلمات'],['maxletters','الأطول بالحروف'],['minletters','الأقصر بالحروف']]){
+    buttons.append(action(texts.surahResults,()=>goToResult([num])),action(texts.compareSurah,()=>openView('compare',num)));
+    area.append(buttons,el('h3','',texts.verseLengths),el('p','hint',texts.lengthsNote));
+    for(const [key,title] of [['maxwords',texts.mostWords],['minwords',texts.fewestWords],['maxletters',texts.mostLetters],['minletters',texts.fewestLetters]]){
       const row=d[key], details=el('details');
-      details.append(el('summary','',title+' · آية '+row.p.a+' · '+row.words+' كلمة · '+row.letters+' حرفًا'),
+      details.append(el('summary','',texts.lengthLine(title,row.p.a,row.words,row.letters)),
         el('p','sample',row.p.t));
       area.append(details);
     }
-    for(const [title,map] of [['أكثر الكلمات ورودًا',d.word],['أكثر الجذور ورودًا',d.root],['أكثر بدايات الآيات',d.first],['أكثر خواتيم الآيات',d.last]]){
+    for(const [title,map] of [[texts.topWords,d.word],[texts.topRoots,d.root],[texts.firstWords,d.first],[texts.lastWords,d.last]]){
       area.append(el('h3','',title),chips(vocabulary(map).slice(0,8),name=>goToResult([num],name,map===d.root)));
     }
     const letters=LETTERS.map(l=>{
@@ -164,19 +165,19 @@ function showProfile(n){
       }
       return [l.c,count];
     });
-    area.append(el('h3','','توزيع الحروف'),chips(letters,name=>{
+    area.append(el('h3','',texts.lettersHeading),chips(letters,name=>{
       viewer.close();st.sel=new Set([num]);st.place='';st.juz=0;$('find').value='';
       keys[LETTERS.findIndex(l=>l.c===name)].click();$('result').scrollIntoView();
     }));
-    area.append(el('h3','','الكلمات التي اختصت بها السورة'));
+    area.append(el('h3','',texts.ownWordsHeading));
     listVocabulary(area,unique,name=>goToResult([num],name));
   }
   render(n);
 }
 // لا نضع آلاف الأزرار في الصفحة دفعة واحدة.
 export function listVocabulary(area,entries,visitItem){
-  const search=el('input','find'),count=el('p','hint'),page=el('div'),more=action('عرض المزيد',()=>draw(false));
-  search.type='search';search.placeholder='ابحث في القائمة';search.setAttribute('aria-label',search.placeholder);
+  const search=el('input','find'),count=el('p','hint'),page=el('div'),more=action(texts.moreRows,()=>draw(false));
+  search.type='search';search.placeholder=texts.searchList;search.setAttribute('aria-label',search.placeholder);
   count.setAttribute('role','status');
   search.hidden=count.hidden=entries.length<=12;
   let rows,offset;
@@ -189,19 +190,19 @@ export function listVocabulary(area,entries,visitItem){
     page.append(chips(rows.slice(offset,offset+36),visitItem));
     offset+=36;
     more.hidden=offset>=rows.length;
-    count.textContent=rows.length?'عرض '+fmt(Math.min(offset,rows.length))+' من '+fmt(rows.length):'لا توجد نتائج.';
+    count.textContent=rows.length?texts.shownOf(Math.min(offset,rows.length),rows.length):texts.noResults;
   }
   search.oninput=()=>draw(true);
   area.append(search,count,page,more);draw(true);
 }
 function showRare(){
   const list=chosen(st),scope=scopeStats(list,st),controls=el('div','viewControls'),area=el('div');
-  const unit=choice('rareUnit','نوع المفردات',[['word','كلمات'],['root','جذور']],'word');
-  const options=[['once','مرة واحدة'],['twice','مرتان']];
-  if(filtered())options.push(['exclusive','حصرية في النطاق']);
-  const rule=choice('rareRule','التكرار',options,'once');
+  const unit=choice('rareUnit',texts.vocabularyUnit,[['word',texts.someWords],['root',texts.someRoots]],'word');
+  const options=[['once',texts.once],['twice',texts.twice]];
+  if(filtered())options.push(['exclusive',texts.exclusive]);
+  const rule=choice('rareRule',texts.repetition,options,'once');
   controls.append(unit,rule);
-  bodyView.append(el('h3','headline',scopeName()),controls,el('p','hint','حسب كتابة الإملائي دون تشكيل. اضغط لعرض الآيات ضمن النطاق نفسه.'),area);
+  bodyView.append(el('h3','headline',scopeName()),controls,el('p','hint',texts.rareNote),area);
   function render(){
     area.replaceChildren();
     const items=vocabulary(scope[unit.value],rule.value,allStats(st)[unit.value]);
@@ -223,8 +224,8 @@ export function dataTable(head,rows){
 }
 function showComparison(a,b){
   const controls=el('div','viewControls'),area=el('div');
-  const left=choice('compareA','السورة الأولى',surahChoices,a),right=choice('compareB','السورة الثانية',surahChoices,b);
-  controls.append(left,el('span','','مع'),right);
+  const left=choice('compareA',texts.firstSurah,surahChoices,a),right=choice('compareB',texts.secondSurah,surahChoices,b);
+  controls.append(left,el('span','',texts.withSurah),right);
   bodyView.append(controls,statsNote(),area);
   function render(){
     const nums=[+left.value,+right.value],pair=nums.map(n=>surahs()[n-1]);
@@ -232,29 +233,29 @@ function showComparison(a,b){
     shareStats(...nums);
     const [x,y]=pair.map(wholeSurah),names=pair.map(s=>s.name);
     const metric=(title,get)=>[title,get(x),get(y)];
-    area.replaceChildren(dataTable(['المقياس',...names],[
-      ['النزول',...nums.map(n=>MADANI.has(n)?'مدنية':'مكية')],
-      metric('الآيات',d=>d.verses),metric('الكلمات',d=>d.words),metric('الحروف',d=>d.letters),
-      metric('الكلمات المختلفة',d=>d.word.size),metric('الجذور المختلفة',d=>d.root.size),
-      metric('متوسط كلمات الآية',d=>+(d.verseWords/d.verses).toFixed(2)),
-      ['كلمات تنفرد بها عن الأخرى',vocabulary(x.word,'only',y.word).length,vocabulary(y.word,'only',x.word).length],
-      ['جذور تنفرد بها عن الأخرى',vocabulary(x.root,'only',y.root).length,vocabulary(y.root,'only',x.root).length]
+    area.replaceChildren(dataTable([texts.measure,...names],[
+      [texts.revelation,...nums.map(n=>PLACE_NAMES[placeOf(n)])],
+      metric(texts.theVerses,d=>d.verses),metric(texts.theWords,d=>d.words),metric(texts.theLetters,d=>d.letters),
+      metric(texts.differentWords,d=>d.word.size),metric(texts.differentRoots,d=>d.root.size),
+      metric(texts.wordsOfVerse,d=>+(d.verseWords/d.verses).toFixed(2)),
+      [texts.wordsAlone,vocabulary(x.word,'only',y.word).length,vocabulary(y.word,'only',x.word).length],
+      [texts.rootsAlone,vocabulary(x.root,'only',y.root).length,vocabulary(y.root,'only',x.root).length]
     ]));
     const options=el('div','viewControls'),results=el('div');
-    const unit=choice('compareUnit','نوع المفردات',[['word','الكلمات'],['root','الجذور']],'word');
-    const rule=choice('compareRule','المجموعة',[['shared','المشتركة'],['a',names[0]+' فقط'],['b',names[1]+' فقط']],'shared');
-    const rate=choice('compareRate','وحدة القياس',[['n','العدد'],['r','لكل ألف كلمة']],'n');
+    const unit=choice('compareUnit',texts.vocabularyUnit,[['word',texts.theWords],['root',texts.theRoots]],'word');
+    const rule=choice('compareRule',texts.compareGroup,[['shared',texts.shared],['a',texts.onlyIn(names[0])],['b',texts.onlyIn(names[1])]],'shared');
+    const rate=choice('compareRate',texts.measureUnit,[['n',texts.theCount],['r',texts.perThousand]],'n');
     options.append(unit,rule,rate);
     area.append(options,results);
     function renderList(){
-      results.replaceChildren(el('p','hint','ترتيب العددين من اليمين: '+names.join(' ثم ')+'. اضغط لعرض الآيات.'));
+      results.replaceChildren(el('p','hint',texts.compareNote(...names)));
       const first=x[unit.value],second=y[unit.value],group=rule.value;
       const rows=group==='b'?vocabulary(second,'only',first):vocabulary(first,group==='a'?'only':'shared',second);
       const value=(d,name)=>{
         const n=d[unit.value].get(name)||0;
         return rate.value==='n'?n:+(n*1000/d.words).toFixed(2);
       };
-      listVocabulary(results,rows.map(([name])=>[name,value(x,name)+' ‏/‏ '+value(y,name)]),name=>goToResult(nums,name,unit.value==='root'));
+      listVocabulary(results,rows.map(([name])=>[name,texts.twoCounts(value(x,name),value(y,name))]),name=>goToResult(nums,name,unit.value==='root'));
     }
     unit.onchange=rule.onchange=rate.onchange=renderList;renderList();
   }

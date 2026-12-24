@@ -131,13 +131,13 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `METHODOLOGY.ar.md` | The counting rules with a version number, and why two counts may differ, in Arabic. The check works out the numbers in its tables again |
 | `ROADMAP.md` | Milestones, completed work, remaining tasks and proposed improvements in Arabic |
 | `index.html` | The finished page. It is generated, so do not edit it by hand |
-| `src/template.html` | Page markup, and the order of the styles |
+| `src/template.html` | Page markup, and the order of the styles. It has no text: each `{{name}}` is a text of `src/wording/page.js` |
 | `src/main.js` | Where the script of the page starts: it imports the interface, then shows the result written in the link |
 | `src/styles/` | Colours, page and mobile styles |
 | `src/pages/` | Styles of the static pages |
 | `src/core/` | Text loading, alignment, spelling, roots and counts. It knows nothing of the page: what to count, and in which surahs, is passed to it |
 | `src/state/` | What the reader has chosen: the search, the surahs, the script and the rules of counting. In `terms.js`, the model of a search term and how it is written in a link |
-| `src/wording/` | Numbers, names and notes in Arabic, written once for the page, the links and the workbook |
+| `src/wording/` | Every text of the interface and the workbook, in Arabic. `page.js` has the texts of the template, `names.js` the names of what the counting code knows by codes, and the other files the texts of the results, the windows and the workbook |
 | `src/ui/` | Filters, search controls, links, charts and verses |
 | `src/export/excel.js` | Browser workbook generation |
 | `test/core/` | Fast tests of the counting, and of the search terms and their links, without a browser. They also stop the counting code from using the page |
@@ -151,6 +151,7 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `test/page/check_terms.mjs` and `test/reference/verify_pairs.py` | Three words or more, «or» and «without»: the verses of each join, typing, the link, the history and the colours |
 | `test/page/check_lemmas.mjs` and `test/reference/verify_lemmas.py` | The dictionary word of every word, the one chosen for each spelling, and its buttons and links |
 | `build/build.mjs` | Puts the two texts, the roots and the font inside the template |
+| `build/template.mjs` | Puts the texts of `src/wording/page.js` in the template, and stops if a name has no text |
 | `build/bundle.mjs` | Joins the files that `src/main.js` imports into the script of the page. It stops if a file uses a name that nobody declared, or if the counting code reaches for the browser |
 | `build/core.mjs` | Gives the counting code its texts in Node.js, for the static pages and the fast tests |
 | `package.json`, `package-lock.json`, `.npmrc` | The commands of the project and the exact version of esbuild. No package may run a script when it is installed |
@@ -175,6 +176,8 @@ Phases 1 and 2 are live. The [Arabic roadmap](ROADMAP.md) links to the release c
 | `docs/screenshots/` | The pictures in this file |
 
 The code goes in one direction: `core`, then `state`, `wording`, and `ui` with `export`. A file imports only from its own layer and those before it. Each file names what it takes from the others in the `import` lines at its top. The counting code takes its texts through `src/core/source.js`: `src/ui/dom.js` gives them in the page, and `build/core.mjs` in Node.js. The words of a search are one list, `st.terms`, and every one of them has the same fields: a new choice is added to `newTerm`, `putTerms` and `readTerms` in `src/state/terms.js`, and then to the boxes that show it. The order of the keys in a link may not change, because favourites and the history compare its text. A new file is in the page once another file imports it, and the fast tests fail if none does.
+
+No text of the interface is written outside `src/wording/`: the other files take it by name, as in `texts.showLess`, and a text with numbers in it is a function that receives them. The fast tests fail if a text is written elsewhere, if nothing uses a text, or if a code has no name. The names of the surahs and the letters stay in `src/core/text.js`, and the static pages have their own texts in `build/pages.mjs`.
 
 ## Build
 

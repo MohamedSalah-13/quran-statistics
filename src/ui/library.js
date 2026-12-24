@@ -1,7 +1,8 @@
-import {MODES} from '../core/search.js';
 import {analysed} from '../core/lemmas.js';
 import {rival,st,word} from '../state/state.js';
-import {whoNow,label,scopeName} from '../wording/labels.js';
+import {MODE_NAMES} from '../wording/names.js';
+import {whoNow,label,comparedWith,scopeName} from '../wording/labels.js';
+import * as texts from '../wording/windows.js';
 import {$,el} from './dom.js';
 import {address,follow} from './links.js';
 import {again} from './word-info.js';
@@ -36,12 +37,12 @@ export function persist(edit){
   reload();edit();unsaved.push(edit);
   try{localStorage.setItem(storageKey,JSON.stringify(library));localOnly=false;unsaved=[]}
   catch{localOnly=true}
-  $('storageNotice').textContent=localOnly?'الحفظ مؤقت في هذه الصفحة فقط.':'';
+  $('storageNotice').textContent=localOnly?texts.storageNotice:'';
 }
 function entry(){
   const y=rival();
-  return {hash:address(),title:whoNow()+(y?' مع '+label(y):'')+' · '+scopeName()+
-    (word()&&!analysed(word())?' · '+MODES.get(word().mode):'')};
+  return {hash:address(),title:whoNow()+(y?comparedWith(label(y)):'')+' · '+scopeName()+
+    (word()&&!analysed(word())?' · '+MODE_NAMES[word().mode]:'')};
 }
 function saveFavorite(){
   // المطلوب هو ما يقوله الزر، ولو تغيّرت المفضلة في تبويب آخر قبل الضغط بلحظة.
@@ -55,7 +56,7 @@ function saveFavorite(){
 function markFavorite(){
   const hash=address(),saved=library.favorites.some(x=>x.hash===hash);
   $('favorite').setAttribute('aria-pressed',saved);
-  $('favorite').textContent=saved?'★ إزالة من المفضلة':'☆ حفظ في المفضلة';
+  $('favorite').textContent=saved?texts.dropFavorite:texts.addFavorite;
 }
 $('favorite').onclick=saveFavorite;
 let recordTimer;
@@ -96,24 +97,24 @@ document.addEventListener('change',e=>{
 export function showLibrary(){
   reload();
   const tabs=el('div','viewControls'),panel=el('div');
-  const saved=action('المفضلة',()=>render('favorites')),recent=action('سجل البحث',()=>render('history'));
+  const saved=action(texts.favorites,()=>render('favorites')),recent=action(texts.searchHistory,()=>render('history'));
   tabs.append(saved,recent);
   bodyView.append(tabs,panel);
   function render(key){
     const isHistory=key==='history';
     saved.setAttribute('aria-pressed',!isHistory);recent.setAttribute('aria-pressed',isHistory);
-    panel.replaceChildren(el('p','hint',localOnly?'التخزين غير متاح. تبقى النتائج حتى إغلاق الصفحة.':'هذه البيانات محفوظة في متصفحك فقط.'));
+    panel.replaceChildren(el('p','hint',localOnly?texts.noStorage:texts.savedNote));
     if(isHistory){
       const settings=el('div','viewControls'),lab=el('label'),box=el('input');
       box.type='checkbox';box.id='remember';box.checked=library.remember;
       box.onchange=()=>{clearTimeout(recordTimer);persist(()=>{library.remember=box.checked})};
-      lab.append(box,' حفظ آخر 30 بحثًا');settings.append(lab);
-      if(library.history.length)settings.append(action('مسح السجل',()=>{
+      lab.append(box,texts.rememberSearches);settings.append(lab);
+      if(library.history.length)settings.append(action(texts.clearHistory,()=>{
         clearTimeout(recordTimer);persist(()=>{library.history=[]});render(key);
       }));
       panel.append(settings);
     }
-    if(!library[key].length)panel.append(el('p','',isHistory?'لا توجد عمليات بحث مسجلة.':'اضغط «حفظ في المفضلة» تحت النتيجة لإضافتها هنا.'));
+    if(!library[key].length)panel.append(el('p','',isHistory?texts.noHistory:texts.noFavorites));
     for(const item of library[key]){
       const row=el('div','savedRow');
       const load=action(item.title,()=>{
@@ -123,10 +124,10 @@ export function showLibrary(){
         catch{location.hash=item.hash}
         follow();$('result').scrollIntoView();
       },'as-text');
-      const remove=action('إزالة',()=>{
+      const remove=action(texts.drop,()=>{
         persist(()=>{library[key]=library[key].filter(x=>x.hash!==item.hash)});markFavorite();render(key);
       });
-      remove.setAttribute('aria-label','إزالة '+item.title);
+      remove.setAttribute('aria-label',texts.dropOf(item.title));
       row.append(load,remove);panel.append(row);
     }
   }

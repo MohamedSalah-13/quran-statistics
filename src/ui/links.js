@@ -4,6 +4,7 @@ import {GAPS} from '../core/pairs.js';
 import {fits} from '../core/statistics.js';
 import {st,rival,surahs,word,termsNow} from '../state/state.js';
 import {putTerms,readTerms} from '../state/terms.js';
+import * as texts from '../wording/results.js';
 import {$} from './dom.js';
 import {digits,later,setTerms} from './controls.js';
 import {refresh} from './results.js';
@@ -13,7 +14,7 @@ import {syncLibrary} from './library.js';
 
 /* رابط النتيجة: يُكتب فيه ما يختلف عن الوضع الافتراضي فقط، وبعد علامة # فلا يصل ما يبحث عنه المستخدم إلى الخادم */
 const SITE='https://quran.hamzasoftware.com/';
-const PLACE=new Map([['makki','مكية'],['madani','مدنية']]);
+const PLACES=['makki','madani'];
 export function address(){
   const q=new URLSearchParams(),put=(k,v)=>{if(v)q.set(k,v)},runs=[];
   for(const n of [...st.sel].sort((a,b)=>a-b)){const r=runs[runs.length-1];if(r&&r[1]===n-1)r[1]=n;else runs.push([n,n])}
@@ -22,7 +23,7 @@ export function address(){
   const y=rival();put('with',y&&(y.q||y.c));put('withmode',y&&y.q&&y.mode!=='auto'&&y.mode);
   put('surah',runs.map(([a,b])=>a===b?a:a+'-'+b).join('.'));
   put('juz',st.juz);
-  put('place',[...PLACE.keys()].find(k=>PLACE.get(k)===st.place));
+  put('place',st.place);
   put('text',st.kind==='uthmani'&&st.kind);
   put('hamza',!st.hamza&&'apart');
   put('basmala',st.basmala&&'1');
@@ -37,7 +38,7 @@ export function follow(){
   st.letter=LETTERS.find(l=>l.c===get('letter'))||LETTERS[1];
   const juz=digits(get('juz'));
   st.juz=/^([1-9]|[12]\d|30)$/.test(juz)?+juz:0;
-  st.place=PLACE.get(get('place'))||'';
+  st.place=PLACES.find(k=>k===get('place'))||'';
   st.sel=new Set();
   for(const run of digits(get('surah')).split('.')){const m=/^(\d{1,3})(?:-(\d{1,3}))?$/.exec(run);if(!m)continue;
     for(let n=Math.max(1,m[1]);n<=Math.min(114,m[2]||m[1]);n++)if(fits(surahs()[n-1],st))st.sel.add(n)}
@@ -68,21 +69,21 @@ $('copy').onclick=async()=>{
   const url=linkNow();
   try{
     await navigator.clipboard.writeText(url);
-    $('copyText').textContent='تم النسخ';clearTimeout(said);said=setTimeout(()=>{$('copyText').textContent='نسخ الرابط'},2000);
+    $('copyText').textContent=texts.copied;clearTimeout(said);said=setTimeout(()=>{$('copyText').textContent=texts.copyLink},2000);
   }catch{const l=$('link');l.value=url;l.hidden=false;l.focus();l.select()}
 };
 
 /* رسالة الملاحظات: لا ترسل الصفحة شيئًا، بل تفتح برنامج البريد. الروابط الطويلة لا تفتحها بعض البرامج، فيُترك منها رابط النتيجة */
 const MAIL=$('mail').href;
 $('mail').onclick=()=>{
-  const plain=MAIL+'?subject='+encodeURIComponent('ملاحظة على صفحة حروف القرآن الكريم وكلماته');
-  const full=plain+'&body='+encodeURIComponent('\r\n\r\n\r\nالنتيجة المعروضة:\r\n'+linkNow());
+  const plain=MAIL+'?subject='+encodeURIComponent(texts.mailSubject);
+  const full=plain+'&body='+encodeURIComponent('\r\n\r\n\r\n'+texts.mailResult+'\r\n'+linkNow());
   $('mail').href=address()&&full.length<1900?full:plain;
 };
 let told=0;
 $('copyMail').onclick=async()=>{
   try{
     await navigator.clipboard.writeText($('mail').textContent);
-    $('copyMailText').textContent='تم النسخ';clearTimeout(told);told=setTimeout(()=>{$('copyMailText').textContent='نسخ العنوان'},2000);
+    $('copyMailText').textContent=texts.copied;clearTimeout(told);told=setTimeout(()=>{$('copyMailText').textContent=texts.copyAddress},2000);
   }catch{getSelection().selectAllChildren($('mail'))}
 };

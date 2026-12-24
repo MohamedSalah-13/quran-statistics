@@ -1,15 +1,17 @@
 // Puts both Tanzil texts, unchanged and with their copyright notices, the root of each word and the font of the verses inside the page: node build/build.mjs
 // With --check it changes nothing and only compares index.html with what it would write. It needs esbuild: run npm ci once
 import { readFileSync, writeFileSync } from 'node:fs';
+import * as texts from '../src/wording/page.js';
 import { bundle } from './bundle.mjs';
 import { kindLines, lemmaLines } from './morphology.mjs';
 import { lemmaName, rootLines } from './roots.mjs';
+import { fill } from './template.mjs';
 const at = p => new URL('../' + p, import.meta.url);
-// Keep the source files readable and ship one offline page. The styles are put in the order of the template,
+// Keep the source files readable and ship one offline page. The texts and the styles are put in their places in the template,
 // and the script is made of the modules that src/main.js imports. Never expand corpus text.
 const source = name => readFileSync(at('src/' + name), 'utf8');
 const included = new Set();
-let page = source('template.html').replace(/^\/\*include ([a-z0-9/-]+\.css)\*\/$/gm, (_, name) => {
+let page = fill(source('template.html'), texts).replace(/^\/\*include ([a-z0-9/-]+\.css)\*\/$/gm, (_, name) => {
   if (included.has(name)) throw new Error('duplicate include: ' + name);
   included.add(name);
   const body = source(name);

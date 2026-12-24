@@ -1,9 +1,9 @@
 import {MADANI,NAMES} from '../core/text.js';
-import {SORTS} from '../core/morphology.js';
 import {termStats,wordsByPlace,termOf} from '../core/term.js';
 import {vocabulary} from '../core/overview.js';
 import {st,surahs,word} from '../state/state.js';
-import {times} from '../wording/numbers.js';
+import {SORT_NAMES,kindName} from '../wording/names.js';
+import * as texts from '../wording/windows.js';
 import {$,el} from './dom.js';
 import {wordSpots} from './highlights.js';
 import {unpeek} from './word-info.js';
@@ -16,35 +16,34 @@ export function openTerm(root,name){
   const inside=viewer.open;openView('term');
   if(inside){$('viewTitle').tabIndex=-1;$('viewTitle').focus({preventScroll:true})}
 }
-const termTitle=({root,name})=>(root?'صفحة الجذر «':'صفحة كلمة «')+name+'»';
 export function showTerm(){
-  const {root,name}=term,d=termStats(root,name,st.basmala),open=(numbers,tense='')=>goToResult(numbers,name,root,tense);
-  $('viewTitle').textContent=termTitle(term);
+  const {root,name}=term,d=termStats(root,name,st.basmala,kindName),open=(numbers,tense='')=>goToResult(numbers,name,root,tense);
+  $('viewTitle').textContent=texts.termTitle(root,name);
   shareLink(new URLSearchParams({word:root?[...name].join(' '):name,page:'1'}));
   const measures=el('dl','measures'),buttons=el('div','viewControls');
-  measures.append(...metrics([['المواضع',d.n],['الآيات',d.verses],['السور',d.surah.size],root?['الكتابات المختلفة',d.form.size]:['صور التشكيل',d.vowel.size]]));
-  buttons.append(action(root?'عرض آياته':'عرض آياتها',()=>open([])));
-  bodyView.append(el('p','hint','القرآن كله · الكتابة بالإملائي · '+(st.basmala?'مع البسملات الافتتاحية، ولا تدخل في عدد الآيات':'دون البسملات الافتتاحية')),measures,buttons);
+  measures.append(...metrics([[texts.thePlaces,d.n],[texts.theVerses,d.verses],[texts.theSurahs,d.surah.size],root?[texts.differentForms,d.form.size]:[texts.vowelForms,d.vowel.size]]));
+  buttons.append(action(texts.showItsVerses(!root),()=>open([])));
+  bodyView.append(el('p','hint',texts.termNote(st.basmala)),measures,buttons);
   if(!root){
     const mine=vocabulary(d.root).filter(([x])=>x);
-    bodyView.append(el('h3','',mine.length>1?'جذورها':'جذرها'));
+    bodyView.append(el('h3','',texts.itsRoots(mine.length>1)));
     if(mine.length)bodyView.append(chips(mine,x=>openTerm(true,x)));
-    if(d.root.has(''))bodyView.append(el('p','hint',mine.length?times(d.root.get(''))+' بلا جذر في المصدر.':'ليس لها جذر في المصدر.'));
+    if(d.root.has(''))bodyView.append(el('p','hint',mine.length?texts.timesWithoutRoot(d.root.get('')):texts.noRoot));
   }
-  bodyView.append(el('h3','','أول موضع وآخر موضع بترتيب المصحف'));
-  for(const [title,at] of d.first===d.last?[['الموضع الوحيد في الآيات',d.first]]:[['الأول',d.first],['الأخير',d.last]])bodyView.append(placeRow(title,at));
+  bodyView.append(el('h3','',texts.firstAndLast));
+  for(const [title,at] of d.first===d.last?[[texts.onlyPlace,d.first]]:[[texts.firstPlace,d.first],[texts.lastPlace,d.last]])bodyView.append(placeRow(title,at));
   const words=wordsByPlace(st.basmala),surahsOf=madani=>[...d.surah.keys()].filter(n=>MADANI.has(n)===madani).length;
-  bodyView.append(el('h3','','المكي والمدني'),dataTable(['المقياس','السور المكية','السور المدنية'],[
-    ['المواضع',...d.byPlace],['السور التي '+(root?'ورد':'وردت')+' فيها',surahsOf(false)+' من 86',surahsOf(true)+' من 28'],
-    ['لكل ألف كلمة',...d.byPlace.map((n,i)=>(n*1000/words[i]).toFixed(2))]]));
+  bodyView.append(el('h3','',texts.placesHeading),dataTable([texts.measure,texts.makkiSurahs,texts.madaniSurahs],[
+    [texts.thePlaces,...d.byPlace],[texts.surahsWithIt(root),texts.outOf(surahsOf(false),86),texts.outOf(surahsOf(true),28)],
+    [texts.perThousand,...d.byPlace.map((n,i)=>(n*1000/words[i]).toFixed(2))]]));
   const sorts=[...d.sorts].filter(([,n])=>n);
-  if(sorts.length)bodyView.append(el('h3','','النوع'),chips(sorts.map(([t,n])=>[SORTS.get(t).button,n]),button=>{
-    const t=sorts.find(([t])=>SORTS.get(t).button===button)[0];open([],t)}));
-  bodyView.append(dataTable(['النوع كما وسمه المصدر','عدد المواضع'],vocabulary(d.kind)));
-  if(root){bodyView.append(el('h3','','كتابات الجذر'),el('p','hint','دون تشكيل، ومع ما اتصل بالكلمة. اضغط على كتابة لفتح صفحتها.'));listVocabulary(bodyView,vocabulary(d.form),x=>openTerm(false,x))}
-  else{bodyView.append(el('h3','','صور التشكيل'),el('p','hint','كما كُتبت في الإملائي حتى آخر الكلمة. قد تختلف صورتان بشدة الإدغام في أولهما، مثل «مَا» و«مَّا». اضغط على صورة لعرض آياتها.'));listVocabulary(bodyView,vocabulary(d.vowel),x=>goToResult([],x,false,'','vocalized'))}
+  if(sorts.length)bodyView.append(el('h3','',texts.theSort),chips(sorts.map(([t,n])=>[SORT_NAMES[t].button,n]),button=>{
+    const t=sorts.find(([t])=>SORT_NAMES[t].button===button)[0];open([],t)}));
+  bodyView.append(dataTable([texts.taggedSort,texts.placesCount],vocabulary(d.kind)));
+  if(root){bodyView.append(el('h3','',texts.rootForms),el('p','hint',texts.rootFormsNote));listVocabulary(bodyView,vocabulary(d.form),x=>openTerm(false,x))}
+  else{bodyView.append(el('h3','',texts.vowelForms),el('p','hint',texts.vowelFormsNote));listVocabulary(bodyView,vocabulary(d.vowel),x=>goToResult([],x,false,'','vocalized'))}
   const numbers=new Map(NAMES.map((x,i)=>[x,i+1]));
-  bodyView.append(el('h3','','السور'),el('p','hint','من الأكثر إلى الأقل. اضغط على سورة لعرض آياتها فيها.'));
+  bodyView.append(el('h3','',texts.theSurahs),el('p','hint',texts.termSurahsNote));
   listVocabulary(bodyView,[...d.surah].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).map(([n,x])=>[NAMES[n-1],x]),x=>open([numbers.get(x)]));
 }
 /* الآية بالرسم المعروض، والكلمة نفسها مظللة. التقسيم عند حدود الكلمات فقط، فلا يختل رسم الحروف */
@@ -57,5 +56,5 @@ function placeRow(title,[s,i,w]){
 export function offerTerm(){
   const mine=word()&&!st.duo&&termOf(word());
   $('about').hidden=!mine;if(!mine)return;
-  $('about').textContent=termTitle(mine);$('about').onclick=()=>openTerm(mine.root,mine.name);
+  $('about').textContent=texts.termTitle(mine.root,mine.name);$('about').onclick=()=>openTerm(mine.root,mine.name);
 }

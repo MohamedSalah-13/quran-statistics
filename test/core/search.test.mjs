@@ -10,7 +10,7 @@ test('a whole word, a part of a word and a phrase', () => {
   assert.deepEqual(shown(q.search('رب العالمين')), [34, 34]);
   assert.equal(shown(q.search('الله'))[0], 2153);
   assert.equal(shown(q.search('الله'), scope({ basmala: true }))[0], 2265);
-  assert.equal(shown(q.search('الله'), scope({ juz: 1, place: 'مدنية' }))[0], 67);
+  assert.equal(shown(q.search('الله'), scope({ juz: 1, place: 'madani' }))[0], 67);
 });
 
 test('a root, its letters apart, and its verbs', () => {
@@ -92,9 +92,9 @@ test('the most frequent words and roots have the numbers of their search', () =>
 });
 
 test('the page of a root has the numbers of its search', () => {
-  const d = q.termStats(true, 'رحم');
+  const d = q.termStats(true, 'رحم', false, q.kindName);
   assert.deepEqual([d.n, d.verses], [339, 313]);
-  assert.equal([...d.form.values()].reduce((n, x) => n + x), 339);
+  for (const map of [d.form, d.kind]) assert.equal([...map.values()].reduce((n, x) => n + x), 339);
   assert.equal(d.byPlace[0] + d.byPlace[1], 339);
   assert.equal(q.termStats(true, 'ززز'), null);
   assert.deepEqual(q.termOf(q.search('ر ح م')), { root: true, name: 'رحم' });

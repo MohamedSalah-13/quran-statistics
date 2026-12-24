@@ -1,12 +1,11 @@
 import {JUZ,JOINED,SPLIT,SPAN,tally,BASE,MADANI,load} from './text.js';
 import {pick} from './morphology.js';
 
-/* العد في نطاق. scope هو ما يُعد وكيف: kind الرسم المعروض، وjuz رقم الجزء أو 0، وplace مكان النزول، وsel أرقام السور المختارة،
+/* العد في نطاق. scope هو ما يُعد وكيف: kind الرسم المعروض، وjuz رقم الجزء أو 0، وplace مكان النزول كما تعطيه placeOf أو فارغ، وsel أرقام السور المختارة،
    وhamza ضم الهمزة إلى حرفها، وbasmala احتساب البسملات الافتتاحية. تمرره الصفحة من حالتها في state/state.js، وهذه قيمه عند فتحها */
 export const WHOLE={kind:'simple',juz:0,place:'',sel:new Set(),hamza:true,basmala:false};
 export const inJuz=(p,{juz})=>!juz||p.o>=JUZ[juz-1]&&p.o<JUZ[juz];
 export const formsOf=(l,{hamza})=>(hamza?JOINED[l.c]:SPLIT[l.c])||l.c;
-export const letterName=(l,{hamza})=>l.c==='ء'&&hamza?'الهمزة على السطر':l.name;
 /* أعداد حروف السورة، أو ما يقع منها في الجزء المختار */
 const cut=new WeakMap();
 export function tables(s,scope){
@@ -19,7 +18,8 @@ export function tables(s,scope){
 }
 export const count=(s,forms,scope)=>{const t=tables(s,scope);let n=0;for(const f of forms){const i=f.charCodeAt(0)-BASE;n+=t.aya[i]+(scope.basmala?t.bas[i]:0)}return n};
 export const size=(s,scope)=>{const t=tables(s,scope);let n=0;for(let i=0;i<SPAN;i++)n+=t.aya[i]+(scope.basmala?t.bas[i]:0);return n};
-export const fits=(s,scope)=>(!scope.place||(scope.place==='مدنية')===MADANI.has(s.n))&&(!scope.juz||s.parts.some(p=>inJuz(p,scope)));
+export const placeOf=n=>MADANI.has(n)?'madani':'makki';
+export const fits=(s,scope)=>(!scope.place||scope.place===placeOf(s.n))&&(!scope.juz||s.parts.some(p=>inJuz(p,scope)));
 export const chosen=scope=>load(scope.kind).filter(s=>fits(s,scope)&&(!scope.sel.size||scope.sel.has(s.n)));
 export const counted=(p,scope)=>(p.a||scope.basmala)&&inJuz(p,scope);
 export const matches=(s,r,scope)=>r.found[s.n-1].reduce((n,x,i)=>n+(counted(s.parts[i],scope)?x.length:0),0);

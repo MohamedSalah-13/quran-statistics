@@ -27,8 +27,8 @@ test('a letter in the whole book, by script, hamza and basmala', () => {
 
 test('a letter in a juz and a place of revelation', () => {
   assert.deepEqual(shown(letter('ب'), scope({ juz: 1 })), [395, 129]);
-  assert.deepEqual(shown(letter('ب'), scope({ place: 'مكية' })), [7092, 3208]);
-  assert.deepEqual(shown(letter('ب'), scope({ place: 'مدنية', juz: 1 })), [391, 125]);
+  assert.deepEqual(shown(letter('ب'), scope({ place: 'makki' })), [7092, 3208]);
+  assert.deepEqual(shown(letter('ب'), scope({ place: 'madani', juz: 1 })), [391, 125]);
   assert.deepEqual(shown(letter('ب'), scope({ juz: 30, kind: 'uthmani', basmala: true })), [406, 248]);
 });
 
@@ -37,7 +37,7 @@ test('the parts of a scope add up to the whole', () => {
     const total = change => { const s = scope({ kind, basmala, ...change }); return q.chosen(s).reduce((n, x) => n + q.size(x, s), 0); };
     const whole = total(), juz = Array.from({ length: 30 }, (_, i) => total({ juz: i + 1 }));
     assert.equal(juz.reduce((n, x) => n + x), whole);
-    assert.equal(total({ place: 'مكية' }) + total({ place: 'مدنية' }), whole);
+    assert.equal(total({ place: 'makki' }) + total({ place: 'madani' }), whole);
     for (const hamza of [true, false]) {
       const s = scope({ kind, basmala, hamza }), letters = q.LETTERS.reduce((n, l) => n + q.chosen(s).reduce((k, x) => k + q.count(x, q.formsOf(l, s), s), 0), 0);
       // With the hamza kept apart its forms count under it alone, so the letters still share out the text
@@ -48,8 +48,8 @@ test('the parts of a scope add up to the whole', () => {
 
 test('chosen surahs stay inside the juz and the place', () => {
   assert.deepEqual(q.chosen(scope({ sel: new Set([1, 2, 114]), juz: 1 })).map(s => s.n), [1, 2]);
-  assert.deepEqual(q.chosen(scope({ sel: new Set([1, 2]), place: 'مدنية' })).map(s => s.n), [2]);
-  assert.equal(q.chosen(scope({ place: 'مدنية' })).length, 28);
+  assert.deepEqual(q.chosen(scope({ sel: new Set([1, 2]), place: 'madani' })).map(s => s.n), [2]);
+  assert.equal(q.chosen(scope({ place: 'madani' })).length, 28);
 });
 
 test('the scope is the only thing that changes a count', () => {

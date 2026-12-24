@@ -1,13 +1,14 @@
 import {readText} from '../core/source.js';
-import {MADANI} from '../core/text.js';
-import {MODES} from '../core/search.js';
 import {isRoot} from '../core/roots.js';
 import {pick} from '../core/morphology.js';
 import {analysed} from '../core/lemmas.js';
 import {isPair} from '../core/pairs.js';
-import {chosen,countOf,sizeOf,tables} from '../core/statistics.js';
+import {chosen,countOf,placeOf,sizeOf,tables} from '../core/statistics.js';
 import {st,word,rival,main} from '../state/state.js';
-import {label,scopeName,asWhat,hamzaRule,pairRule,basmalaRule,whoNow} from '../wording/labels.js';
+import {comma,listed} from '../wording/numbers.js';
+import {MODE_NAMES,PLACE_NAMES,SPELLING_NAMES,levelNote} from '../wording/names.js';
+import {label,comparedWith,scopeName,asWhat,hamzaRule,pairRule,basmalaRule,whoNow} from '../wording/labels.js';
+import * as texts from '../wording/workbook.js';
 import {$,el} from '../ui/dom.js';
 import {linkNow} from '../ui/links.js';
 import {shapesNow,formsNow} from '../ui/terms.js';
@@ -62,32 +63,36 @@ function workbook(sheets){
     ['xl/styles.xml',STYLES],...sheets.map(([,text],i)=>[`xl/worksheets/sheet${i+1}.xml`,text])]);
 }
 function excel(){
-  const w=word(),y=rival(),d=st.duo,inside=st.juz?' في الجزء '+st.juz:'',what=d?'آياتها':w?'كلماتها':'حروفها';
+  const w=word(),y=rival(),d=st.duo,what=d?'verses':w?'words':'letters';
   /* لكل كلمة تظهر في الآيات عمودان: عدد مراتها في الآية، وما طابقها. وما لا يرد فيها لا عمود له */
-  const of=t=>'، '+(t.op==='or'?'أو ':t.op==='not'?'بدون ':'')+label(t.x),sides=d?d.terms.flatMap((t,k)=>t.op==='not'?[]:[[t.x,h=>h.by[k],of(t),k]]):w?[[w,h=>h.at,'',0]]:[];
+  const of=t=>texts.ofTerm(t.op,label(t.x)),sides=d?d.terms.flatMap((t,k)=>t.op==='not'?[]:[[t.x,h=>h.by[k],of(t),k]]):w?[[w,h=>h.at,'',0]]:[];
   const matched=d?d.terms.map(t=>[t.x,,of(t)]):sides;
-  const rows=st.hits.map(h=>[h.s.n,h.s.name,h.p.a||'البسملة',...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join('، ')]):[h.n],h.p.t]);
+  const rows=st.hits.map(h=>[h.s.n,h.s.name,h.p.a||texts.basmala,...w?sides.flatMap(([x,at])=>[at(h).length,wordSpots({...h,at:at(h)},pick(x).level.src).map(([a,b])=>h.p.t.slice(a,b)).join(comma)]):[h.n],h.p.t]);
   const seen=new Map();for(const h of st.hits)if(h.p.a)seen.set(h.s.n,(seen.get(h.s.n)||0)+1);
-  const per=chosen(st).map(s=>{const n=countOf(s,main(),st),all=sizeOf(s,main(),st);return [s.n,s.name,MADANI.has(s.n)?'مدنية':'مكية',n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s,st).verses],...y?[countOf(s,y,st),all?countOf(s,y,st)/all:0]:[]]});
+  const per=chosen(st).map(s=>{const n=countOf(s,main(),st),all=sizeOf(s,main(),st);return [s.n,s.name,PLACE_NAMES[placeOf(s.n)],n,all,all?n/all:0,...d?[]:[seen.get(s.n)||0,tables(s,st).verses],...y?[countOf(s,y,st),all?countOf(s,y,st)/all:0]:[]]});
   const noticeIn=k=>readText(k).split('\n').filter(l=>l[0]==='#').join('\n'),notice=noticeIn(st.kind);
-  const facts=[['النتيجة',$('line1').textContent],['النطاق',scopeName()+(st.sel.size>1?': '+per.map(x=>x[1]).join('، '):'')],['الرسم',st.kind==='simple'?'الإملائي':'العثماني'],
-    ...w?matched.map(([x,,of])=>['المطابقة'+of,[analysed(x)?x.tense||x.feature?label(x)+'، كما في مصدر الجذور':isRoot(x)?'كل كلمات الجذر «'+x.root.name+'»':'كل كلمات المدخل المعجمي «'+x.lemma.name+'»':(x.as==='part'?'جزء من كلمة':'كلمة كاملة')+(x.tense||x.feature?asWhat(x)+' كما في مصدر الجذور':''),MODES.get(x.mode),pick(x).level.note].filter(Boolean).join('. ')]):[['الهمزة',hamzaRule()]],
-    ...sides.flatMap(([x,,of,k])=>shapesNow(x,k)?[['الأوزان'+of,shapesNow(x,k)]]:[]),
-    ...y?[['المقارنة مع',label(y)+(y.as==='part'?' جزءًا من كلمة':'')+': '+sumUp(y,chosen(st))+'. أعدادها في آخر عمودين من ورقة «السور»'+(y.q&&pick(y).level.note?'. '+pick(y).level.note:'')]]:[],
-    ...y&&y.q?[['مطابقة كتابة المقارنة',MODES.get(y.mode)]]:[],
-    ...d?[['طريقة العد',pairRule()+(d.gap>=0?'. تُعد الكلمات الفاصلة بتقسيم النص الإملائي':'')]]:[],
-    ['البسملة في أوائل السور',basmalaRule()],
-    ['رابط النتيجة',[linkNow(),LATIN]],['مصدر نص القرآن الكريم',[notice,LATIN]],
-    ...w&&[w,y,...d?d.terms.map(t=>t.x):[]].some(x=>x&&(analysed(x)||x.tense||x.feature))?[['مصدر الجذور',[noticeIn('roots'),LATIN]]]:[]];
+  /* x الكلمة، وof ما يميز صفوفها إذا كثرت الكلمات */
+  const matching=x=>analysed(x)?x.tense||x.feature?texts.taggedName(label(x)):isRoot(x)?texts.everyRootWord(x.root.name):texts.everyLemmaWord(x.lemma.name):texts.wordWay(x.as==='part',asWhat(x));
+  const facts=[[texts.resultRow,$('line1').textContent],[texts.scopeRow,scopeName()+(st.sel.size>1?': '+listed(per.map(x=>x[1])):'')],[texts.spellingRow,SPELLING_NAMES[st.kind]],
+    ...w?matched.map(([x,,of])=>[texts.matchRow(of),[matching(x),MODE_NAMES[x.mode],levelNote(pick(x).level)].filter(Boolean).join('. ')]):[[texts.hamzaRow,hamzaRule()]],
+    ...sides.flatMap(([x,,of,k])=>shapesNow(x,k)?[[texts.shapesRow(of),shapesNow(x,k)]]:[]),
+    ...y?[[texts.rivalRow,texts.rivalLine(label(y),y.as==='part',sumUp(y,chosen(st)),y.q&&levelNote(pick(y).level))]]:[],
+    ...y&&y.q?[[texts.rivalModeRow,MODE_NAMES[y.mode]]]:[],
+    ...d?[[texts.ruleRow,pairRule()+(d.gap>=0?texts.gapsLine:'')]]:[],
+    [texts.basmalaRow,basmalaRule()],
+    [texts.linkRow,[linkNow(),LATIN]],[texts.textRow,[notice,LATIN]],
+    ...w&&[w,y,...d?d.terms.map(t=>t.x):[]].some(x=>x&&(analysed(x)||x.tense||x.feature))?[[texts.rootsRow,[noticeIn('roots'),LATIN]]]:[]];
+  const surah=[[texts.surahNumber,13,PLAIN],[texts.theSurah,14,PLAIN]];
   return workbook([
-    ['الآيات',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['الآية',10,PLAIN],...w?sides.flatMap(([,,of])=>[['عدد المرات'+of,of?18:13,PLAIN],['الكلمات المطابقة'+of,24,AYA]]):[['عدد المرات',13,PLAIN]],['نص الآية',100,AYA]],rows,true)],
-    ['السور',sheet([['رقم السورة',13,PLAIN],['السورة',14,PLAIN],['مكية أو مدنية',16,PLAIN],[d?isPair(d.terms)?'عدد الآيات التي فيها الكلمتان':'عدد الآيات التي تحققت فيها الشروط':'عدد المرات',d?20:13,PLAIN],['مجموع '+what+inside,17,PLAIN],['النسبة من '+what,18,SHARE],...d?[]:[['عدد الآيات التي '+(w&&!analysed(w)?'وردت':'ورد')+' فيها',20,PLAIN],['مجموع آياتها'+inside,17,PLAIN]],...y?[['عدد '+label(y),18,PLAIN],['نسبة '+label(y),18,SHARE]]:[]],per,true)],
-    ...sides.flatMap(([x,,of,k],i)=>analysed(x)?[['الكلمات'+(of&&' '+(i+1)),sheet([['الكلمة'+of,24,AYA],['عدد المرات',13,PLAIN]],formsNow(x,k),true)]]:[]),
-    ['عن النتيجة',sheet([['',26,HEAD],['',90,LONG]],facts,false)]]);
+    [texts.theVerses,sheet([...surah,[texts.theVerse,10,PLAIN],...w?sides.flatMap(([,,of])=>[[texts.timesColumn(of),of?18:13,PLAIN],[texts.matchedColumn(of),24,AYA]]):[[texts.timesColumn(),13,PLAIN]],[texts.verseText,100,AYA]],rows,true)],
+    [texts.theSurahs,sheet([...surah,[texts.placeColumn,16,PLAIN],[d?texts.togetherColumn(isPair(d.terms)):texts.timesColumn(),d?20:13,PLAIN],[texts.totalColumn(what,st.juz),17,PLAIN],[texts.shareColumn(what),18,SHARE],
+      ...d?[]:[[texts.versesColumn(w&&!analysed(w)),20,PLAIN],[texts.totalColumn('verses',st.juz),17,PLAIN]],...y?[[texts.rivalTimes(label(y)),18,PLAIN],[texts.rivalShare(label(y)),18,SHARE]]:[]],per,true)],
+    ...sides.flatMap(([x,,of,k],i)=>analysed(x)?[[texts.theWords+(of&&' '+(i+1)),sheet([[texts.wordColumn(of),24,AYA],[texts.timesColumn(),13,PLAIN]],formsNow(x,k),true)]]:[]),
+    [texts.aboutSheet,sheet([['',26,HEAD],['',90,LONG]],facts,false)]]);
 }
 $('excel').onclick=()=>{
   const a=el('a');a.href=URL.createObjectURL(excel());
   const y=rival(),short=t=>t.replace(/[«»]/g,'').slice(0,60);
-  a.download=short(whoNow())+(y?' مع '+short(label(y)):'')+' - '+scopeName()+'.xlsx';a.click();
+  a.download=short(whoNow())+(y?comparedWith(short(label(y))):'')+' - '+scopeName()+'.xlsx';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 };
