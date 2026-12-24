@@ -3,26 +3,26 @@
      version 3 or later (https://www.gnu.org/licenses/gpl-3.0.html), and comes with no warranty.
      Source: https://github.com/MohamedSalah-13/quran-statistics
      The Quran texts, the roots and the font keep their own terms, written above each of them below. -->
-<html lang="ar" dir="rtl">
+<html lang="{{language}}" dir="{{direction}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إحصائيات القرآن الكريم: عدد الحروف والكلمات والجذور</title>
-<meta name="description" content="ابحث عن أي حرف أو كلمة أو جذر في القرآن الكريم، واعرف كم مرة ورد وفي أي سورة، واقرأ كل آية ورد فيها وهو مظلل. وفيه إحصائيات كل سورة، ويعمل دون إنترنت.">
+<title>{{pageTitle}}</title>
+<meta name="description" content="{{pageSummary}}">
 <!-- لا تضف canonical ولا og:url: بعض التطبيقات تشارك ذلك العنوان بدل الرابط الحالي، فيضيع ما اختاره المستخدم -->
 <meta property="og:type" content="website">
-<meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="حروف القرآن الكريم وكلماته">
-<meta property="og:description" content="اختر حرفًا أو ابحث عن كلمة أو جذر لترى كل آية ورد فيها مظللة، مع إحصاءاته في سور القرآن الكريم.">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:title" content="{{siteName}}">
+<meta property="og:description" content="{{shareSummary}}">
 <!-- الصورة التي تظهر عند إرسال الرابط. لا بد أن يكون عنوانها كاملًا -->
 <meta property="og:image" content="https://quran.hamzasoftware.com/images/preview.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="الآية الأولى من سورة ق وحرف القاف فيها مظلل، وتحتها أعمدة تمثل عدد مرات ورود كل حرف في القرآن الكريم">
+<meta property="og:image:alt" content="{{pictureAbout}}">
 <meta name="twitter:card" content="summary_large_image">
 <!-- اسم الموقع كما يظهر في نتائج البحث -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"حروف القرآن الكريم وكلماته","alternateName":"إحصائيات القرآن الكريم","url":"https://quran.hamzasoftware.com/","inLanguage":"ar"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{siteName}}","alternateName":"{{siteOtherName}}","url":"https://quran.hamzasoftware.com/","inLanguage":"{{language}}"}</script>
 <!-- التثبيت كتطبيق. الصفحة المحفوظة على الجهاز تعمل دون هذه الملفات -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
@@ -39,25 +39,25 @@
 <body>
 <div class="band"><div class="wrap">
   <div class="top">
-    <div><h1>حروف القرآن الكريم وكلماته</h1>
-    <p>اختر حرفًا أو ابحث عن كلمة أو جذر لترى الآيات. طول العمود فوق الحرف يمثل عدد مرات وروده في السور المختارة.</p>
-    <button class="as-text" id="install" type="button">ثبّت الصفحة كتطبيق</button></div>
-    <form class="ask" id="ask" role="search"><input id="word" type="search" placeholder="كلمة أو عبارة، مثل: رحمة" aria-label="ابحث عن كلمة أو عبارة في القرآن الكريم" autocomplete="off" enterkeyhint="search"><button type="submit">ابحث</button></form>
+    <div><h1>{{siteName}}</h1>
+    <p>{{intro}}</p>
+    <button class="as-text" id="install" type="button">{{installPage}}</button></div>
+    <form class="ask" id="ask" role="search"><input id="word" type="search" placeholder="{{wordExample}}" aria-label="{{wordLabel}}" autocomplete="off" enterkeyhint="search"><button type="submit">{{searchButton}}</button></form>
   </div>
-  <nav class="tools" aria-label="الاستكشاف والقراءة">
-    <button type="button" data-view="profile">إحصائيات السورة</button>
-    <button type="button" data-view="compare">مقارنة السور</button>
-    <button type="button" data-view="rare">الكلمات والجذور الفريدة</button>
-    <button type="button" data-view="saved">المفضلة والسجل</button>
-    <button type="button" data-view="reading">إعدادات القراءة</button>
+  <nav class="tools" aria-label="{{toolsLabel}}">
+    <button type="button" data-view="profile">{{profileTitle}}</button>
+    <button type="button" data-view="compare">{{compareTitle}}</button>
+    <button type="button" data-view="rare">{{rareTitle}}</button>
+    <button type="button" data-view="saved">{{savedTitle}}</button>
+    <button type="button" data-view="reading">{{readingTitle}}</button>
   </nav>
-  <button type="button" class="fold" id="fold" aria-controls="letterPanel" aria-expanded="true">الحروف والأكثر ورودًا</button>
+  <button type="button" class="fold" id="fold" aria-controls="letterPanel" aria-expanded="true">{{lettersAndTop}}</button>
   <div id="letterPanel">
-  <div class="keys" id="keys" role="group" aria-label="الحروف"></div>
+  <div class="keys" id="keys" role="group" aria-label="{{theLetters}}"></div>
   <section class="tops" id="tops" aria-labelledby="topsTitle">
     <header><h2 id="topsTitle"></h2>
-      <div class="seg"><button class="btn" id="topRoot" type="button">الجذور</button><button class="btn" id="topWord" type="button">الكلمات</button></div>
-      <label id="toolsBox"><input type="checkbox" id="tools">مع الأدوات والضمائر، مثل «من» و«هو»</label>
+      <div class="seg"><button class="btn" id="topRoot" type="button">{{theRoots}}</button><button class="btn" id="topWord" type="button">{{theWords}}</button></div>
+      <label id="toolsBox"><input type="checkbox" id="tools">{{withTools}}</label>
       <button class="as-text" id="topAll" type="button"></button></header>
     <ol class="ranks" id="ranks"></ol>
   </section>
@@ -72,23 +72,23 @@
 </section>
 <dialog id="viewer" aria-labelledby="viewTitle">
   <header class="viewHead"><h2 id="viewTitle"></h2>
-    <button class="as-text" type="button" id="shareView">نسخ الرابط</button>
-    <button class="btn" type="button" id="closeView" aria-label="إغلاق" autofocus>إغلاق</button>
+    <button class="as-text" type="button" id="shareView">{{copyLink}}</button>
+    <button class="btn" type="button" id="closeView" aria-label="{{close}}" autofocus>{{close}}</button>
   </header>
   <div id="viewBody"></div>
 </dialog>
 <div class="wrap cols">
-  <aside class="side" id="side" aria-label="اختيار السور وقواعد العد">
-    <h2>السور</h2>
-    <button class="btn open" id="open" type="button" aria-expanded="false" aria-controls="panel"><span id="openText"></span><span id="openAct">تغيير</span></button>
+  <aside class="side" id="side" aria-label="{{sideLabel}}">
+    <h2>{{theSurahs}}</h2>
+    <button class="btn open" id="open" type="button" aria-expanded="false" aria-controls="panel"><span id="openText"></span><span id="openAct">{{change}}</span></button>
     <div class="panel" id="panel">
-      <div class="quick"><button class="btn" id="all" type="button">القرآن كله</button><select class="btn" id="juz" aria-label="الجزء"><option value="0">كل الأجزاء</option></select></div>
-      <div class="seg place" role="group" aria-label="مكان النزول"><button class="btn" data-place="" type="button">الكل</button><button class="btn" data-place="مكية" type="button">مكية</button><button class="btn" data-place="مدنية" type="button">مدنية</button></div>
-      <input class="find" id="find" type="search" placeholder="اسم السورة أو رقمها مثل ٢ أو 2" aria-label="ابحث عن سورة بالاسم أو الرقم">
+      <div class="quick"><button class="btn" id="all" type="button">{{wholeQuran}}</button><select class="btn" id="juz" aria-label="{{theJuz}}"><option value="0">{{everyJuz}}</option></select></div>
+      <div class="seg place" role="group" aria-label="{{placeLabel}}"><button class="btn" data-place="" type="button">{{everyPlace}}</button><button class="btn" data-place="makki" type="button">{{makki}}</button><button class="btn" data-place="madani" type="button">{{madani}}</button></div>
+      <input class="find" id="find" type="search" placeholder="{{surahExample}}" aria-label="{{surahLabel}}">
       <ul class="list" id="list"></ul>
-      <fieldset class="rules"><legend>قواعد العد</legend>
-        <label><input type="checkbox" id="ham" checked>ضم الهمزة إلى حرفها (أ إ آ مع ا، ؤ مع و، ئ مع ي)</label>
-        <label><input type="checkbox" id="bas">احتساب البسملة في أوائل السور</label>
+      <fieldset class="rules"><legend>{{rulesTitle}}</legend>
+        <label><input type="checkbox" id="ham" checked>{{hamzaChoice}}</label>
+        <label><input type="checkbox" id="bas">{{basmalaChoice}}</label>
       </fieldset>
     </div>
   </aside>
@@ -97,161 +97,114 @@
     <section class="result" id="result">
       <div class="initial" id="initial" aria-hidden="true"></div>
       <div aria-live="polite"><h2 id="line1"></h2><p id="line2"></p></div>
-      <div class="acts"><div class="seg" role="group" aria-label="رسم النص"><button class="btn" id="simple" type="button">الرسم الإملائي</button><button class="btn" id="uthmani" type="button">الرسم العثماني</button></div>
-        <div class="take"><button class="btn" id="excel" type="button" title="كل آيات هذه النتيجة وأعداد السور">تنزيل ملف Excel</button><button class="btn" id="copy" type="button" title="رابط يفتح هذه النتيجة كما تراها الآن"><span id="copyText" aria-live="polite">نسخ الرابط</span></button></div></div>
+      <div class="acts"><div class="seg" role="group" aria-label="{{spellingLabel}}"><button class="btn" id="simple" type="button">{{simpleSpelling}}</button><button class="btn" id="uthmani" type="button">{{uthmaniSpelling}}</button></div>
+        <div class="take"><button class="btn" id="excel" type="button" title="{{excelAbout}}">{{excelButton}}</button><button class="btn" id="copy" type="button" title="{{copyAbout}}"><span id="copyText" aria-live="polite">{{copyLink}}</span></button></div></div>
     </section>
     <div class="bookmarks">
-      <button type="button" id="counting" class="as-text" data-view="counting">كيف حُسب هذا الرقم؟</button>
+      <button type="button" id="counting" class="as-text" data-view="counting">{{countingTitle}}</button>
       <button type="button" id="about" class="as-text" hidden></button>
       <button type="button" id="company" class="as-text" hidden></button>
-      <button type="button" id="lines" class="as-text" hidden>كل موضع في سطر</button>
+      <button type="button" id="lines" class="as-text" hidden>{{linesButton}}</button>
       <button type="button" id="favorite" class="as-text" aria-pressed="false"></button>
-      <button type="button" class="as-text" data-view="saved">المفضلة والسجل</button>
+      <button type="button" class="as-text" data-view="saved">{{savedTitle}}</button>
       <span id="storageNotice" role="status"></span>
     </div>
-    <input class="find" id="link" type="text" dir="ltr" readonly hidden aria-label="رابط هذه النتيجة، انسخه من هنا">
+    <input class="find" id="link" type="text" dir="ltr" readonly hidden aria-label="{{linkLabel}}">
 
-    <section class="words" id="words" aria-label="خيارات البحث عن الكلمة" hidden>
-      <label class="spelling">مطابقة الكتابة <select class="btn" id="mode"></select></label>
-      <div class="seg" id="ways" role="group" aria-label="طريقة المطابقة"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button><button class="btn" id="lemma" type="button"></button></div>
-      <div class="sorts" id="sorts" role="group" aria-label="نوع الكلمة وصيغة الفعل" hidden></div>
-      <div class="sorts features" id="features" role="group" aria-label="الشخص والجنس والعدد" hidden></div>
+    <section class="words" id="words" aria-label="{{wordOptions}}" hidden>
+      <label class="spelling">{{modeLabel}} <select class="btn" id="mode"></select></label>
+      <div class="seg" id="ways" role="group" aria-label="{{waysLabel}}"><button class="btn" id="whole" type="button"></button><button class="btn" id="part" type="button"></button><button class="btn" id="root" type="button"></button><button class="btn" id="lemma" type="button"></button></div>
+      <div class="sorts" id="sorts" role="group" aria-label="{{sortsLabel}}" hidden></div>
+      <div class="sorts features" id="features" role="group" aria-label="{{featuresLabel}}" hidden></div>
       <p id="shapes"></p>
       <p id="note"></p>
       <p id="kin" hidden></p>
       <p id="forms"></p>
-      <div class="join"><label for="also">كلمة ثانية</label><select class="btn" id="join" aria-label="علاقة الكلمة الثانية بالأولى"><option value="and">معها في الآية نفسها</option><option value="or">أو بدلًا منها</option><option value="not">وليست في الآية</option></select><input class="find" id="also" type="search" placeholder="كلمة أو جذر، مثل: الزكاة" autocomplete="off" enterkeyhint="search"><button class="btn" id="alone" type="button" hidden>إزالتها</button></div>
+      <div class="join"><label for="also">{{secondWord}}</label><select class="btn" id="join" aria-label="{{joinLabel}}"><option value="and">{{joinAnd}}</option><option value="or">{{joinOr}}</option><option value="not">{{joinNot}}</option></select><input class="find" id="also" type="search" placeholder="{{secondExample}}" autocomplete="off" enterkeyhint="search"><button class="btn" id="alone" type="button" hidden>{{dropWord}}</button></div>
       <div id="second" hidden>
-        <div class="between" id="between"><label class="spelling">الترتيب <select class="btn" id="order"></select></label><label class="spelling">المسافة بينهما <select class="btn" id="gap"></select></label></div>
-        <p id="nearNote" hidden>المسافة عدد الكلمات الفاصلة في الآية نفسها، بتقسيم الرسم الإملائي. والمظلل هو المواضع التي تحقق ذلك وحدها.</p>
-        <label class="spelling">مطابقة كتابة الكلمة الثانية <select class="btn" id="mode2"></select></label>
-        <div class="seg" id="ways2" role="group" aria-label="طريقة مطابقة الكلمة الثانية"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button><button class="btn" id="lemma2" type="button"></button></div>
-        <div class="sorts" id="sorts2" role="group" aria-label="نوع الكلمة الثانية وصيغة فعلها" hidden></div>
-        <div class="sorts features" id="features2" role="group" aria-label="شخص الكلمة الثانية وجنسها وعددها" hidden></div>
+        <div class="between" id="between"><label class="spelling">{{orderLabel}} <select class="btn" id="order"></select></label><label class="spelling">{{gapLabel}} <select class="btn" id="gap"></select></label></div>
+        <p id="nearNote" hidden>{{gapNote}}</p>
+        <label class="spelling">{{secondMode}} <select class="btn" id="mode2"></select></label>
+        <div class="seg" id="ways2" role="group" aria-label="{{secondWays}}"><button class="btn" id="whole2" type="button"></button><button class="btn" id="part2" type="button"></button><button class="btn" id="root2" type="button"></button><button class="btn" id="lemma2" type="button"></button></div>
+        <div class="sorts" id="sorts2" role="group" aria-label="{{secondSorts}}" hidden></div>
+        <div class="sorts features" id="features2" role="group" aria-label="{{secondFeatures}}" hidden></div>
         <p id="shapes2"></p>
         <p id="note2"></p>
         <p id="kin2" hidden></p>
         <p id="forms2"></p>
         <div id="extras"></div>
-        <button class="btn" id="addTerm" type="button">أضف كلمة أخرى</button>
+        <button class="btn" id="addTerm" type="button">{{addWord}}</button>
       </div>
     </section>
 
     <section class="dist" id="dist">
       <header><h3 id="distTitle"></h3>
-        <div class="seg" role="group" aria-label="وحدة القياس"><button class="btn" id="byCount" type="button">العدد</button><button class="btn" id="byRate" type="button">النسبة من حروف السورة</button></div>
+        <div class="seg" role="group" aria-label="{{unitLabel}}"><button class="btn" id="byCount" type="button">{{theCount}}</button><button class="btn" id="byRate" type="button">{{rateInLetters}}</button></div>
       </header>
-      <div class="versus" id="versus"><span>قارن مع</span>
-        <select class="btn" id="withLetter" aria-label="قارن مع حرف آخر"><option value="">دون مقارنة</option></select>
-        <input class="find" id="withWord" type="search" placeholder="كلمة أخرى، مثل: عذاب" aria-label="قارن مع كلمة أو عبارة أخرى" autocomplete="off" enterkeyhint="done">
-        <select class="btn" id="withMode" aria-label="مطابقة كتابة كلمة المقارنة" hidden></select>
+      <div class="versus" id="versus"><span>{{compareWith}}</span>
+        <select class="btn" id="withLetter" aria-label="{{compareLetter}}"><option value="">{{noCompare}}</option></select>
+        <input class="find" id="withWord" type="search" placeholder="{{compareExample}}" aria-label="{{compareWord}}" autocomplete="off" enterkeyhint="done">
+        <select class="btn" id="withMode" aria-label="{{compareMode}}" hidden></select>
         <button class="btn" id="swap" type="button" hidden></button></div>
       <ul class="legend" id="legend" aria-live="polite" hidden></ul>
       <p id="withNote"></p>
       <div id="scrollPlot"><div class="plot" id="plot"><svg id="svg" role="img"></svg><div class="tip" id="tip" hidden></div></div></div>
-      <div class="chartTools"><button class="btn" type="button" data-view="distribution">جدول السور</button>
-        <button class="btn" type="button" id="zoom" aria-pressed="false">تكبير الرسم</button>
-        <button class="btn" type="button" data-view="reading">حجم الخط والمظهر</button>
+      <div class="chartTools"><button class="btn" type="button" data-view="distribution">{{surahTable}}</button>
+        <button class="btn" type="button" id="zoom" aria-pressed="false">{{zoomIn}}</button>
+        <button class="btn" type="button" data-view="reading">{{sizeAndTheme}}</button>
       </div>
       <p class="hint" id="hint"></p>
     </section>
 
-    <p class="hint" id="tapHint">اضغط على أي كلمة في الآيات لعرض نوعها وجذرها.</p>
-    <ul class="legend" id="marks" aria-label="ألوان التظليل" hidden></ul>
-    <section id="ayat" aria-label="الآيات"></section>
+    <p class="hint" id="tapHint">{{tapHint}}</p>
+    <ul class="legend" id="marks" aria-label="{{marksLabel}}" hidden></ul>
+    <section id="ayat" aria-label="{{theVerses}}"></section>
     <p class="unseen" id="copied" role="status"></p>
     <button class="btn more" id="more" type="button"></button>
   </main>
 </div>
 
-<button type="button" id="backTop" class="btn" hidden>↑ أعلى الصفحة</button>
+<button type="button" id="backTop" class="btn" hidden>{{toTop}}</button>
 <footer><div class="wrap">
-  <h2>صفحات السور والحروف</h2>
+  <h2>{{pagesHeading}}</h2>
   <ul>
-    <li><a href="https://quran.hamzasoftware.com/surah/">عدد آيات وكلمات وحروف كل سورة</a>، ولكل سورة صفحة بحروفها وأكثر كلماتها وجذورها ورودًا.</li>
-    <li><a href="https://quran.hamzasoftware.com/letter/">عدد كل حرف في القرآن الكريم</a>، ولكل حرف صفحة بعدده في كل سورة.</li>
-    <li><a href="https://quran.hamzasoftware.com/methodology/">منهجية العد</a>: قواعد العد ومصادر النص، وأسباب اختلاف الأرقام.</li>
+    <li>{{pagesNotes}}</li>
   </ul>
-  <h2>الإحصائيات والاستكشاف</h2>
+  <h2>{{exploringHeading}}</h2>
   <ul>
-    <li>يتبع الملخص والكلمات والجذور الفريدة نطاق التصفية. إحصائيات السورة والمقارنة تعرض السور كاملة. يتبع عدد الحروف الرسم المعروض، وتُعدّ الكلمات بتقسيم الإملائي دون التشكيل مع الأدوات والضمائر. يُستبعد ما لا جذر له من عدد الجذور.</li>
-    <li>«مرة واحدة» تعني ورود الكلمة أو الجذر مرة في النطاق. «حصرية» تعني أنها لم ترد خارجه حتى لو تكررت فيه. تشمل المقارنة كتابات الكلمات المشتركة وما تنفرد به كل سورة عن الأخرى.</li>
-    <li>تُحفظ المفضلة وآخر 30 بحثًا وإعدادات القراءة في هذا المتصفح فقط. يمكنك إيقاف السجل ومسحه من «المفضلة والسجل».</li>
+    <li>{{exploringNotes}}</li>
   </ul>
-  <h2>كيف تُحسب الأرقام</h2>
+  <h2>{{countingHeading}}</h2>
   <ul>
-    <li>زر «كيف حُسب هذا الرقم؟» تحت النتيجة يشرح قواعدها هي: وحدة العد، والمطابقة، والنطاق، والبسملة، وما نُسب إليه العدد، والمصدر.</li>
-    <li>الأعداد تختلف بين الرسمين. مجموع الحروف دون البسملات الافتتاحية 330,709 في الإملائي و326,159 في العثماني.</li>
-    <li>الحرف المشدد يُحسب حرفًا واحدًا، والحركات والتنوين لا تُحسب.</li>
-    <li>الحروف الصغيرة لا تُحسب: الألف الخنجرية في «الرَّحْمَٰن»، والواو والياء الصغيرتان بعد الهاء في العثماني. لذلك يقل عدد الألف كثيرًا في العثماني.</li>
-    <li>التاء المربوطة والألف المقصورة حرفان مستقلان عن التاء والألف.</li>
-    <li>الياء الأخيرة تُكتب في العثماني دون نقطتين، كما في «فِى»، وتُحسب ياءً. أما ما يُنطق ألفًا، كما في «عَلَىٰ»، فيُحسب ألفًا مقصورة.</li>
-    <li>همزة الوصل «ٱ» تُحسب ألفًا. في الرسم العثماني، مع ضم الهمزة إلى حرفها، يجمع عدّ الهمزة على السطر بين 2,782 همزة مستقلة «ء» و773 علامة همزة فوقية مركّبة (<bdi>U+0654</bdi>)، فيكون المجموع 3,555.</li>
-    <li>البسملة آية من الفاتحة فتُحسب فيها دائمًا. أما في أوائل السور الأخرى فتُحسب إذا فعّلت خيارها، ولا تدخل في عدد الآيات.</li>
-    <li>عند اختيار جزء تُحسب الآيات الواقعة فيه وحدها، فالبقرة مثلًا موزعة على الأجزاء 1 و2 و3.</li>
-    <li>المكي والمدني على التقسيم المشهور في المصاحف: 86 سورة مكية و28 مدنية. وفي بعض السور خلاف، وبعض السور المكية فيها آيات مدنية والعكس.</li>
-    <li>زر «السياق» يعرض الآيات التي قبل الآية وبعدها في سورتها، للقراءة فقط: لا تُظلل ولا تدخل في أي عدد.</li>
-    <li>زر «نسخ» ينسخ الآية كما هي معروضة مع اسم السورة ورقم الآية. وزر «واتساب» يفتح التطبيق بالنص نفسه ومعه رابط الصفحة، ولا يُرسل شيء حتى تختار المستلم.</li>
-    <li>عند فصل الهمزة تُحسب أ إ آ ؤ ئ ء كلها همزات، ولا تدخل في الألف والواو والياء.</li>
+    <li>{{countingNotes}}</li>
   </ul>
-  <h2>كيف يعمل البحث عن كلمة</h2>
+  <h2>{{wordHeading}}</h2>
   <ul>
-    <li>اكتب الكلمة بالإملاء المعتاد، مثل «الصلاة»، حتى مع عرض الرسم العثماني. لذلك لا يتغير العدد عند تبديل الرسم.</li>
-    <li>في الوضع التلقائي لا يلزم التشكيل. والكلمات المتشابهة في حروفها تُعد معًا وإن اختلف معناها، مثل «مَلِك» و«مُلْك».</li>
-    <li>اختر «بالحركات المكتوبة» لمطابقة الحركات التي تكتبها فقط، مثل «مَلِك» و«مُلْك». أو اختر «بالتشكيل الكامل» لمطابقة الفتحة والضمة والكسرة والتنوين والشدة والسكون بالضبط، بما في ذلك آخر الكلمة. يبدأ البحث بالإملائي ثم يجرّب العثماني عند غياب المطابقة. البحث بالجذر يشمل كل مشتقاته.</li>
-    <li>«كلمة كاملة» لا تشمل ما اتصل به حرف، مثل «والكتاب» عند البحث عن «الكتاب». أما «جزء من كلمة» فتشمله.</li>
-    <li>«لِلَّه» تُكتب بلا ألف، فلا تظهر عند البحث عن «الله». ابحث عن «لله» جزءًا من كلمة لتشمل الصورتين، مع كلمات قليلة أخرى مثل «اللهم».</li>
-    <li>ينطبق هذا على كل كلمة تبدأ بـ«ال» ودخلت عليها اللام، فكلمة «للآخرة» لا تُعد من «الآخرة». راعِ ذلك عند مقارنة كلمتين.</li>
-    <li>المطابقة التلقائية تجرّب الكلمة كاملة في الإملائي ثم العثماني قبل المطابقة المرنة. مثلًا، «صلوة» تطابق «صَلَوٰةِ» مرتين في النور، والمرنة تطابق «صَلُّوهُ» في الحاقة. إذا اختلف العددان يظهر البديل دون جمعهما.</li>
-    <li>اختر «دقيقة بالإملائي» أو «دقيقة بالعثماني» لحصر البحث في رسم واحد من دون توسيع الكلمة تلقائيًا. تُهمل الحركات، وتُراعى الألف الخنجرية إذا كتبتها. أزرار رسم النص تغيّر العرض فقط.</li>
-    <li>المطابقة المرنة تبحث في الإملائي وتجمع صور الألف «ا أ إ آ»، و«و ؤ»، و«ي ى ئ»، و«ه ة». قد يختلف المعنى، فراجع الكلمات المطابقة. لا يغيّر هذا الخيار قواعد عدّ الحروف.</li>
+    <li>{{wordNotes}}</li>
   </ul>
-  <h2>كيف يعمل البحث عن كلمتين في آية واحدة</h2>
+  <h2>{{pairHeading}}</h2>
   <ul>
-    <li>ابحث عن الكلمة الأولى، ثم اكتب الثانية في خانة «كلمة ثانية». تظهر الآيات التي فيها الاثنتان بأي ترتيب، ولكل كلمة لون.</li>
-    <li>غيّر «معها في الآية نفسها» إلى «أو بدلًا منها» لتجمع آيات الكلمتين، أو إلى «وليست في الآية» لتستبعد آيات الثانية. و«أضف كلمة أخرى» يزيد الكلمات حتى خمس، لكل منها علاقتها بالأولى.</li>
-    <li>العدد هنا عدد الآيات لا عدد المرات: تُعد الآية مرة واحدة ولو تكررت فيها الكلمتان. والبسملة في أوائل السور ليست آية، فتُذكر وحدها إذا فعّلت خيارها.</li>
-    <li>لكل كلمة طريقة مطابقتها، فيمكن أن تجمع كلمة مع جذر، مثل «الصلاة» مع الجذر «زكو».</li>
-    <li>يمكن اختيار الترتيب، مثل «غفور» قبل «رحيم»، وأكثر عدد من الكلمات بينهما. «متجاورتان» تعني ألا تفصل بينهما كلمة. تُعد الكلمات الفاصلة في الآية نفسها بتقسيم الرسم الإملائي، ويُظلَّل عندها ما حقق الشرط وحده.</li>
-    <li>زر «ما يجتمع مع» تحت النتيجة يعرض الكلمات أو الجذور التي وردت معها في آياتها، أو قبلها أو بعدها بمسافة تختارها، مع عدد الآيات وعدد المواضع. الضغط على صف يفتح الآيات التي اجتمعا فيها.</li>
-    <li>زر «كل موضع في سطر» يعرض مواضع النتيجة سطرًا سطرًا، والكلمة في عمود ثابت بين ما قبلها وما بعدها. يمكن ترتيبها بالكلمة التي قبلها أو بعدها، والضغط على اسم السورة يعرض الآية كاملة.</li>
-    <li>لا تُعد كلمة واحدة في الآية عن الاثنتين، فالبحث عن «رحمة» مع الجذر «رحم» يعرض الآيات التي فيها كلمة أخرى من الجذر. وإذا كتبت الكلمة نفسها مرتين ظهرت الآيات التي تكررت فيها.</li>
-    <li>أما «قارن مع» فترسم عدد كل كلمة في السور، ولو لم تجتمع الكلمتان في أي آية.</li>
+    <li>{{pairNotes}}</li>
   </ul>
-  <h2>قائمة الأكثر ورودًا</h2>
+  <h2>{{topHeading}}</h2>
   <ul>
-    <li>تتبع القائمة السور والأجزاء المختارة. والضغط على جذر أو كلمة يعرض آياتها.</li>
-    <li>تُعد كل كتابة وحدها، مثل «الله» و«والله» و«لله». لجمعها كلها انظر قائمة الجذور.</li>
-    <li>لا تظهر الأدوات والضمائر مثل «من» و«هو» إلا إذا فعّلت خيارها. وتمييزها من مصدر الجذور نفسه.</li>
+    <li>{{topNotes}}</li>
   </ul>
-  <h2>كيف يعمل البحث بالجذر</h2>
+  <h2>{{rootHeading}}</h2>
   <ul>
-    <li>اكتب الجذر نفسه مثل «رحم»، أو أي كلمة منه مثل «رحمة»، ثم اختر «الجذر» تحت النتيجة. وإذا كتبته مفرقًا «ر ح م» ظهر الجذر مباشرة.</li>
-    <li>تُعد كل كلمات الجذر مهما اتصل بها، مثل «الرحمن» و«برحمته» و«يرحمكم». وتُظلل الكلمة كاملة.</li>
-    <li>اضغط على أي كلمة داخل آية لعرض نوعها وجذرها، ثم على «عرض آياته» للانتقال إليه. زر الرجوع في المتصفح يعيدك إلى الآية التي كنت عندها.</li>
-    <li>النوع لأصل الكلمة كما وسمه المصدر، دون ما اتصل بها: «بِهِ» ضمير، و«وَلَا» حرف نفي. وإذا كانت فعلًا ذُكرت صيغته ووزنه، ومعها صف يفتح أفعال الجذر بالصيغة نفسها.</li>
-    <li>تحت النتيجة أزرار للأسماء والأفعال والحروف، إذا كانت مواضع الكلمة أو الجذر من أكثر من نوع. ابحث عن «ما» مثلًا، ثم اختر «الحروف» لترى النافية وأمثالها دون الموصولة. النوع لأصل الكلمة دون ما اتصل بها، والكلمة التي تجمع نوعين مثل «مما» تدخل في كليهما.</li>
-    <li>لكل جذر وكل كلمة كاملة صفحة تجمع مواضعه في القرآن كله: أنواعه وكتاباته وصور تشكيله، وأول موضع وآخر موضع، وتوزيعه على السور والمكي والمدني. تفتحها من الزر تحت النتيجة، أو من نافذة الكلمة المضغوطة، ولها رابط تنسخه.</li>
-    <li>تقسيم الكلمات إلى أسماء وأفعال وحروف من وسوم المصدر وقاعدة مكتوبة في منهجية العد، ولم يراجعه متخصص بعد. وفي بعض الكلمات خلاف بين النحاة.</li>
-    <li>للأفعال أزرار بصيغها: الماضي أو المضارع أو الأمر. هذه صيغ صرفية كما وسمها المصدر، لا أزمنة المعنى: الماضي بعد «إذا» يُعد ماضيًا، والمضارع بعد لام الأمر مثل «فَلْيَعْبُدُوا» يُعد مضارعًا. واسم الفاعل واسم المفعول والمصدر أسماء، فلا تدخل.</li>
-    <li>يُذكر تحت الأفعال وزن كل منها، لأن كتابتها قد تتشابه: «عَلِمَ» من المجرد و«عَلَّمَ» على وزن فعّل. والمبني للمجهول داخل في العدد.</li>
-    <li>تُكتب الجذور بأصلها: «قال» من «قول»، و«الدنيا» من «دنو»، والهمزة فيها دائمًا «أ» كما في «شيأ».</li>
-    <li>27,832 كلمة من 77,800 بلا جذر في المصدر، وهي الحروف والضمائر والأدوات وكثير من الأعلام والأسماء غير العربية مثل «موسى» و«جهنم».</li>
-    <li>رد الكلمة إلى جذرها اجتهاد لغوي، فقد تختلف بعض الأعداد عن المعاجم المطبوعة.</li>
+    <li>{{rootNotes}}</li>
   </ul>
-  <div class="setup" id="setup"><h2 id="setupTitle" tabindex="-1">تثبيت الصفحة كتطبيق</h2>
+  <div class="setup" id="setup"><h2 id="setupTitle" tabindex="-1">{{setupHeading}}</h2>
   <ul>
-    <li>على أندرويد والكمبيوتر: اضغط على «ثبّت الصفحة كتطبيق» أعلى الصفحة. إذا لم تظهر نافذة التثبيت، فافتح قائمة المتصفح واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».</li>
-    <li>على آيفون وآيباد: افتح الصفحة في Safari، ثم اضغط على زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</li>
-    <li>افتح التطبيق مرة واحدة مع الاتصال، وبعدها يعمل دون إنترنت. ومع الاتصال يعرض آخر نسخة منشورة من الصفحة.</li>
+    <li>{{setupNotes}}</li>
   </ul></div>
-  <p>نص القرآن الكريم من <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، بنسختيه الإملائية والعثمانية 1.1، منقول دون تغيير بترخيص <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0</a>.</p>
-  <p>جذور الكلمات من <a href="http://corpus.quran.com">Quranic Arabic Corpus</a>، الإصدار 0.4، حقوقه لـ Kais Dukes عام 2011، برخصة <a href="https://www.gnu.org/licenses/gpl.html">GNU GPL</a>. أُخذ منه جذر كل كلمة ومدخلها ونوعها وشخصها وجنسها وعددها وصيغة الفعل، وتمييز الأدوات والضمائر.</p>
-  <p>خط الآيات <a href="https://software.sil.org/scheherazade/">Scheherazade New</a>، الإصدار 4.500، حقوقه لـ SIL Global، برخصة <a href="https://openfontlicense.org">SIL Open Font License</a>. وهو داخل الصفحة، فيظهر شكل الآيات نفسه على كل جهاز.</p>
-  <p>كود الصفحة منشور على <a href="https://github.com/MohamedSalah-13/quran-statistics">GitHub</a> برخصة <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL</a>، الإصدار 3 أو أحدث.</p>
-  <h2>ملاحظاتك وأفكارك</h2>
-  <p>إذا وجدت خطأ أو كانت لديك فكرة لتطوير الصفحة فاكتب إلينا. يفتح العنوان برنامج البريد لديك برسالة فيها رابط النتيجة المعروضة، ويمكنك حذفه قبل الإرسال.</p>
-  <div class="mail"><a id="mail" dir="ltr" href="mailto:quran@hamzasoftware.com">quran@hamzasoftware.com</a><button class="btn" id="copyMail" type="button"><span id="copyMailText" aria-live="polite">نسخ العنوان</span></button></div>
+  <p>{{textSource}}</p>
+  <p>{{rootSource}}</p>
+  <p>{{fontSource}}</p>
+  <p>{{codeSource}}</p>
+  <h2>{{mailHeading}}</h2>
+  <p>{{mailNote}}</p>
+  <div class="mail"><a id="mail" dir="ltr" href="mailto:quran@hamzasoftware.com">quran@hamzasoftware.com</a><button class="btn" id="copyMail" type="button"><span id="copyMailText" aria-live="polite">{{copyAddress}}</span></button></div>
 </div></footer>
 
 <script type="text/plain" id="text-simple">/*SIMPLE_TEXT*/</script>

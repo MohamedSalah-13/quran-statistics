@@ -10,8 +10,8 @@ readFrom(name => {
   if (!text) throw new Error(`core: the text ${name} is not in index.html`);
   return text[1];
 });
-// Everything that src/core exports, and the names of counts, under one name: there is no second list of files to keep
-const files = readdirSync(at('src/core')).filter(name => name.endsWith('.js')).map(name => 'core/' + name).concat('wording/numbers.js');
+// Everything that src/core exports, and the names of its codes and counts, under one name: there is no second list of files to keep
+const files = readdirSync(at('src/core')).filter(name => name.endsWith('.js')).map(name => 'core/' + name).concat('wording/numbers.js', 'wording/names.js');
 export const core = {};
 for (const file of files) for (const [name, value] of Object.entries(await import(at('src/' + file)))) {
   if (name in core) throw new Error(`core: ${name} is exported twice, the second time by ${file}`);

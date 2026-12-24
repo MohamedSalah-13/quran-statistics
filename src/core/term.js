@@ -1,7 +1,7 @@
 import {load,MADANI} from './text.js';
 import {bare} from './spelling.js';
 import {roots,isRoot} from './roots.js';
-import {SORTS,kindAt,kindName,isSort} from './morphology.js';
+import {SORTS,kindAt,isSort} from './morphology.js';
 import {spellings} from './words.js';
 
 /* صفحة الجذر أو الكلمة: كل مواضعه في القرآن كله، مجموعة بالكتابة والتشكيل والنوع والسورة.
@@ -18,7 +18,8 @@ export function placesOf(root){
 const voweled=t=>t.replace(/[\u0640\u06d6-\u06ed]/g,'');
 /* كلمات السور المكية ثم المدنية، لحساب النسبة لكل ألف كلمة */
 export const wordsByPlace=bas=>load('simple').reduce((sum,s)=>{for(const p of s.parts)if(p.a||bas)sum[+MADANI.has(s.n)]+=p.t.split(' ').length;return sum},[0,0]);
-export function termStats(root,name,bas=false){
+/* typeOf تعطي اسم نوع الكلمة من رقم سورتها ومقطعها وموضعها فيه، والمواضع تُجمع في kind بهذا الاسم */
+export function termStats(root,name,bas,typeOf){
   const {ids,list}=placesOf(root);if(!ids.has(name))return null;
   const simple=load('simple'),verses=new Set(),maps={form:new Map(),vowel:new Map(),kind:new Map(),root:new Map(),surah:new Map()};
   const sorts=new Map([...SORTS.keys()].map(t=>[t,0])),byPlace=[0,0],count=(map,key)=>map.set(key,(map.get(key)||0)+1);
@@ -28,7 +29,7 @@ export function termStats(root,name,bas=false){
     const kind=kindAt(s,i,w);n++;byPlace[+MADANI.has(s+1)]++;
     if(p.a){verses.add(p.o);first||=at;last=at}
     count(maps.form,spellings().names[spellings().at[s][i][w]]);count(maps.vowel,voweled(p.t.split(' ')[w]));
-    count(maps.kind,kindName(s,i,w));count(maps.root,roots().names[roots().at[s][i][w]]);count(maps.surah,s+1);
+    count(maps.kind,typeOf(s,i,w));count(maps.root,roots().names[roots().at[s][i][w]]);count(maps.surah,s+1);
     for(const t of SORTS.keys())if(isSort(kind,t))sorts.set(t,sorts.get(t)+1);
   }
   return {n,verses:verses.size,first,last,byPlace,sorts,...maps};

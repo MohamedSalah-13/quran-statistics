@@ -6,6 +6,8 @@ import {fits,chosen} from '../core/statistics.js';
 import {st,surahs,word,PAGE} from '../state/state.js';
 import {newTerm,lookUp,write,fit,HOW} from '../state/terms.js';
 import {gapText} from '../wording/labels.js';
+import {MODE_NAMES,FEATURE_GROUPS} from '../wording/names.js';
+import * as texts from '../wording/results.js';
 import {$,el} from './dom.js';
 import {refresh} from './results.js';
 import {buildExtras} from './extras.js';
@@ -33,13 +35,13 @@ $('find').oninput=sift;
 export const places=[...document.querySelectorAll('[data-place]')];
 JUZ.slice(0,30).forEach((o,i)=>{const b=JUZ[i+1],at=k=>NAMES[Math.floor(k/1000)-1]+' '+k%1000;
   const end=b%1000>1?at(b-1):NAMES[Math.floor(b/1000)-2]+' '+surahs()[Math.floor(b/1000)-2].verses;
-  const op=el('option','','الجزء '+(i+1)+': '+at(o)+' – '+end);op.value=i+1;$('juz').append(op)});
+  const op=el('option','',texts.juzOption(i+1,at(o),end));op.value=i+1;$('juz').append(op)});
 /* عند تغيير التصفية تُلغى السور المختارة التي تقع خارجها */
 const narrow=()=>{for(const n of [...st.sel])if(!fits(surahs()[n-1],st))st.sel.delete(n);$('list').scrollTop=0;refresh()};
 $('juz').onchange=()=>{st.juz=+$('juz').value;narrow()};
 places.forEach(b=>{b.onclick=()=>{st.place=b.dataset.place;narrow()}});
 $('all').onclick=()=>{st.sel.clear();st.juz=0;st.place='';refresh()};
-$('open').onclick=()=>{const on=$('side').classList.toggle('on');$('open').setAttribute('aria-expanded',on);$('openAct').textContent=on?'إغلاق':'تغيير'};
+$('open').onclick=()=>{const on=$('side').classList.toggle('on');$('open').setAttribute('aria-expanded',on);$('openAct').textContent=on?texts.close:texts.change};
 $('ham').onchange=()=>{st.hamza=$('ham').checked;refresh()};
 $('bas').onchange=()=>{st.basmala=$('bas').checked;refresh()};
 for(const id of ['simple','uthmani'])$(id).onclick=()=>{st.kind=id;refresh()};
@@ -84,7 +86,7 @@ export const sortKeys=ENDS.map((end,k)=>['',...SORTS.keys()].map(t=>{
 }));
 /* أزرار الشخص والجنس والعدد: مجموعة لكل منها، ويُختار من كل مجموعة واحد أو لا شيء. الضغط على المختار يلغيه */
 export const featureKeys=ENDS.map((end,k)=>FEATURES.map((g,i)=>{
-  const box=el('span','feature-group');box.setAttribute('role','group');box.setAttribute('aria-label',g.name);$('features'+end).append(box);
+  const box=el('span','feature-group');box.setAttribute('role','group');box.setAttribute('aria-label',FEATURE_GROUPS[g.key]);$('features'+end).append(box);
   return g.values.map(v=>{
     const b=el('button','btn');b.type='button';b.dataset.code=v.code;
     b.onclick=()=>{const {feature}=st.terms[k].x;choose(k,{feature:withFeature(feature,i,feature.includes(v.code)?'':v.code)})};
@@ -92,7 +94,7 @@ export const featureKeys=ENDS.map((end,k)=>FEATURES.map((g,i)=>{
   });
 }));
 /* الترتيب والمسافة بين الكلمتين. أسماء اختيارات الترتيب تتبع الكلمتين، فتُكتب مع كل نتيجة */
-$('gap').add(new Option('بأي مسافة',''));for(const g of GAPS)$('gap').add(new Option(gapText(g),g));
+$('gap').add(new Option(texts.anyGap,''));for(const g of GAPS)$('gap').add(new Option(gapText(g),g));
 $('order').onchange=()=>{st.order=$('order').value;refresh()};
 $('gap').onchange=()=>{st.gap=$('gap').value===''?-1:+$('gap').value;refresh()};
 $('alone').onclick=()=>{setTerms(1);add();$('also').focus({preventScroll:true})};
@@ -104,7 +106,7 @@ export let later=0;
 const face=()=>{clearTimeout(later);const {how,tense,feature}=st.terms[0];st.rivalWord=search($('withWord').value,how,$('withMode').value,tense,feature);compare()};
 for(const [id,change] of [['mode',ask],['mode2',add],['withMode',face]]){
   const select=$(id);
-  for(const [value,name] of MODES)select.add(new Option(name,value));
+  for(const mode of MODES)select.add(new Option(MODE_NAMES[mode],mode));
   select.onchange=change;
 }
 $('withWord').oninput=()=>{clearTimeout(later);later=setTimeout(face,250)};

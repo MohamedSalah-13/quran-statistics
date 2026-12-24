@@ -4,8 +4,9 @@ import {ranking} from '../core/words.js';
 import {chosen} from '../core/statistics.js';
 import {st,word} from '../state/state.js';
 import {newTerm} from '../state/terms.js';
-import {times,fmt} from '../wording/numbers.js';
+import {fmt} from '../wording/numbers.js';
 import {scopeText} from '../wording/labels.js';
+import * as texts from '../wording/results.js';
 import {$,el} from './dom.js';
 import {setTerms} from './controls.js';
 import {refresh} from './results.js';
@@ -19,15 +20,15 @@ export function visit(root,name,{tense='',mode='auto',how=st.terms[0].how}={}){
 export function topList(list){
   const {kind,all}=tops,root=kind==='root',w=word(),held=$('ranks').contains(document.activeElement)&&document.activeElement.dataset.name;
   $('tops').hidden=!list.length;
-  $('topsTitle').textContent='الأكثر ورودًا في '+scopeText();
+  $('topsTitle').textContent=texts.topTitle(scopeText());
   $('topRoot').setAttribute('aria-pressed',root);$('topWord').setAttribute('aria-pressed',kind==='word');
   $('toolsBox').hidden=kind!=='word';
   const full=kind?ranking(kind,$('tools').checked,list,st):[],most=Math.min(MANY,full.length);
-  $('topAll').hidden=most<=FEW;$('topAll').textContent=all?'عرض أقل':'عرض '+(most<MANY?'الكل ('+most+')':'أول '+MANY);
+  $('topAll').hidden=most<=FEW;$('topAll').textContent=all?texts.showLess:most<MANY?texts.showAll(most):texts.showFirst(MANY);
   $('ranks').replaceChildren(...full.slice(0,all?MANY:FEW).map(([name,n])=>{
     const li=el('li'),b=el('button','rank'),bar=el('i');b.type='button';b.dataset.name=name;
     b.setAttribute('aria-pressed',!!w&&!st.duo&&(root?isRoot(w)&&!w.tense&&!w.feature&&w.root.name===name:w.as==='whole'&&!w.tense&&!w.feature&&bare(w.q)===name));
-    b.setAttribute('aria-label',(root?'الجذر ':'كلمة ')+name+'، '+times(n));
+    b.setAttribute('aria-label',texts.rankLabel(root,name,n));
     bar.style.width=n/full[0][1]*100+'%';b.append(el('b','',name),el('small','num',fmt(n)),bar);li.append(b);
     b.onclick=()=>{
       visit(root,name);

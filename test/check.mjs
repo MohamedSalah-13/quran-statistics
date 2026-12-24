@@ -426,7 +426,7 @@ async function inside(T, WORDS, PAIRS, NEAR, SORTED, FEATURED, FEATURES, step) {
     add();
     for (const s of all) { st.sel = new Set([s.n]); add(); } st.sel = new Set();
     for (let j = 1; j <= 30; j++) { st.juz = j; add(); } st.juz = 0;
-    for (const p of ['مكية', 'مدنية']) { st.place = p; add(); } st.place = '';
+    for (const p of ['makki', 'madani']) { st.place = p; add(); } st.place = '';
     out[`most frequent, ${name}${bas ? '+basmala' : ''}`] = h;
   }
 
@@ -620,7 +620,7 @@ for (const [what, answer] of checkPages(root, JSON.parse(python('verify_pages.py
 const page = readFileSync(join(root, 'index.html'), 'utf8'), end = '\n  follow();\n})();';
 if (page.split(end).length !== 2) throw new Error('the end of the page code was not found');
 // The functions of the page that the checks call. Those that take a scope get the one the reader has chosen
-const serve = calls => page.replace(end, () => '\nwindow.T={st,word,summarize:(list,juz,basmala)=>summarize(list,{juz,basmala}),load,readLibrary,follow,countOf:(s,x)=>countOf(s,x,st),LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats,company:(...all)=>company(...all,st),concordance:sort=>concordance(st.hits,result().level.src,sort),label,result,combine,isPair,hits:()=>st.hits,kindText,ranking:(...all)=>ranking(...all,st),chosen:()=>chosen(st),surahs,lemmas,lemmasAt,covers,linked};' + end)
+const serve = calls => page.replace(end, () => '\nwindow.T={st,word,summarize:(list,juz,basmala)=>summarize(list,{juz,basmala}),load,readLibrary,follow,countOf:(s,x)=>countOf(s,x,st),LETTERS,search,together,roots,wordSpots,spellings,meaning,morphology,links,suit,pick,only,bare,termStats:(root,name,bas)=>termStats(root,name,bas,kindName),company:(...all)=>company(...all,st),concordance:sort=>concordance(st.hits,result().level.src,sort),label,result,combine,isPair,hits:()=>st.hits,kindText,ranking:(...all)=>ranking(...all,st),chosen:()=>chosen(st),surahs,lemmas,lemmasAt,covers,linked};' + end)
   .replace('</body>', () => `<script>addEventListener('load',async()=>{if(parent!==window)return;let r={},n=0;const step=what=>fetch('/step',{method:'POST',body:JSON.stringify([++n,what]),keepalive:true}).catch(()=>{});step('the page loaded');try{
     ${calls.map(call => `Object.assign(r,await ${call});`).join('\n    ')}
   }catch(e){r={error:e.stack}}fetch('/done',{method:'POST',body:JSON.stringify(r)})})</script></body>`);

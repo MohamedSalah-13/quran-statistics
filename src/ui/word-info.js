@@ -2,13 +2,14 @@ import {load} from '../core/text.js';
 import {align} from '../core/alignment.js';
 import {bare} from '../core/spelling.js';
 import {roots,isRoot} from '../core/roots.js';
-import {verbAt,kindName,SORTS} from '../core/morphology.js';
+import {verbAt,SORTS} from '../core/morphology.js';
 import {lemmas,isLemma,lemmasAt} from '../core/lemmas.js';
 import {spellings} from '../core/words.js';
 import {chosen,counted} from '../core/statistics.js';
 import {st,surahs,word,filtered} from '../state/state.js';
-import {times} from '../wording/numbers.js';
+import {kindName,SORT_NAMES} from '../wording/names.js';
 import {scopeText} from '../wording/labels.js';
+import * as texts from '../wording/results.js';
 import {el,$} from './dom.js';
 import {leaveTrail} from './links.js';
 import {visit} from './ranking.js';
@@ -50,22 +51,22 @@ export function unpeek(){if(!open)return;open.box.remove();open.mark.remove();op
 function peek(p,x,y){
   const found=wordAt(p,x,y),same=open&&found&&open.p===p&&open.i===found.i;unpeek();if(!found||same)return;
   const hit=hitOf.get(p),box=el('div','peek'),shut=el('button','shut','×'),r=roots(),f=spellings(),l=lemmas(),list=chosen(st);
-  box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','الكلمة '+found.text);
-  shut.type='button';shut.setAttribute('aria-label','إغلاق');shut.onclick=unpeek;box.append(el('h4','',found.text),shut,el('p','sort','نوعها: '+kindText(hit,found.i)+'.'));
+  box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label',texts.cardLabel(found.text));
+  shut.type='button';shut.setAttribute('aria-label',texts.close);shut.onclick=unpeek;box.append(el('h4','',found.text),shut,el('p','sort',texts.kindLine(kindText(hit,found.i))));
   /* صف للجذر، وصف لأفعاله بصيغة الكلمة إن كانت فعلًا، وصف لمدخلها المعجمي، وصف للكلمة نفسها. unit: root أو lemma أو word */
   const way=(unit,at,id,name,tense='')=>{
     const root=unit==='root',lemma=unit==='lemma',has=lemma?x=>l.keys[x].includes(id):x=>x===id;
-    const {tag,name:verb}=SORTS.get(tense)||{},all=occurs(at,has,surahs(),q=>q.a||st.basmala,tag),row=el('div','way'),text=el('div'),b=el('button','btn',unit==='word'?'عرض آياتها':'عرض آياته'),w=word();
-    text.append(el('b','',(tense?verb+' من ':'')+{root:'الجذر «',lemma:'المدخل «',word:'كلمة «'}[unit]+name+'»'),...filtered()?[el('small','',times(occurs(at,has,list,q=>counted(q,st),tag))+' في '+scopeText())]:[],el('small','',times(all)+' في القرآن كله'));
+    const {tag}=SORTS.get(tense)||{},all=occurs(at,has,surahs(),q=>q.a||st.basmala,tag),row=el('div','way'),text=el('div'),b=el('button','btn',texts.showItsVerses(unit==='word')),w=word();
+    text.append(el('b','',texts.cardName(unit,name,tense&&SORT_NAMES[tense].name)),...filtered()?[el('small','',texts.timesInScope(occurs(at,has,list,q=>counted(q,st),tag),scopeText()))]:[],el('small','',texts.timesInAll(all)));
     b.type='button';b.onclick=()=>{leaveTrail({shown:st.shown,y:scrollY,near:[...around].map(([k,c])=>[k,c.before,c.after])});visit(lemma?'lemma':root,name,{tense});$('result').scrollIntoView()};
-    if(!tense&&!lemma){const page=el('button','as-text',root?'صفحة الجذر':'صفحة الكلمة');page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
+    if(!tense&&!lemma){const page=el('button','as-text',texts.pageButton(root));page.type='button';page.onclick=()=>openTerm(root,name);text.append(page)}
     const here=w&&!st.duo&&!w.feature&&(root?isRoot(w)&&w.tense===tense&&w.root.name===name:lemma?isLemma(w)&&!w.tense&&w.lemma.name===name:w.as==='whole'&&!w.tense&&bare(w.q)===name);
-    row.append(text,here?el('small','','معروض الآن'):b);box.append(row);
+    row.append(text,here?el('small','',texts.shownNow):b);box.append(row);
   };
   const all=meaning(hit,found.i);
   for(const {root,form,tense} of all){
     if(root)way('root',r.at,root,r.names[root]);
-    else box.append(el('p','',r.tools.has(f.names[form])?'من الأدوات والضمائر، فلا جذر لها.':'ليس لها جذر في المصدر.'));
+    else box.append(el('p','',r.tools.has(f.names[form])?texts.toolWithoutRoot:texts.noRoot));
     if(tense)way('root',r.at,root,r.names[root],[...SORTS].find(([,t])=>t.tag===tense)[0]);
   }
   /* «مما» لها مدخلان، و«يَٰٓأَيُّهَا» في العثماني كلمتان في الإملائي لإحداهما مدخل */

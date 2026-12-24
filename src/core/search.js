@@ -6,26 +6,16 @@ import {lemmaFor} from './lemmas.js';
 
 /* البحث عن كلمة: تُجرب الكتابة كما هي أولًا، ثم كتابات أقرب فأقرب حتى ترد الكلمة */
 // مصدر المطابقة مستقل عن رسم العرض. لا تُدمج نتائج الرسمين كيلا تتكرر المواضع.
-export const MODES=new Map([
-  ['auto','تلقائية'],
-  ['exact','دقيقة بالإملائي'],
-  ['uthmani','دقيقة بالعثماني'],
-  ['flexible','مرنة بالإملائي'],
-  ['marked','بالحركات المكتوبة'],
-  ['vocalized','بالتشكيل الكامل']
-]);
-const SIMPLE={src:'simple',key:bare,note:''};
-const UTHMANI={src:'uthmani',key:bare,note:'المطابقة في النص العثماني.'};
-const FLEX={src:'simple',key:loose,note:'المطابقة المرنة تجمع أ، إ، آ مع ا، وؤ مع و، وئ وى مع ي، وة مع ه.'};
-const SPOKEN={...FLEX,key:spoken,note:'حُسبت الألف الخنجرية ألفًا. '+FLEX.note};
+export const MODES=new Set(['auto','exact','uthmani','flexible','marked','vocalized']);
+const SIMPLE={src:'simple',key:bare};
+const UTHMANI={src:'uthmani',key:bare};
+const FLEX={src:'simple',key:loose};
+const SPOKEN={src:'simple',key:spoken};
 function levelsFor(q,mode){
   const dagger=q.includes('\u0670');
   const simple=dagger?{...SIMPLE,key:exact}:SIMPLE;
   const uthmani=dagger?{...UTHMANI,key:exact}:UTHMANI;
-  if(mode==='marked'||mode==='vocalized'){
-    const rule=mode==='marked'?'تُلزم الحركات المكتوبة فقط.':'يلزم تطابق كل الحركات، حتى في آخر الكلمة.';
-    return [simple,uthmani].map(level=>({...level,marks:mode,note:rule+' '+level.note}));
-  }
+  if(mode==='marked'||mode==='vocalized')return [simple,uthmani].map(level=>({...level,marks:mode}));
   if(mode==='exact')return [simple];
   if(mode==='uthmani')return [uthmani];
   if(mode==='flexible')return [FLEX];
